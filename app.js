@@ -1,3 +1,4 @@
+import { parkRow, parkArt, parkVisitors, parkGround } from './park.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
@@ -85,37 +86,52 @@ function updateHeader() {
   }
 }
 
-function zooEntry(item, visual) {
+function zooEntry(item, row = null) {
   const isPen = Boolean(item.area);
   const animals = isPen ? residents(zoo, item.id) : [];
   const score = isPen ? penSatisfaction(zoo, item.id) : null;
   const name = isPen ? penName(item) : concessions[item.kind].name;
   const summary = isPen ? [item.area + ' m²', score === null ? 'Leer' : animals.length + ' Tiere · ' + score + ' % zufrieden'].join(' · ') :
     Math.round(item.condition) + ' % Zustand';
-  const visualArt = visual ? (isPen ? habitatScene(item, animals, zoo, 'overview') : standScene(item)) : '';
-  return '<article class="' + (visual ? 'scene-entry' : 'card') + ' zoo-entry"><button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
+  const visualArt = row ? parkArt(item, row, animals, zoo) : '';
+  const style = row ? ' style="--row-height:' + row.height + 'px"' : '';
+  const rowClass = row ? 'scene-entry park-row park-' + parkGround(item) : 'card';
+  return '<article class="' + rowClass + ' zoo-entry"' + style + '><button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
     '" data-id="' + item.id + '">' + visualArt + '<span class="zoo-entry-caption"><span><strong>' + name + '</strong><small>' +
-    summary + '</small></span><span aria-hidden="true">›</span></span></button></article>';
+    summary + (row && animals.some(animal => lifeStage(zoo, animal) === 'Jungtier') ? ' · Jungtiere' : '') + '</small></span><span aria-hidden="true">›</span></span></button></article>';
 }
 
 function zooPage() {
   const groups = zooGroups(zoo);
-  if (!groups.length) return '<section class="hero"><div class="hero-copy"><h1>Mein Zoo</h1><button class="primary" data-open="config">Erstes Gehege bauen</button></div></section>';
   const visual = zoo.zooLayout !== 'compact';
-  return '<div class="zoo-heading"><h1 class="page-title">Mein Zoo</h1><div class="zoo-layout" aria-label="Zoo-Ansicht">' +
+  const toolbar = '<div class="zoo-heading"><h1 class="page-title">Mein Zoo</h1><div class="zoo-layout" aria-label="Zoo-Ansicht">' +
     ['scene', 'compact'].map((key, index) => '<button class="secondary" data-zoo-layout="' + key + '" aria-pressed="' +
-      (visual === (index === 0)) + '">' + ['Szenen', 'Kompakt'][index] + '</button>').join('') + '</div></div>' +
-    '<div class="zoo-groups' + (visual ? ' scenic-zoo' : '') + '">' + groups.map(([name, items], index) => {
-      const collapsed = !visual && collapsedGroups.has(name);
-      const groupLabel = visual ? '<h2 class="scenic-group-name">' + escapeText(name) + '</h2>' :
-        '<div class="zoo-group-heading"><h2>' + escapeText(name) + '</h2><div>' +
-        '<button class="quiet" data-group-order="-1" data-group="' + escapeText(name) + '" aria-label="Gruppe nach oben" ' + (index === 0 ? 'disabled' : '') + '>↑</button>' +
-        '<button class="quiet" data-group-order="1" data-group="' + escapeText(name) + '" aria-label="Gruppe nach unten" ' + (index === groups.length - 1 ? 'disabled' : '') + '>↓</button>' +
-        '<button class="quiet" data-collapse="' + escapeText(name) + '" aria-label="' + (collapsed ? 'Gruppe aufklappen' : 'Gruppe einklappen') +
-          '" aria-expanded="' + !collapsed + '">' + (collapsed ? '›' : '⌄') + '</button></div></div>';
-      return '<section class="zoo-group">' + groupLabel +
-        (collapsed ? '' : '<div class="zoo-entries">' + items.map(item => zooEntry(item, visual)).join('') + '</div>') + '</section>';
-    }).join('') + '</div>';
+      (visual === (index === 0)) + '">' + ['Szenen', 'Kompakt'][index] + '</button>').join('') + '</div></div>';
+  const firstBuild = '<div class="zoo-first-build"><button class="primary" data-open="config">Erstes Gehege bauen</button></div>';
+  if (visual) {
+    const entrance = parkRow(null, 0);
+    const rows = [entrance];
+    let penIndex = 0;
+    const sections = groups.map(([name, items]) => '<section class="zoo-group"><h2 class="scenic-group-name">' +
+      escapeText(name) + '</h2>' + items.map(item => {
+        const row = parkRow(item, item.area ? penIndex++ : 0);
+        rows.push(row);
+        return zooEntry(item, row);
+      }).join('') + '</section>').join('');
+    return toolbar + '<div class="scenic-zoo park"><section class="park-row park-forest park-entrance" style="--row-height:' +
+      entrance.height + 'px">' + parkArt(null, entrance, [], zoo) + '<h2 class="scenic-group-name">Haupteingang</h2></section>' +
+      sections + parkVisitors(rows, stats(zoo).guests) + '</div>' + (zoo.pens.length ? '' : firstBuild);
+  }
+
+  return toolbar + '<div class="zoo-groups">' + groups.map(([name, items], index) => {
+    const collapsed = collapsedGroups.has(name);
+    return '<section class="zoo-group"><div class="zoo-group-heading"><h2>' + escapeText(name) + '</h2><div>' +
+      '<button class="quiet" data-group-order="-1" data-group="' + escapeText(name) + '" aria-label="Gruppe nach oben" ' + (index === 0 ? 'disabled' : '') + '>↑</button>' +
+      '<button class="quiet" data-group-order="1" data-group="' + escapeText(name) + '" aria-label="Gruppe nach unten" ' + (index === groups.length - 1 ? 'disabled' : '') + '>↓</button>' +
+      '<button class="quiet" data-collapse="' + escapeText(name) + '" aria-label="' + (collapsed ? 'Gruppe aufklappen' : 'Gruppe einklappen') +
+      '" aria-expanded="' + !collapsed + '">' + (collapsed ? '›' : '⌄') + '</button></div></div>' +
+      (collapsed ? '' : '<div class="zoo-entries">' + items.map(item => zooEntry(item)).join('') + '</div>') + '</section>';
+  }).join('') + '</div>' + (zoo.pens.length ? '' : firstBuild);
 }
 
 function standById(id) {
