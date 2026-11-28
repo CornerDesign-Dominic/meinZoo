@@ -55,24 +55,19 @@ function walkway(row, id, offset) {
   const innerEdge = '#bda381';
   const pavingTone = '#6e583a';
   if (entrance) {
-    const top = row.height - 48;
-    const bottom = row.height;
-    const middle = top + 21;
-    const end = bottom - 13;
-    const mouth = (wide, narrow) => 'M' + (200 - wide) + ' ' + top +
-      'C' + (200 - wide) + ' ' + middle + ' ' + (200 - narrow) + ' ' + end + ' ' + (200 - narrow) + ' ' + bottom +
-      'H' + (200 + narrow) + 'C' + (200 + narrow) + ' ' + end + ' ' + (200 + wide) + ' ' + middle + ' ' + (200 + wide) +
-      ' ' + top + 'Z';
+    const lead = 18;
+    const top = row.height - lead;
+    const d = 'M200 ' + top + 'V' + row.height;
     return '<defs>' + paving + '<linearGradient id="' + fade + '-gradient" x2="0" y2="1">' +
-      '<stop stop-color="white" stop-opacity="0"/><stop offset=".82" stop-color="white"/></linearGradient>' +
-      '<mask id="' + fade + '"><rect x="153" y="' + top + '" width="94" height="48" fill="url(#' + fade + '-gradient)"/></mask>' +
-      '<clipPath id="' + fade + '-edges"><path d="M148 ' + top + 'H252V' + bottom + 'H148Z ' + mouth(44, 22) +
-      '" clip-rule="evenodd"/></clipPath></defs>' +
-      '<g mask="url(#' + fade + ')"><image href="./assets/park-forest.webp" x="148" y="' + top +
-      '" width="104" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + fade + '-edges)"/>' +
-      '<path d="' + mouth(44, 22) + '" fill="' + edge + '"/><path d="' + mouth(42, 21) + '" fill="' + curb + '"/>' +
-      '<path d="' + mouth(39, 18) + '" fill="' + innerEdge + '"/><path d="' + mouth(38, 17) + '" fill="' + surface + '"/>' +
-      '<path d="' + mouth(38, 17) + '" fill="' + pavingTone + '" opacity=".08"/></g>';
+      '<stop stop-color="white" stop-opacity="0"/><stop offset=".9" stop-color="white"/></linearGradient>' +
+      '<mask id="' + fade + '"><rect x="176" y="' + top + '" width="48" height="' + lead +
+      '" fill="url(#' + fade + '-gradient)"/></mask></defs>' +
+      '<g fill="none" mask="url(#' + fade + ')">' +
+      '<path d="' + d + '" stroke="' + edge + '" stroke-width="44"/>' +
+      '<path d="' + d + '" stroke="' + curb + '" stroke-width="42"/>' +
+      '<path d="' + d + '" stroke="' + innerEdge + '" stroke-width="36"/>' +
+      '<path d="' + d + '" stroke="' + surface + '" stroke-width="34"/>' +
+      '<path d="' + d + '" stroke="' + pavingTone + '" stroke-width="34" opacity=".08"/></g>';
   }
   // Draw both sides from the route rather than offsetting a thick stroke.
   // The inside curb cannot fold onto itself at the tightest bend.
