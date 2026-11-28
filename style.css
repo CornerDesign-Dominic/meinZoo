@@ -241,7 +241,7 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
   .illustrated{background-size:100% 100%}
 }
 
-.park{position:relative}
+.park{position:relative;isolation:isolate}
 .park-row{height:var(--row-height);position:relative;overflow:hidden;background-position:center;background-size:cover}
 .park-forest{background-color:#587346;background-image:url('./assets/park-forest.webp')}
 .park-dry{background-color:#b8874f;background-image:url('./assets/park-dry.webp')}

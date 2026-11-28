@@ -3,13 +3,13 @@ import { habitatEquipment, lifeStage } from './game.js';
 const center = 200;
 const rowHeights = { small: 152, medium: 260, large: 328 };
 const fenceStyles = {
-  wood: { shade: '#503524', rail: '#8e5e3a', face: '#be8a52', cap: '#deb17d', rails: [11, 5], height: 19, postGap: 36, postWidth: 5 },
-  mesh: { shade: '#3a4842', rail: '#59675d', face: '#637160', cap: '#a4aca0', rails: [20, 3], height: 23, postGap: 36, postWidth: 3.5 },
-  steel: { shade: '#263236', rail: '#3a484d', face: '#65747b', cap: '#87989c', rails: [23, 16, 9, 3], height: 26, postGap: 32, postWidth: 4.5 },
+  wood: { shade: '#66462d', rail: '#95673e', face: '#c89560', cap: '#dbb589', rails: [11, 5], height: 19, postGap: 42, postWidth: 3.4 },
+  mesh: { shade: '#575443', rail: '#817a5c', face: '#89866b', cap: '#b6aa8a', rails: [20, 3], height: 23, postGap: 37, postWidth: 2.6 },
+  steel: { shade: '#443c31', rail: '#6d6450', face: '#817961', cap: '#a4987d', rails: [23, 13, 3], height: 26, postGap: 40, postWidth: 3.2 },
 };
 
 export function parkRow(item, index) {
-  if (!item) return { height: 174, turn: 0, size: 'entrance' };
+  if (!item) return { height: 144, turn: 0, size: 'entrance' };
   if (!item.area) return { height: rowHeights.small, turn: 0, size: 'stand' };
   const size = item.area <= 100 ? 'small' : item.area <= 250 ? 'medium' : 'large';
   return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
@@ -18,6 +18,9 @@ export function parkRow(item, index) {
 const bendDistance = 72;
 const pathLead = .08;
 const pathMiddle = .5;
+const benchAnchor = row => row.turn ? .34 : .58;
+const benchHeight = 27;
+const furnitureGround = (row, anchor, height) => Math.max(height + 7, Math.min(row.height - 9, Math.round(row.height * anchor)));
 
 function pathBendAt(fraction) {
   const progress = Math.max(0, 1 - Math.abs(fraction - pathMiddle) / (pathMiddle - pathLead));
@@ -70,8 +73,16 @@ function walkway(row, id, offset) {
     ' H' + (center + halfWidth) + pathSegment(row, row.height, center + halfWidth, -1) + ' Z';
   const layer = (width, color, opacity = 1) =>
     '<path d="' + outline(width) + '" fill="' + color + '" opacity="' + opacity + '"/>';
-  return '<defs>' + paving + '</defs>' + layer(22, edge) + layer(21, curb) + layer(18, innerEdge) +
-    layer(17, surface) + layer(17, pavingTone, .08);
+  const accessY = furnitureGround(row, benchAnchor(row), benchHeight);
+  const side = row.turn || -1;
+  const edgeX = center + row.turn * pathBendAt(accessY / row.height) + side * 22;
+  const access = 'park-access-' + id;
+  const mask = '<mask id="' + access + '" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' + row.height +
+    '"><rect width="400" height="' + row.height + '" fill="white"/><ellipse cx="' + edgeX + '" cy="' +
+    accessY + '" rx="8" ry="11" fill="black"/></mask>';
+  return '<defs>' + paving + mask + '</defs>' + layer(22, surface) +
+    '<g mask="url(#' + access + ')">' + layer(22, edge) + layer(21, curb) + layer(18, innerEdge) +
+    '</g>' + layer(17, surface) + layer(17, pavingTone, .08);
 }
 
 const decorModels = {
@@ -96,11 +107,11 @@ export function landscapeVariant(item, fallback = 0) {
 // Coordinates describe a bend on the right. The left-hand version mirrors the
 // complete arrangement so furniture is anchored in the same part of each layout.
 const bendFurniture = [
-  ['path-bench', 'bench-wood', 0, .34, 35, 31],
+  ['path-bench', 'bench-wood', 0, .34, 30, benchHeight],
   ['path-lamp', 'lamp-iron', 0, .64, 16, 37],
 ];
 const standDecor = [
-  ['path-bench', 'bench-wood', 0, .58, 35, 31],
+  ['path-bench', 'bench-wood', 0, .58, 30, benchHeight],
   ['path-lamp', 'lamp-iron', 0, .34, 16, 37],
   ['path-flowers', 'planter-flower', 232, .78, 28, 27],
   ['edge-back', 'trees-woodland', 49, .43, 68, 77],
@@ -149,14 +160,14 @@ function furniture(item, row, zoo, sceneId) {
     const selected = decorModels[zoo.parkDecor?.[item.id]?.[slot]];
     const isFurniture = slot === 'path-bench' || slot === 'path-lamp';
     const model = isFurniture && selected?.type === original.type ? selected : original;
-    const groundY = Math.max(height + 7, Math.min(row.height - 9, Math.round(row.height * anchor)));
+    const groundY = furnitureGround(row, anchor, height);
     if (!isFurniture) return prop(model.asset, x, groundY - height, width, height);
 
     const side = row.turn || -1;
     const alongPath = groundY / row.height;
     const pathEdge = center + row.turn * pathBendAt(alongPath) + side * 22;
     const bench = slot === 'path-bench';
-    const baseX = pathEdge + side * (bench ? 19 : 8);
+    const baseX = pathEdge + side * (bench ? 11 : 6);
     const tangentX = row.turn * (pathBendAt(alongPath + .005) - pathBendAt(alongPath - .005));
     const tangent = Math.atan2(row.height * .01, tangentX) * 180 / Math.PI;
     const authoredAxis = side > 0 ? 34 : 146;
@@ -164,10 +175,11 @@ function furniture(item, row, zoo, sceneId) {
     const flip = bench && side > 0 ? ' scale(-1 1)' : '';
     const paving = 'url(#park-stone-' + sceneId + ')';
     const base = bench ?
-      '<path d="M' + (pathEdge - side) + ' ' + groundY + 'H' + baseX + '" stroke="' + paving + '" stroke-width="12"/>' +
-      '<rect x="-18" y="-8" width="36" height="16" rx="6" fill="' + paving + '" stroke="#a99577" stroke-width="1" transform="translate(' +
-      baseX + ' ' + groundY + ') rotate(' + tangent + ')"/>' :
-      '<ellipse cx="' + baseX + '" cy="' + groundY + '" rx="5" ry="2.7" fill="#baab96" stroke="#7f715d" stroke-width=".7"/>';
+      '<path d="M' + pathEdge + ' ' + (groundY - 15) + 'Q' + (baseX + side * 12) + ' ' + (groundY - 9) +
+      ' ' + (baseX + side * 9) + ' ' + groundY + 'Q' + (baseX + side * 7) + ' ' + (groundY + 10) +
+      ' ' + pathEdge + ' ' + (groundY + 11) + 'L' + (pathEdge - side * 4) + ' ' + (groundY + 11) +
+      'V' + (groundY - 15) + 'Z" fill="' + paving + '"/>' :
+      '<ellipse cx="' + baseX + '" cy="' + groundY + '" rx="4" ry="2.2" fill="#baab96" stroke="#7f715d" stroke-width=".6"/>';
     return '<g data-decor-slot="' + slot + '">' + base +
       '<g transform="translate(' + baseX + ' ' + groundY + ') rotate(' + rotation + ')' + flip + '">' +
       '<ellipse cx="1" cy="0" rx="' + (bench ? 11 : 3) + '" ry="' + (bench ? 3.3 : 1.5) + '" fill="#241b1548"/>' +
@@ -194,7 +206,7 @@ function fenceMarkup(points, kind, rear) {
     const [ex, ey] = points[(index + 1) % points.length];
     const length = edgeLengths[index];
     const point = (t, height) => (x + (ex - x) * t).toFixed(1) + ' ' +
-      (y + (ey - y) * t - height * .83).toFixed(1);
+      (y + (ey - y) * t - height * .69).toFixed(1);
     const horizontal = height => 'M' + point(0, height) + 'L' + point(1, height);
     const rails = style.rails.map(horizontal).join('');
     const highlights = style.rails.map(height => horizontal(height + 0.8)).join('');
@@ -204,7 +216,7 @@ function fenceMarkup(points, kind, rear) {
       const t = ((firstPost + step) * postInterval - distances[index]) / length;
       const post = 'M' + point(t, style.height) + 'L' + point(t, 0);
       const cap = 'M' + point(t, style.height) + 'l0 .8';
-      return stroke(post, style.shade, style.postWidth + 1.3) + stroke(post, style.rail, style.postWidth) +
+      return stroke(post, style.shade, style.postWidth + .7) + stroke(post, style.rail, style.postWidth) +
         stroke(cap, style.cap, style.postWidth - 0.3);
     }).join('');
     let panel = '';
@@ -218,7 +230,7 @@ function fenceMarkup(points, kind, rear) {
           'L' + point(middle, 3) + 'M' + point(end, 20) + 'L' + point(start, 14) + 'L' + point(end, 8) +
           'L' + point(middle, 3);
       }).join('');
-      panel = stroke(wire, style.face, 0.7, 0.78);
+      panel = stroke(wire, style.face, 0.55, 0.82);
     } else if (kind === 'wood') {
       const pickets = Math.max(1, Math.round(length / 7));
       const boards = Array.from({ length: pickets }, (_, index) => {
@@ -228,7 +240,7 @@ function fenceMarkup(points, kind, rear) {
       panel = stroke(boards, style.shade, 4.8) + stroke(boards, style.face, 3.6) +
         stroke(boards, style.cap, 0.45, 0.75);
     }
-    const structure = stroke(rails, style.shade, 2.65) + stroke(highlights, style.rail, 1.35);
+    const structure = stroke(rails, style.shade, 1.9) + stroke(highlights, style.rail, 1.05);
     const shadow = '<g transform="translate(3 2)">' + stroke(horizontal(0), '#392d20', 4, .24) + '</g>';
     return shadow +
       (kind === 'wood' ? structure + panel : panel + structure) + posts;
@@ -258,7 +270,8 @@ function exhibit(item, row, animals, zoo, sceneId) {
   };
   const outline = points.map(point => point.join(',')).join(' ');
   const plotId = 'park-plot-' + sceneId;
-  const shadeId = plotId + '-shade';
+  const softMask = plotId + '-ground';
+  const blur = plotId + '-soft-edge';
   const habitat = {
     forest: { shelter: 'habitat-log', stones: '#a9a391', leaves: ['#35552b', '#6d8d42', '#9fa653'] },
     dry: { shelter: 'habitat-den', stones: '#cfab78', leaves: ['#777649', '#9d9958', '#b8a468'] },
@@ -318,10 +331,11 @@ function exhibit(item, row, animals, zoo, sceneId) {
   bodies.push({ y: waterY + 4, markup: water });
   const inhabitants = bodies.sort((a, b) => a.y - b.y).map(body => body.markup).join('');
   return '<defs><clipPath id="' + plotId + '"><polygon points="' + outline + '"/></clipPath>' +
-    '<linearGradient id="' + shadeId + '" x2="0" y2="1"><stop stop-color="#3f3527" stop-opacity=".34"/>' +
-    '<stop offset=".34" stop-color="#3f3527" stop-opacity="0"/><stop offset=".76" stop-color="#3f3527" stop-opacity="0"/>' +
-    '<stop offset="1" stop-color="#3f3527" stop-opacity=".23"/></linearGradient></defs>' +
-    '<polygon points="' + outline + '" fill="url(#' + shadeId + ')" opacity=".28"/>' +
+    '<filter id="' + blur + '" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="4"/></filter>' +
+    '<mask id="' + softMask + '" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' + row.height +
+    '"><polygon points="' + outline + '" fill="white" stroke="white" stroke-width="9" filter="url(#' + blur + ')"/></mask></defs>' +
+    '<image href="./assets/park-' + item.climate + '.webp" x="0" y="0" width="400" height="' + row.height +
+    '" preserveAspectRatio="xMidYMid slice" mask="url(#' + softMask + ')"/>' +
     clearing + fenceMarkup(points, item.fence, true) + stones + plants + inhabitants + fenceMarkup(points, item.fence, false);
 }
 
