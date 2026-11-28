@@ -277,3 +277,7 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 @media(min-width:641px){
   .park .park-backdrop{mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent)}
 }
+
+.park .park-overlap{overflow:visible}
+.park .park-overlap .park-drawing{overflow:hidden}
+.park-canopy{position:absolute;z-index:2;pointer-events:none;left:50%;top:-26px;transform:translateX(-50%);width:min(100%,640px);height:76px;overflow:visible}

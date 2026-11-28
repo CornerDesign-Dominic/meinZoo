@@ -20,14 +20,22 @@ export function parkRow(item, index) {
   return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
 }
 
+const bendDistance = 72;
+const pathLead = .08;
+const pathMiddle = .5;
+
+function pathBendAt(fraction) {
+  const progress = Math.max(0, 1 - Math.abs(fraction - pathMiddle) / (pathMiddle - pathLead));
+  return bendDistance * progress * progress * (3 - 2 * progress);
+}
+
 export function pathSegment(row, offset = 0, start = center, direction = 1) {
   const { height, turn } = row;
-  const y = fraction => Math.round(offset + direction * height * fraction);
+  const y = fraction => offset + direction * height * fraction;
   if (!turn) return ' V' + y(1);
-  const bend = start + turn * 104;
-  // A short straight approach lets each curb continue across the seam.
-  return ' V' + y(.08) + ' C' + start + ' ' + y(.22) + ' ' + bend + ' ' + y(.29) + ' ' + bend + ' ' + y(.50) +
-    ' C' + bend + ' ' + y(.71) + ' ' + start + ' ' + y(.78) + ' ' + start + ' ' + y(.92) + ' V' + y(1);
+  const bend = start + turn * bendDistance;
+  return ' V' + y(pathLead) + ' C' + start + ' ' + y(.22) + ' ' + bend + ' ' + y(.36) + ' ' + bend + ' ' + y(pathMiddle) +
+    ' C' + bend + ' ' + y(.64) + ' ' + start + ' ' + y(.78) + ' ' + start + ' ' + y(1 - pathLead) + ' V' + y(1);
 }
 
 function prop(name, x, y, width, height) {
@@ -98,8 +106,8 @@ export function landscapeVariant(item, fallback = 0) {
 // Coordinates describe a bend on the right. The left-hand version mirrors the
 // complete arrangement so furniture is anchored in the same part of each layout.
 const bendFurniture = [
-  ['path-bench', 'bench-wood', 343, .53, 41, 36],
-  ['path-lamp', 'lamp-iron', 349, .30, 18, 41],
+  ['path-bench', 'bench-wood', 312, .53, 41, 36],
+  ['path-lamp', 'lamp-iron', 314, .30, 18, 41],
 ];
 const standDecor = [
   ['path-bench', 'bench-wood', 128, .58, 40, 34],
@@ -190,16 +198,23 @@ function fenceMarkup(points, kind, rear) {
 }
 
 function exhibit(item, row, animals, zoo, sceneId) {
-  const left = row.turn > 0 ? 43 : 213;
   const inset = row.size === 'small' ? 6 : row.size === 'medium' ? 3 : 0;
-  const x = left + inset;
-  const width = 144 - inset * 2;
+  const left = 43 + inset;
+  const width = center + bendDistance - 30 - left;
+  const x = row.turn > 0 ? left : 400 - left - width;
   const mid = x + width / 2;
   const top = 34;
   const bottom = row.height - 13;
   const depth = bottom - top;
-  const points = [[x, top + 27], [x + 24, top + 3], [x + width - 19, top], [x + width, top + 24],
-    [x + width - 15, bottom - 10], [x + 22, bottom]];
+  const face = y => center + pathBendAt(y / row.height) - 30;
+  const middle = row.height * pathMiddle;
+  const points = [[left, top + 27], [left + 24, top + 3], [face(top), top],
+    [face(middle), middle], [face(bottom - 10), bottom - 10], [left + 22, bottom]]
+    .map(([px, py]) => [row.turn > 0 ? px : 400 - px, py]);
+  const positionX = (fraction, y, padding = 7) => {
+    const px = Math.min(left + width * fraction, face(y) - padding);
+    return row.turn > 0 ? px : 400 - px;
+  };
   const outline = points.map(point => point.join(',')).join(' ');
   const [soil, grass] = ground[item.climate];
   const plotId = 'park-plot-' + sceneId;
@@ -215,8 +230,8 @@ function exhibit(item, row, animals, zoo, sceneId) {
   const shelter = prop(habitat.shelter, mid - shelterWidth / 2, top + (spacious ? 9 : 0), shelterWidth, shelterHeight);
   const verge = [[.14, .69], [.84, .49], [.19, .81], [.81, .80], [.26, .35], [.77, .29]];
   const plants = verge.slice(0, item.plants * (spacious ? 3 : 2)).map(([horizontal, vertical], index) => {
-    const px = x + width * horizontal;
     const py = top + depth * vertical;
+    const px = positionX(horizontal, py, 12);
     const colors = habitat.leaves;
     return '<g transform="translate(' + px + ' ' + py + ') scale(' + (index % 2 ? 1 : .78) + ')">' +
       '<ellipse rx="10" ry="4" fill="#2b291f50"/>' +
@@ -225,12 +240,12 @@ function exhibit(item, row, animals, zoo, sceneId) {
       '<path d="M-3-2Q-4-8-7-10M3-2Q7-7 9-8" fill="none" stroke="' + colors[2] + '" stroke-width="1.2" stroke-linecap="round"/></g>';
   }).join('');
   const stones = [[.12, .53], [.89, .58], [.26, .85], [.80, .34]].map(([horizontal, vertical], index) =>
-    '<g transform="translate(' + (x + width * horizontal) + ' ' + (top + depth * vertical) + ') scale(' + (index % 2 ? .75 : 1) + ')">' +
+    '<g transform="translate(' + positionX(horizontal, top + depth * vertical, 10) + ' ' + (top + depth * vertical) + ') scale(' + (index % 2 ? .75 : 1) + ')">' +
     '<ellipse rx="8" ry="3" fill="#332a2255"/><path d="m-7 0 2-5 6-2 5 3 2 4-5 2z" fill="' + habitat.stones + '"/>' +
     '<path d="m-5-5 6-2 5 3-5 1z" fill="#fff2cf44"/><ellipse cx="9" cy="2" rx="2.8" ry="1.4" fill="' + habitat.stones + '"/></g>'
   ).join('');
-  const waterX = x + width * .75;
   const waterY = top + depth * (spacious ? .71 : .73);
+  const waterX = positionX(.69, waterY, 25);
   const water = item.water ? '<g transform="translate(' + waterX + ' ' + waterY + ')">' + (item.water === 2 ?
     '<path d="M-21 2Q-21-11-7-12Q1-16 11-10Q22-8 21 1Q22 10 8 11Q-6 16-19 7Z" fill="#302a2266" transform="translate(2 3)"/>' +
     '<path d="M-21 2Q-21-11-7-12Q1-16 11-10Q22-8 21 1Q22 10 8 11Q-6 16-19 7Z" fill="#579b95" stroke="' + habitat.stones + '" stroke-width="3"/>' +
@@ -246,8 +261,8 @@ function exhibit(item, row, animals, zoo, sceneId) {
   const sprites = animals.slice(0, 10).map((animal, index) => {
     const size = { meerkat: 23, fox: 32, lion: 42 }[animal.kind] * (lifeStage(zoo, animal) === 'Jungtier' ? .72 : 1);
     const [horizontal, vertical] = positions[index];
-    const ax = x + width * horizontal;
     const ay = top + depth * vertical;
+    const ax = positionX(horizontal, ay, size * .46);
     return '<ellipse cx="' + ax + '" cy="' + ay + '" rx="' + size / 2.6 +
       '" ry="3" fill="#352e2266"/><image href="./assets/' + animal.kind + '-sprite.webp" x="' + (ax - size / 2) + '" y="' + (ay - size) +
       '" width="' + size + '" height="' + size + '"/>';
@@ -257,9 +272,9 @@ function exhibit(item, row, animals, zoo, sceneId) {
     '<stop offset=".34" stop-color="#3f3527" stop-opacity="0"/><stop offset=".76" stop-color="#3f3527" stop-opacity="0"/>' +
     '<stop offset="1" stop-color="#3f3527" stop-opacity=".23"/></linearGradient></defs>' +
     '<polygon points="' + outline + '" fill="#312b225a" transform="translate(3 5)"/>' +
-    '<polygon points="' + outline + '" fill="' + grass + '" stroke="' + soil + '" stroke-width="3"/>' +
+    '<polygon points="' + outline + '" fill="' + grass + '" fill-opacity=".27" stroke="' + soil + '" stroke-width="2"/>' +
     '<image href="./assets/park-' + item.climate + '.webp" x="' + x + '" y="' + top + '" width="' + width + '" height="' + depth +
-    '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + plotId + ')"/>' +
+    '" preserveAspectRatio="xMidYMid slice" opacity=".23" clip-path="url(#' + plotId + ')"/>' +
     '<polygon points="' + outline + '" fill="url(#' + shadeId + ')"/>' +
     clearing + fenceMarkup(points, item.fence, true) + stones + plants + shelter + water + sprites + fenceMarkup(points, item.fence, false);
 }
@@ -275,6 +290,13 @@ export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id 
   }
   return '<svg class="park-drawing" viewBox="0 0 400 ' + row.height +
     '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + landscapeBackdrop(item, row) + walkway(row, sceneId, offset) + furniture(item, row, zoo) + objects + '</svg>';
+}
+
+export function parkCanopy(row) {
+  if (!row.overlapCanopy) return '';
+  const x = row.turn > 0 ? 7 : 321;
+  return '<svg class="park-canopy" viewBox="0 0 400 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    prop('trees', x, 0, 72, 76) + '</svg>';
 }
 
 export function parkVisitors(rows, guests) {
