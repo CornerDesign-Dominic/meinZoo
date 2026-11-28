@@ -274,3 +274,6 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .landscape-option strong{display:block;padding:8px 12px}
 .landscape-option[aria-pressed="true"]{outline:2px solid var(--green);outline-offset:-2px}
 .landscape-option[aria-pressed="true"] strong{background:#e5ede0}
+@media(min-width:641px){
+  .park .park-backdrop{mask-image:linear-gradient(90deg,transparent,#000 8% 92%,transparent)}
+}

@@ -82,30 +82,13 @@ const decorModels = {
   'planter-flower': { type: 'planter', asset: 'planter' },
   'trees-green': { type: 'landscape', asset: 'trees' },
   'trees-woodland': { type: 'landscape', asset: 'woodland' },
-  'rocks-sand': { type: 'landscape', asset: 'rocks' },
-  'scrub-desert': { type: 'landscape', asset: 'desert' },
-  'acacia-savanna': { type: 'landscape', asset: 'acacia' },
 };
 
 export const landscapeNames = ['Naturpfad', 'Gartenpfad', 'Wildpfad'];
 
-const landscapeStyles = {
-  forest: ['woodland', 'trees', 'rockery'],
-  dry: ['sandstone', 'cacti', 'dry-grasses'],
-  savanna: ['acacia-bed', 'savanna-grasses', 'savanna-scrub'],
-};
-
-const regionLayouts = [
-  [[3, .43, 49, 0], [2, .86, 50, 1], [216, .61, 49, 2], [359, .90, 40, 1], [324, .24, 45, 2]],
-  [[1, .39, 51, 1], [8, .80, 43, 0], [214, .57, 50, 1], [358, .92, 41, 2], [318, .25, 54, 0]],
-  [[4, .44, 45, 2], [1, .90, 53, 2], [219, .65, 47, 0], [352, .90, 46, 0], [323, .23, 49, 1]],
-];
-
-const bedSizes = {
-  small: .86,
-  medium: 1.12,
-  large: 1.42,
-};
+// Each artwork contains three complete rows, stacked by height.
+const landscapeOffsets = { small: 0, medium: rowHeights.small, large: rowHeights.small + rowHeights.medium };
+const landscapeAtlasHeight = rowHeights.small + rowHeights.medium + rowHeights.large;
 
 export function landscapeVariant(item, fallback = 0) {
   return Number.isInteger(item.landscape) && item.landscape >= 0 && item.landscape < landscapeNames.length ?
@@ -117,7 +100,6 @@ export function landscapeVariant(item, fallback = 0) {
 const bendFurniture = [
   ['path-bench', 'bench-wood', 343, .53, 41, 36],
   ['path-lamp', 'lamp-iron', 349, .30, 18, 41],
-  ['path-flowers', 'planter-flower', 327, .79, 29, 28],
 ];
 const standDecor = [
   ['path-bench', 'bench-wood', 128, .58, 40, 34],
@@ -128,38 +110,31 @@ const standDecor = [
   ['edge-outer', 'trees-woodland', 359, .93, 41, 54],
 ];
 
-function landscapeDecor(item, row, zoo) {
-  if (row.size === 'entrance') return '';
-  const region = landscapeStyles[item.climate];
+function landscapeBackdrop(item, row) {
+  if (!item?.area) return '';
   const variant = landscapeVariant(item, row.landscape ?? 0);
-  const beds = region ? regionLayouts[variant].map(([x, anchor, width, model], index) => [
-    'bed-' + index, null, x, anchor, width, Math.round(width * bedSizes[row.size]), region[model],
-  ]) : [];
-  if (region) {
-    beds.push(
-      ['bed-approach', null, 305, .33, 57, 40, region[variant]],
-      ['bed-exit', null, 270, .94, 57, 41, region[(variant + 2) % 3]],
-    );
-  }
-  if (region && row.size !== 'small') {
-    beds.push(
-      ['bed-north', null, 59, .17, 50, 43, region[(variant + 1) % 3]],
-      ['bed-south', null, 60, .96, 50, 45, region[(variant + 2) % 3]],
-      ['bed-verge', null, 359, .69, 39, row.size === 'large' ? 52 : 39, region[variant]],
-    );
-  }
-  const slots = row.size === 'stand' ? standDecor : [...beds, ...bendFurniture];
-  return slots.slice().sort((a, b) => a[3] - b[3]).map(([slot, fallback, x, anchor, width, height, bed]) => {
+  const image = './assets/park-landscape-' + item.climate + '-' + variant + '.webp';
+  const mirror = row.turn < 0 ? ' transform="translate(400 0) scale(-1 1)"' : '';
+  return '<svg class="park-backdrop" x="0" y="0" width="400" height="' + row.height +
+    '" viewBox="0 0 400 ' + row.height + '" overflow="hidden"><g' + mirror + '>' +
+    '<image href="' + image + '" x="0" y="' + -landscapeOffsets[row.size] + '" width="400" height="' +
+    landscapeAtlasHeight + '"/></g></svg>';
+}
+
+function furniture(item, row, zoo) {
+  if (row.size === 'entrance') return '';
+  const slots = row.size === 'stand' ? standDecor : bendFurniture;
+  return [...slots].sort((a, b) => a[3] - b[3]).map(([slot, fallback, x, anchor, width, height]) => {
     const original = decorModels[fallback];
     const selected = decorModels[zoo.parkDecor?.[item.id]?.[slot]];
-    const model = selected?.type === original?.type ? selected : original;
+    const isFurniture = slot === 'path-bench' || slot === 'path-lamp';
+    const model = isFurniture && selected?.type === original.type ? selected : original;
     const left = row.turn < 0 ? 400 - x - width : x;
-    // Keep the entire sprite and its contact shadow within this row.
     const groundY = Math.max(height + 7, Math.min(row.height - 9, Math.round(row.height * anchor)));
     const shadow = '<ellipse cx="' + (left + width * .52) + '" cy="' + (groundY - 3) + '" rx="' + (width * .31) +
       '" ry="' + Math.min(5, width * .12) + '" fill="#241b153d"/>';
-    return '<g data-decor-slot="' + slot + '">' +
-      shadow + prop(bed ? 'bed-' + bed : model.asset, left, groundY - height, width, height) + '</g>';
+    return '<g' + (isFurniture ? ' data-decor-slot="' + slot + '"' : '') + '>' +
+      shadow + prop(model.asset, left, groundY - height, width, height) + '</g>';
   }).join('');
 }
 
@@ -299,7 +274,7 @@ export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id 
     objects = exhibit(item, row, animals, zoo, sceneId);
   }
   return '<svg class="park-drawing" viewBox="0 0 400 ' + row.height +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + walkway(row, sceneId, offset) + landscapeDecor(item, row, zoo) + objects + '</svg>';
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + landscapeBackdrop(item, row) + walkway(row, sceneId, offset) + furniture(item, row, zoo) + objects + '</svg>';
 }
 
 export function parkVisitors(rows, guests) {
