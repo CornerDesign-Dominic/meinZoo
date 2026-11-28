@@ -145,3 +145,60 @@ dialog::backdrop{background:#132d25a8}
 .area-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:2px}
 .area-stepper button{padding:0;font-size:1.2rem}
 .area-stepper output{text-align:center;white-space:nowrap}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.hud-column{display:grid;grid-template-rows:repeat(2,auto);min-width:0;background:#ffffff12;border:1px solid #ffffff23;border-radius:11px;padding:4px 8px}
+.hud-row{min-height:24px;display:flex;align-items:center;gap:4px;font-size:.83rem;font-weight:750;white-space:nowrap}
+.hud-row+.hud-row{border-top:1px solid #ffffff1c}
+header .hud-row .currency.token svg{color:#a4e7a8}
+header .hud-row .currency.star svg{color:var(--gold)}
+header .hud-row .currency.guests svg{color:#d8e8de}
+.zoo-heading,.zoo-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.zoo-layout,.zoo-group-heading>div{display:flex;gap:4px}
+.zoo-layout button{font-size:.83rem}
+.zoo-layout [aria-pressed="true"],.builder-tabs [aria-pressed="true"]{background:var(--green);color:white}
+.zoo-groups,.zoo-entries{display:grid;gap:11px}
+.zoo-group-heading .quiet{min-width:40px;padding:4px}
+.zoo-entry-main{width:100%;display:block;padding:0;background:none;border:0;text-align:left}
+.zoo-entry-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px}
+.zoo-entry-caption small{display:block}
+.habitat-scene,.stand-scene{display:block;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2.65;background:#839767 center/cover}
+.habitat-scene::before{content:"";position:absolute;inset:25% 0 0;background:linear-gradient(transparent,#20291835)}
+.scene-forest{background-image:url('./assets/forest-scene.webp')}
+.scene-dry{background-image:url('./assets/dry-scene.webp');background-color:#c9a064}
+.scene-savanna{background-image:url('./assets/savanna-scene.webp');background-color:#9d9855}
+.scene-fence{position:absolute;width:var(--plot-width);left:50%;bottom:9%;transform:translateX(-50%) perspective(190px) rotateX(12deg);height:19%;z-index:3;border:2px solid #67472b;border-radius:9px 9px 4px 4px;background:linear-gradient(transparent 8%,#50341d 8% 26%,#9c7147 26% 34%,transparent 34% 62%,#67472b 62% 78%,transparent 78%),repeating-linear-gradient(90deg,#805633 0 5px,#bc9666 5px 7px,transparent 7px 13%);box-shadow:0 6px 9px #22180766;pointer-events:none}
+.fence-mesh{border-color:#65716a;background:repeating-linear-gradient(45deg,transparent 0 6px,#526962 7px 8px,transparent 9px 13px),repeating-linear-gradient(-45deg,transparent 0 6px,#526962 7px 8px,transparent 9px 13px)}
+.fence-steel{border:3px solid #444e4a;background:repeating-linear-gradient(90deg,#546662 0 4px,#bdc7bb 4px 5px,transparent 6px 13px)}
+.scene-plant{position:absolute;left:var(--x);top:var(--y);width:9%;aspect-ratio:1.6;transform:translate(-50%,-50%);border-radius:70% 90% 50% 50%;background:radial-gradient(ellipse at 30% 30%,#95a84c,#527936 55%,#263d27 85%);box-shadow:3px 4px 6px #223e2880;opacity:.92}
+.scene-dry .scene-plant{background:radial-gradient(ellipse at 30% 30%,#afb268,#7b8241 55%,#525b32 85%)}
+.scene-water{position:absolute;left:56%;top:62%;width:9%;aspect-ratio:2;border:3px solid #7a7060;border-radius:50%;background:radial-gradient(ellipse at 39% 30%,#c0e5de,#539a9c 61%,#396e79);box-shadow:1px 4px 8px #26332980}
+.scene-water.water-2{width:22%;border-width:5px;top:55%}
+.scene-animal{position:absolute;left:var(--x);top:var(--y);z-index:2;transform:translate(-50%,-65%);width:clamp(36px,14%,112px);min-height:0;padding:0;border:0;background:transparent;display:grid;justify-items:center}
+.scene-animal img{display:block;width:100%;filter:drop-shadow(2px 4px 3px #20170a80);animation:animal-idle 4s ease-in-out infinite;animation-delay:var(--delay)}
+.scene-animal.is-young img{width:65%}
+button.scene-animal{min-width:44px;min-height:44px;align-items:center;z-index:4}
+button.scene-animal:hover img,button.scene-animal:focus-visible img{filter:drop-shadow(0 0 5px #fff3a5)}
+@keyframes animal-idle{50%{transform:translate(3px,-2px)}}
+@media(prefers-reduced-motion:reduce){.scene-animal img{animation:none}}
+.scene-young{position:absolute;top:9px;right:9px;z-index:4;background:#f5d489;color:#3b341f;border-radius:999px;padding:4px 8px;font-size:.75rem;font-weight:750}
+.habitat-detail{aspect-ratio:2;border-radius:13px;margin-bottom:12px}
+.stand-scene{aspect-ratio:4.5;background:radial-gradient(ellipse at center,#dac29b 0 35%,#b5c17f 70%,#648950)}
+.stand-building{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:28%;height:58%;background:#ab7946;border-radius:4px;box-shadow:9px 6px #754c2d,16px 9px 11px #4d463769;text-align:center}
+.stand-building>span{position:absolute;inset:0 0 auto;padding:3px 2px;background:#3d785e;color:white;font-size:.7rem;font-weight:750;border-radius:4px 4px 0 0}
+.stand-food .stand-building>span{background:#9e503b}
+.stand-merch .stand-building>span{background:#665380}
+.stand-building i{position:absolute;inset:48% 20% 9%;background:#513624;border:2px solid #e3b57d}
+#config-preview{border-radius:12px;overflow:hidden;margin-bottom:10px}
+.builder-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.builder-tabs button{padding:5px 3px;font-size:.82rem}
+.builder-field[hidden]{display:none}
+.builder-field:not(:has([name="group"])){grid-template-columns:minmax(0,1fr)}
+.fields input:not([type="hidden"]){min-width:0;width:100%;min-height:44px;padding:7px;border:1px solid #bccbbb;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.scene-path{position:absolute;inset:auto 0 0;height:13%;z-index:4;background:linear-gradient(#ad936f,#d3b884);box-shadow:0 -3px 5px #453a2a44;pointer-events:none}
+.scene-path i{position:absolute;bottom:20%;left:-5%;width:9px;height:15px;border-radius:4px 4px 3px 3px;background:linear-gradient(#bd5650 0 60%,#344741 60%);box-shadow:4px 2px 3px #493a2b60;animation:zoo-walk 19s linear infinite}
+.scene-path i::before{content:"";position:absolute;top:-5px;left:2px;width:5px;height:5px;border-radius:50%;background:#d8aa77}
+.scene-path i+i{animation-delay:-9s;background:linear-gradient(#5b7686 0 60%,#55463b 60%)}
+@keyframes zoo-walk{to{left:105%}}
+@media(prefers-reduced-motion:reduce){.scene-path i{animation:none;left:22%}.scene-path i+i{left:75%}}

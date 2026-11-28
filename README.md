@@ -26,3 +26,7 @@ Ein Zoo-Monat dauert zwei echte Stunden. Eintritt, Essen, Getränke, Merch und t
 Ein Zoo läuft nach dem letzten Besuch bis zu 24 echte Stunden weiter. Danach hält die Winterpause Betrieb und Tieralter an. Beim nächsten Besuch wacht der Zoo auf. **Büro → Einstellungen** enthält die Testaktionen zum Vorspulen um zwei oder 24 Stunden und die Suche nach PWA-Updates.
 
 Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus einem zweiten Gehege derselben Art werden bei der Spielstandmigration ins Übergangslager verschoben.
+
+## Zoo-Ansichten
+
+Unter **Zoo** wechseln **Szenen** und **Kompakt** zwischen zwei Ansichten derselben Gebäude. Gehege werden automatisch nach Klima gruppiert, Stände landen im Eingangsbereich. Die Gruppen lassen sich sortieren und in der kompakten Ansicht einklappen. Über **Bereich ändern** kann jedes Gebäude auch einer eigenen Gruppe zugeordnet werden. Der Gehegebau zeigt die gewählte Ausstattung live in der Vorschau.
