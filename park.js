@@ -8,41 +8,32 @@ const fenceStyles = {
   steel: { shade: '#443c31', rail: '#6d6450', face: '#817961', cap: '#a4987d', rails: [23, 13, 3], height: 26, postGap: 40, postWidth: 3.2 },
 };
 
-export function parkRow(item, index, landscape = 0) {
+export function parkRow(item, index) {
   if (!item) return { height: 144, turn: 0, size: 'entrance' };
   if (!item.area) return { height: rowHeights.small, turn: 0, size: 'stand' };
   const size = item.area <= 100 ? 'small' : item.area <= 250 ? 'medium' : 'large';
-  const turn = index % 2 ? -1 : 1;
-  if (size === 'small' && item.climate === 'dry' && landscapeVariant(item, landscape) === 0) {
-    return { size, height: 245, turn, landscape, illustratedExhibit: true };
-  }
-  return { size, height: rowHeights[size], turn, landscape };
+  return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
 }
 
 const bendDistance = 72;
-const pathLead = .08;
-const pathMiddle = .5;
-const benchAnchor = row => row.turn ? .34 : .58;
-const benchHeight = 27;
-const furnitureGround = (row, anchor, height) => Math.max(height + 7, Math.min(row.height - 9, Math.round(row.height * anchor)));
+const approach = 12;
+const curveDepth = rowHeights.small / 2;
 
-function pathBendAt(fraction) {
-  const progress = Math.max(0, 1 - Math.abs(fraction - pathMiddle) / (pathMiddle - pathLead));
-  return bendDistance * progress * progress * (3 - 2 * progress);
+function pathBendAt(row, y) {
+  const t = Math.max(0, Math.min(1, (Math.min(y, row.height - y) - approach) / (curveDepth - approach)));
+  return bendDistance * t * t * (3 - 2 * t);
 }
 
 export function pathSegment(row, offset = 0, start = center, direction = 1) {
-  const { height, turn } = row;
-  const y = fraction => offset + direction * height * fraction;
-  if (!turn) return ' V' + y(1);
-  if (row.illustratedExhibit) {
-    const x = distance => start + turn * distance;
-    return ' V' + y(.065) + ' C' + start + ' ' + y(.22) + ' ' + x(78) + ' ' + y(.25) + ' ' + x(78) + ' ' + y(.53) +
-      ' C' + x(78) + ' ' + y(.78) + ' ' + start + ' ' + y(.82) + ' ' + start + ' ' + y(.94) + ' V' + y(1);
-  }
-  const bend = start + turn * bendDistance;
-  return ' V' + y(pathLead) + ' C' + start + ' ' + y(.22) + ' ' + bend + ' ' + y(.36) + ' ' + bend + ' ' + y(pathMiddle) +
-    ' C' + bend + ' ' + y(.64) + ' ' + start + ' ' + y(.78) + ' ' + start + ' ' + y(1 - pathLead) + ' V' + y(1);
+  const y = distance => offset + direction * distance;
+  if (!row.turn) return ' V' + y(row.height);
+  const bend = start + row.turn * bendDistance;
+  const transition = (curveDepth - approach) / 3;
+  return ' V' + y(approach) +
+    ' C' + start + ' ' + y(approach + transition) + ' ' + bend + ' ' + y(curveDepth - transition) + ' ' + bend + ' ' + y(curveDepth) +
+    ' V' + y(row.height - curveDepth) +
+    ' C' + bend + ' ' + y(row.height - curveDepth + transition) + ' ' + start + ' ' + y(row.height - approach - transition) +
+    ' ' + start + ' ' + y(row.height - approach) + ' V' + y(row.height);
 }
 
 function prop(name, x, y, width, height) {
@@ -82,125 +73,22 @@ function walkway(row, id, offset) {
     ' H' + (center + halfWidth) + pathSegment(row, row.height, center + halfWidth, -1) + ' Z';
   const layer = (width, color, opacity = 1) =>
     '<path d="' + outline(width) + '" fill="' + color + '" opacity="' + opacity + '"/>';
-  const accessY = furnitureGround(row, benchAnchor(row), benchHeight);
-  const side = row.turn || -1;
-  const edgeX = center + row.turn * pathBendAt(accessY / row.height) + side * 22;
   const access = 'park-access-' + id;
-  const mask = '<mask id="' + access + '" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' + row.height +
-    '"><rect width="400" height="' + row.height + '" fill="white"/><ellipse cx="' + edgeX + '" cy="' +
-    accessY + '" rx="8" ry="11" fill="black"/></mask>';
+  const accessX = center + row.turn * (pathBendAt(row, 55) + 22);
+  const mask = row.turn ? '<mask id="' + access + '" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' +
+    row.height + '"><rect width="400" height="' + row.height + '" fill="white"/><ellipse cx="' + accessX +
+    '" cy="55" rx="10" ry="10" fill="black"/></mask>' : '';
   return '<defs>' + paving + mask + '</defs>' + layer(22, surface) +
-    '<g mask="url(#' + access + ')">' + layer(22, edge) + layer(21, curb) + layer(18, innerEdge) +
-    '</g>' + layer(17, surface) + layer(17, pavingTone, .08);
+    '<g' + (mask ? ' mask="url(#' + access + ')"' : '') + '>' + layer(22, edge) + layer(21, curb) +
+    layer(18, innerEdge) + '</g>' + layer(17, surface) + layer(17, pavingTone, .08);
 }
 
-const decorModels = {
-  'bench-wood': { type: 'bench', asset: 'bench' },
-  'lamp-iron': { type: 'lamp', asset: 'lamp' },
-  'planter-flower': { type: 'planter', asset: 'planter' },
-  'trees-green': { type: 'landscape', asset: 'trees' },
-  'trees-woodland': { type: 'landscape', asset: 'woodland' },
-};
-
-export const landscapeNames = ['Naturpfad', 'Gartenpfad', 'Wildpfad'];
-
-// Each artwork contains three complete rows, stacked by height.
-const landscapeOffsets = { small: 0, medium: rowHeights.small, large: rowHeights.small + rowHeights.medium };
-const landscapeAtlasHeight = rowHeights.small + rowHeights.medium + rowHeights.large;
-
-export function landscapeVariant(item, fallback = 0) {
-  return Number.isInteger(item.landscape) && item.landscape >= 0 && item.landscape < landscapeNames.length ?
-    item.landscape : fallback;
-}
-
-// Coordinates describe a bend on the right. The left-hand version mirrors the
-// complete arrangement so furniture is anchored in the same part of each layout.
-const bendFurniture = [
-  ['path-bench', 'bench-wood', 0, .34, 30, benchHeight],
-  ['path-lamp', 'lamp-iron', 0, .64, 16, 37],
-];
-const standDecor = [
-  ['path-bench', 'bench-wood', 0, .58, 30, benchHeight],
-  ['path-lamp', 'lamp-iron', 0, .34, 16, 37],
-  ['path-flowers', 'planter-flower', 232, .78, 28, 27],
-  ['edge-back', 'trees-woodland', 49, .43, 68, 77],
-  ['edge-front', 'trees-green', 10, .91, 66, 81],
-  ['edge-outer', 'trees-woodland', 359, .93, 41, 54],
-];
-
-function landscapeImage(item, row) {
-  const variant = landscapeVariant(item, row.landscape ?? 0);
-  const image = './assets/park-landscape-' + (item.climate === 'savanna' ? 'forest' : item.climate) + '-' + variant + '.webp';
-  const mirror = row.turn < 0 ? ' transform="translate(400 0) scale(-1 1)"' : '';
-  return '<g' + mirror + '><image href="' + image + '" x="0" y="' + -landscapeOffsets[row.size] +
-    '" width="400" height="' + landscapeAtlasHeight + '"/></g>';
-}
-
-const landscapeEdge = (item, row) => (item.climate === 'forest' || item.climate === 'savanna') ? Math.max(9, Math.round(row.height * .085)) : 9;
-const joinDepth = 32;
-
-export function landscapeBackdrop(item, row) {
-  if (!item?.area) return '';
-  if (row.illustratedExhibit) {
-    const flip = row.turn < 0 ? ' transform="translate(400 0) scale(-1 1)"' : '';
-    return '<svg class="park-backdrop" width="400" height="' + row.height + '" viewBox="0 0 400 ' + row.height + '" preserveAspectRatio="none"><g' + flip +
-      '><image href="./assets/park-reference-meerkat.webp" width="400" height="' + row.height +
-      '" preserveAspectRatio="none"/></g></svg>';
-  }
-  const atlasEdge = landscapeEdge(item, row);
-  return '<svg class="park-backdrop" width="400" height="' + row.height +
-    '" viewBox="0 ' + atlasEdge + ' 400 ' + (row.height - atlasEdge * 2) +
-    '" preserveAspectRatio="none" overflow="hidden">' + landscapeImage(item, row) + '</svg>';
-}
-
-export function parkJoin(item, row) {
-  if (!item.area) return '';
-  const climate = row.illustratedExhibit || item.climate === 'savanna' ? 'forest' : item.climate;
-  const fade = 'park-join-' + item.id;
-  const bank = 'M0 0H178V32H0Z M222 0H400V32H222Z';
-  return '<svg class="park-join" viewBox="0 0 400 ' + joinDepth + '" preserveAspectRatio="none" aria-hidden="true">' +
-    '<defs><linearGradient id="' + fade + '" x2="0" y1="0" y2="1">' +
-    '<stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".88"/>' +
-    '<stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>' +
-    '<mask id="' + fade + '-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' + joinDepth + '">' +
-    '<path d="' + bank + '" fill="url(#' + fade + ')"/></mask></defs>' +
-    '<image href="./assets/park-' + climate + '.webp" width="400" height="' + joinDepth +
-    '" preserveAspectRatio="xMidYMid slice" mask="url(#' + fade + '-mask)"/></svg>';
-}
-
-function furniture(item, row, zoo, sceneId) {
+function parkBackdrop(row) {
   if (row.size === 'entrance') return '';
-  const slots = row.size === 'stand' ? standDecor : bendFurniture;
-  return [...slots].sort((a, b) => a[3] - b[3]).map(([slot, fallback, x, anchor, width, height]) => {
-    const original = decorModels[fallback];
-    const selected = decorModels[zoo.parkDecor?.[item.id]?.[slot]];
-    const isFurniture = slot === 'path-bench' || slot === 'path-lamp';
-    const model = isFurniture && selected?.type === original.type ? selected : original;
-    const groundY = furnitureGround(row, anchor, height);
-    if (!isFurniture) return prop(model.asset, x, groundY - height, width, height);
-
-    const side = row.turn || -1;
-    const alongPath = groundY / row.height;
-    const pathEdge = center + row.turn * pathBendAt(alongPath) + side * 22;
-    const bench = slot === 'path-bench';
-    const baseX = pathEdge + side * (bench ? 11 : 6);
-    const tangentX = row.turn * (pathBendAt(alongPath + .005) - pathBendAt(alongPath - .005));
-    const tangent = Math.atan2(row.height * .01, tangentX) * 180 / Math.PI;
-    const authoredAxis = side > 0 ? 34 : 146;
-    const rotation = bench ? tangent - authoredAxis : 0;
-    const flip = bench && side > 0 ? ' scale(-1 1)' : '';
-    const paving = 'url(#park-stone-' + sceneId + ')';
-    const base = bench ?
-      '<path d="M' + pathEdge + ' ' + (groundY - 15) + 'Q' + (baseX + side * 12) + ' ' + (groundY - 9) +
-      ' ' + (baseX + side * 9) + ' ' + groundY + 'Q' + (baseX + side * 7) + ' ' + (groundY + 10) +
-      ' ' + pathEdge + ' ' + (groundY + 11) + 'L' + (pathEdge - side * 4) + ' ' + (groundY + 11) +
-      'V' + (groundY - 15) + 'Z" fill="' + paving + '"/>' :
-      '<ellipse cx="' + baseX + '" cy="' + groundY + '" rx="4" ry="2.2" fill="#baab96" stroke="#7f715d" stroke-width=".6"/>';
-    return '<g data-decor-slot="' + slot + '">' + base +
-      '<g transform="translate(' + baseX + ' ' + groundY + ') rotate(' + rotation + ')' + flip + '">' +
-      '<ellipse cx="1" cy="0" rx="' + (bench ? 11 : 3) + '" ry="' + (bench ? 3.3 : 1.5) + '" fill="#241b1548"/>' +
-      prop(model.asset, -width / 2, -height, width, height) + '</g></g>';
-  }).join('');
+  const flip = row.turn < 0 ? ' transform="translate(400 0) scale(-1 1)"' : '';
+  const asset = row.size === 'stand' ? 'stand' : row.size;
+  return '<g' + flip + '><image href="./assets/park-row-' + asset + '.webp" width="400" height="' +
+    row.height + '" preserveAspectRatio="none"/></g>';
 }
 
 function fenceMarkup(points, kind, rear, split = 4) {
@@ -263,34 +151,39 @@ function fenceMarkup(points, kind, rear, split = 4) {
   return '<g class="park-fence park-fence-' + kind + ' park-fence-' + (rear ? 'rear' : 'front') + '">' + edges + '</g>';
 }
 
-function exhibit(item, row, animals, zoo, sceneId) {
-  const inset = row.size === 'small' ? 6 : row.size === 'medium' ? 3 : 0;
-  const left = 43 + inset;
+function enclosureFootprint(row, climate) {
+  const left = 45;
   const width = center + bendDistance - 30 - left;
-  const x = row.turn > 0 ? left : 400 - left - width;
-  const mid = x + width / 2;
-  const top = 34;
-  const bottom = row.height - 13;
-  const depth = bottom - top;
-  const face = y => center + pathBendAt(y / row.height) - 33;
-  const frontage = Array.from({ length: 9 }, (_, index) => {
-    const y = top + (bottom - 10 - top) * index / 8;
+  const top = 27;
+  const bottom = row.height - 16;
+  const face = y => center + pathBendAt(row, y) - 32;
+  const mirror = x => row.turn > 0 ? x : 400 - x;
+  const shoulder = { forest: 22, dry: 29, savanna: 17 }[climate] ?? 24;
+  const frontage = Array.from({ length: 11 }, (_, index) => {
+    const y = top + (bottom - 12 - top) * index / 10;
     return [face(y), y];
   });
-  const points = [[left, top + 27], [left + 24, top + 3], ...frontage, [left + 22, bottom]]
-    .map(([px, py]) => [row.turn > 0 ? px : 400 - px, py]);
+  const points = [[left + 3, top + shoulder], [left + shoulder, top + 6], ...frontage,
+    [left + shoulder, bottom], [left, bottom - 22]].map(([x,y]) => [mirror(x),y]);
+  return { left, width, top, bottom, face, mirror, points };
+}
+
+function exhibit(item, row, animals, zoo, sceneId) {
+  const { left, width, top, bottom, face, mirror, points } = enclosureFootprint(row, item.climate);
+  const mid = mirror(left + width / 2);
+  const depth = bottom - top;
   const positionX = (fraction, y, padding = 7) => {
     const px = Math.min(left + width * fraction, face(y) - padding);
-    return row.turn > 0 ? px : 400 - px;
+    return mirror(px);
   };
   const outline = points.map(point => point.join(',')).join(' ');
   const plotId = 'park-plot-' + sceneId;
   const softMask = plotId + '-ground';
   const blur = plotId + '-soft-edge';
   const habitat = {
-    forest: { shelter: 'habitat-log', stones: '#a9a391', leaves: ['#35552b', '#6d8d42', '#9fa653'] },
-    dry: { shelter: 'habitat-den', stones: '#cfab78', leaves: ['#777649', '#9d9958', '#b8a468'] },
-    savanna: { shelter: 'habitat-acacia', stones: '#c5a06d', leaves: ['#5c6534', '#89934a', '#ba9e50'] },
+    forest: { shelter: 'habitat-log', greenery: 'woodland', stones: '#a9a391' },
+    dry: { shelter: 'habitat-den', greenery: 'desert', stones: '#cfab78' },
+    savanna: { shelter: 'habitat-acacia', greenery: 'acacia', stones: '#c5a06d' },
   }[item.climate];
   const { plants: plantCount, water: waterLevel } = habitatEquipment(animals[0]?.kind);
   const spacious = row.size !== 'small';
@@ -301,12 +194,9 @@ function exhibit(item, row, animals, zoo, sceneId) {
   const plants = verge.slice(0, plantCount * (spacious ? 3 : 2)).map(([horizontal, vertical], index) => {
     const py = top + depth * vertical;
     const px = positionX(horizontal, py, 12);
-    const colors = habitat.leaves;
-    return '<g transform="translate(' + px + ' ' + py + ') scale(' + (index % 2 ? 1 : .78) + ')">' +
-      '<ellipse rx="10" ry="4" fill="#2b291f50"/>' +
-      '<path d="M-8 0Q-13-11-12-14Q-6-12-2-4Q-6-13-1-20Q3-15 3-5Q6-15 12-15Q11-9 6-4Q14-10 15-5Q13-1 5 1Z" fill="' + colors[0] + '"/>' +
-      '<path d="M-4 0Q-9-12-10-12Q-3-14 0-2Q0-13 3-15Q6-10 4-1Q9-10 12-9Q12-4 6 1Z" fill="' + colors[1] + '"/>' +
-      '<path d="M-3-2Q-4-8-7-10M3-2Q7-7 9-8" fill="none" stroke="' + colors[2] + '" stroke-width="1.2" stroke-linecap="round"/></g>';
+    const size = index % 2 ? 29 : 23;
+    return '<g clip-path="url(#' + plotId + ')"><ellipse cx="' + px + '" cy="' + py +
+      '" rx="8" ry="3" fill="#2b291f45"/>' + prop(habitat.greenery, px - size / 2, py - size, size, size) + '</g>';
   }).join('');
   const stones = [[.12, .53], [.89, .58], [.26, .85], [.80, .34]].map(([horizontal, vertical], index) =>
     '<g transform="translate(' + positionX(horizontal, top + depth * vertical, 10) + ' ' + (top + depth * vertical) + ') scale(' + (index % 2 ? .75 : 1) + ')">' +
@@ -354,56 +244,17 @@ function exhibit(item, row, animals, zoo, sceneId) {
     clearing + fenceMarkup(points, item.fence, true) + stones + plants + inhabitants + fenceMarkup(points, item.fence, false);
 }
 
-export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id ?? 'entrance', showBackdrop = true) {
-  let objects;
-  if (row.size === 'entrance') {
-    objects = '';
-  } else if (row.size === 'stand') {
-    objects = prop('booth', 254, 18, 107, 100);
-  } else if (row.illustratedExhibit) {
-    objects = illustratedExhibit(item, row, animals, zoo);
-  } else {
-    objects = exhibit(item, row, animals, zoo, sceneId);
+export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id ?? 'entrance') {
+  let objects = '';
+  if (row.size === 'stand') objects = prop('booth', 254, 18, 107, 100);
+  else if (item) objects = exhibit(item, row, animals, zoo, sceneId);
+  else if (row.turn) {
+    const { points } = enclosureFootprint(row);
+    objects = '<polygon class="park-empty-plot" points="' + points.map(point => point.join(',')).join(' ') + '"/>';
   }
   return '<svg class="park-drawing" viewBox="0 0 400 ' + row.height +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + (showBackdrop ? landscapeBackdrop(item, row) : '') + (row.illustratedExhibit ? '' : walkway(row, sceneId, offset) + furniture(item, row, zoo, sceneId)) + objects + '</svg>';
-}
-
-function illustratedExhibit(pen, row, animals, zoo) {
-  const mirror = x => row.turn > 0 ? x : 400 - x;
-  const points = [[35, 72], [49, 55], [74, 45], [105, 41], [148, 41], [174, 45], [194, 51],
-    [207, 64], [212, 84], [215, 111], [216, 139], [213, 163], [203, 181], [184, 193],
-    [157, 200], [117, 201], [80, 198], [53, 190], [38, 177], [31, 160], [29, 139], [29, 113], [31, 89]]
-    .map(([x,y]) => [mirror(x),y]);
-  const positions = [[111,105], [159,116], [123,154], [78,141], [95,170], [170,149]];
-  const bodies = animals.slice(0, positions.length).map((animal, index) => {
-    const [rawX,y] = positions[index];
-    const x = mirror(rawX);
-    const size = ({ fox: 26, meerkat: 19, lion: 32 })[animal.kind] * (lifeStage(zoo, animal) === 'Jungtier' ? .66 : 1);
-    return {y, art: '<ellipse cx="' + x + '" cy="' + y + '" rx="6" ry="2" fill="#3c291f66"/>' +
-      '<image href="./assets/' + animal.kind + '-sprite.webp" x="' + (x - size / 2) + '" y="' + (y - size) +
-      '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMax meet"/>'};
-  }).sort((a,b) => a.y - b.y).map(body => body.art).join('');
-  const decor = zoo.parkDecor?.[pen.id];
-  const asset = (slot, type) => {
-    const model = decorModels[decor?.[slot]];
-    return model?.type === type ? model.asset : type;
-  };
-  const { water } = habitatEquipment(animals[0]?.kind);
-  return fenceMarkup(points, pen.fence, true, 10) +
-    (water ? '<ellipse cx="' + mirror(81) + '" cy="156" rx="' + (water === 2 ? 15 : 7) +
-      '" ry="' + (water === 2 ? 7 : 3) + '" fill="#7baaa4" stroke="#bc9e73" stroke-width="2"/>' : '') +
-    bodies + fenceMarkup(points, pen.fence, false, 10) +
-    '<g transform="translate(' + mirror(318) + ' 151)' + (row.turn > 0 ? ' scale(-1 1)' : '') +
-    '"><ellipse rx="11" ry="3" fill="#40281955"/>' + prop(asset('path-bench','bench'), -15,-27,30,27) + '</g>' +
-    prop(asset('path-lamp','lamp'), mirror(318) - 8, 76, 16, 35);
-}
-
-export function parkCanopy(row) {
-  if (!row.overlapCanopy) return '';
-  const x = row.turn > 0 ? 7 : 321;
-  return '<svg class="park-canopy" viewBox="0 0 400 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
-    prop('trees', x, 0, 72, 76) + '</svg>';
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+    parkBackdrop(row) + walkway(row, sceneId, offset) + objects + '</svg>';
 }
 
 export function parkVisitors(rows, guests) {
@@ -422,8 +273,4 @@ export function parkVisitors(rows, guests) {
       's" repeatCount="indefinite"/><ellipse cx="1" cy="1" rx="4" ry="1.7" fill="#493321" opacity=".38"/>' +
       '<g class="park-guest-step" style="animation-delay:' + index * -.13 + 's">' +
       prop(asset, -7, -18, 14, 18) + '</g></g>').join('') + '</svg>';
-}
-
-export function parkGround(item) {
-  return item?.area ? item.climate : 'forest';
 }

@@ -291,3 +291,7 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 
 .park-guest-step{animation:park-guest-step .46s ease-in-out infinite alternate}
 @keyframes park-guest-step{to{transform:translateY(-.85px)}}
+
+.park-empty-plot{fill:#b0b6ae;fill-opacity:.78;stroke:#e9ece5;stroke-width:2;stroke-dasharray:6 4}
+.park-build-plot>.primary{position:absolute;left:calc(50% - min(22vw,140.8px));top:52%;z-index:5;transform:translate(-50%,-50%);max-width:40%;padding:7px 10px;font-size:.83rem}
+.park-build-plot-right>.primary{left:calc(50% + min(22vw,140.8px))}

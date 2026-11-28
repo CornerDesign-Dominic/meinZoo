@@ -1,9 +1,8 @@
-const cacheName = 'meinzoo-v27';
+const cacheName = 'meinzoo-v28';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './park.js', './style.css', './manifest.webmanifest',
-  './assets/icon.png', ...['forest', 'dry', 'savanna', 'booth', 'trees', 'rocks', 'entrance', 'bench', 'lamp', 'planter', 'paving',
-    'woodland', 'guest-rust', 'guest-teal', 'guest-ochre', 'reference-meerkat', 'habitat-log', 'habitat-den', 'habitat-acacia'].map(kind => './assets/park-' + kind + '.webp'), './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp', './assets/forest-overhead.webp', './assets/dry-overhead.webp', './assets/savanna-overhead.webp', './assets/forest-overhead-mobile.webp', './assets/dry-overhead-mobile.webp', './assets/savanna-overhead-mobile.webp',
-  ...['forest', 'dry', 'savanna'].flatMap(climate => [0, 1, 2].map(variant =>
-    './assets/park-landscape-' + climate + '-' + variant + '.webp')),
+  './assets/icon.png', ...['forest', 'dry', 'savanna', 'booth', 'trees', 'rocks', 'entrance', 'paving',
+    'woodland', 'desert', 'acacia', 'guest-rust', 'guest-teal', 'guest-ochre', 'habitat-log', 'habitat-den', 'habitat-acacia'].map(kind => './assets/park-' + kind + '.webp'), './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp', './assets/forest-overhead.webp', './assets/dry-overhead.webp', './assets/savanna-overhead.webp', './assets/forest-overhead-mobile.webp', './assets/dry-overhead-mobile.webp', './assets/savanna-overhead-mobile.webp',
+  ...['small', 'medium', 'large', 'stand'].map(size => './assets/park-row-' + size + '.webp'),
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp', './assets/' + kind + '-sprite.webp'])];
 
 self.addEventListener('install', event => {
