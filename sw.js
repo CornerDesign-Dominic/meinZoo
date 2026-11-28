@@ -1,6 +1,6 @@
-const cacheName = 'meinzoo-v6';
+const cacheName = 'meinzoo-v7';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './style.css', './manifest.webmanifest',
-  './assets/icon.png', './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp',
+  './assets/icon.png', './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp', './assets/forest-overhead.webp', './assets/dry-overhead.webp', './assets/savanna-overhead.webp', './assets/forest-overhead-mobile.webp', './assets/dry-overhead-mobile.webp', './assets/savanna-overhead-mobile.webp',
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp', './assets/' + kind + '-sprite.webp'])];
 
 self.addEventListener('install', event => {

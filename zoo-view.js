@@ -30,7 +30,9 @@ export function reorderGroup(zoo, name, direction) {
   return true;
 }
 
-export function habitatScene(config, animals = [], zoo = null, interactive = false, visitors = false) {
+export function habitatScene(config, animals = [], zoo = null, mode = 'preview') {
+  const interactive = mode === 'detail';
+  const illustrated = mode !== 'preview';
   const size = Math.round(68 + 28 * (config.area - 50) / 450);
   const vegetation = Array.from({ length: config.plants * 3 }, (_, index) =>
     '<i class="scene-plant" style="--x:' + [18, 78, 34, 62, 23, 87][index] + '%;--y:' + [50, 43, 57, 51, 62, 56][index] + '%"></i>'
@@ -39,15 +41,14 @@ export function habitatScene(config, animals = [], zoo = null, interactive = fal
     const young = lifeStage(zoo, animal) === 'Jungtier';
     const tag = interactive ? 'button' : 'span';
     const data = interactive ? ' type="button" data-open="animal" data-id="' + animal.id + '" aria-label="' + escapeText(animal.name) + '"' : ' aria-hidden="true"';
-    return '<' + tag + data + ' class="scene-animal' + (young ? ' is-young' : '') +
-      '" style="--x:' + (23 + index % 6 * 10.5 + Math.floor(index / 6) * 3) + '%;--y:' + (63 - Math.floor(index / 6) * 13 + index % 2 * 5) +
+    return '<' + tag + data + ' class="scene-animal critter-' + animal.kind + (young ? ' is-young' : '') +
+      '" style="--x:' + (illustrated ? 35 + index % 6 * 6 + Math.floor(index / 6) * 2 : 23 + index % 6 * 10.5 + Math.floor(index / 6) * 3) + '%;--y:' + (illustrated ? 60 - Math.floor(index / 6) * 12 + index % 2 * 5 : 63 - Math.floor(index / 6) * 13 + index % 2 * 5) +
       '%;--delay:' + (-index * 0.8) + 's"><img src="./assets/' + animal.kind + '-sprite.webp" alt=""></' + tag + '>';
   }).join('');
-  return '<span class="habitat-scene scene-' + config.climate + (interactive ? ' habitat-detail' : '') +
-    '" style="--plot-width:' + size + '%">' + vegetation +
+  return '<span class="habitat-scene scene-' + config.climate + (illustrated ? ' illustrated illustrated-' + mode : '') +
+    '" style="--plot-width:' + size + '%">' + (illustrated ? '' : vegetation) +
     (config.water ? '<i class="scene-water water-' + config.water + '" aria-hidden="true"></i>' : '') +
-    creatures + (visitors ? '<span class="scene-path" aria-hidden="true"><i></i><i></i></span>' : '') +
-    '<span class="scene-fence fence-' + config.fence + '" aria-hidden="true"></span>' +
+    creatures + (illustrated ? '' : '<span class="scene-fence fence-' + config.fence + '" aria-hidden="true"></span>') +
     (animals.some(animal => lifeStage(zoo, animal) === 'Jungtier') ? '<span class="scene-young">Jungtiere</span>' : '') + '</span>';
 }
 
