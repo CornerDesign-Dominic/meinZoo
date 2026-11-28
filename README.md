@@ -8,8 +8,13 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 
 ## Spielstart
 
-Baue ein Waldgehege und setze einen männlichen und einen weiblichen Rotfuchs ein. Bei guten Bedingungen kommt der erste Nachwuchs nach etwa 90 Sekunden. Die Tiervermittlung erstattet die Tiermarken bei Rückgabe gekaufter Tiere. Auswildern kannst du im Zoo geborene, erwachsene Tiere aus gut gepflegten Gehegen.
+1. Unter **Büro → Neues Gehege** Klima, Größe, Zaun, Pflanzen und Wasser konfigurieren. Der Preis richtet sich nach der Ausstattung.
+2. In der **Tiervermittlung** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
+3. Im **Zoo** das gebaute Gehege öffnen und **Tiere zuweisen** wählen. Pro Gehege ist eine Tierart möglich.
+4. Auf ein Tier tippen, um seine Zufriedenheit und die einzelnen Bedürfnisse zu sehen. Gehege lassen sich auch nachträglich anpassen.
 
-Zoogeld deckt den Bau und Betrieb. Tiermarken bezahlen Tiere. Einnahmen und Betriebskosten werden pro echter Stunde berechnet. Ein angerechneter echter Tag entspricht einem Zoo-Jahr fürs Tieralter. Pro Abwesenheit werden bis zu 24 Stunden nachgeholt. Die Arten haben eigene Lebensspannen und Fortpflanzungsrhythmen.
+Für einen schnellen Einstieg passen die Standardwerte des ersten Geheges zu zwei Rotfüchsen und lassen Platz für ein Jungtier. Die Gehegezufriedenheit ist der Durchschnitt aller Tierwerte. Die Fortpflanzung hängt zusätzlich von Alter, Geschlecht, Gruppengröße und Platz für den Nachwuchs ab.
 
-Onlinehandel, Festpreisangebote, Auktionen und gezielte Verpaarung sind für spätere Versionen vorgesehen.
+Zoogeld deckt Bau und Betrieb. Einnahmen und Kosten werden pro echter Stunde berechnet. Ein angerechneter echter Tag entspricht einem Zoo-Jahr fürs Tieralter. Pro Abwesenheit werden bis zu 24 Stunden nachgeholt. Die Arten haben eigene Lebensspannen und Fortpflanzungsrhythmen.
+
+Die Forschung im Büro enthält Hinweise zur Haltung und Fortpflanzung. Onlinehandel, Festpreisangebote, Auktionen und gezielte Verpaarung sind für spätere Versionen vorgesehen.

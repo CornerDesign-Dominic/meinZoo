@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v1';
+const cacheName = 'meinzoo-v2';
 const files = ['./', './index.html', './app.js', './game.js', './style.css', './manifest.webmanifest',
   './assets/icon.png', './assets/icon-512.png',
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp'])];
