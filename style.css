@@ -263,3 +263,14 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .park-row .zoo-entry-caption small{margin-top:2px;font-size:.66rem;line-height:1.15}
 .park-row .zoo-entry-caption>span:last-child{background:none;padding:0;min-width:0}
 .park .scenic-group-name{top:7px;padding:3px 7px;font-size:.71rem}
+
+/* Bare, matching ground at the joins sits behind the curb. */
+.park .park-row::after,.landscape-option .park-row::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#9a835f 0,transparent 13px,transparent calc(100% - 13px),#9a835f 100%)}
+.park .park-entrance::after{background:linear-gradient(to bottom,transparent calc(100% - 19px),#9a835f 100%)}
+.park-drawing{z-index:1}
+.landscape-options{display:grid;gap:10px}
+.landscape-option{width:100%;padding:0;text-align:left}
+.landscape-option .park-row{display:block}
+.landscape-option strong{display:block;padding:8px 12px}
+.landscape-option[aria-pressed="true"]{outline:2px solid var(--green);outline-offset:-2px}
+.landscape-option[aria-pressed="true"] strong{background:#e5ede0}

@@ -87,11 +87,30 @@ const decorModels = {
   'acacia-savanna': { type: 'landscape', asset: 'acacia' },
 };
 
-const climateBorders = {
-  forest: ['trees-woodland', 'trees-green', 'trees-woodland'],
-  dry: ['rocks-sand', 'scrub-desert', 'scrub-desert'],
-  savanna: ['acacia-savanna', 'rocks-sand', 'acacia-savanna'],
+export const landscapeNames = ['Naturpfad', 'Gartenpfad', 'Wildpfad'];
+
+const landscapeStyles = {
+  forest: ['woodland', 'trees', 'rockery'],
+  dry: ['sandstone', 'cacti', 'dry-grasses'],
+  savanna: ['acacia-bed', 'savanna-grasses', 'savanna-scrub'],
 };
+
+const regionLayouts = [
+  [[3, .43, 49, 0], [2, .86, 50, 1], [216, .61, 49, 2], [359, .90, 40, 1], [324, .24, 45, 2]],
+  [[1, .39, 51, 1], [8, .80, 43, 0], [214, .57, 50, 1], [358, .92, 41, 2], [318, .25, 54, 0]],
+  [[4, .44, 45, 2], [1, .90, 53, 2], [219, .65, 47, 0], [352, .90, 46, 0], [323, .23, 49, 1]],
+];
+
+const bedSizes = {
+  small: .86,
+  medium: 1.12,
+  large: 1.42,
+};
+
+export function landscapeVariant(item, fallback = 0) {
+  return Number.isInteger(item.landscape) && item.landscape >= 0 && item.landscape < landscapeNames.length ?
+    item.landscape : fallback;
+}
 
 // Coordinates describe a bend on the right. The left-hand version mirrors the
 // complete arrangement so furniture is anchored in the same part of each layout.
@@ -111,25 +130,36 @@ const standDecor = [
 
 function landscapeDecor(item, row, zoo) {
   if (row.size === 'entrance') return '';
-  const [edge, foreground, pocket] = climateBorders[item.climate] ?? climateBorders.forest;
-  const slots = row.size === 'stand' ? standDecor : [
-    ['edge-back', edge, 3, .35, 42, 48],
-    ['edge-front', foreground, 1, .87, 46, 60],
-    ['bend-island', pocket, 216, .60, 46, 53],
-    ['edge-outer', edge, 360, .96, 40, 49],
-    ...bendFurniture,
-  ];
-  // Paint by the ground contact point so props cast shadows behind higher ones.
-  return slots.slice().sort((a, b) => a[3] - b[3]).map(([slot, fallback, x, anchor, width, height]) => {
+  const region = landscapeStyles[item.climate];
+  const variant = landscapeVariant(item, row.landscape ?? 0);
+  const beds = region ? regionLayouts[variant].map(([x, anchor, width, model], index) => [
+    'bed-' + index, null, x, anchor, width, Math.round(width * bedSizes[row.size]), region[model],
+  ]) : [];
+  if (region) {
+    beds.push(
+      ['bed-approach', null, 305, .33, 57, 40, region[variant]],
+      ['bed-exit', null, 270, .94, 57, 41, region[(variant + 2) % 3]],
+    );
+  }
+  if (region && row.size !== 'small') {
+    beds.push(
+      ['bed-north', null, 59, .17, 50, 43, region[(variant + 1) % 3]],
+      ['bed-south', null, 60, .96, 50, 45, region[(variant + 2) % 3]],
+      ['bed-verge', null, 359, .69, 39, row.size === 'large' ? 52 : 39, region[variant]],
+    );
+  }
+  const slots = row.size === 'stand' ? standDecor : [...beds, ...bendFurniture];
+  return slots.slice().sort((a, b) => a[3] - b[3]).map(([slot, fallback, x, anchor, width, height, bed]) => {
     const original = decorModels[fallback];
     const selected = decorModels[zoo.parkDecor?.[item.id]?.[slot]];
-    const model = selected?.type === original.type ? selected : original;
+    const model = selected?.type === original?.type ? selected : original;
     const left = row.turn < 0 ? 400 - x - width : x;
-    const groundY = Math.round(row.height * anchor);
+    // Keep the entire sprite and its contact shadow within this row.
+    const groundY = Math.max(height + 7, Math.min(row.height - 9, Math.round(row.height * anchor)));
     const shadow = '<ellipse cx="' + (left + width * .52) + '" cy="' + (groundY - 3) + '" rx="' + (width * .31) +
-      '" ry="' + Math.min(6, width * .12) + '" fill="#241b1555"/>';
+      '" ry="' + Math.min(5, width * .12) + '" fill="#241b153d"/>';
     return '<g data-decor-slot="' + slot + '">' +
-      shadow + prop(model.asset, left, groundY - height, width, height) + '</g>';
+      shadow + prop(bed ? 'bed-' + bed : model.asset, left, groundY - height, width, height) + '</g>';
   }).join('');
 }
 
@@ -184,7 +214,7 @@ function fenceMarkup(points, kind, rear) {
   return '<g class="park-fence park-fence-' + kind + ' park-fence-' + (rear ? 'rear' : 'front') + '">' + edges + '</g>';
 }
 
-function exhibit(item, row, animals, zoo) {
+function exhibit(item, row, animals, zoo, sceneId) {
   const left = row.turn > 0 ? 43 : 213;
   const inset = row.size === 'small' ? 6 : row.size === 'medium' ? 3 : 0;
   const x = left + inset;
@@ -197,7 +227,7 @@ function exhibit(item, row, animals, zoo) {
     [x + width - 15, bottom - 10], [x + 22, bottom]];
   const outline = points.map(point => point.join(',')).join(' ');
   const [soil, grass] = ground[item.climate];
-  const plotId = 'park-plot-' + item.id;
+  const plotId = 'park-plot-' + sceneId;
   const shadeId = plotId + '-shade';
   const habitat = {
     forest: { shelter: 'habitat-log', stones: '#a9a391', leaves: ['#35552b', '#6d8d42', '#9fa653'] },
@@ -259,17 +289,17 @@ function exhibit(item, row, animals, zoo) {
     clearing + fenceMarkup(points, item.fence, true) + stones + plants + shelter + water + sprites + fenceMarkup(points, item.fence, false);
 }
 
-export function parkArt(item, row, animals, zoo, offset = 0) {
+export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id ?? 'entrance') {
   let objects;
   if (row.size === 'entrance') {
     objects = '';
   } else if (row.size === 'stand') {
     objects = prop('booth', 254, 18, 107, 100);
   } else {
-    objects = exhibit(item, row, animals, zoo);
+    objects = exhibit(item, row, animals, zoo, sceneId);
   }
   return '<svg class="park-drawing" viewBox="0 0 400 ' + row.height +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + walkway(row, item?.id ?? 'entrance', offset) + landscapeDecor(item, row, zoo) + objects + '</svg>';
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + walkway(row, sceneId, offset) + landscapeDecor(item, row, zoo) + objects + '</svg>';
 }
 
 export function parkVisitors(rows, guests) {

@@ -1,4 +1,4 @@
-import { parkRow, parkArt, parkVisitors, parkGround } from './park.js';
+import { parkRow, parkArt, parkVisitors, parkGround, landscapeNames, landscapeVariant } from './park.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
@@ -103,6 +103,30 @@ function zooEntry(item, row = null, offset = 0) {
     visualArt + caption + '</button></article>';
 }
 
+function parkRows(groups) {
+  const byClimate = {};
+  let penIndex = 0;
+  return new Map(groups.flatMap(([, items]) => items.map(item => {
+    const row = parkRow(item, item.area ? penIndex++ : 0);
+    if (item.area) {
+      row.landscape = (byClimate[item.climate] ?? 0) % landscapeNames.length;
+      byClimate[item.climate] = row.landscape + 1;
+    }
+    return [item.id, row];
+  })));
+}
+
+function landscapeView(pen) {
+  const row = parkRows(zooGroups(zoo)).get(pen.id);
+  const current = landscapeVariant(pen, row.landscape);
+  const animals = residents(zoo, pen.id);
+  return '<div class="landscape-options">' + landscapeNames.map((name, index) =>
+    '<button class="card landscape-option" data-action="landscape" data-id="' + pen.id + '" data-variant="' + index +
+    '" aria-pressed="' + (index === current) + '"><span class="park-row park-' + parkGround(pen) +
+    '" style="--row-height:' + row.height + 'px">' + parkArt({...pen, landscape: index}, row, animals, zoo, 0, 'preview-' + pen.id + '-' + index) +
+    '</span><strong>' + name + '</strong></button>').join('') + '</div>';
+}
+
 function zooPage() {
   const groups = zooGroups(zoo);
   const visual = zoo.zooLayout !== 'compact';
@@ -113,11 +137,11 @@ function zooPage() {
   if (visual) {
     const entrance = parkRow(null, 0);
     const rows = [entrance];
-    let penIndex = 0;
+    const layouts = parkRows(groups);
     let offset = entrance.height;
     const sections = groups.map(([name, items]) => '<section class="zoo-group"><h2 class="scenic-group-name">' +
       escapeText(name) + '</h2>' + items.map(item => {
-        const row = parkRow(item, item.area ? penIndex++ : 0);
+        const row = layouts.get(item.id);
         rows.push(row);
         const entry = zooEntry(item, row, offset);
         offset += row.height;
@@ -376,6 +400,7 @@ function penView(pen) {
     '<strong>' + (score === null ? 'Keine Tiere' : score + ' % Zufriedenheit') + '</strong></div><p class="care">' + message + '</p>' +
     repairRow(pen) + '<div class="pen-actions"><button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere zuweisen</button><button class="secondary" data-open="config" data-id="' + pen.id + '">Gehege anpassen</button><button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button></div>' +
     (pen.clean ? '' : '<button class="secondary wide" data-action="clean" data-id="' + pen.id + '" ' + (zoo.cash < 20 ? 'disabled' : '') + '>Gehege reinigen ' + money(20) + '</button>') +
+    '<button class="secondary wide" data-open="landscape" data-id="' + pen.id + '">Landschaft wechseln <span aria-hidden="true">›</span></button>' +
     '<div class="animal-list">' + animals.map(animal => animalRow(animal, 'animal')).join('') + '</div>' +
     (animals.length === 0 ? '<button class="quiet" data-action="demolish" data-id="' + pen.id + '">Gehege abreißen</button>' : '') + '</div>';
 }
@@ -464,6 +489,7 @@ function showView(key, id = null, back = view) {
   const views = {
     'stand-detail': [stand && concessions[stand.kind].name, () => standView(stand)],
     group: [item && 'Bereich ändern', () => groupView(item)],
+    landscape: [pen && 'Landschaft wechseln', () => landscapeView(pen)],
     config: [pen ? 'Gehege anpassen' : 'Neues Gehege', () => configView(pen)],
     animal: [animal?.name, () => animalView(animal)],
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
@@ -542,6 +568,13 @@ function runAction(data) {
   const id = Number(data.id);
   const animal = animalById(id);
   switch (data.action) {
+    case 'landscape': {
+      const pen = penById(id);
+      const variant = Number(data.variant);
+      if (!pen || !Number.isInteger(variant) || variant < 0 || variant >= landscapeNames.length) return false;
+      pen.landscape = variant;
+      return landscapeNames[variant] + ' ausgewählt.';
+    }
     case 'test-cash':
       zoo.cash += 1000;
       return '1.000 Zoogeld hinzugefügt.';
