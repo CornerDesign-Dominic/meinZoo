@@ -1,4 +1,4 @@
-import { parkRow, parkArt, referenceRow, referenceArt, parkVisitors, parkGround, parkCanopy, parkJoin, landscapeBackdrop, landscapeNames, landscapeVariant } from './park.js';
+import { parkRow, parkArt, parkVisitors, parkGround, parkCanopy, parkJoin, landscapeBackdrop, landscapeNames, landscapeVariant } from './park.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
@@ -100,7 +100,7 @@ function zooEntry(item, row = null, offset = 0) {
     '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span>';
   return '<article class="' + rowClass + ' zoo-entry"' + style + '>' + (row ? landscapeBackdrop(item, row) : '') + '<button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
     '" data-id="' + item.id + '"' + (caption ? '' : ' aria-label="' + escapeText(name) + ' öffnen"') + '>' +
-    visualArt + caption + '</button>' + (row ? parkJoin(item) + parkCanopy(row) : '') + '</article>';
+    visualArt + caption + '</button>' + (row ? parkJoin(item, row) + parkCanopy(row) : '') + '</article>';
 }
 
 function parkRows(groups) {
@@ -108,11 +108,9 @@ function parkRows(groups) {
   let penIndex = 0;
   let precedingClimate = null;
   return new Map(groups.flatMap(([, items]) => items.map(item => {
-    const row = parkRow(item, item.area ? penIndex++ : 0);
-    if (item.area) {
-      row.landscape = (byClimate[item.climate] ?? 0) % landscapeNames.length;
-      byClimate[item.climate] = row.landscape + 1;
-    }
+    const landscape = item.area ? (byClimate[item.climate] ?? 0) % landscapeNames.length : 0;
+    const row = parkRow(item, item.area ? penIndex++ : 0, landscape);
+    if (item.area) byClimate[item.climate] = landscape + 1;
     row.overlapCanopy = item.climate === 'forest' && precedingClimate !== null && precedingClimate !== 'forest';
     precedingClimate = item.area ? item.climate : null;
     return [item.id, row];
@@ -123,14 +121,15 @@ function landscapeView(pen) {
   const row = parkRows(zooGroups(zoo)).get(pen.id);
   const current = landscapeVariant(pen, row.landscape);
   const animals = residents(zoo, pen.id);
-  const first = zooGroups(zoo)[0]?.[1][0];
-  const reference = first?.id === pen.id && referenceRow(pen);
-  return '<div class="landscape-options">' + landscapeNames.map((name, index) =>
-    '<button class="card landscape-option" data-action="landscape" data-id="' + pen.id + '" data-variant="' + index +
-    '" aria-pressed="' + (index === current) + '"><span class="park-row park-' + parkGround(pen) +
-    '" style="--row-height:' + (reference && index === 0 ? reference.height : row.height) + 'px">' +
-    (reference && index === 0 ? referenceArt(pen, animals, zoo) : parkArt({...pen, landscape: index}, row, animals, zoo, 0, 'preview-' + pen.id + '-' + index)) +
-    '</span><strong>' + name + '</strong></button>').join('') + '</div>';
+  const orientation = row.turn < 0 ? 1 : 0;
+  return '<div class="landscape-options">' + landscapeNames.map((name, index) => {
+    const candidate = { ...pen, landscape: index };
+    const preview = parkRow(candidate, orientation);
+    return '<button class="card landscape-option" data-action="landscape" data-id="' + pen.id + '" data-variant="' + index +
+      '" aria-pressed="' + (index === current) + '"><span class="park-row park-' + parkGround(pen) +
+      '" style="--row-height:' + preview.height + 'px">' + parkArt(candidate, preview, animals, zoo, 0, 'preview-' + pen.id + '-' + index) +
+      '</span><strong>' + name + '</strong></button>';
+  }).join('') + '</div>';
 }
 
 function zooPage() {
@@ -142,12 +141,10 @@ function zooPage() {
   const firstBuild = '<div class="zoo-first-build"><button class="primary" data-open="config">Erstes Gehege bauen</button></div>';
   if (visual) {
     const entrance = parkRow(null, 0);
-    const first = groups[0]?.[1][0];
-    const reference = first && landscapeVariant(first) === 0 && referenceRow(first);
-    const rows = [reference || entrance];
+    const rows = [entrance];
     const layouts = parkRows(groups);
     let offset = rows[0].height;
-    const sections = groups.map(([name, items]) => [name, items.filter(item => !reference || item.id !== first.id)]).filter(([, items]) => items.length).map(([name, items]) => '<section class="zoo-group"><h2 class="scenic-group-name">' +
+    const sections = groups.map(([name, items]) => '<section class="zoo-group"><h2 class="scenic-group-name">' +
       escapeText(name) + '</h2>' + items.map(item => {
         const row = layouts.get(item.id);
         rows.push(row);
@@ -155,10 +152,7 @@ function zooPage() {
         offset += row.height;
         return entry;
       }).join('') + '</section>').join('');
-    const start = reference ?
-      '<article class="park-row park-dry park-reference" style="--row-height:' + reference.height +
-        'px"><button class="zoo-entry-main" data-open="pen" data-id="' + first.id + '" aria-label="' + escapeText(penName(first)) +
-        ' öffnen">' + referenceArt(first, residents(zoo, first.id), zoo) + '</button></article>' :
+    const start =
       '<section class="park-row park-forest park-entrance" style="--row-height:' +
       entrance.height + 'px">' + parkArt(null, entrance, [], zoo) + '<h2 class="scenic-group-name">Haupteingang</h2></section>';
     return toolbar + '<div class="scenic-zoo park">' + start + sections + parkVisitors(rows, stats(zoo).guests) + '</div>' + (zoo.pens.length ? '' : firstBuild);
