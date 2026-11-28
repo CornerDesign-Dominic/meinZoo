@@ -1,4 +1,4 @@
-import { lifeStage } from './game.js';
+import { habitatEquipment, lifeStage } from './game.js';
 
 const center = 200;
 const rowHeights = { small: 152, medium: 260, large: 328 };
@@ -219,12 +219,13 @@ function exhibit(item, row, animals, zoo, sceneId) {
     dry: { shelter: 'habitat-den', stones: '#cfab78', leaves: ['#777649', '#9d9958', '#b8a468'] },
     savanna: { shelter: 'habitat-acacia', stones: '#c5a06d', leaves: ['#5c6534', '#89934a', '#ba9e50'] },
   }[item.climate];
+  const { plants: plantCount, water: waterLevel } = habitatEquipment(animals[0]?.kind);
   const spacious = row.size !== 'small';
   const shelterWidth = spacious ? 90 : 63;
   const shelterHeight = spacious ? 73 : 49;
   const shelter = prop(habitat.shelter, mid - shelterWidth / 2, top + (spacious ? 9 : 0), shelterWidth, shelterHeight);
   const verge = [[.14, .69], [.84, .49], [.19, .81], [.81, .80], [.26, .35], [.77, .29]];
-  const plants = verge.slice(0, item.plants * (spacious ? 3 : 2)).map(([horizontal, vertical], index) => {
+  const plants = verge.slice(0, plantCount * (spacious ? 3 : 2)).map(([horizontal, vertical], index) => {
     const py = top + depth * vertical;
     const px = positionX(horizontal, py, 12);
     const colors = habitat.leaves;
@@ -241,7 +242,7 @@ function exhibit(item, row, animals, zoo, sceneId) {
   ).join('');
   const waterY = top + depth * (spacious ? .71 : .73);
   const waterX = positionX(.69, waterY, 25);
-  const water = item.water ? '<g transform="translate(' + waterX + ' ' + waterY + ')">' + (item.water === 2 ?
+  const water = waterLevel ? '<g transform="translate(' + waterX + ' ' + waterY + ')">' + (waterLevel === 2 ?
     '<path d="M-21 2Q-21-11-7-12Q1-16 11-10Q22-8 21 1Q22 10 8 11Q-6 16-19 7Z" fill="#302a2266" transform="translate(2 3)"/>' +
     '<path d="M-21 2Q-21-11-7-12Q1-16 11-10Q22-8 21 1Q22 10 8 11Q-6 16-19 7Z" fill="#579b95" stroke="' + habitat.stones + '" stroke-width="3"/>' +
     '<path d="M-16 1Q-11-8-3-8Q4-9 8-6M-12 5Q-6 6 0 4M4 4Q11 3 15 1" fill="none" stroke="#d1e9bf" opacity=".7" stroke-width="1.2" stroke-linecap="round"/>' :

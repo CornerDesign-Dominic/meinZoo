@@ -30,7 +30,12 @@ export const facilities = {
 export const plantLevels = ['Keine', 'Locker', 'Dicht'];
 export const waterLevels = ['Keines', 'Tränke', 'Wasserbecken'];
 export const enclosureArea = { min: 50, max: 500, step: 10 };
-export const defaultConfig = { climate: 'forest', area: 80, fence: 'wood', plants: 2, water: 1 };
+export const defaultConfig = { climate: 'forest', area: 80, fence: 'wood' };
+
+export function habitatEquipment(kind) {
+  const info = species[kind];
+  return { plants: info?.plants ?? 0, water: info?.water ?? 0 };
+}
 const habitatNames = { forest: 'Waldgehege', dry: 'Trockengehege', savanna: 'Savannengehege' };
 export const penName = pen => habitatNames[pen.climate] + ' ' + pen.id;
 export const penArt = pen => Object.keys(species).find(kind => species[kind].climate === pen.climate);
@@ -64,8 +69,6 @@ export function loadGame(saved, now = Date.now()) {
         climate: species[kind].climate,
         area: { fox: 100, meerkat: 150, lion: 500 }[kind],
         fence: { fox: 'wood', meerkat: 'mesh', lion: 'steel' }[kind],
-        plants: species[kind].plants,
-        water: species[kind].water,
         progress: 0,
         target: due === null ? null : Math.max(1, due - saved.time),
       }),
@@ -131,10 +134,11 @@ export function satisfaction(zoo, animal) {
   const info = species[animal.kind];
   const count = residents(zoo, pen.id).length;
   const area = Math.floor(pen.area / count);
+  const { plants, water } = habitatEquipment(animal.kind);
   const categories = [
     { label: 'Platz', score: ratio(area, info.area), detail: area + ' von ' + info.area + ' m² je Tier' },
-    { label: 'Bepflanzung', score: ratio(pen.plants, info.plants), detail: plantLevels[pen.plants] + ' · Bedarf: ' + plantLevels[info.plants] },
-    { label: 'Wasser', score: ratio(pen.water, info.water), detail: waterLevels[pen.water] + ' · Bedarf: ' + waterLevels[info.water] },
+    { label: 'Bepflanzung', score: ratio(plants, info.plants), detail: plantLevels[plants] + ' · Bedarf: ' + plantLevels[info.plants] },
+    { label: 'Wasser', score: ratio(water, info.water), detail: waterLevels[water] + ' · Bedarf: ' + waterLevels[info.water] },
     { label: 'Klima', score: pen.climate === info.climate ? 100 : 25, detail: climates[pen.climate].label + ' · Bedarf: ' + climates[info.climate].label },
     { label: 'Zaun', score: ratio(fences[pen.fence].strength, info.fence), detail: fences[pen.fence].label + ' · Bedarf: Stufe ' + info.fence },
     { label: 'Gruppe', score: ratio(count, info.group), detail: count + ' · mindestens ' + info.group + ' Tiere' },
@@ -174,14 +178,13 @@ function validConfig(config, previous) {
   const validArea = Number.isInteger(config.area) && config.area >= min && config.area <= max &&
     (config.area % step === 0 || config.area === previous?.area);
   return Object.hasOwn(climates, config.climate) && validArea &&
-    Object.hasOwn(fences, config.fence) && Object.hasOwn(plantLevels, config.plants) &&
-    Number.isInteger(config.plants) && Number.isInteger(config.water) && config.water >= 0 && config.water < waterLevels.length;
+    Object.hasOwn(fences, config.fence);
 }
 
 export function configPrice(config, previous) {
   if (!validConfig(config, previous)) return null;
-  const prices = item => [item.area * 6, climates[item.climate].cost, fences[item.fence].cost, item.plants * 65, item.water * 70];
-  const before = previous ? prices(previous) : prices({ climate: 'forest', area: 0, fence: 'wood', plants: 0, water: 0 });
+  const prices = item => [item.area * 6, climates[item.climate].cost, fences[item.fence].cost];
+  const before = previous ? prices(previous) : prices({ climate: 'forest', area: 0, fence: 'wood' });
   return prices(config).reduce((sum, value, index) => sum + Math.max(0, value - before[index]), 0);
 }
 
@@ -192,11 +195,12 @@ export function build(zoo, config, id = null) {
   if (price === null || zoo.cash < price) return false;
   if (pen && residents(zoo, id).length > Math.floor(config.area / 10)) return false;
   zoo.cash -= price;
+  const { climate, area, fence } = config;
   if (pen) {
-    Object.assign(pen, config);
+    Object.assign(pen, { climate, area, fence });
     log(zoo, penName(pen) + ' wurde angepasst.');
   } else {
-    const newPen = { ...config, id: zoo.nextId++, clean: true, cleaned: zoo.time, condition: 100, progress: 0, target: null };
+    const newPen = { climate, area, fence, id: zoo.nextId++, clean: true, cleaned: zoo.time, condition: 100, progress: 0, target: null };
     zoo.pens.push(newPen);
     log(zoo, penName(newPen) + ' eröffnet.');
   }

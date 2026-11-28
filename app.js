@@ -194,7 +194,7 @@ function standView(stand) {
 
 function officePage() {
   const cards = [
-    ['config', 'Neues Gehege', 'Klima, Größe, Zaun, Pflanzen und Wasser festlegen.', 'Konfigurieren'],
+    ['config', 'Neues Gehege', 'Klima, Größe und Zaun festlegen.', 'Konfigurieren'],
     ['research', 'Forschung', 'Tierbedürfnisse und Nachwuchs nachschlagen.', 'Öffnen'],
     ['market', 'Tiervermittlung', 'Tiere mit Tiermünzen kaufen.', 'Tiere ansehen'],
     ['holding', 'Übergangslager', holding().length + ' Tiere warten auf ein Gehege.', 'Lager öffnen'],
@@ -350,9 +350,6 @@ function configView(pen) {
       '<output id="area-value" aria-live="polite"></output><button type="button" class="secondary" data-area-step="1" aria-label="Fläche vergrößern">+</button>' +
       '<input type="hidden" name="area" value="' + config.area + '"></div></div>'],
     ['Zaun', selectField('fence', 'Zaunart', Object.entries(fences).map(([key, info]) => [key, info.label]), config.fence)],
-    ['Pflanzen', selectField('plants', 'Bepflanzung', plantLevels.map((label, index) => [index, label]), config.plants)],
-    ['Wasser', selectField('water', 'Wasser', waterLevels.map((label, index) => [index, label]), config.water)],
-    ['Gruppe', groupField(pen)],
   ];
   return '<form id="config"><div id="config-preview" aria-label="Gehegevorschau"></div><div class="builder-tabs" aria-label="Gehege gestalten">' +
     fields.map(([label], index) => '<button class="secondary" type="button" data-builder-tab="' + index + '" aria-pressed="' + (index === 0) + '">' + label + '</button>').join('') +
@@ -362,7 +359,7 @@ function configView(pen) {
 
 function readConfig(form) {
   const data = new FormData(form);
-  return { climate: data.get('climate'), area: Number(data.get('area')), fence: data.get('fence'), plants: Number(data.get('plants')), water: Number(data.get('water')) };
+  return { climate: data.get('climate'), area: Number(data.get('area')), fence: data.get('fence') };
 }
 
 function updateConfig(form) {
@@ -561,7 +558,6 @@ modal.addEventListener('submit', event => {
     updateConfig(event.target);
     return;
   }
-  (penById(id) ?? zoo.pens.at(-1)).group = selectedGroup(event.target);
   save();
   openPen(id ?? zoo.pens.at(-1).id, id !== null);
   toast(id === null ? 'Gehege eröffnet.' : 'Gehege angepasst.');
