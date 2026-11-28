@@ -96,12 +96,12 @@ export function landscapeVariant(item, fallback = 0) {
 // Coordinates describe a bend on the right. The left-hand version mirrors the
 // complete arrangement so furniture is anchored in the same part of each layout.
 const bendFurniture = [
-  ['path-bench', 'bench-wood', 299, .58, 35, 31],
-  ['path-lamp', 'lamp-iron', 291, .31, 16, 37],
+  ['path-bench', 'bench-wood', 0, .34, 35, 31],
+  ['path-lamp', 'lamp-iron', 0, .64, 16, 37],
 ];
 const standDecor = [
-  ['path-bench', 'bench-wood', 128, .58, 40, 34],
-  ['path-lamp', 'lamp-iron', 161, .34, 16, 38],
+  ['path-bench', 'bench-wood', 0, .58, 35, 31],
+  ['path-lamp', 'lamp-iron', 0, .34, 16, 37],
   ['path-flowers', 'planter-flower', 232, .78, 28, 27],
   ['edge-back', 'trees-woodland', 49, .43, 68, 77],
   ['edge-front', 'trees-green', 10, .91, 66, 81],
@@ -149,20 +149,29 @@ function furniture(item, row, zoo, sceneId) {
     const selected = decorModels[zoo.parkDecor?.[item.id]?.[slot]];
     const isFurniture = slot === 'path-bench' || slot === 'path-lamp';
     const model = isFurniture && selected?.type === original.type ? selected : original;
-    const left = row.turn < 0 ? 400 - x - width : x;
     const groundY = Math.max(height + 7, Math.min(row.height - 9, Math.round(row.height * anchor)));
-    const shadow = '<ellipse cx="' + (left + width * .52) + '" cy="' + (groundY - 3) + '" rx="' + (width * .31) +
-      '" ry="' + Math.min(5, width * .12) + '" fill="#241b153d"/>';
-    const padX = left + width / 2;
-    const padY = groundY - 3;
-    const pathEdge = center + row.turn * (pathBendAt(padY / row.height) + 18);
-    const pad = slot === 'path-bench' && row.turn ?
-      '<path d="M' + pathEdge + ' ' + padY + 'H' + padX + '" stroke="#a99577" stroke-width="13"/>' +
-      '<path d="M' + pathEdge + ' ' + padY + 'H' + padX + '" stroke="url(#park-stone-' + sceneId + ')" stroke-width="10"/>' +
-      '<ellipse cx="' + padX + '" cy="' + padY + '" rx="18" ry="9" fill="url(#park-stone-' + sceneId +
-      ')" stroke="#a99577" stroke-width="1.5"/>' : '';
-    return '<g' + (isFurniture ? ' data-decor-slot="' + slot + '"' : '') + '>' +
-      pad + shadow + prop(model.asset, left, groundY - height, width, height) + '</g>';
+    if (!isFurniture) return prop(model.asset, x, groundY - height, width, height);
+
+    const side = row.turn || -1;
+    const alongPath = groundY / row.height;
+    const pathEdge = center + row.turn * pathBendAt(alongPath) + side * 22;
+    const bench = slot === 'path-bench';
+    const baseX = pathEdge + side * (bench ? 19 : 8);
+    const tangentX = row.turn * (pathBendAt(alongPath + .005) - pathBendAt(alongPath - .005));
+    const tangent = Math.atan2(row.height * .01, tangentX) * 180 / Math.PI;
+    const authoredAxis = side > 0 ? 34 : 146;
+    const rotation = bench ? tangent - authoredAxis : 0;
+    const flip = bench && side > 0 ? ' scale(-1 1)' : '';
+    const paving = 'url(#park-stone-' + sceneId + ')';
+    const base = bench ?
+      '<path d="M' + (pathEdge - side) + ' ' + groundY + 'H' + baseX + '" stroke="' + paving + '" stroke-width="12"/>' +
+      '<rect x="-18" y="-8" width="36" height="16" rx="6" fill="' + paving + '" stroke="#a99577" stroke-width="1" transform="translate(' +
+      baseX + ' ' + groundY + ') rotate(' + tangent + ')"/>' :
+      '<ellipse cx="' + baseX + '" cy="' + groundY + '" rx="5" ry="2.7" fill="#baab96" stroke="#7f715d" stroke-width=".7"/>';
+    return '<g data-decor-slot="' + slot + '">' + base +
+      '<g transform="translate(' + baseX + ' ' + groundY + ') rotate(' + rotation + ')' + flip + '">' +
+      '<ellipse cx="1" cy="0" rx="' + (bench ? 11 : 3) + '" ry="' + (bench ? 3.3 : 1.5) + '" fill="#241b1548"/>' +
+      prop(model.asset, -width / 2, -height, width, height) + '</g></g>';
   }).join('');
 }
 
