@@ -14,7 +14,7 @@ const fenceStyles = {
 };
 
 export function parkRow(item, index) {
-  if (!item) return { height: rowHeights.medium, turn: 0, size: 'entrance' };
+  if (!item) return { height: 174, turn: 0, size: 'entrance' };
   if (!item.area) return { height: rowHeights.small, turn: 0, size: 'stand' };
   const size = item.area <= 100 ? 'small' : item.area <= 250 ? 'medium' : 'large';
   return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
@@ -25,8 +25,8 @@ export function pathSegment(row, offset = 0) {
   if (!turn) return ' V' + (offset + height);
   const bend = center + turn * 101;
   const y = position => Math.round(offset + height * position);
-  return ' C200 ' + y(0.16) + ' ' + bend + ' ' + y(0.16) + ' ' + bend + ' ' + y(0.38) +
-    ' L' + bend + ' ' + y(0.62) + ' C' + bend + ' ' + y(0.84) + ' 200 ' + y(0.84) + ' 200 ' + y(1);
+  return ' C200 ' + y(0.21) + ' ' + bend + ' ' + y(0.13) + ' ' + bend + ' ' + y(0.41) +
+    ' L' + bend + ' ' + y(0.59) + ' C' + bend + ' ' + y(0.87) + ' 200 ' + y(0.79) + ' 200 ' + y(1);
 }
 
 function prop(name, x, y, width, height) {
@@ -109,35 +109,52 @@ function fenceMarkup(points, kind, rear) {
 
 function exhibit(item, row, animals, zoo) {
   const left = row.turn > 0 ? 43 : 213;
-  const inset = row.size === 'small' ? 11 : row.size === 'medium' ? 5 : 0;
+  const inset = row.size === 'small' ? 6 : row.size === 'medium' ? 3 : 0;
   const x = left + inset;
   const width = 144 - inset * 2;
   const mid = x + width / 2;
-  const top = 36;
-  const bottom = row.height - 20;
+  const top = 34;
+  const bottom = row.height - 13;
   const depth = bottom - top;
-  const points = [[x, top + 23], [x + 21, top], [x + width - 20, top], [x + width, top + 23],
-    [x + width - 12, bottom - 7], [x + 15, bottom]];
+  const points = [[x, top + 27], [x + 24, top + 3], [x + width - 19, top], [x + width, top + 24],
+    [x + width - 15, bottom - 10], [x + 22, bottom]];
   const outline = points.map(point => point.join(',')).join(' ');
   const [soil, grass] = ground[item.climate];
+  const plotId = 'park-plot-' + item.id;
+  const shadeId = plotId + '-shade';
   const habitatProp = item.climate === 'forest' ? 'trees' : 'rocks';
-  const shelter = animals[0]?.kind === 'meerkat' ? prop('rocks', mid - 19, top + 14, 38, 31) :
-    animals[0]?.kind === 'lion' ? prop('rocks', mid - 25, top + 8, 59, 38) : '';
+  const kind = animals[0]?.kind;
+  const shelter = kind === 'meerkat' ? prop('rocks', mid - 19, top + 10, 44, 37) :
+    kind === 'lion' ? prop('rocks', mid - 23, top + 9, 61, 46) :
+    kind === 'fox' ? prop('rocks', mid - 20, top + 15, 33, 26) : '';
   const plants = Array.from({length: item.plants}, (_, i) =>
-    prop(habitatProp, i ? x + width - 50 : x + 8, top + 10 + i * depth * 0.43, 43, 52)).join('');
-  const water = item.water ? '<ellipse cx="' + (x + width * .72) + '" cy="' + (top + depth * .70) + '" rx="' +
-    (item.water === 2 ? 17 : 8) + '" ry="' + (item.water === 2 ? 10 : 5) +
-    '" fill="#81bfc3" stroke="#747e6e" stroke-width="3"/>' : '';
+    prop(habitatProp, i ? x + width - 48 : x + 9, top + 14 + i * depth * .34, 47, 48)).join('');
+  const waterX = x + width * .72;
+  const waterY = top + depth * .72;
+  const rx = item.water === 2 ? 17 : 8;
+  const ry = item.water === 2 ? 10 : 5;
+  const water = item.water ? '<ellipse cx="' + waterX + '" cy="' + waterY + '" rx="' + rx + '" ry="' + ry +
+    '" fill="#447e84" stroke="#9b927b" stroke-width="3"/><ellipse cx="' + (waterX - rx / 5) +
+    '" cy="' + (waterY - ry / 4) + '" rx="' + rx * .68 + '" ry="' + ry * .56 + '" fill="#91c5c3"/>' : '';
+  const positions = [[.29,.68],[.58,.51],[.43,.79],[.71,.63],[.19,.57],[.54,.66],[.33,.49],[.66,.79],[.22,.78],[.48,.56]];
   const sprites = animals.slice(0, 10).map((animal, index) => {
-    const size = { meerkat: 17, fox: 29, lion: 40 }[animal.kind] * (lifeStage(zoo, animal) === 'Jungtier' ? 0.66 : 1);
-    const ax = x + width * (.17 + (index % 5) * .15);
-    const ay = top + depth * (.38 + (index % 2) * .12 + Math.floor(index / 5) * .26);
-    return '<ellipse cx="' + (ax + size / 2) + '" cy="' + (ay + size - 2) + '" rx="' + size / 2.6 +
-      '" ry="3" fill="#352e2255"/><image href="./assets/' + animal.kind + '-sprite.webp" x="' + ax + '" y="' + ay +
+    const size = { meerkat: 23, fox: 32, lion: 42 }[animal.kind] * (lifeStage(zoo, animal) === 'Jungtier' ? .72 : 1);
+    const [horizontal, vertical] = positions[index];
+    const ax = x + width * horizontal;
+    const ay = top + depth * vertical;
+    return '<ellipse cx="' + ax + '" cy="' + ay + '" rx="' + size / 2.6 +
+      '" ry="3" fill="#352e2266"/><image href="./assets/' + animal.kind + '-sprite.webp" x="' + (ax - size / 2) + '" y="' + (ay - size) +
       '" width="' + size + '" height="' + size + '"/>';
   }).join('');
-  return '<polygon points="' + outline + '" fill="#312b2255" transform="translate(4 6)"/>' +
-    '<polygon points="' + outline + '" fill="' + grass + '" stroke="' + soil + '" stroke-width="5"/>' +
+  return '<defs><clipPath id="' + plotId + '"><polygon points="' + outline + '"/></clipPath>' +
+    '<linearGradient id="' + shadeId + '" x2="0" y2="1"><stop stop-color="#3f3527" stop-opacity=".34"/>' +
+    '<stop offset=".34" stop-color="#3f3527" stop-opacity="0"/><stop offset=".76" stop-color="#3f3527" stop-opacity="0"/>' +
+    '<stop offset="1" stop-color="#3f3527" stop-opacity=".23"/></linearGradient></defs>' +
+    '<polygon points="' + outline + '" fill="#312b225a" transform="translate(3 5)"/>' +
+    '<polygon points="' + outline + '" fill="' + grass + '" stroke="' + soil + '" stroke-width="3"/>' +
+    '<image href="./assets/park-' + item.climate + '.webp" x="' + x + '" y="' + top + '" width="' + width + '" height="' + depth +
+    '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + plotId + ')"/>' +
+    '<polygon points="' + outline + '" fill="url(#' + shadeId + ')"/>' +
     fenceMarkup(points, item.fence, true) + plants + shelter + water + sprites + fenceMarkup(points, item.fence, false);
 }
 

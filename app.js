@@ -95,7 +95,8 @@ function zooEntry(item, row = null) {
     Math.round(item.condition) + ' % Zustand';
   const visualArt = row ? parkArt(item, row, animals, zoo) : '';
   const style = row ? ' style="--row-height:' + row.height + 'px"' : '';
-  const rowClass = row ? 'scene-entry park-row park-' + parkGround(item) : 'card';
+  const rowClass = row ? 'scene-entry park-row park-' + parkGround(item) +
+    (row.turn > 0 ? ' park-bend-right' : '') : 'card';
   return '<article class="' + rowClass + ' zoo-entry"' + style + '><button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
     '" data-id="' + item.id + '">' + visualArt + '<span class="zoo-entry-caption"><span><strong>' + name + '</strong><small>' +
     summary + (row && animals.some(animal => lifeStage(zoo, animal) === 'Jungtier') ? ' · Jungtiere' : '') + '</small></span><span aria-hidden="true">›</span></span></button></article>';
