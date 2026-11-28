@@ -96,8 +96,8 @@ export function landscapeVariant(item, fallback = 0) {
 // Coordinates describe a bend on the right. The left-hand version mirrors the
 // complete arrangement so furniture is anchored in the same part of each layout.
 const bendFurniture = [
-  ['path-bench', 'bench-wood', 312, .53, 41, 36],
-  ['path-lamp', 'lamp-iron', 314, .30, 18, 41],
+  ['path-bench', 'bench-wood', 299, .58, 35, 31],
+  ['path-lamp', 'lamp-iron', 291, .31, 16, 37],
 ];
 const standDecor = [
   ['path-bench', 'bench-wood', 128, .58, 40, 34],
@@ -117,7 +117,7 @@ function landscapeImage(item, row) {
 }
 
 const landscapeEdge = (item, row) => item.climate === 'forest' ? Math.max(9, Math.round(row.height * .085)) : 9;
-const joinDepth = 24;
+const joinDepth = 32;
 
 export function landscapeBackdrop(item, row) {
   if (!item?.area) return '';
@@ -127,21 +127,21 @@ export function landscapeBackdrop(item, row) {
     '" preserveAspectRatio="none" overflow="hidden">' + landscapeImage(item, row) + '</svg>';
 }
 
-export function parkJoin(item, row) {
+export function parkJoin(item) {
   if (!item.area) return '';
-  const atlasEdge = landscapeEdge(item, row);
   const fade = 'park-join-' + item.id;
-  const sampleDepth = joinDepth * (row.height - atlasEdge * 2) / row.height;
+  const bank = 'M0 0H178V32H0Z M222 0H400V32H222Z';
   return '<svg class="park-join" viewBox="0 0 400 ' + joinDepth + '" preserveAspectRatio="none" aria-hidden="true">' +
-    '<defs><linearGradient id="' + fade + '" x2="0" y1="0" y2="1"><stop stop-color="white" stop-opacity="0"/>' +
-    '<stop offset="1" stop-color="white"/></linearGradient><mask id="' + fade + '-mask" maskUnits="userSpaceOnUse">' +
-    '<rect width="400" height="' + joinDepth + '" fill="url(#' + fade + ')"/></mask></defs>' +
-    '<g mask="url(#' + fade + '-mask)"><g transform="translate(0 ' + joinDepth + ') scale(1 -1)">' +
-    '<svg width="400" height="' + joinDepth + '" viewBox="0 ' + atlasEdge + ' 400 ' + sampleDepth +
-    '" preserveAspectRatio="none" overflow="hidden">' + landscapeImage(item, row) + '</svg></g></g></svg>';
+    '<defs><linearGradient id="' + fade + '" x2="0" y1="0" y2="1">' +
+    '<stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".88"/>' +
+    '<stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>' +
+    '<mask id="' + fade + '-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' + joinDepth + '">' +
+    '<path d="' + bank + '" fill="url(#' + fade + ')"/></mask></defs>' +
+    '<image href="./assets/park-' + item.climate + '.webp" width="400" height="' + joinDepth +
+    '" preserveAspectRatio="xMidYMid slice" mask="url(#' + fade + '-mask)"/></svg>';
 }
 
-function furniture(item, row, zoo) {
+function furniture(item, row, zoo, sceneId) {
   if (row.size === 'entrance') return '';
   const slots = row.size === 'stand' ? standDecor : bendFurniture;
   return [...slots].sort((a, b) => a[3] - b[3]).map(([slot, fallback, x, anchor, width, height]) => {
@@ -153,8 +153,16 @@ function furniture(item, row, zoo) {
     const groundY = Math.max(height + 7, Math.min(row.height - 9, Math.round(row.height * anchor)));
     const shadow = '<ellipse cx="' + (left + width * .52) + '" cy="' + (groundY - 3) + '" rx="' + (width * .31) +
       '" ry="' + Math.min(5, width * .12) + '" fill="#241b153d"/>';
+    const padX = left + width / 2;
+    const padY = groundY - 3;
+    const pathEdge = center + row.turn * (pathBendAt(padY / row.height) + 18);
+    const pad = slot === 'path-bench' && row.turn ?
+      '<path d="M' + pathEdge + ' ' + padY + 'H' + padX + '" stroke="#a99577" stroke-width="13"/>' +
+      '<path d="M' + pathEdge + ' ' + padY + 'H' + padX + '" stroke="url(#park-stone-' + sceneId + ')" stroke-width="10"/>' +
+      '<ellipse cx="' + padX + '" cy="' + padY + '" rx="18" ry="9" fill="url(#park-stone-' + sceneId +
+      ')" stroke="#a99577" stroke-width="1.5"/>' : '';
     return '<g' + (isFurniture ? ' data-decor-slot="' + slot + '"' : '') + '>' +
-      shadow + prop(model.asset, left, groundY - height, width, height) + '</g>';
+      pad + shadow + prop(model.asset, left, groundY - height, width, height) + '</g>';
   }).join('');
 }
 
@@ -300,7 +308,7 @@ export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id 
     objects = exhibit(item, row, animals, zoo, sceneId);
   }
   return '<svg class="park-drawing" viewBox="0 0 400 ' + row.height +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + (showBackdrop ? landscapeBackdrop(item, row) : '') + walkway(row, sceneId, offset) + furniture(item, row, zoo) + objects + '</svg>';
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + (showBackdrop ? landscapeBackdrop(item, row) : '') + walkway(row, sceneId, offset) + furniture(item, row, zoo, sceneId) + objects + '</svg>';
 }
 
 export function parkCanopy(row) {

@@ -281,7 +281,7 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 
 .park .park-row:has(.park-join){overflow:visible}
 .park-row .park-drawing{overflow:hidden}
-.park-join{position:absolute;z-index:1;pointer-events:none;left:50%;top:-24px;transform:translateX(-50%);width:min(100%,640px);height:24px}
+.park-join{position:absolute;z-index:1;pointer-events:none;left:50%;top:-16px;transform:translateX(-50%);width:min(100%,640px);height:32px}
 .park .park-row .park-drawing{z-index:2}
 .park-canopy{z-index:3}
 .park-visitors{z-index:4}

@@ -100,7 +100,7 @@ function zooEntry(item, row = null, offset = 0) {
     '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span>';
   return '<article class="' + rowClass + ' zoo-entry"' + style + '>' + (row ? landscapeBackdrop(item, row) : '') + '<button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
     '" data-id="' + item.id + '"' + (caption ? '' : ' aria-label="' + escapeText(name) + ' öffnen"') + '>' +
-    visualArt + caption + '</button>' + (row ? parkJoin(item, row) + parkCanopy(row) : '') + '</article>';
+    visualArt + caption + '</button>' + (row ? parkJoin(item) + parkCanopy(row) : '') + '</article>';
 }
 
 function parkRows(groups) {
