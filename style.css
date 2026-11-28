@@ -264,9 +264,6 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .park-row .zoo-entry-caption>span:last-child{background:none;padding:0;min-width:0}
 .park .scenic-group-name{top:7px;padding:3px 7px;font-size:.71rem}
 
-/* Bare, matching ground at the joins sits behind the curb. */
-.park .park-row::after,.landscape-option .park-row::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#9a835f 0,transparent 13px,transparent calc(100% - 13px),#9a835f 100%)}
-.park .park-entrance::after{content:none}
 .park-drawing{z-index:1}
 .landscape-options{display:grid;gap:10px}
 .landscape-option{width:100%;padding:0;text-align:left}
@@ -281,3 +278,13 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .park .park-overlap{overflow:visible}
 .park .park-overlap .park-drawing{overflow:hidden}
 .park-canopy{position:absolute;z-index:2;pointer-events:none;left:50%;top:-26px;transform:translateX(-50%);width:min(100%,640px);height:76px;overflow:visible}
+
+.park .park-row:has(.park-join){overflow:visible}
+.park-row .park-drawing{overflow:hidden}
+.park-join{position:absolute;z-index:1;pointer-events:none;left:50%;top:-24px;transform:translateX(-50%);width:min(100%,640px);height:24px}
+.park .park-row .park-drawing{z-index:2}
+.park-canopy{z-index:3}
+.park-visitors{z-index:4}
+.park .scenic-group-name,.park .zoo-entry-caption{z-index:5}
+
+.park-row>.park-backdrop{position:absolute;inset:0;margin-inline:auto;width:min(100%,640px);height:100%;pointer-events:none}

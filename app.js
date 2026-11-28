@@ -1,4 +1,4 @@
-import { parkRow, parkArt, parkVisitors, parkGround, parkCanopy, landscapeNames, landscapeVariant } from './park.js';
+import { parkRow, parkArt, parkVisitors, parkGround, parkCanopy, parkJoin, landscapeBackdrop, landscapeNames, landscapeVariant } from './park.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
@@ -93,14 +93,14 @@ function zooEntry(item, row = null, offset = 0) {
   const name = isPen ? penName(item) : concessions[item.kind].name;
   const summary = isPen ? [item.area + ' m²', score === null ? 'Leer' : animals.length + ' Tiere · ' + score + ' % zufrieden'].join(' · ') :
     Math.round(item.condition) + ' % Zustand';
-  const visualArt = row ? parkArt(item, row, animals, zoo, offset) : '';
+  const visualArt = row ? parkArt(item, row, animals, zoo, offset, item.id, false) : '';
   const style = row ? ' style="--row-height:' + row.height + 'px"' : '';
   const rowClass = row ? 'scene-entry park-row park-' + parkGround(item) + (row.overlapCanopy ? ' park-overlap' : '') : 'card';
   const caption = row && isPen ? '' : '<span class="zoo-entry-caption"><span><strong>' + name +
     '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span>';
-  return '<article class="' + rowClass + ' zoo-entry"' + style + '><button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
+  return '<article class="' + rowClass + ' zoo-entry"' + style + '>' + (row ? landscapeBackdrop(item, row) : '') + '<button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
     '" data-id="' + item.id + '"' + (caption ? '' : ' aria-label="' + escapeText(name) + ' öffnen"') + '>' +
-    visualArt + caption + '</button>' + (row ? parkCanopy(row) : '') + '</article>';
+    visualArt + caption + '</button>' + (row ? parkJoin(item, row) + parkCanopy(row) : '') + '</article>';
 }
 
 function parkRows(groups) {
