@@ -1,0 +1,32 @@
+export const wildlife = {
+  fox: {
+    range: 'Nordamerika, Europa, große Teile Asiens und Nordafrika.',
+    habitat: 'Wälder, Grasland, Agrarflächen und Siedlungsräume.',
+    diet: 'Vor allem kleine Säugetiere, daneben Vögel, Insekten und Früchte.',
+    weight: '3–14 kg',
+    lifespan: 'Im Freiland im Mittel etwa 3 Jahre laut Animal Diversity Web.',
+    behavior: 'Rotfüchse jagen meist allein. Zur Jungenaufzucht nutzen sie einen Bau.',
+    reproduction: 'Die Tragzeit beträgt rund 7 bis 8 Wochen. Beide Eltern können an der Aufzucht beteiligt sein.',
+    sources: [['Animal Diversity Web', 'https://animaldiversity.org/accounts/Vulpes_vulpes/']],
+  },
+  meerkat: {
+    range: 'Südliches Afrika, vor allem Teile Angolas, Namibias, Botswanas und Südafrikas.',
+    habitat: 'Trockene, offene Landschaften, etwa in der Kalahari.',
+    diet: 'Überwiegend Insekten und andere Wirbellose, gelegentlich kleine Wirbeltiere.',
+    weight: 'Im Mittel rund 0,7–0,8 kg',
+    lifespan: 'Im Freiland etwa 5–15 Jahre laut Animal Diversity Web.',
+    behavior: 'Erdmännchen leben in Gruppen mit gemeinsamen Bauen. Während der Nahrungssuche halten einzelne Tiere Wache.',
+    reproduction: 'Meist pflanzt sich das dominante Paar fort. Andere Gruppenmitglieder helfen bei der Aufzucht.',
+    sources: [['Animal Diversity Web', 'https://animaldiversity.org/accounts/Suricata_suricatta/'], ['IUCN Red List', 'https://doi.org/10.2305/IUCN.UK.2015-4.RLTS.T41624A45209377.en']],
+  },
+  lion: {
+    range: 'Verstreute Gebiete südlich der Sahara und die Gir-Region im Westen Indiens.',
+    habitat: 'Savannen, offenes Buschland und lichte Wälder.',
+    diet: 'Vor allem Huftiere, je nach Region etwa Antilopen, Zebras oder Büffel.',
+    weight: '126–272 kg laut Animal Diversity Web. Männchen sind meist schwerer.',
+    lifespan: 'Bei afrikanischen Löwen erreichen Weibchen im Freiland oft etwa 15–16 Jahre. Viele Männchen werden höchstens 10 Jahre alt.',
+    behavior: 'Löwen leben häufig in Rudeln. Sie jagen allein oder gemeinsam und verteidigen ein Revier.',
+    reproduction: 'Die Tragzeit beträgt gut dreieinhalb Monate. Weibchen im selben Rudel können Jungtiere gemeinsam aufziehen.',
+    sources: [['Animal Diversity Web', 'https://animaldiversity.org/accounts/Panthera_leo/'], ['IUCN / TRAFFIC', 'https://portals.iucn.org/library/sites/library/files/documents/CITES-007-2016-En.pdf']],
+  },
+};

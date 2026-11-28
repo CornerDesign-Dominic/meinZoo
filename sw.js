@@ -1,7 +1,7 @@
-const cacheName = 'meinzoo-v3';
-const files = ['./', './index.html', './app.js', './game.js', './style.css', './manifest.webmanifest',
+const cacheName = 'meinzoo-v4';
+const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './style.css', './manifest.webmanifest',
   './assets/icon.png', './assets/icon-512.png',
-  ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp'])];
+  ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp'])];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));

@@ -1,4 +1,5 @@
-import { DAY, MONTH, species, facilities, concessions, climates, fences, sizes, plantLevels, waterLevels, defaultConfig,
+import { wildlife } from './wildlife.js';
+import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, sizes, plantLevels, waterLevels, defaultConfig,
   loadGame, stats, build, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
   facility, tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, penArt, satisfaction, penSatisfaction, configPrice, breeding } from './game.js';
 
@@ -10,6 +11,7 @@ const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
 let zoo = loadGame(readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1'));
 let page = 'zoo';
+const wikiState = { query: '', climate: '', kind: null, tab: 'game' };
 let view = null;
 let toastTimer;
 
@@ -96,20 +98,100 @@ function officePage() {
   ).join('') + '</div>';
 }
 
-function wikiPage() {
-  return '<h1 class="page-title">Tier-Wiki</h1><div class="grid">' + Object.entries(species).map(([kind, info]) =>
-    '<article class="card">' + img(kind, 'wiki') + '<div class="card-body"><h2>' + info.name + '</h2><div class="latin">' + info.latin + '</div><p>' + info.fact + '</p><dl>' +
-    rows([['Lebensraum', info.region], ['Nahrung', info.food], ['Klima im Spiel', climates[info.climate].label],
-      ['Platz je Tier', info.area + ' m²'], ['Mindestgruppe', info.group], ['Zaun', Object.values(fences)[info.fence - 1].label],
-      ['Bepflanzung', plantLevels[info.plants]], ['Wasser', waterLevels[info.water]], ['Lebensdauer im Spiel', info.lifespan.join('–') + ' Zoo-Jahre'],
-      ['Kaufpreis', money(info.price, 'token')], ['Ansehen je Tier', info.appeal], ['Auswilderung', money(info.release, 'token')]]) + '</dl></div></article>'
-  ).join('') + '</div>';
+const wikiSpecies = Object.entries(species).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'de'));
+const wikiTabs = { game: 'Im Spiel', origin: 'Herkunft' };
+const normalizeName = text => text.toLocaleLowerCase('de').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+function wikiResults() {
+  const query = normalizeName(wikiState.query.trim());
+  const matches = wikiSpecies.filter(([, info]) =>
+    (!wikiState.climate || info.climate === wikiState.climate) &&
+    [info.name, info.latin].some(name => normalizeName(name).includes(query))
+  );
+  if (!matches.length) return '<p class="empty">Keine Tierart gefunden.</p>';
+  return matches.map(([kind, info]) =>
+    '<button class="card wiki-entry" data-wiki-kind="' + kind + '"><span><strong>' + info.name +
+    '</strong><small>' + climates[info.climate].label + '</small></span><span aria-hidden="true">›</span></button>'
+  ).join('');
 }
+
+function wikiGame(kind) {
+  const info = species[kind];
+  return img(kind, 'wiki') + '<div class="card-body wiki-facts"><h2>Haltung</h2><dl>' +
+    rows([['Klima', climates[info.climate].label], ['Platz je Tier', info.area + ' m²'], ['Mindestgruppe', info.group],
+      ['Zaun', Object.values(fences)[info.fence - 1].label], ['Bepflanzung', plantLevels[info.plants]],
+      ['Wasser', waterLevels[info.water]]]) + '</dl><h2>Lebenszyklus</h2><dl>' +
+    rows([['Erwachsen ab', info.adult.toLocaleString('de-DE') + ' Zoo-Jahren'],
+      ['Lebensdauer', info.lifespan.join('–') + ' Zoo-Jahre'],
+      ['Nachwuchs', 'Erwachsenes Paar, Mindestgruppe, freier Platz und mindestens 55 % Zufriedenheit']]) +
+    '</dl><h2>Zoobetrieb</h2><dl>' +
+    rows([['Kaufpreis', money(info.price, 'token')], ['Ansehen je Tier', info.appeal],
+      ['Futter pro Zoo-Monat', money(info.feed * MONTH / HOUR)], ['Auswilderung', money(info.release, 'token')]]) + '</dl></div>';
+}
+
+function wikiOrigin(kind) {
+  const info = wildlife[kind];
+  return '<img class="range-map" src="./assets/' + kind + '-range.webp" alt="Weltkarte mit markierter natürlicher Verbreitung: ' + info.range + '">' +
+    '<div class="card-body wiki-facts"><p class="map-legend"><span aria-hidden="true"></span> Natürliche Verbreitung, vereinfacht</p>' +
+    '<h2>Steckbrief</h2><dl>' + rows([['Wissenschaftlicher Name', '<i>' + species[kind].latin + '</i>'],
+      ['Verbreitung', info.range], ['Lebensraum', info.habitat], ['Nahrung', info.diet], ['Gewicht', info.weight],
+      ['Lebenserwartung', info.lifespan]]) + '</dl><h2>Verhalten</h2><p>' + info.behavior +
+    '</p><h2>Fortpflanzung</h2><p>' + info.reproduction + '</p><div class="wiki-sources">' +
+    [...info.sources, ['Karte: Natural Earth', 'https://www.naturalearthdata.com/']].map(([label, url]) =>
+      '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>'
+    ).join('') + '</div></div>';
+}
+
+function wikiPage() {
+  if (wikiState.kind) {
+    const { kind, tab } = wikiState;
+    return '<button class="quiet wiki-back" data-wiki-back>‹ Zur Artenliste</button><h1 class="page-title">' + species[kind].name +
+      '</h1><div class="wiki-tabs" role="tablist" aria-label="Tierdetails">' + Object.entries(wikiTabs).map(([key, label]) =>
+        '<button role="tab" id="wiki-tab-' + key + '" aria-controls="wiki-panel" aria-selected="' + (tab === key) +
+        '" tabindex="' + (tab === key ? 0 : -1) + '" data-wiki-tab="' + key + '">' + label + '</button>'
+      ).join('') + '</div><article class="card wiki-panel" id="wiki-panel" role="tabpanel" aria-labelledby="wiki-tab-' + tab +
+      '">' + (tab === 'game' ? wikiGame(kind) : wikiOrigin(kind)) + '</article>';
+  }
+
+  return '<h1 class="page-title">Tier-Wiki</h1><div class="fields wiki-filters"><label>Tiername<input type="search" id="wiki-search" placeholder="Tier suchen" ' +
+    'autocomplete="off"></label>' + selectField('wiki-climate', 'Klima', [['', 'Alle Klimazonen'], ...Object.entries(climates).map(([key, item]) =>
+      [key, item.label])], wikiState.climate) + '</div><div id="wiki-results" class="wiki-list" aria-live="polite">' + wikiResults() + '</div>';
+}
+
+function renderWiki() {
+  app.innerHTML = wikiPage();
+  const search = app.querySelector('#wiki-search');
+  if (search) search.value = wikiState.query;
+}
+
+function setWikiTab(tab) {
+  wikiState.tab = tab;
+  renderWiki();
+  app.querySelector('#wiki-tab-' + tab)?.focus({ preventScroll: true });
+}
+
+app.addEventListener('input', event => {
+  if (event.target.id !== 'wiki-search') return;
+  wikiState.query = event.target.value;
+  app.querySelector('#wiki-results').innerHTML = wikiResults();
+});
+app.addEventListener('change', event => {
+  if (event.target.name !== 'wiki-climate') return;
+  wikiState.climate = event.target.value;
+  app.querySelector('#wiki-results').innerHTML = wikiResults();
+});
+app.addEventListener('keydown', event => {
+  if (!event.target.dataset.wikiTab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const tab = event.key === 'Home' ? 'game' : event.key === 'End' ? 'origin' : wikiState.tab === 'game' ? 'origin' : 'game';
+  setWikiTab(tab);
+});
 
 function renderPage() {
   updateHeader();
   nav.innerHTML = Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' + (page === key ? 'aria-current="page"' : '') + '>' + icon(key) + '<span>' + label + '</span></button>').join('');
-  app.innerHTML = { zoo: zooPage, wiki: wikiPage, office: officePage }[page]();
+  if (page === 'wiki') renderWiki();
+  else app.innerHTML = (page === 'zoo' ? zooPage : officePage)();
 }
 
 function selectField(name, label, choices, current) {
@@ -332,10 +414,31 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
+  if (page === 'wiki') {
+    if (data.wikiKind) {
+      wikiState.kind = data.wikiKind;
+      wikiState.tab = 'game';
+      renderWiki();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (data.wikiTab) {
+      setWikiTab(data.wikiTab);
+      return;
+    }
+    if (data.wikiBack !== undefined) {
+      const previous = wikiState.kind;
+      wikiState.kind = null;
+      renderWiki();
+      app.querySelector('[data-wiki-kind="' + previous + '"]')?.focus();
+      return;
+    }
+  }
   syncTime();
   if (data.page) {
     closeView();
     page = data.page;
+    if (page === 'wiki') wikiState.kind = null;
     window.scrollTo(0, 0);
     renderPage();
   } else if (data.open) {
@@ -382,7 +485,7 @@ function refresh() {
   const after = snapshot();
   updateHeader();
   if (before !== after) {
-    renderPage();
+    if (page !== 'wiki') renderPage();
     if (view?.key !== 'config') updateView();
     if (zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
   }
