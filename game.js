@@ -29,8 +29,8 @@ export const facilities = {
 };
 export const plantLevels = ['Keine', 'Locker', 'Dicht'];
 export const waterLevels = ['Keines', 'Tränke', 'Wasserbecken'];
-export const sizes = [50, 75, 100, 150, 200, 300, 500];
-export const defaultConfig = { climate: 'forest', area: 75, fence: 'wood', plants: 2, water: 1 };
+export const enclosureArea = { min: 50, max: 500, step: 10 };
+export const defaultConfig = { climate: 'forest', area: 80, fence: 'wood', plants: 2, water: 1 };
 const habitatNames = { forest: 'Waldgehege', dry: 'Trockengehege', savanna: 'Savannengehege' };
 export const penName = pen => habitatNames[pen.climate] + ' ' + pen.id;
 export const penArt = pen => Object.keys(species).find(kind => species[kind].climate === pen.climate);
@@ -163,14 +163,23 @@ function addAnimal(zoo, kind, pen, sex, adult) {
   return animal;
 }
 
-function validConfig(config) {
-  return Object.hasOwn(climates, config.climate) && sizes.includes(config.area) &&
+export function stepArea(area, direction) {
+  const { min, max, step } = enclosureArea;
+  const next = direction > 0 ? (Math.floor(area / step) + 1) * step : (Math.ceil(area / step) - 1) * step;
+  return Math.max(min, Math.min(max, next));
+}
+
+function validConfig(config, previous) {
+  const { min, max, step } = enclosureArea;
+  const validArea = Number.isInteger(config.area) && config.area >= min && config.area <= max &&
+    (config.area % step === 0 || config.area === previous?.area);
+  return Object.hasOwn(climates, config.climate) && validArea &&
     Object.hasOwn(fences, config.fence) && Object.hasOwn(plantLevels, config.plants) &&
     Number.isInteger(config.plants) && Number.isInteger(config.water) && config.water >= 0 && config.water < waterLevels.length;
 }
 
 export function configPrice(config, previous) {
-  if (!validConfig(config)) return null;
+  if (!validConfig(config, previous)) return null;
   const prices = item => [item.area * 6, climates[item.climate].cost, fences[item.fence].cost, item.plants * 65, item.water * 70];
   const before = previous ? prices(previous) : prices({ climate: 'forest', area: 0, fence: 'wood', plants: 0, water: 0 });
   return prices(config).reduce((sum, value, index) => sum + Math.max(0, value - before[index]), 0);

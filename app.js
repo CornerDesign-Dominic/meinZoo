@@ -1,5 +1,5 @@
 import { wildlife } from './wildlife.js';
-import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, sizes, plantLevels, waterLevels, defaultConfig,
+import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
   loadGame, stats, build, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
   facility, tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, penArt, satisfaction, penSatisfaction, configPrice, breeding } from './game.js';
 
@@ -204,7 +204,10 @@ function configView(pen) {
   const config = pen ?? defaultConfig;
   return '<form id="config"><div class="fields">' +
     selectField('climate', 'Klima', Object.entries(climates).map(([key, info]) => [key, info.label]), config.climate) +
-    selectField('area', 'Größe', sizes.map(size => [size, size + ' m²']), config.area) +
+    '<div class="area-field" role="group" aria-labelledby="area-label"><span id="area-label">Größe</span>' +
+    '<div class="area-stepper"><button type="button" class="secondary" data-area-step="-1" aria-label="Fläche verkleinern">−</button>' +
+    '<output id="area-value" aria-live="polite"></output><button type="button" class="secondary" data-area-step="1" aria-label="Fläche vergrößern">+</button>' +
+    '<input type="hidden" name="area" value="' + config.area + '"></div></div>' +
     selectField('fence', 'Zaunart', Object.entries(fences).map(([key, info]) => [key, info.label]), config.fence) +
     selectField('plants', 'Bepflanzung', plantLevels.map((label, index) => [index, label]), config.plants) +
     selectField('water', 'Wasser', waterLevels.map((label, index) => [index, label]), config.water) +
@@ -218,6 +221,12 @@ function readConfig(form) {
 
 function updateConfig(form) {
   const config = readConfig(form);
+  const areaLabel = form.querySelector('#area-value');
+  const areaText = config.area + ' m²';
+  if (areaLabel.textContent !== areaText) areaLabel.textContent = areaText;
+  for (const control of form.querySelectorAll('[data-area-step]')) {
+    control.disabled = stepArea(config.area, Number(control.dataset.areaStep)) === config.area;
+  }
   const pen = penById(view.id);
   const price = configPrice(config, pen);
   const crowded = pen && residents(zoo, pen.id).length > Math.floor(config.area / 10);
@@ -414,6 +423,12 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
+  if (data.areaStep) {
+    const area = button.form.elements.namedItem('area');
+    area.value = stepArea(Number(area.value), Number(data.areaStep));
+    updateConfig(button.form);
+    return;
+  }
   if (page === 'wiki') {
     if (data.wikiKind) {
       wikiState.kind = data.wikiKind;
