@@ -15,6 +15,11 @@ export function parkRow(item, index) {
   return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
 }
 
+export function referenceRow(item) {
+  if (item.climate !== 'dry' || item.area > 100) return null;
+  return { size: 'reference', height: 600, turn: 0, visitorStart: 123, visitorStartX: 227 };
+}
+
 const bendDistance = 72;
 const pathLead = .08;
 const pathMiddle = .5;
@@ -30,6 +35,11 @@ function pathBendAt(fraction) {
 export function pathSegment(row, offset = 0, start = center, direction = 1) {
   const { height, turn } = row;
   const y = fraction => offset + direction * height * fraction;
+  if (row.size === 'reference') {
+    return ' C219 ' + (offset + 170) + ' 306 ' + (offset + 217) + ' 307 ' + (offset + 306) +
+      ' C311 ' + (offset + 396) + ' 275 ' + (offset + 458) + ' 233 ' + (offset + 502) +
+      ' Q200 ' + (offset + 530) + ' 200 ' + (offset + 555) + ' V' + (offset + row.height);
+  }
   if (!turn) return ' V' + y(1);
   const bend = start + turn * bendDistance;
   return ' V' + y(pathLead) + ' C' + start + ' ' + y(.22) + ' ' + bend + ' ' + y(.36) + ' ' + bend + ' ' + y(pathMiddle) +
@@ -352,6 +362,39 @@ export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id 
     '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + (showBackdrop ? landscapeBackdrop(item, row) : '') + walkway(row, sceneId, offset) + furniture(item, row, zoo, sceneId) + objects + '</svg>';
 }
 
+export function referenceArt(pen, animals, zoo) {
+  const row = referenceRow(pen);
+  const points = [[18, 320], [59, 259], [114, 235], [165, 230], [204, 247],
+    [229, 271], [234, 308], [221, 343], [211, 367], [215, 400], [188, 424],
+    [146, 445], [99, 455], [51, 448], [18, 431], [8, 404]];
+  const positions = [[106, 319], [166, 330], [132, 392], [74, 388], [102, 418], [169, 374]];
+  const animalsArt = animals.slice(0, positions.length).map((animal, index) => {
+    const [x, y] = positions[index];
+    const size = ({ fox: 32, meerkat: 24, lion: 42 }[animal.kind] ?? 20) * (lifeStage(zoo, animal) === 'Jungtier' ? .66 : 1);
+    return { y, markup: '<ellipse cx="' + x + '" cy="' + y + '" rx="7" ry="2" fill="#3c291f66"/>' +
+      '<image href="./assets/' + animal.kind + '-sprite.webp" x="' + (x - size / 2) + '" y="' + (y - size) +
+      '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMax meet"/>' };
+  }).sort((a, b) => a.y - b.y).map(animal => animal.markup).join('');
+  const decor = zoo.parkDecor?.[pen.id];
+  const furnitureAsset = (slot, type, fallback) => {
+    const model = decorModels[decor?.[slot]];
+    return model?.type === type ? model.asset : fallback;
+  };
+  const bench = furnitureAsset('path-bench', 'bench', 'bench');
+  const lamp = furnitureAsset('path-lamp', 'lamp', 'lamp');
+  const { water } = habitatEquipment(animals[0]?.kind);
+  return '<svg class="park-drawing reference-drawing" viewBox="0 0 400 ' + row.height +
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><image href="./assets/park-reference-meerkat.webp" width="400" height="' +
+    row.height + '" preserveAspectRatio="none"/>' +
+    fenceMarkup(points, pen.fence, true) +
+    (water ? '<ellipse cx="135" cy="418" rx="' + (water === 2 ? 17 : 8) +
+      '" ry="' + (water === 2 ? 9 : 4) + '" fill="#7baaa4" stroke="#bc9e73" stroke-width="3"/>' : '') +
+    animalsArt + fenceMarkup(points, pen.fence, false) +
+    '<g transform="translate(355 329) rotate(9) scale(-1 1)"><ellipse rx="15" ry="4" fill="#40281955"/>' +
+    prop(bench, -19, -34, 38, 34) + '</g>' +
+    '<ellipse cx="356" cy="277" rx="4" ry="2" fill="#44321f66"/>' + prop(lamp, 347, 235, 18, 42) + '</svg>';
+}
+
 export function parkCanopy(row) {
   if (!row.overlapCanopy) return '';
   const x = row.turn > 0 ? 7 : 321;
@@ -362,7 +405,7 @@ export function parkCanopy(row) {
 export function parkVisitors(rows, guests) {
   if (!guests) return '';
   let offset = 0;
-  const path = 'M200 ' + Math.round(rows[0].height * .48) + rows.map(row => {
+  const path = 'M' + (rows[0].visitorStartX ?? center) + ' ' + (rows[0].visitorStart ?? Math.round(rows[0].height * .48)) + rows.map(row => {
     const segment = pathSegment(row, offset);
     offset += row.height;
     return segment;

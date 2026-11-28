@@ -1,4 +1,4 @@
-import { parkRow, parkArt, parkVisitors, parkGround, parkCanopy, parkJoin, landscapeBackdrop, landscapeNames, landscapeVariant } from './park.js';
+import { parkRow, parkArt, referenceRow, referenceArt, parkVisitors, parkGround, parkCanopy, parkJoin, landscapeBackdrop, landscapeNames, landscapeVariant } from './park.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
@@ -123,10 +123,13 @@ function landscapeView(pen) {
   const row = parkRows(zooGroups(zoo)).get(pen.id);
   const current = landscapeVariant(pen, row.landscape);
   const animals = residents(zoo, pen.id);
+  const first = zooGroups(zoo)[0]?.[1][0];
+  const reference = first?.id === pen.id && referenceRow(pen);
   return '<div class="landscape-options">' + landscapeNames.map((name, index) =>
     '<button class="card landscape-option" data-action="landscape" data-id="' + pen.id + '" data-variant="' + index +
     '" aria-pressed="' + (index === current) + '"><span class="park-row park-' + parkGround(pen) +
-    '" style="--row-height:' + row.height + 'px">' + parkArt({...pen, landscape: index}, row, animals, zoo, 0, 'preview-' + pen.id + '-' + index) +
+    '" style="--row-height:' + (reference && index === 0 ? reference.height : row.height) + 'px">' +
+    (reference && index === 0 ? referenceArt(pen, animals, zoo) : parkArt({...pen, landscape: index}, row, animals, zoo, 0, 'preview-' + pen.id + '-' + index)) +
     '</span><strong>' + name + '</strong></button>').join('') + '</div>';
 }
 
@@ -139,10 +142,12 @@ function zooPage() {
   const firstBuild = '<div class="zoo-first-build"><button class="primary" data-open="config">Erstes Gehege bauen</button></div>';
   if (visual) {
     const entrance = parkRow(null, 0);
-    const rows = [entrance];
+    const first = groups[0]?.[1][0];
+    const reference = first && landscapeVariant(first) === 0 && referenceRow(first);
+    const rows = [reference || entrance];
     const layouts = parkRows(groups);
-    let offset = entrance.height;
-    const sections = groups.map(([name, items]) => '<section class="zoo-group"><h2 class="scenic-group-name">' +
+    let offset = rows[0].height;
+    const sections = groups.map(([name, items]) => [name, items.filter(item => !reference || item.id !== first.id)]).filter(([, items]) => items.length).map(([name, items]) => '<section class="zoo-group"><h2 class="scenic-group-name">' +
       escapeText(name) + '</h2>' + items.map(item => {
         const row = layouts.get(item.id);
         rows.push(row);
@@ -150,9 +155,13 @@ function zooPage() {
         offset += row.height;
         return entry;
       }).join('') + '</section>').join('');
-    return toolbar + '<div class="scenic-zoo park"><section class="park-row park-forest park-entrance" style="--row-height:' +
-      entrance.height + 'px">' + parkArt(null, entrance, [], zoo) + '<h2 class="scenic-group-name">Haupteingang</h2></section>' +
-      sections + parkVisitors(rows, stats(zoo).guests) + '</div>' + (zoo.pens.length ? '' : firstBuild);
+    const start = reference ?
+      '<article class="park-row park-dry park-reference" style="--row-height:' + reference.height +
+        'px"><button class="zoo-entry-main" data-open="pen" data-id="' + first.id + '" aria-label="' + escapeText(penName(first)) +
+        ' öffnen">' + referenceArt(first, residents(zoo, first.id), zoo) + '</button></article>' :
+      '<section class="park-row park-forest park-entrance" style="--row-height:' +
+      entrance.height + 'px">' + parkArt(null, entrance, [], zoo) + '<h2 class="scenic-group-name">Haupteingang</h2></section>';
+    return toolbar + '<div class="scenic-zoo park">' + start + sections + parkVisitors(rows, stats(zoo).guests) + '</div>' + (zoo.pens.length ? '' : firstBuild);
   }
 
   return toolbar + '<div class="zoo-groups">' + groups.map(([name, items], index) => {

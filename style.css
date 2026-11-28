@@ -291,3 +291,6 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 
 .park-guest-step{animation:park-guest-step .46s ease-in-out infinite alternate}
 @keyframes park-guest-step{to{transform:translateY(-.85px)}}
+
+.park-reference .zoo-entry-main{height:100%}
+.park-reference .reference-drawing{z-index:2}
