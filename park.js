@@ -168,23 +168,31 @@ function furniture(item, row, zoo, sceneId) {
 
 function fenceMarkup(points, kind, rear) {
   const style = fenceStyles[kind];
-  const split = Math.floor(points.length / 2);
+  const split = 4;
   const segments = points.map((_, index) => index).filter(index => rear ? index < split : index >= split);
   const stroke = (path, color, width, opacity = 1) =>
     '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="' + width +
     '" stroke-opacity="' + opacity + '" stroke-linecap="round"/>';
+  const edgeLengths = points.map(([x, y], index) => {
+    const [ex, ey] = points[(index + 1) % points.length];
+    return Math.hypot(ex - x, ey - y);
+  });
+  const distances = edgeLengths.reduce((offsets, length) => [...offsets, offsets.at(-1) + length], [0]);
+  const postCount = Math.round(distances.at(-1) / style.postGap);
+  const postInterval = distances.at(-1) / postCount;
   const edges = segments.map(index => {
     const [x, y] = points[index];
     const [ex, ey] = points[(index + 1) % points.length];
-    const length = Math.hypot(ex - x, ey - y);
+    const length = edgeLengths[index];
     const point = (t, height) => (x + (ex - x) * t).toFixed(1) + ' ' +
-      (y + (ey - y) * t - height).toFixed(1);
+      (y + (ey - y) * t - height * .83).toFixed(1);
     const horizontal = height => 'M' + point(0, height) + 'L' + point(1, height);
     const rails = style.rails.map(horizontal).join('');
     const highlights = style.rails.map(height => horizontal(height + 0.8)).join('');
-    const postCount = Math.max(1, Math.round(length / style.postGap));
-    const posts = Array.from({ length: postCount }, (_, index) => {
-      const t = index / postCount;
+    const firstPost = Math.ceil(distances[index] / postInterval);
+    const lastPost = Math.ceil(distances[index + 1] / postInterval);
+    const posts = Array.from({ length: lastPost - firstPost }, (_, step) => {
+      const t = ((firstPost + step) * postInterval - distances[index]) / length;
       const post = 'M' + point(t, style.height) + 'L' + point(t, 0);
       const cap = 'M' + point(t, style.height) + 'l0 .8';
       return stroke(post, style.shade, style.postWidth + 1.3) + stroke(post, style.rail, style.postWidth) +
@@ -211,8 +219,9 @@ function fenceMarkup(points, kind, rear) {
       panel = stroke(boards, style.shade, 4.8) + stroke(boards, style.face, 3.6) +
         stroke(boards, style.cap, 0.45, 0.75);
     }
-    const structure = stroke(rails, style.shade, 3.1) + stroke(highlights, style.rail, 1.65);
-    return stroke(horizontal(-2), '#372d20', 5.5, 0.32) +
+    const structure = stroke(rails, style.shade, 2.65) + stroke(highlights, style.rail, 1.35);
+    const shadow = '<g transform="translate(3 2)">' + stroke(horizontal(0), '#392d20', 4, .24) + '</g>';
+    return shadow +
       (kind === 'wood' ? structure + panel : panel + structure) + posts;
   }).join('');
   return '<g class="park-fence park-fence-' + kind + ' park-fence-' + (rear ? 'rear' : 'front') + '">' + edges + '</g>';
@@ -281,21 +290,30 @@ function exhibit(item, row, animals, zoo, sceneId) {
   const clearing = '<path d="' + track + '" fill="none" stroke="' + habitat.stones +
     '" stroke-width="' + (spacious ? 26 : 17) + '" stroke-linecap="round" opacity=".18" clip-path="url(#' + plotId + ')"/>';
   const positions = [[.31, .64], [.55, .81], [.39, .88], [.50, .63], [.22, .79], [.59, .51], [.30, .50], [.69, .92], [.20, .62], [.48, .73]];
-  const sprites = animals.slice(0, 10).map((animal, index) => {
-    const size = { meerkat: 23, fox: 32, lion: 42 }[animal.kind] * (lifeStage(zoo, animal) === 'Jungtier' ? .72 : 1);
+  const bodies = animals.slice(0, 10).map((animal, index) => {
     const [horizontal, vertical] = positions[index];
     const ay = top + depth * vertical;
-    const ax = positionX(horizontal, ay, size * .46);
-    return '<ellipse cx="' + ax + '" cy="' + ay + '" rx="' + size / 2.6 +
-      '" ry="3" fill="#352e2266"/><image href="./assets/' + animal.kind + '-sprite.webp" x="' + (ax - size / 2) + '" y="' + (ay - size) +
-      '" width="' + size + '" height="' + size + '"/>';
-  }).join('');
+    const size = { meerkat: 18, fox: 27, lion: 37 }[animal.kind] *
+      (lifeStage(zoo, animal) === 'Jungtier' ? .68 : 1) * (.86 + vertical * .16);
+    const ax = positionX(horizontal, ay, size * .48);
+    const turn = (index % 2 === 0) === (row.turn > 0) ? 1 : -1;
+    const body = '<g transform="translate(' + ax + ' ' + ay + ')">' +
+      '<ellipse cx="' + (size * .13) + '" cy="-1" rx="' + (size * .28) + '" ry="' + (size * .075) +
+      '" fill="#332514" opacity=".27" transform="rotate(-12)"/>' +
+      '<ellipse rx="' + (size * .15) + '" ry="1.5" fill="#302615" opacity=".48"/>' +
+      '<image href="./assets/' + animal.kind + '-sprite.webp" x="' + (-size / 2) + '" y="' + (-size) +
+      '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMax meet" transform="scale(' + turn + ' 1)"/></g>';
+    return { y: ay, markup: body };
+  });
+  bodies.push({ y: top + (spacious ? 9 : 0) + shelterHeight, markup: shelter });
+  bodies.push({ y: waterY + 4, markup: water });
+  const inhabitants = bodies.sort((a, b) => a.y - b.y).map(body => body.markup).join('');
   return '<defs><clipPath id="' + plotId + '"><polygon points="' + outline + '"/></clipPath>' +
     '<linearGradient id="' + shadeId + '" x2="0" y2="1"><stop stop-color="#3f3527" stop-opacity=".34"/>' +
     '<stop offset=".34" stop-color="#3f3527" stop-opacity="0"/><stop offset=".76" stop-color="#3f3527" stop-opacity="0"/>' +
     '<stop offset="1" stop-color="#3f3527" stop-opacity=".23"/></linearGradient></defs>' +
     '<polygon points="' + outline + '" fill="url(#' + shadeId + ')" opacity=".28"/>' +
-    clearing + fenceMarkup(points, item.fence, true) + stones + plants + shelter + water + sprites + fenceMarkup(points, item.fence, false);
+    clearing + fenceMarkup(points, item.fence, true) + stones + plants + inhabitants + fenceMarkup(points, item.fence, false);
 }
 
 export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id ?? 'entrance', showBackdrop = true) {
@@ -327,13 +345,13 @@ export function parkVisitors(rows, guests) {
     return segment;
   }).join('');
   const duration = Math.max(14, offset / 22);
-  const visitors = ['#9d4f37', '#416c85', '#b38940', '#625075'].slice(0, Math.min(4, Math.ceil(guests / 35)));
+  const visitors = ['guest-rust', 'guest-teal', 'guest-ochre', 'guest-teal'].slice(0, Math.min(4, Math.ceil(guests / 35)));
   return '<svg class="park-visitors" viewBox="0 0 400 ' + offset +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + visitors.map((color, index) =>
-      '<g><ellipse cy="6" rx="5" ry="2.8" fill="#59453877"/><rect x="-3" y="0" width="6" height="7" rx="2" fill="#3e4543"/>' +
-      '<rect x="-4.5" y="-5" width="9" height="8" rx="3" fill="' + color + '"/><circle cy="-7" r="3.6" fill="#d5a57c"/>' +
-      '<animateMotion path="' + path + '" dur="' + duration + 's" begin="-' + index * duration / visitors.length +
-      's" repeatCount="indefinite"/></g>').join('') + '</svg>';
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + visitors.map((asset, index) =>
+      '<g><animateMotion path="' + path + '" dur="' + duration + 's" begin="-' + index * duration / visitors.length +
+      's" repeatCount="indefinite"/><ellipse cx="1" cy="1" rx="4" ry="1.7" fill="#493321" opacity=".38"/>' +
+      '<g class="park-guest-step" style="animation-delay:' + index * -.13 + 's">' +
+      prop(asset, -7, -18, 14, 18) + '</g></g>').join('') + '</svg>';
 }
 
 export function parkGround(item) {

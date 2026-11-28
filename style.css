@@ -288,3 +288,6 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .park .scenic-group-name,.park .zoo-entry-caption{z-index:5}
 
 .park-row>.park-backdrop{position:absolute;inset:0;margin-inline:auto;width:min(100%,640px);height:100%;pointer-events:none}
+
+.park-guest-step{animation:park-guest-step .46s ease-in-out infinite alternate}
+@keyframes park-guest-step{to{transform:translateY(-.85px)}}
