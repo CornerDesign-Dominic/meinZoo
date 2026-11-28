@@ -20,14 +20,14 @@ export function parkRow(item, index) {
   return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
 }
 
-export function pathSegment(row, offset = 0) {
+export function pathSegment(row, offset = 0, start = center, direction = 1) {
   const { height, turn } = row;
-  if (!turn) return ' V' + (offset + height);
-  const x = distance => center + turn * distance;
-  const y = fraction => Math.round(offset + height * fraction);
-  // Matching vertical tangents keep adjoining rows continuous.
-  return ' C' + center + ' ' + y(.20) + ' ' + x(108) + ' ' + y(.24) + ' ' + x(108) + ' ' + y(.50) +
-    ' C' + x(108) + ' ' + y(.76) + ' ' + center + ' ' + y(.80) + ' ' + center + ' ' + y(1);
+  const y = fraction => Math.round(offset + direction * height * fraction);
+  if (!turn) return ' V' + y(1);
+  const bend = start + turn * 104;
+  // A short straight approach lets each curb continue across the seam.
+  return ' V' + y(.08) + ' C' + start + ' ' + y(.22) + ' ' + bend + ' ' + y(.29) + ' ' + bend + ' ' + y(.50) +
+    ' C' + bend + ' ' + y(.71) + ' ' + start + ' ' + y(.78) + ' ' + start + ' ' + y(.92) + ' V' + y(1);
 }
 
 function prop(name, x, y, width, height) {
@@ -42,6 +42,10 @@ function walkway(row, id, offset) {
   const paving = '<pattern id="' + stone + '" patternUnits="userSpaceOnUse" y="' + -(offset % 24) + '" width="28" height="24">' +
     '<image href="./assets/park-paving.webp" width="28" height="24" preserveAspectRatio="none"/></pattern>';
   const surface = 'url(#' + stone + ')';
+  const edge = '#a89476';
+  const curb = '#ead3ae';
+  const innerEdge = '#bda381';
+  const pavingTone = '#6e583a';
   if (entrance) {
     const top = row.height - 48;
     const bottom = row.height;
@@ -58,16 +62,18 @@ function walkway(row, id, offset) {
       '" clip-rule="evenodd"/></clipPath></defs>' +
       '<g mask="url(#' + fade + ')"><image href="./assets/park-forest.webp" x="148" y="' + top +
       '" width="104" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + fade + '-edges)"/>' +
-      '<path d="' + mouth(44, 22) + '" fill="#927757"/><path d="' + mouth(41, 20) + '" fill="#d2b38b"/>' +
-      '<path d="' + mouth(38, 16.5) + '" fill="' + surface + '"/><path d="' + mouth(38, 16.5) +
-      '" fill="#6e583a" opacity=".08"/></g>';
+      '<path d="' + mouth(44, 22) + '" fill="' + edge + '"/><path d="' + mouth(42, 21) + '" fill="' + curb + '"/>' +
+      '<path d="' + mouth(39, 18) + '" fill="' + innerEdge + '"/><path d="' + mouth(38, 17) + '" fill="' + surface + '"/>' +
+      '<path d="' + mouth(38, 17) + '" fill="' + pavingTone + '" opacity=".08"/></g>';
   }
-  const d = 'M200 0' + pathSegment(row);
-  return '<defs>' + paving + '</defs><g fill="none" stroke-linejoin="round">' +
-    '<path d="' + d + '" stroke="#927757" stroke-width="44"/>' +
-    '<path d="' + d + '" stroke="#d2b38b" stroke-width="40"/>' +
-    '<path d="' + d + '" stroke="' + surface + '" stroke-width="33"/>' +
-    '<path d="' + d + '" stroke="#6e583a" stroke-opacity=".08" stroke-width="33"/></g>';
+  // Draw both sides from the route rather than offsetting a thick stroke.
+  // The inside curb cannot fold onto itself at the tightest bend.
+  const outline = halfWidth => 'M' + (center - halfWidth) + ' 0' + pathSegment(row, 0, center - halfWidth) +
+    ' H' + (center + halfWidth) + pathSegment(row, row.height, center + halfWidth, -1) + ' Z';
+  const layer = (width, color, opacity = 1) =>
+    '<path d="' + outline(width) + '" fill="' + color + '" opacity="' + opacity + '"/>';
+  return '<defs>' + paving + '</defs>' + layer(22, edge) + layer(21, curb) + layer(18, innerEdge) +
+    layer(17, surface) + layer(17, pavingTone, .08);
 }
 
 const decorModels = {
