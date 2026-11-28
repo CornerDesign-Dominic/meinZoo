@@ -8,13 +8,13 @@ const ground = {
   savanna: ['#8e813f', '#c9ac60'],
 };
 const fenceStyles = {
-  wood: { rail: '#97663d', highlight: '#d3a36a', interval: 13, width: 4 },
-  mesh: { rail: '#526357', highlight: '#b6c6ad', interval: 7, width: 2 },
-  steel: { rail: '#444c4b', highlight: '#a9b7b0', interval: 10, width: 3 },
+  wood: { rail: '#795332', face: '#c59059', rails: [12, 5], height: 18, interval: 8, post: 6 },
+  mesh: { rail: '#596864', face: '#cad0ba', rails: [21, 3], height: 23, interval: 5, post: 4 },
+  steel: { rail: '#303d42', face: '#88999d', rails: [24, 17, 10, 3], height: 26, interval: 12, post: 5 },
 };
 
 export function parkRow(item, index) {
-  if (!item) return { height: rowHeights.small, turn: 0, size: 'entrance' };
+  if (!item) return { height: rowHeights.medium, turn: 0, size: 'entrance' };
   if (!item.area) return { height: rowHeights.small, turn: 0, size: 'stand' };
   const size = item.area <= 100 ? 'small' : item.area <= 250 ? 'medium' : 'large';
   return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
@@ -29,33 +29,81 @@ export function pathSegment(row, offset = 0) {
     ' L' + bend + ' ' + y(0.62) + ' C' + bend + ' ' + y(0.84) + ' 200 ' + y(0.84) + ' 200 ' + y(1);
 }
 
-function prop(name, x, y, width, height, extra = '') {
+function prop(name, x, y, width, height) {
   return '<image href="./assets/park-' + name + '.webp" x="' + x + '" y="' + y + '" width="' + width +
-    '" height="' + height + '"' + extra + '/>';
+    '" height="' + height + '"/>';
 }
 
-function walkway(row) {
-  const d = 'M200 0' + pathSegment(row);
-  return '<g fill="none"><path d="' + d + '" stroke="#55462f" stroke-opacity=".48" stroke-width="44"/>' +
-    '<path d="' + d + '" stroke="#ac8c64" stroke-width="39"/><path d="' + d + '" stroke="#d9bb8d" stroke-width="33"/>' +
-    '<path d="' + d + '" stroke="#f3d6a6" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 8"/></g>';
+function walkway(row, id) {
+  const entrance = row.size === 'entrance';
+  const d = entrance ? 'M200 ' + (row.height - 36) + 'V' + row.height : 'M200 0' + pathSegment(row);
+  const stone = 'park-stone-' + id;
+  const fade = 'park-fade-' + id;
+  return '<defs><pattern id="' + stone + '" patternUnits="userSpaceOnUse" width="28" height="24">' +
+    '<image href="./assets/park-paving.webp" width="28" height="24" preserveAspectRatio="none"/></pattern>' +
+    (entrance ? '<linearGradient id="' + fade + '-gradient" x2="0" y2="1" gradientUnits="objectBoundingBox">' +
+      '<stop stop-color="white" stop-opacity="0"/><stop offset=".8" stop-color="white"/></linearGradient><mask id="' + fade +
+      '"><rect width="400" height="36" y="' + (row.height - 36) + '" fill="url(#' + fade + '-gradient)"/></mask>' : '') + '</defs>' +
+    '<g fill="none" stroke-linejoin="round"' + (entrance ? ' mask="url(#' + fade + ')"' : '') + '>' +
+    '<path d="' + d + '" stroke="#493829" stroke-opacity=".42" stroke-width="46"/>' +
+    '<path d="' + d + '" stroke="#8e765a" stroke-width="42"/>' +
+    '<path d="' + d + '" stroke="#ead1aa" stroke-width="38"/>' +
+    '<path d="' + d + '" stroke="url(#' + stone + ')" stroke-width="33"/></g>';
 }
 
-function fenceMarkup(points, style, rear) {
+const decorModels = {
+  'bench-wood': { type: 'bench', asset: 'bench' },
+  'lamp-iron': { type: 'lamp', asset: 'lamp' },
+  'planter-flower': { type: 'planter', asset: 'planter' },
+  'trees-green': { type: 'landscape', asset: 'trees' },
+  'rocks-sand': { type: 'landscape', asset: 'rocks' },
+};
+
+function landscapeDecor(item, row, zoo) {
+  if (row.size === 'entrance') return '';
+  const isStand = row.size === 'stand';
+  const mirror = row.turn < 0;
+  const scenery = item.climate === 'forest' || isStand ? 'trees-green' : 'rocks-sand';
+  const slots = [
+    ['path-bench', 'bench-wood', isStand ? 122 : 330, row.height * .50, 35, 26],
+    ['path-lamp', 'lamp-iron', isStand ? 159 : 359, row.height * .28, 18, 38],
+    ['path-flowers', 'planter-flower', isStand ? 233 : 351, row.height * .71, 25, 23],
+    ['edge-back', scenery, 7, row.height * .11, 47, 52],
+    ['edge-front', scenery, isStand ? 32 : 13, row.height * .68, 47, 42],
+  ];
+  return slots.map(([slot, fallback, x, y, width, height]) => {
+    const original = decorModels[fallback];
+    const selected = decorModels[zoo.parkDecor?.[item.id]?.[slot]];
+    const model = selected?.type === original.type ? selected : original;
+    return '<g data-decor-slot="' + slot + '">' +
+      prop(model.asset, mirror ? 400 - x - width : x, Math.round(y), width, height) + '</g>';
+  }).join('');
+}
+
+function fenceMarkup(points, kind, rear) {
+  const style = fenceStyles[kind];
   const segments = rear ? [0, 1, 2] : [3, 4, 5];
   return segments.map(index => {
     const [x, y] = points[index];
     const [ex, ey] = points[(index + 1) % points.length];
-    const posts = Math.max(1, Math.ceil(Math.hypot(ex - x, ey - y) / style.interval));
-    const slats = Array.from({ length: posts }, (_, step) => {
-      const cx = x + (ex - x) * step / posts;
-      const cy = y + (ey - y) * step / posts;
-      return 'M' + cx.toFixed(1) + ' ' + (cy - 16).toFixed(1) + 'v16';
-    }).join('');
-    return '<path d="M' + x + ' ' + (y - 13) + 'L' + ex + ' ' + (ey - 13) + 'M' + x + ' ' + (y - 5) +
-      'L' + ex + ' ' + (ey - 5) + '" stroke="' + style.rail + '" stroke-width="3.5"/>' +
-      '<path d="' + slats + '" stroke="' + style.highlight + '" stroke-width="' + style.width + '" stroke-linecap="round"/>' +
-      '<path d="M' + x + ' ' + (y - 18) + 'v19" stroke="' + style.rail + '" stroke-width="6" stroke-linecap="round"/>';
+    const sections = Math.max(1, Math.ceil(Math.hypot(ex - x, ey - y) / style.interval));
+    const point = (step, height) => (x + (ex - x) * step / sections).toFixed(1) + ' ' +
+      (y + (ey - y) * step / sections - height).toFixed(1);
+    const rails = style.rails.map(height => 'M' + point(0, height) + 'L' + point(sections, height)).join('');
+    let infill = '';
+    if (kind === 'mesh') {
+      infill = Array.from({ length: sections }, (_, step) =>
+        'M' + point(step, 21) + 'L' + point(step + 1, 3) + 'M' + point(step, 3) + 'L' + point(step + 1, 21)).join('');
+    } else if (kind === 'wood') {
+      infill = Array.from({ length: sections }, (_, step) => 'M' + point(step, 16 - step % 2 * 2) + 'L' + point(step, 2)).join('');
+    }
+    return '<path d="M' + point(0, -2) + 'L' + point(sections, -2) + '" stroke="#362a204d" stroke-width="5"/>' +
+      (infill ? '<path d="' + infill + '" stroke="' + style.face + '" stroke-width="' + (kind === 'wood' ? 4 : 0.8) +
+        '" stroke-linecap="round"/>' : '') +
+      '<path d="' + rails + '" stroke="' + style.rail + '" stroke-width="3"/>' +
+      '<path d="M' + point(0, style.height) + 'L' + point(0, -1) + '" stroke="' + style.rail + '" stroke-width="' +
+      style.post + '" stroke-linecap="round"/><circle cx="' + x + '" cy="' + (y - style.height) +
+      '" r="' + style.post / 2 + '" fill="' + style.face + '"/>';
   }).join('');
 }
 
@@ -72,7 +120,6 @@ function exhibit(item, row, animals, zoo) {
     [x + width - 12, bottom - 7], [x + 15, bottom]];
   const outline = points.map(point => point.join(',')).join(' ');
   const [soil, grass] = ground[item.climate];
-  const style = fenceStyles[item.fence];
   const habitatProp = item.climate === 'forest' ? 'trees' : 'rocks';
   const shelter = animals[0]?.kind === 'meerkat' ? prop('rocks', mid - 19, top + 14, 38, 31) :
     animals[0]?.kind === 'lion' ? prop('rocks', mid - 25, top + 8, 59, 38) : '';
@@ -91,26 +138,26 @@ function exhibit(item, row, animals, zoo) {
   }).join('');
   return '<polygon points="' + outline + '" fill="#312b2255" transform="translate(4 6)"/>' +
     '<polygon points="' + outline + '" fill="' + grass + '" stroke="' + soil + '" stroke-width="5"/>' +
-    fenceMarkup(points, style, true) + plants + shelter + water + sprites + fenceMarkup(points, style, false);
+    fenceMarkup(points, item.fence, true) + plants + shelter + water + sprites + fenceMarkup(points, item.fence, false);
 }
 
 export function parkArt(item, row, animals, zoo) {
   let objects;
   if (row.size === 'entrance') {
-    objects = prop('trees', 28, 32, 100, 104) + prop('trees', 278, 13, 92, 106) + prop('gate', 143, 29, 114, 103);
+    objects = '';
   } else if (row.size === 'stand') {
-    objects = prop('booth', 233, 21, 118, 112) + prop('trees', 62, 21, 88, 96);
+    objects = prop('booth', 254, 18, 107, 100);
   } else {
     objects = exhibit(item, row, animals, zoo);
   }
   return '<svg class="park-drawing" viewBox="0 0 400 ' + row.height +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + walkway(row) + objects + '</svg>';
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + walkway(row, item?.id ?? 'entrance') + landscapeDecor(item, row, zoo) + objects + '</svg>';
 }
 
 export function parkVisitors(rows, guests) {
   if (!guests) return '';
   let offset = 0;
-  const path = 'M200 0' + rows.map(row => {
+  const path = 'M200 ' + Math.round(rows[0].height * .48) + rows.map(row => {
     const segment = pathSegment(row, offset);
     offset += row.height;
     return segment;

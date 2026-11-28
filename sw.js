@@ -1,6 +1,6 @@
-const cacheName = 'meinzoo-v9';
+const cacheName = 'meinzoo-v10';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './park.js', './style.css', './manifest.webmanifest',
-  './assets/icon.png', ...['forest', 'dry', 'savanna', 'gate', 'booth', 'trees', 'rocks'].map(kind => './assets/park-' + kind + '.webp'), './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp', './assets/forest-overhead.webp', './assets/dry-overhead.webp', './assets/savanna-overhead.webp', './assets/forest-overhead-mobile.webp', './assets/dry-overhead-mobile.webp', './assets/savanna-overhead-mobile.webp',
+  './assets/icon.png', ...['forest', 'dry', 'savanna', 'booth', 'trees', 'rocks', 'entrance', 'bench', 'lamp', 'planter', 'paving'].map(kind => './assets/park-' + kind + '.webp'), './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp', './assets/forest-overhead.webp', './assets/dry-overhead.webp', './assets/savanna-overhead.webp', './assets/forest-overhead-mobile.webp', './assets/dry-overhead-mobile.webp', './assets/savanna-overhead-mobile.webp',
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp', './assets/' + kind + '-sprite.webp'])];
 
 self.addEventListener('install', event => {
