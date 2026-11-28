@@ -1,6 +1,9 @@
-import { habitatEquipment, lifeStage } from './game.js';
+import { habitatEquipment } from './game.js';
+import { selectAnimalPoses } from './animal-poses.js';
 
 const center = 200;
+const pathHalfWidth = 22;
+const fenceGap = 8;
 const rowHeights = { small: 152, medium: 260, large: 328 };
 const fenceStyles = {
   wood: { shade: '#66462d', rail: '#95673e', face: '#c89560', cap: '#dbb589', rails: [11, 5], height: 19, postGap: 42, postWidth: 3.4 },
@@ -67,19 +70,30 @@ function walkway(row, id, offset) {
       '<path d="' + d + '" stroke="' + surface + '" stroke-width="34"/>' +
       '<path d="' + d + '" stroke="' + pavingTone + '" stroke-width="34" opacity=".08"/></g>';
   }
-  // Draw both sides from the route rather than offsetting a thick stroke.
-  // The inside curb cannot fold onto itself at the tightest bend.
-  const outline = halfWidth => 'M' + (center - halfWidth) + ' 0' + pathSegment(row, 0, center - halfWidth) +
-    ' H' + (center + halfWidth) + pathSegment(row, row.height, center + halfWidth, -1) + ' Z';
-  const layer = (width, color, opacity = 1) =>
-    '<path d="' + outline(width) + '" fill="' + color + '" opacity="' + opacity + '"/>';
+  // The lookout widens the same continuous paving on both sides of the route.
+  // Its outside edges use the same profile for paving, curb and footing.
+  const outlookY = row.height / 2;
+  const sectionCount = Math.ceil(row.height / 3);
+  const samples = Array.from({ length: sectionCount + 1 }, (_, index) => row.height * index / sectionCount);
+  const edgePoint = (halfWidth, side, y) => {
+    const distance = Math.abs(y - outlookY);
+    const widen = row.turn && distance < 28 ? Math.cos(distance * Math.PI / 56) ** 2 : 0;
+    const extension = widen * (side === row.turn ? 10 : fenceGap - 1);
+    const x = center + row.turn * pathBendAt(row, y) + side * (halfWidth + extension);
+    return x.toFixed(2) + ' ' + y.toFixed(2);
+  };
+  const outline = halfWidth => 'M' + samples.map(y => edgePoint(halfWidth, -1, y)).join('L') +
+    'L' + [...samples].reverse().map(y => edgePoint(halfWidth, 1, y)).join('L') + 'Z';
+  const layer = (width, color, opacity = 1, extra = '') =>
+    '<path' + extra + ' d="' + outline(width) + '" fill="' + color + '" opacity="' + opacity + '"/>';
   const access = 'park-access-' + id;
-  const accessX = center + row.turn * (pathBendAt(row, 55) + 22);
+  const benchX = center + row.turn * (pathBendAt(row, 55) + pathHalfWidth);
   const mask = row.turn ? '<mask id="' + access + '" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' +
-    row.height + '"><rect width="400" height="' + row.height + '" fill="white"/><ellipse cx="' + accessX +
+    row.height + '"><rect width="400" height="' + row.height + '" fill="white"/><ellipse cx="' + benchX +
     '" cy="55" rx="10" ry="10" fill="black"/></mask>' : '';
-  return '<defs>' + paving + mask + '</defs>' + layer(22, surface) +
-    '<g' + (mask ? ' mask="url(#' + access + ')"' : '') + '>' + layer(22, edge) + layer(21, curb) +
+  return '<defs>' + paving + mask + '</defs>' +
+    layer(pathHalfWidth, surface, 1, row.turn ? ' class="park-overlook"' : '') +
+    '<g' + (mask ? ' mask="url(#' + access + ')"' : '') + '>' + layer(pathHalfWidth, edge) + layer(21, curb) +
     layer(18, innerEdge) + '</g>' + layer(17, surface) + layer(17, pavingTone, .08);
 }
 
@@ -151,14 +165,14 @@ function fenceMarkup(points, kind, rear, split = 4) {
   return '<g class="park-fence park-fence-' + kind + ' park-fence-' + (rear ? 'rear' : 'front') + '">' + edges + '</g>';
 }
 
-function enclosureFootprint(row, climate) {
+function enclosureFootprint(row) {
   const left = 45;
   const width = center + bendDistance - 30 - left;
   const top = 27;
   const bottom = row.height - 16;
-  const face = y => center + pathBendAt(row, y) - 32;
+  const face = y => center + pathBendAt(row, y) - pathHalfWidth - fenceGap;
   const mirror = x => row.turn > 0 ? x : 400 - x;
-  const shoulder = { forest: 22, dry: 29, savanna: 17 }[climate] ?? 24;
+  const shoulder = 24;
   const frontage = Array.from({ length: 11 }, (_, index) => {
     const y = top + (bottom - 12 - top) * index / 10;
     return [face(y), y];
@@ -169,7 +183,7 @@ function enclosureFootprint(row, climate) {
 }
 
 function exhibit(item, row, animals, zoo, sceneId) {
-  const { left, width, top, bottom, face, mirror, points } = enclosureFootprint(row, item.climate);
+  const { left, width, top, bottom, face, mirror, points } = enclosureFootprint(row);
   const mid = mirror(left + width / 2);
   const depth = bottom - top;
   const positionX = (fraction, y, padding = 7) => {
@@ -178,14 +192,12 @@ function exhibit(item, row, animals, zoo, sceneId) {
   };
   const outline = points.map(point => point.join(',')).join(' ');
   const plotId = 'park-plot-' + sceneId;
-  const softMask = plotId + '-ground';
-  const blur = plotId + '-soft-edge';
   const habitat = {
     forest: { shelter: 'habitat-log', greenery: 'woodland', stones: '#a9a391' },
     dry: { shelter: 'habitat-den', greenery: 'desert', stones: '#cfab78' },
     savanna: { shelter: 'habitat-acacia', greenery: 'acacia', stones: '#c5a06d' },
   }[item.climate];
-  const { plants: plantCount, water: waterLevel } = habitatEquipment(animals[0]?.kind);
+  const { plants: plantCount, water: waterLevel } = habitatEquipment(animals[0]?.kind ?? item.kind);
   const spacious = row.size !== 'small';
   const shelterWidth = spacious ? 90 : 63;
   const shelterHeight = spacious ? 73 : 49;
@@ -216,19 +228,20 @@ function exhibit(item, row, animals, zoo, sceneId) {
     ' ' + (mid - 14) + ' ' + (top + depth * .59) + ' T' + (mid + 5) + ' ' + (top + depth * .89);
   const clearing = '<path d="' + track + '" fill="none" stroke="' + habitat.stones +
     '" stroke-width="' + (spacious ? 26 : 17) + '" stroke-linecap="round" opacity=".18" clip-path="url(#' + plotId + ')"/>';
-  const positions = [[.31, .64], [.55, .81], [.39, .88], [.50, .63], [.22, .79], [.59, .51], [.30, .50], [.69, .92], [.20, .62], [.48, .73]];
-  const bodies = animals.slice(0, 10).map((animal, index) => {
+  const positions = [[.47, .56], [.63, .77]];
+  const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const poses = selectAnimalPoses(zoo, animals, Date.now(), { reducedMotion });
+  const bodies = poses.map(({ animal, path, young }, index) => {
     const [horizontal, vertical] = positions[index];
     const ay = top + depth * vertical;
-    const size = { meerkat: 18, fox: 27, lion: 37 }[animal.kind] *
-      (lifeStage(zoo, animal) === 'Jungtier' ? .68 : 1) * (.86 + vertical * .16);
+    const size = { meerkat: 24, fox: 30, lion: 39 }[animal.kind] * (young ? .73 : 1) * (.86 + vertical * .16);
     const ax = positionX(horizontal, ay, size * .48);
     const turn = (index % 2 === 0) === (row.turn > 0) ? 1 : -1;
     const body = '<g transform="translate(' + ax + ' ' + ay + ')">' +
       '<ellipse cx="' + (size * .13) + '" cy="-1" rx="' + (size * .28) + '" ry="' + (size * .075) +
       '" fill="#332514" opacity=".27" transform="rotate(-12)"/>' +
       '<ellipse rx="' + (size * .15) + '" ry="1.5" fill="#302615" opacity=".48"/>' +
-      '<image href="./assets/' + animal.kind + '-sprite.webp" x="' + (-size / 2) + '" y="' + (-size) +
+      '<image data-park-animal="' + animal.id + '" href="' + path + '" x="' + (-size / 2) + '" y="' + (-size) +
       '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMax meet" transform="scale(' + turn + ' 1)"/></g>';
     return { y: ay, markup: body };
   });
@@ -236,12 +249,21 @@ function exhibit(item, row, animals, zoo, sceneId) {
   bodies.push({ y: waterY + 4, markup: water });
   const inhabitants = bodies.sort((a, b) => a.y - b.y).map(body => body.markup).join('');
   return '<defs><clipPath id="' + plotId + '"><polygon points="' + outline + '"/></clipPath>' +
-    '<filter id="' + blur + '" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="4"/></filter>' +
-    '<mask id="' + softMask + '" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="' + row.height +
-    '"><polygon points="' + outline + '" fill="white" stroke="white" stroke-width="9" filter="url(#' + blur + ')"/></mask></defs>' +
+    '</defs><polygon points="' + outline + '" fill="#463f2a" opacity=".23" transform="translate(2 3)"/>' +
     '<image href="./assets/park-' + item.climate + '.webp" x="0" y="0" width="400" height="' + row.height +
-    '" preserveAspectRatio="xMidYMid slice" mask="url(#' + softMask + ')"/>' +
-    clearing + fenceMarkup(points, item.fence, true) + stones + plants + inhabitants + fenceMarkup(points, item.fence, false);
+    '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + plotId + ')"/>' +
+    '<polygon points="' + outline + '" fill="none" stroke="#796747" stroke-width="4" stroke-linejoin="round"/>' +
+    '<polygon points="' + outline + '" fill="none" stroke="#ccba8d" stroke-width="1.55" stroke-linejoin="round"/>' +
+    clearing + fenceMarkup(points, item.fence, true) + stones + plants + inhabitants + fenceMarkup(points, item.fence, false) + animalCount(row, animals.length);
+}
+
+function animalCount(row, count) {
+  const y = Math.round(row.height / 2);
+  const x = center + row.turn * (pathBendAt(row, y) - pathHalfWidth + 3);
+  return '<g class="park-animal-count" transform="translate(' + x + ' ' + y + ')">' +
+    '<rect x="-12" y="-8" width="24" height="15" rx="6" fill="#254d3e"/>' +
+    '<text x="0" y="3" fill="#f8f5e9" font-family="system-ui,sans-serif" font-size="9" font-weight="700" text-anchor="middle">' +
+    count + '</text></g>';
 }
 
 export function parkArt(item, row, animals, zoo, offset = 0, sceneId = item?.id ?? 'entrance') {

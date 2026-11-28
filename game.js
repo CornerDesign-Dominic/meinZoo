@@ -31,6 +31,11 @@ export const plantLevels = ['Keine', 'Locker', 'Dicht'];
 export const waterLevels = ['Keines', 'Tränke', 'Wasserbecken'];
 export const enclosureArea = { min: 50, max: 500, step: 10 };
 export const defaultConfig = { climate: 'forest', area: 80, fence: 'wood' };
+export const enclosurePlans = {
+  fox: { min: 3, max: 8, area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
+  meerkat: { min: 4, max: 8, area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
+  lion: { min: 3, max: 6, area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
+};
 
 export function habitatEquipment(kind) {
   const info = species[kind];
@@ -79,6 +84,38 @@ export function loadGame(saved, now = Date.now()) {
 
 export function residents(zoo, id) {
   return zoo.animals.filter(animal => animal.pen === id);
+}
+
+function enclosureCapacity(pen, kind, count) {
+  // Old saves keep their usable space as well as any already housed animals.
+  return pen.capacity ?? Math.max(1, count, Math.floor(pen.area / species[kind].area));
+}
+
+export function enclosureInfo(zoo, pen) {
+  const animals = residents(zoo, pen.id);
+  const kind = pen.kind ?? animals[0]?.kind ?? penArt(pen);
+  const capacity = enclosureCapacity(pen, kind, animals.length);
+  return { kind, capacity, max: Math.max(capacity, enclosurePlans[kind].max) };
+}
+
+export function hasEnclosure(zoo, kind) {
+  return zoo.pens.some(pen => pen.kind === kind) ||
+    zoo.animals.some(animal => animal.kind === kind && animal.pen !== null);
+}
+
+export function enclosurePrice(kind, capacity) {
+  if (!Object.hasOwn(enclosurePlans, kind)) return null;
+  const plan = enclosurePlans[kind];
+  if (!Number.isInteger(capacity) || capacity < plan.min || capacity > plan.max) return null;
+  return plan.basePrice + (capacity - plan.min) * plan.perSlot;
+}
+
+export function enclosureUpgradePrice(zoo, pen, capacity) {
+  const info = enclosureInfo(zoo, pen);
+  if (!Number.isInteger(capacity) || capacity <= info.capacity || capacity > info.max) return null;
+  // An empty former multi-purpose enclosure cannot duplicate a dedicated enclosure.
+  if (!pen.kind && !residents(zoo, pen.id).length && hasEnclosure(zoo, info.kind)) return null;
+  return (capacity - info.capacity) * enclosurePlans[info.kind].perSlot;
 }
 
 export function stats(zoo) {
@@ -134,9 +171,12 @@ export function satisfaction(zoo, animal) {
   const info = species[animal.kind];
   const count = residents(zoo, pen.id).length;
   const area = Math.floor(pen.area / count);
+  const space = pen.capacity === undefined ?
+    { score: ratio(area, info.area), detail: area + ' von ' + info.area + ' m² je Tier' } :
+    { score: ratio(pen.capacity, count), detail: count + ' von ' + pen.capacity + ' Tierplätzen belegt' };
   const { plants, water } = habitatEquipment(animal.kind);
   const categories = [
-    { label: 'Platz', score: ratio(area, info.area), detail: area + ' von ' + info.area + ' m² je Tier' },
+    { label: 'Platz', ...space },
     { label: 'Bepflanzung', score: ratio(plants, info.plants), detail: plantLevels[plants] + ' · Bedarf: ' + plantLevels[info.plants] },
     { label: 'Wasser', score: ratio(water, info.water), detail: waterLevels[water] + ' · Bedarf: ' + waterLevels[info.water] },
     { label: 'Klima', score: pen.climate === info.climate ? 100 : 25, detail: climates[pen.climate].label + ' · Bedarf: ' + climates[info.climate].label },
@@ -191,6 +231,7 @@ export function configPrice(config, previous) {
 export function build(zoo, config, id = null) {
   const pen = id === null ? null : zoo.pens.find(item => item.id === id);
   if (id !== null && !pen) return false;
+  if (pen?.kind) return false;
   const price = configPrice(config, pen);
   if (price === null || zoo.cash < price) return false;
   if (pen && residents(zoo, id).length > Math.floor(config.area / 10)) return false;
@@ -200,10 +241,36 @@ export function build(zoo, config, id = null) {
     Object.assign(pen, { climate, area, fence });
     log(zoo, penName(pen) + ' wurde angepasst.');
   } else {
-    const newPen = { climate, area, fence, id: zoo.nextId++, clean: true, cleaned: zoo.time, condition: 100, progress: 0, target: null };
-    zoo.pens.push(newPen);
-    log(zoo, penName(newPen) + ' eröffnet.');
+    openEnclosure(zoo, { climate, area, fence });
   }
+  return true;
+}
+
+function openEnclosure(zoo, config) {
+  const pen = { ...config, id: zoo.nextId++, clean: true, cleaned: zoo.time, condition: 100, progress: 0, target: null };
+  zoo.pens.push(pen);
+  log(zoo, penName(pen) + ' eröffnet.');
+  return pen;
+}
+
+export function buildEnclosure(zoo, kind, capacity) {
+  const price = enclosurePrice(kind, capacity);
+  if (price === null || zoo.cash < price || hasEnclosure(zoo, kind)) return null;
+  const { area, fence } = enclosurePlans[kind];
+  zoo.cash -= price;
+  return openEnclosure(zoo, { kind, capacity, area, fence, climate: species[kind].climate });
+}
+
+export function upgradeEnclosure(zoo, penId, capacity) {
+  const pen = zoo.pens.find(item => item.id === penId);
+  if (!pen) return false;
+  const price = enclosureUpgradePrice(zoo, pen, capacity);
+  if (price === null || zoo.cash < price) return false;
+  const { kind } = enclosureInfo(zoo, pen);
+  zoo.cash -= price;
+  pen.kind = kind;
+  pen.capacity = capacity;
+  log(zoo, penName(pen) + ' bietet jetzt Platz für ' + capacity + ' Tiere.');
   return true;
 }
 
@@ -226,9 +293,12 @@ export function buy(zoo, kind, sex) {
 
 export function canAssign(zoo, animal, pen) {
   if (!animal || !pen || animal.pen !== null) return false;
+  if (pen.kind && pen.kind !== animal.kind) return false;
   const animals = residents(zoo, pen.id);
-  const housedElsewhere = zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
-  return !housedElsewhere && animals.length < Math.floor(pen.area / 10) && (!animals.length || animals[0].kind === animal.kind);
+  const housedElsewhere = zoo.pens.some(item => item.kind === animal.kind && item.id !== pen.id) ||
+    zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
+  return !housedElsewhere && animals.length < enclosureCapacity(pen, animal.kind, animals.length) &&
+    (!animals.length || animals[0].kind === animal.kind);
 }
 
 export function assign(zoo, id, penId) {
@@ -317,7 +387,7 @@ export function breeding(zoo, pen) {
   const animals = residents(zoo, pen.id);
   if (!animals.length) return { rate: 0, message: 'Setze Tiere ins Gehege.' };
   const info = species[animals[0].kind];
-  if ((animals.length + 1) * info.area > pen.area) return { rate: 0, message: 'Für Nachwuchs fehlt Platz.' };
+  if (animals.length >= enclosureCapacity(pen, animals[0].kind, animals.length)) return { rate: 0, message: 'Für Nachwuchs fehlt Platz.' };
   if (animals.length < info.group) return { rate: 0, message: 'Für Nachwuchs ist die Gruppe zu klein.' };
   const adults = animals.filter(animal => lifeStage(zoo, animal) === 'Erwachsen');
   if (!adults.some(a => a.sex === 'm') || !adults.some(a => a.sex === 'w')) return { rate: 0, message: 'Für Nachwuchs brauchst du ein erwachsenes Weibchen und Männchen.' };
@@ -350,7 +420,7 @@ function simulate(zoo, delta) {
   });
   if (hadAnimals && !zoo.animals.length) {
     const support = Math.max(0, species.fox.price * 2 - zoo.tokens);
-    const construction = Math.max(0, configPrice(defaultConfig) - zoo.cash);
+    const construction = Math.max(0, enclosurePrice('fox', enclosurePlans.fox.min) - zoo.cash);
     zoo.tokens += support;
     zoo.cash += construction;
     if (support || construction) log(zoo, 'Dein Zoo hat Starthilfe für eine neue Fuchsgruppe erhalten.');

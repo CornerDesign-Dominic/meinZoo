@@ -1,9 +1,10 @@
+import { selectAnimalPoses } from './animal-poses.js';
 import { parkRow, parkArt, parkVisitors } from './park.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
-import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
-  loadGame, stats, build, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
-  facility, tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, configPrice, breeding } from './game.js';
+import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, plantLevels, waterLevels, defaultConfig,
+  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
+  facility, tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, hasEnclosure } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
 const app = document.querySelector('#app');
@@ -91,7 +92,7 @@ function zooEntry(item, row = null, offset = 0) {
   const animals = isPen ? residents(zoo, item.id) : [];
   const score = isPen ? penSatisfaction(zoo, item.id) : null;
   const name = isPen ? penName(item) : concessions[item.kind].name;
-  const summary = isPen ? [item.area + ' m²', score === null ? 'Leer' : animals.length + ' Tiere · ' + score + ' % zufrieden'].join(' · ') :
+  const summary = isPen ? [animals.length + ' / ' + enclosureInfo(zoo, item).capacity + ' Plätze', score === null ? 'Leer' : score + ' % zufrieden'].join(' · ') :
     Math.round(item.condition) + ' % Zustand';
   const visualArt = row ? parkArt(item, row, animals, zoo, offset) : '';
   const style = row ? ' style="--row-height:' + row.height + 'px"' : '';
@@ -99,7 +100,7 @@ function zooEntry(item, row = null, offset = 0) {
   const caption = row && isPen ? '' : '<span class="zoo-entry-caption"><span><strong>' + name +
     '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span>';
   return '<article class="' + rowClass + ' zoo-entry"' + style + '>' + '<button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
-    '" data-id="' + item.id + '"' + (caption ? '' : ' aria-label="' + escapeText(name) + ' öffnen"') + '>' +
+    '" data-id="' + item.id + '"' + (caption ? '' : ' aria-label="' + escapeText(name) + ', ' + animals.length + ' Tiere, öffnen"') + '>' +
     visualArt + caption + '</button>' + '</article>';
 }
 
@@ -178,7 +179,7 @@ function standView(stand) {
 
 function officePage() {
   const cards = [
-    ['config', 'Neues Gehege', 'Klima, Größe und Zaun festlegen.', 'Konfigurieren'],
+    ['config', 'Neues Gehege', 'Tierart und Kapazität wählen.', 'Konfigurieren'],
     ['research', 'Forschung', 'Tierbedürfnisse und Nachwuchs nachschlagen.', 'Öffnen'],
     ['market', 'Tiervermittlung', 'Tiere mit Tiermünzen kaufen.', 'Tiere ansehen'],
     ['holding', 'Übergangslager', holding().length + ' Tiere warten auf ein Gehege.', 'Lager öffnen'],
@@ -211,7 +212,7 @@ function wikiResults() {
 function wikiGame(kind) {
   const info = species[kind];
   return img(kind, 'wiki') + '<div class="card-body wiki-facts"><h2>Haltung</h2><dl>' +
-    rows([['Klima', climates[info.climate].label], ['Platz je Tier', info.area + ' m²'], ['Mindestgruppe', info.group],
+    rows([['Klima', climates[info.climate].label], ['Gehegekapazität', enclosurePlans[kind].min + '–' + enclosurePlans[kind].max + ' Tiere'], ['Mindestgruppe', info.group],
       ['Zaun', Object.values(fences)[info.fence - 1].label], ['Bepflanzung', plantLevels[info.plants]],
       ['Wasser', waterLevels[info.water]]]) + '</dl><h2>Lebenszyklus</h2><dl>' +
     rows([['Erwachsen ab', info.adult.toLocaleString('de-DE') + ' Zoo-Jahren'],
@@ -326,48 +327,49 @@ function selectField(name, label, choices, current) {
 }
 
 function configView(pen) {
-  const config = pen ?? defaultConfig;
-  const fields = [
-    ['Umgebung', selectField('climate', 'Klima', Object.entries(climates).map(([key, info]) => [key, info.label]), config.climate)],
-    ['Fläche', '<div class="area-field" role="group" aria-labelledby="area-label"><span id="area-label">Größe</span>' +
-      '<div class="area-stepper"><button type="button" class="secondary" data-area-step="-1" aria-label="Fläche verkleinern">−</button>' +
-      '<output id="area-value" aria-live="polite"></output><button type="button" class="secondary" data-area-step="1" aria-label="Fläche vergrößern">+</button>' +
-      '<input type="hidden" name="area" value="' + config.area + '"></div></div>'],
-    ['Zaun', selectField('fence', 'Zaunart', Object.entries(fences).map(([key, info]) => [key, info.label]), config.fence)],
-  ];
-  return '<form id="config"><div id="config-preview" aria-label="Gehegevorschau"></div><div class="builder-tabs" aria-label="Gehege gestalten">' +
-    fields.map(([label], index) => '<button class="secondary" type="button" data-builder-tab="' + index + '" aria-pressed="' + (index === 0) + '">' + label + '</button>').join('') +
-    '</div>' + fields.map(([, field], index) => '<div class="fields builder-field" data-builder-panel="' + index + '"' + (index ? ' hidden' : '') + '>' + field + '</div>').join('') +
+  const info = pen && enclosureInfo(zoo, pen);
+  const choices = Object.entries(species).map(([key, animal]) => [key, animal.name]);
+  const kind = info?.kind ?? choices.find(([key]) => !hasEnclosure(zoo, key))?.[0] ?? choices[0][0];
+  return '<form id="config"><div id="config-preview" aria-label="Gehegevorschau"></div><div class="fields">' +
+    (pen ? '<div class="enclosure-species"><span>Tierart</span><strong>' + species[kind].name + '</strong></div>' :
+      selectField('kind', 'Tierart', choices, kind)) +
+    '<label>Kapazität<select name="capacity"></select></label></div>' +
     '<p class="form-note" id="config-note"></p><button type="submit" class="primary wide" id="config-submit"></button></form>';
 }
 
-function readConfig(form) {
-  const data = new FormData(form);
-  return { climate: data.get('climate'), area: Number(data.get('area')), fence: data.get('fence') };
-}
-
 function updateConfig(form) {
-  const config = readConfig(form);
-  const preview = form.querySelector('#config-preview');
-  const signature = JSON.stringify(config);
-  if (preview.dataset.config !== signature) {
-    preview.dataset.config = signature;
-    preview.innerHTML = habitatScene(config);
-  }
-  const areaLabel = form.querySelector('#area-value');
-  const areaText = config.area + ' m²';
-  if (areaLabel.textContent !== areaText) areaLabel.textContent = areaText;
-  for (const control of form.querySelectorAll('[data-area-step]')) {
-    control.disabled = stepArea(config.area, Number(control.dataset.areaStep)) === config.area;
-  }
   const pen = penById(view.id);
-  const price = configPrice(config, pen);
-  const crowded = pen && residents(zoo, pen.id).length > Math.floor(config.area / 10);
+  const info = pen && enclosureInfo(zoo, pen);
+  const kind = info?.kind ?? form.elements.namedItem('kind').value;
+  const plan = enclosurePlans[kind];
+  const animal = species[kind];
+  const min = info ? Math.max(plan.min, info.capacity + 1) : plan.min;
+  const max = info?.max ?? plan.max;
+  const options = form.elements.namedItem('capacity');
+  const signature = kind + '/' + min + '/' + max;
+  if (options.dataset.options !== signature) {
+    options.dataset.options = signature;
+    options.innerHTML = Array.from({ length: Math.max(0, max - min + 1) }, (_, index) =>
+      '<option value="' + (min + index) + '">' + (min + index) + ' Tiere</option>').join('');
+  }
+  const duplicate = !pen && hasEnclosure(zoo, kind);
+  const price = pen ? enclosureUpgradePrice(zoo, pen, Number(options.value)) : enclosurePrice(kind, Number(options.value));
+  options.disabled = duplicate || min > max;
+  const preview = form.querySelector('#config-preview');
+  if (preview.dataset.kind !== kind) {
+    const config = pen ?? { kind, area: plan.area, climate: animal.climate, fence: plan.fence };
+    const row = parkRow(config, 0);
+    preview.dataset.kind = kind;
+    preview.innerHTML = '<div class="park-row enclosure-preview" style="--row-height:' + row.height + 'px">' +
+      parkArt(config, row, pen ? residents(zoo, pen.id) : [], zoo, 0, 'builder-preview') + '</div>';
+  }
   const button = form.querySelector('#config-submit');
-  button.disabled = price === null || zoo.cash < price || crowded;
-  button.innerHTML = (pen ? 'Anpassen' : 'Gehege kaufen') + ' ' + money(price ?? 0);
-  form.querySelector('#config-note').textContent = crowded ? 'Für die Tiere in diesem Gehege ist die Fläche zu klein.' :
-    zoo.cash < price ? 'Dafür fehlt dir Zoogeld.' : pen ? 'Aufwertungen kosten den Aufpreis. Beim Rückbau gibt es keine Erstattung.' : '';
+  button.disabled = duplicate || price === null || zoo.cash < price;
+  button.innerHTML = (pen ? 'Kapazität ausbauen' : 'Gehege kaufen') + (price === null ? '' : ' ' + money(price));
+  form.querySelector('#config-note').textContent = duplicate ? 'Für diese Tierart gibt es bereits ein Gehege.' :
+    min > max ? 'Die maximale Kapazität ist erreicht.' :
+    (info ? 'Aktuell ' + info.capacity + ' Plätze · ' : 'Mindestgruppe ' + animal.group + ' Tiere · ') +
+    'Maximum ' + max + ' Plätze' + (price !== null && zoo.cash < price ? ' · Zu wenig Zoogeld' : '');
 }
 
 function animalRow(animal, action, label, id = animal.id, disabled = false) {
@@ -380,9 +382,12 @@ function penView(pen) {
   const score = penSatisfaction(zoo, pen.id);
   const { message } = breeding(zoo, pen);
   const animals = residents(zoo, pen.id);
-  return '<div class="pen-stage">' + habitatScene(pen, animals, zoo, 'detail') + '</div><div class="pen-page-content"><div class="pen-summary"><span>' + climates[pen.climate].label + ' · ' + pen.area + ' m² · ' + fences[pen.fence].label + '</span>' +
+  const info = enclosureInfo(zoo, pen);
+  return '<div class="pen-stage">' + habitatScene(pen, animals, zoo, 'detail') + '</div><div class="pen-page-content"><div class="pen-summary"><span>' + climates[pen.climate].label + ' · ' + animals.length + ' / ' + info.capacity + ' Plätze' + '</span>' +
     '<strong>' + (score === null ? 'Keine Tiere' : score + ' % Zufriedenheit') + '</strong></div><p class="care">' + message + '</p>' +
-    repairRow(pen) + '<div class="pen-actions"><button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere zuweisen</button><button class="secondary" data-open="config" data-id="' + pen.id + '">Gehege anpassen</button><button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button></div>' +
+    repairRow(pen) + '<div class="pen-actions"><button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere zuweisen</button>' +
+    (info.capacity < info.max ? '<button class="secondary" data-open="config" data-id="' + pen.id + '">Kapazität ausbauen</button>' : '') +
+    '<button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button></div>' +
     (pen.clean ? '' : '<button class="secondary wide" data-action="clean" data-id="' + pen.id + '" ' + (zoo.cash < 20 ? 'disabled' : '') + '>Gehege reinigen ' + money(20) + '</button>') +
     '<div class="animal-list">' + animals.map(animal => animalRow(animal, 'animal')).join('') + '</div>' +
     (animals.length === 0 ? '<button class="quiet" data-action="demolish" data-id="' + pen.id + '">Gehege abreißen</button>' : '') + '</div>';
@@ -416,7 +421,7 @@ function assignView(pen) {
   const animals = holding();
   if (!animals.length) return '<div class="empty">Im Übergangslager warten gerade keine Tiere.</div><button class="primary" data-open="market">Zur Tiervermittlung</button>';
   return '<div class="animal-list">' + animals.map(animal => animalRow(animal, 'assign', 'Zuweisen', animal.id, !canAssign(zoo, animal, pen))).join('') +
-    '</div><p>Jede Tierart kann in genau einem Gehege leben. Den passenden Platzbedarf findest du im Wiki.</p>';
+    '</div><p>Gehege nehmen die vorgesehene Tierart bis zur freigeschalteten Kapazität auf.</p>';
 }
 
 function repairRow(item) {
@@ -455,7 +460,7 @@ function settingsView() {
 }
 
 function researchView() {
-  return '<div class="animal-list"><article class="card card-body"><h3>Tierbedürfnisse</h3><p>Im Wiki findest du pro Art das passende Klima sowie den Bedarf an Platz, Pflanzen, Wasser und Gruppengröße.</p><button class="secondary" data-page="wiki">Zum Tier-Wiki</button></article>' +
+  return '<div class="animal-list"><article class="card card-body"><h3>Tierbedürfnisse</h3><p>Im Wiki findest du pro Art die Gehegekapazität und den Bedarf an Pflanzen, Wasser und Gruppengröße.</p><button class="secondary" data-page="wiki">Zum Tier-Wiki</button></article>' +
     '<article class="card card-body"><h3>Fortpflanzung</h3><p>Ein erwachsenes Weibchen, ein erwachsenes Männchen und genug Platz für ein Jungtier sind Voraussetzung. Ab 55 % Gehegezufriedenheit ist Nachwuchs möglich. Je höher die Zufriedenheit, desto häufiger kann Nachwuchs kommen.</p></article></div>';
 }
 
@@ -472,7 +477,7 @@ function showView(key, id = null, back = view) {
   const views = {
     'stand-detail': [stand && concessions[stand.kind].name, () => standView(stand)],
     group: [item && 'Bereich ändern', () => groupView(item)],
-    config: [pen ? 'Gehege anpassen' : 'Neues Gehege', () => configView(pen)],
+    config: [pen ? 'Kapazität ausbauen' : 'Neues Gehege', () => configView(pen)],
     animal: [animal?.name, () => animalView(animal)],
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
     market: ['Tiervermittlung', marketView],
@@ -535,14 +540,16 @@ modal.addEventListener('submit', event => {
   event.preventDefault();
   syncTime();
   const id = view.id;
-  const success = build(zoo, readConfig(event.target), id);
+  const data = new FormData(event.target);
+  const capacity = Number(data.get('capacity'));
+  const success = id === null ? buildEnclosure(zoo, data.get('kind'), capacity) : upgradeEnclosure(zoo, id, capacity);
   if (!success) {
     updateConfig(event.target);
     return;
   }
   save();
   openPen(id ?? zoo.pens.at(-1).id, id !== null);
-  toast(id === null ? 'Gehege eröffnet.' : 'Gehege angepasst.');
+  toast(id === null ? 'Gehege eröffnet.' : 'Kapazität ausgebaut.');
 });
 
 function runAction(data) {
@@ -584,15 +591,6 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
-  if (data.builderTab !== undefined) {
-    for (const control of button.form.querySelectorAll('[data-builder-tab]')) {
-      control.setAttribute('aria-pressed', String(control === button));
-    }
-    for (const panel of button.form.querySelectorAll('[data-builder-panel]')) {
-      panel.hidden = panel.dataset.builderPanel !== data.builderTab;
-    }
-    return;
-  }
   if (data.zooLayout || data.groupOrder || data.collapse) {
     syncTime();
     if (data.zooLayout) zoo.zooLayout = data.zooLayout;
@@ -603,12 +601,6 @@ document.addEventListener('click', event => {
     }
     save();
     renderPage();
-    return;
-  }
-  if (data.areaStep) {
-    const area = button.form.elements.namedItem('area');
-    area.value = stepArea(Number(area.value), Number(data.areaStep));
-    updateConfig(button.form);
     return;
   }
   if (page === 'wiki') {
@@ -682,6 +674,28 @@ function syncTime() {
   if (wasPaused) toast('Dein Zoo ist aus der Winterpause zurück.');
 }
 
+function refreshParkPoses() {
+  if (page !== 'zoo') return;
+  const images = app.querySelectorAll('[data-park-animal]');
+  if (!images.length) return;
+  const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const paths = new Map();
+  const pens = new Set();
+  for (const image of images) {
+    const id = Number(image.dataset.parkAnimal);
+    const animal = animalById(id);
+    if (!animal || pens.has(animal.pen)) continue;
+    pens.add(animal.pen);
+    const selected = selectAnimalPoses(zoo, residents(zoo, animal.pen), Date.now(), { reducedMotion });
+    for (const pose of selected) paths.set(pose.animal.id, pose.path);
+  }
+  for (const image of images) {
+    const path = paths.get(Number(image.dataset.parkAnimal));
+    const attribute = image.namespaceURI === 'http://www.w3.org/2000/svg' ? 'href' : 'src';
+    if (path && image.getAttribute(attribute) !== path) image.setAttribute(attribute, path);
+  }
+}
+
 function refresh() {
   const snapshot = () => JSON.stringify([zoo.log[0], zoo.pens.map(pen => [pen.clean, Math.round(pen.condition)]),
     zoo.stands.map(stand => Math.round(stand.condition)), zoo.animals.map(animal => lifeStage(zoo, animal)), zoo.cash > 0]);
@@ -695,6 +709,7 @@ function refresh() {
     if (!['config', 'group'].includes(view?.key)) updateView();
     if (zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
   }
+  refreshParkPoses();
   const form = modal.querySelector('#config');
   if (view?.key === 'config' && form) updateConfig(form);
   if (view?.key === 'operations') {

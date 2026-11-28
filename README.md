@@ -8,7 +8,7 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 
 ## Spielstart
 
-1. Unter **Büro → Neues Gehege** Klima, Größe, Zaun, Pflanzen und Wasser konfigurieren. Der Preis richtet sich nach der Ausstattung.
+1. Unter **Büro → Neues Gehege** Tierart und anfängliche Kapazität wählen. Klima, Zaun und der visuelle Grundriss ergeben sich aus der Tierart.
 2. In der **Tiervermittlung** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
 3. Im **Zoo** das gebaute Gehege öffnen und **Tiere zuweisen** wählen. Pro Gehege ist eine Tierart möglich.
 4. Auf ein Tier tippen, um seine Zufriedenheit und die einzelnen Bedürfnisse zu sehen. Gehege lassen sich auch nachträglich anpassen.
@@ -29,4 +29,4 @@ Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus 
 
 ## Zoo-Ansichten
 
-Unter **Zoo** wechseln **Szenen** und **Kompakt** zwischen zwei Ansichten derselben Gebäude. Gehege werden automatisch nach Klima gruppiert, Stände landen im Eingangsbereich. Die Gruppen lassen sich sortieren und in der kompakten Ansicht einklappen. Über **Bereich ändern** kann jedes Gebäude auch einer eigenen Gruppe zugeordnet werden. Der Gehegebau zeigt die gewählte Ausstattung live in der Vorschau.
+Unter **Zoo** wechseln **Szenen** und **Kompakt** zwischen zwei Ansichten derselben Gebäude. Gehege werden automatisch nach Klima gruppiert, Stände landen im Eingangsbereich. Die Gruppen lassen sich sortieren und in der kompakten Ansicht einklappen. Über **Bereich ändern** kann jedes Gebäude auch einer eigenen Gruppe zugeordnet werden. Der freie Bauplatz führt direkt zum Gehegebau. Mehr Plätze schaltest du im Gehegedetail frei, bei festem Umriss in der Zooansicht.

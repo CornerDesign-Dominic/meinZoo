@@ -176,12 +176,10 @@ header .hud-row .currency.guests svg{color:#d8e8de}
 .scene-water{position:absolute;left:56%;top:62%;width:9%;aspect-ratio:2;border:3px solid #7a7060;border-radius:50%;background:radial-gradient(ellipse at 39% 30%,#c0e5de,#539a9c 61%,#396e79);box-shadow:1px 4px 8px #26332980}
 .scene-water.water-2{width:22%;border-width:5px;top:55%}
 .scene-animal{position:absolute;left:var(--x);top:var(--y);z-index:2;transform:translate(-50%,-65%);width:clamp(36px,14%,112px);min-height:0;padding:0;border:0;background:transparent;display:grid;justify-items:center}
-.scene-animal img{display:block;width:100%;filter:drop-shadow(2px 4px 3px #20170a80);animation:animal-idle 4s ease-in-out infinite;animation-delay:var(--delay)}
+.scene-animal img{display:block;width:100%;filter:drop-shadow(2px 4px 3px #20170a80)}
 .scene-animal.is-young img{width:65%}
 button.scene-animal{min-width:44px;min-height:44px;align-items:center;z-index:4}
 button.scene-animal:hover img,button.scene-animal:focus-visible img{filter:drop-shadow(0 0 5px #fff3a5)}
-@keyframes animal-idle{50%{transform:translate(3px,-2px)}}
-@media(prefers-reduced-motion:reduce){.scene-animal img{animation:none}}
 .scene-young{position:absolute;top:9px;right:9px;z-index:4;background:#f5d489;color:#3b341f;border-radius:999px;padding:4px 8px;font-size:.75rem;font-weight:750}
 .stand-scene{aspect-ratio:4.5;background:radial-gradient(ellipse at center,#dac29b 0 35%,#b5c17f 70%,#648950)}
 .stand-building{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:28%;height:58%;background:#ab7946;border-radius:4px;box-shadow:9px 6px #754c2d,16px 9px 11px #4d463769;text-align:center}
@@ -295,3 +293,7 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .park-empty-plot{fill:#b0b6ae;fill-opacity:.78;stroke:#e9ece5;stroke-width:2;stroke-dasharray:6 4}
 .park-build-plot>.primary{position:absolute;left:calc(50% - min(22vw,140.8px));top:52%;z-index:5;transform:translate(-50%,-50%);max-width:40%;padding:7px 10px;font-size:.83rem}
 .park-build-plot-right>.primary{left:calc(50% + min(22vw,140.8px))}
+
+.enclosure-preview{margin-bottom:13px;border-radius:12px}
+.enclosure-species{display:grid;gap:4px;font-size:.88rem;font-weight:700}
+.enclosure-species strong{min-height:44px;display:flex;align-items:center}
