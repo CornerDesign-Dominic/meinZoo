@@ -1,5 +1,13 @@
 export const HOUR = 3600000;
 export const DAY = HOUR * 24;
+export const MONTH = HOUR * 2;
+const visitorsPerStand = 1000;
+const monthlyWear = 3;
+export const concessions = {
+  drinks: { name: 'Getränkestand', label: 'Getränke', demand: 0.5, price: 2, cost: 450 },
+  food: { name: 'Essensstand', label: 'Essen', demand: 0.25, price: 4, cost: 550 },
+  merch: { name: 'Souvenirshop', label: 'Merch', demand: 0.1, price: 6, cost: 700 },
+};
 
 export const climates = {
   forest: { label: 'Gemäßigt', cost: 0 },
@@ -18,7 +26,6 @@ export const species = {
 };
 export const facilities = {
   keeper: { name: 'Tierpflege', action: 'Einstellen', cost: 450, description: 'Reinigt die Gehege automatisch. Lohn: 15 Zoogeld je echter Stunde.' },
-  kiosk: { name: 'Imbissstand', action: 'Bauen', cost: 550, description: 'Bringt pro Gast 1 zusätzliches Zoogeld je echter Stunde.' },
 };
 export const plantLevels = ['Keine', 'Locker', 'Dicht'];
 export const waterLevels = ['Keines', 'Tränke', 'Wasserbecken'];
@@ -29,28 +36,41 @@ export const penName = pen => habitatNames[pen.climate] + ' ' + pen.id;
 export const penArt = pen => Object.keys(species).find(kind => species[kind].climate === pen.climate);
 
 export function newGame(now = Date.now()) {
-  return { version: 2, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, firstBirth: false, pens: [], animals: [], log: [], nextId: 1, keeper: false, kiosk: false };
+  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, firstBirth: false, pens: [], animals: [], log: [], nextId: 1, keeper: false, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
-  if (saved?.version === 2) return saved;
-  if (saved?.version !== 1) return newGame(now);
+  if (saved?.version === 3) return saved;
+  if (![1, 2].includes(saved?.version)) return newGame(now);
+  const { kiosk, ...state } = saved;
+  const occupied = new Map();
+  const animals = saved.animals.map(animal => {
+    if (animal.pen === null) return animal;
+    if (!occupied.has(animal.kind)) occupied.set(animal.kind, animal.pen);
+    if (occupied.get(animal.kind) === animal.pen) return animal;
+    return { ...animal, pen: null };
+  });
+  const moved = animals.some((animal, index) => animal.pen !== saved.animals[index].pen);
   return {
-    ...saved,
-    version: 2,
-    pens: saved.pens.map(({ kind, due, ...pen }) => {
-      const info = species[kind];
-      return {
-        ...pen,
-        climate: info.climate,
+    ...state,
+    animals,
+    log: moved ? [{ message: 'Tiere aus doppelten Artgehegen warten im Übergangslager.', time: saved.time }, ...saved.log].slice(0, 20) : saved.log,
+    version: 3,
+    nextId: saved.nextId + Number(Boolean(kiosk)),
+    stands: kiosk ? [{ id: saved.nextId, kind: 'food', condition: 100 }] : [],
+    pens: saved.pens.map(({ kind, due, ...pen }) => ({
+      ...pen,
+      ...(saved.version === 1 && {
+        climate: species[kind].climate,
         area: { fox: 100, meerkat: 150, lion: 500 }[kind],
         fence: { fox: 'wood', meerkat: 'mesh', lion: 'steel' }[kind],
-        plants: info.plants,
-        water: info.water,
+        plants: species[kind].plants,
+        water: species[kind].water,
         progress: 0,
         target: due === null ? null : Math.max(1, due - saved.time),
-      };
-    }),
+      }),
+      condition: 100,
+    })),
   };
 }
 
@@ -61,9 +81,45 @@ export function residents(zoo, id) {
 export function stats(zoo) {
   const housed = zoo.animals.filter(animal => animal.pen !== null);
   const reputation = zoo.releaseReputation + housed.reduce((sum, animal) => sum + species[animal.kind].appeal, 0);
-  const guests = housed.length ? 12 + Math.floor(reputation * 1.4) : 0;
-  const feed = housed.reduce((sum, animal) => sum + species[animal.kind].feed, 0);
-  return { reputation, guests, net: guests * (3 + Number(zoo.kiosk)) - feed - 15 * Number(zoo.keeper) };
+  const guests = housed.length ? (12 + Math.floor(reputation * 1.4)) * (MONTH / HOUR) : 0;
+  const feed = housed.reduce((sum, animal) => sum + species[animal.kind].feed, 0) * (MONTH / HOUR);
+  const wages = 15 * Number(zoo.keeper) * (MONTH / HOUR);
+  const tickets = guests * 3;
+  const sales = Object.fromEntries(Object.entries(concessions).map(([kind, info]) => {
+    const stands = zoo.stands.filter(stand => stand.kind === kind);
+    const capacity = guests ? Math.min(1, stands.length * visitorsPerStand / guests) : 0;
+    const maximum = stands.length ? guests * info.demand * capacity / stands.length : 0;
+    const perStand = stands.map(stand => ({ stand, units: maximum * stand.condition / 100 }));
+    const units = perStand.reduce((sum, item) => sum + item.units, 0);
+    const coverage = guests ? units / (guests * info.demand) : 0;
+    return [kind, { perStand, units, coverage, revenue: units * info.price }];
+  }));
+  // A guest can donate in two different enclosures. Within each enclosure,
+  // split expected donations according to each animal's welfare.
+  const groups = zoo.pens.map(pen => {
+    const weights = residents(zoo, pen.id).map(animal => {
+      const happiness = satisfaction(zoo, animal).total / 100;
+      return [animal.id, (happiness * pen.condition / 100) ** 3];
+    });
+    return { weights, weight: weights.reduce((sum, [, weight]) => sum + weight, 0) };
+  }).filter(group => group.weight > 0);
+  const totalWeight = groups.reduce((sum, group) => sum + group.weight, 0);
+  const first = Math.min(0.18, totalWeight * 0.045);
+  const donationsByAnimal = {};
+  const secondRates = groups.map(group => {
+    const remaining = totalWeight - group.weight;
+    return remaining > 0 ? first * group.weight / totalWeight * Math.min(0.10, remaining * 0.035) / remaining : 0;
+  });
+  const secondTotal = secondRates.reduce((sum, rate) => sum + rate, 0);
+  for (const [index, group] of groups.entries()) {
+    const extra = (secondTotal - secondRates[index]) * group.weight;
+    const amount = guests * (first * group.weight / totalWeight + extra) * 2;
+    for (const [id, weight] of group.weights) donationsByAnimal[id] = amount * weight / group.weight;
+  }
+  const donations = Object.values(donationsByAnimal).reduce((sum, amount) => sum + amount, 0);
+  const concessionRevenue = Object.values(sales).reduce((sum, item) => sum + item.revenue, 0);
+  return { reputation, guests, tickets, sales, donations, donationsByAnimal, feed, wages,
+    net: tickets + concessionRevenue + donations - feed - wages };
 }
 
 const ratio = (actual, need) => Math.min(100, Math.round(actual / need * 100));
@@ -82,6 +138,7 @@ export function satisfaction(zoo, animal) {
     { label: 'Klima', score: pen.climate === info.climate ? 100 : 25, detail: climates[pen.climate].label + ' · Bedarf: ' + climates[info.climate].label },
     { label: 'Zaun', score: ratio(fences[pen.fence].strength, info.fence), detail: fences[pen.fence].label + ' · Bedarf: Stufe ' + info.fence },
     { label: 'Gruppe', score: ratio(count, info.group), detail: count + ' · mindestens ' + info.group + ' Tiere' },
+    { label: 'Instandhaltung', score: Math.round(pen.condition), detail: Math.round(pen.condition) + ' % Gehegezustand' },
     { label: 'Pflege', score: (pen.clean ? 100 : 40) - (zoo.cash <= 0 ? 30 : 0), detail: pen.clean ? 'Gehege sauber' : 'Gehege reinigen' },
   ];
   return { total: average(categories.map(item => item.score)), categories };
@@ -130,7 +187,7 @@ export function build(zoo, config, id = null) {
     Object.assign(pen, config);
     log(zoo, penName(pen) + ' wurde angepasst.');
   } else {
-    const newPen = { ...config, id: zoo.nextId++, clean: true, cleaned: zoo.time, progress: 0, target: null };
+    const newPen = { ...config, id: zoo.nextId++, clean: true, cleaned: zoo.time, condition: 100, progress: 0, target: null };
     zoo.pens.push(newPen);
     log(zoo, penName(newPen) + ' eröffnet.');
   }
@@ -149,7 +206,8 @@ export function buy(zoo, kind, sex) {
 export function canAssign(zoo, animal, pen) {
   if (!animal || !pen || animal.pen !== null) return false;
   const animals = residents(zoo, pen.id);
-  return animals.length < Math.floor(pen.area / 10) && (!animals.length || animals[0].kind === animal.kind);
+  const housedElsewhere = zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
+  return !housedElsewhere && animals.length < Math.floor(pen.area / 10) && (!animals.length || animals[0].kind === animal.kind);
 }
 
 export function assign(zoo, id, penId) {
@@ -201,11 +259,31 @@ export function clean(zoo, id) {
   return true;
 }
 
+export function repairCost(item) {
+  const base = item.area ? item.area * 6 + fences[item.fence].cost : concessions[item.kind].cost;
+  return Math.max(1, Math.round(base * (100 - item.condition) * 0.003));
+}
+
+export function repair(zoo, item) {
+  if (!item || item.condition >= 100 || zoo.cash < repairCost(item)) return false;
+  zoo.cash -= repairCost(item);
+  item.condition = 100;
+  return true;
+}
+
+export function buildStand(zoo, kind) {
+  if (!Object.hasOwn(concessions, kind) || zoo.cash < concessions[kind].cost) return false;
+  zoo.cash -= concessions[kind].cost;
+  zoo.stands.push({ id: zoo.nextId++, kind, condition: 100 });
+  log(zoo, concessions[kind].name + ' eröffnet.');
+  return true;
+}
+
 export function facility(zoo, key) {
   if (!Object.hasOwn(facilities, key) || zoo[key] || zoo.cash < facilities[key].cost) return false;
   zoo.cash -= facilities[key].cost;
   zoo[key] = true;
-  log(zoo, key === 'keeper' ? 'Tierpflege eingestellt.' : 'Imbissstand eröffnet.');
+  log(zoo, 'Tierpflege eingestellt.');
   return true;
 }
 
@@ -229,7 +307,17 @@ export function breeding(zoo, pen) {
 
 function simulate(zoo, delta) {
   const hadAnimals = zoo.animals.length > 0;
-  zoo.earned += stats(zoo).net * delta / HOUR;
+  const share = delta / MONTH;
+  if (share) {
+    const economy = stats(zoo);
+    zoo.earned += economy.net * share;
+    for (const pen of zoo.pens) pen.condition = Math.max(0, pen.condition - monthlyWear * share);
+    for (const { perStand } of Object.values(economy.sales)) {
+      for (const { stand, units } of perStand) {
+        stand.condition = Math.max(0, stand.condition - (monthlyWear + units / 100) * share);
+      }
+    }
+  }
   const value = Math.trunc(zoo.earned);
   zoo.earned -= value;
   zoo.cash = Math.max(0, zoo.cash + value);
@@ -268,13 +356,19 @@ function simulate(zoo, delta) {
   }
 }
 
-export function tick(zoo, now = Date.now()) {
-  let elapsed = Math.min(DAY, Math.max(0, now - zoo.updated));
-  zoo.updated = Math.max(now, zoo.updated);
+export function advance(zoo, elapsed) {
   while (elapsed > 0) {
-    const step = Math.min(elapsed, HOUR);
+    const step = Math.min(elapsed, HOUR / 60);
     simulate(zoo, step);
     elapsed -= step;
   }
   simulate(zoo, 0);
+}
+
+export function tick(zoo, now = Date.now()) {
+  const elapsed = Math.max(0, now - zoo.updated);
+  zoo.updated = Math.max(now, zoo.updated);
+  advance(zoo, Math.min(DAY, elapsed));
+  if (elapsed > DAY) log(zoo, 'Winterpause beendet. Während der Pause stand der Zoo still.');
+  return elapsed > DAY;
 }

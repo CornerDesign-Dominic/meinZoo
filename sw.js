@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v2';
+const cacheName = 'meinzoo-v3';
 const files = ['./', './index.html', './app.js', './game.js', './style.css', './manifest.webmanifest',
   './assets/icon.png', './assets/icon-512.png',
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp'])];
@@ -19,4 +19,8 @@ self.addEventListener('fetch', event => {
     if (event.request.mode === 'navigate') return caches.match('./index.html');
     return Response.error();
   }));
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
 });

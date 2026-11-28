@@ -1,14 +1,14 @@
-import { DAY, species, facilities, climates, fences, sizes, plantLevels, waterLevels, defaultConfig,
+import { DAY, MONTH, species, facilities, concessions, climates, fences, sizes, plantLevels, waterLevels, defaultConfig,
   loadGame, stats, build, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
-  facility, tick, lifeStage, residents, penName, penArt, satisfaction, penSatisfaction, configPrice, breeding } from './game.js';
+  facility, tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, penArt, satisfaction, penSatisfaction, configPrice, breeding } from './game.js';
 
-const storageKey = 'meinzoo-save-v2';
+const storageKey = 'meinzoo-save-v3';
 const app = document.querySelector('#app');
 const nav = document.querySelector('.nav-inner');
 const modal = document.querySelector('#modal');
 const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
-let zoo = loadGame(readSave() ?? readSave('meinzoo-save-v1'));
+let zoo = loadGame(readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1'));
 let page = 'zoo';
 let view = null;
 let toastTimer;
@@ -24,7 +24,7 @@ const icons = {
   year: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
-const money = (value, type = 'coin') => '<span class="currency ' + type + '">' + icon(type) + format.format(value) + '</span>';
+const money = (value, type = 'coin') => '<span class="currency ' + type + '">' + icon(type) + (typeof value === 'number' ? format.format(value) : value) + '</span>';
 const img = (kind, variant, decorative = false) => '<img src="./assets/' + kind + '-' + variant + '.webp" alt="' + (decorative ? '' : species[kind].name) + '">';
 const pages = { zoo: 'Zoo', wiki: 'Wiki', office: 'Büro' };
 const sexes = { w: 'Weiblich', m: 'Männlich' };
@@ -49,9 +49,10 @@ function save() {
 }
 
 function toast(message) {
-  notice.textContent = message;
+  const status = modal.open ? modal.querySelector('.dialog-notice') : notice;
+  status.textContent = message;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { notice.textContent = ''; }, 3600);
+  toastTimer = setTimeout(() => { status.textContent = ''; }, 3600);
 }
 
 function rows(entries) {
@@ -63,8 +64,8 @@ function updateHeader() {
   document.querySelector('#balances').innerHTML = [
     ['Zoogeld', 'coin', zoo.cash],
     ['Tiermünzen', 'token', zoo.tokens],
-    ['Jahr', 'year', Math.floor(zoo.time / DAY) + 1],
-    ['Gäste', 'guests', guests],
+    ['Jahr / Monat', 'year', (Math.floor(zoo.time / DAY) + 1) + ' / ' + (Math.floor(zoo.time / MONTH) % 12 + 1)],
+    ['Gäste / Monat', 'guests', guests],
     ['Ansehen', 'star', reputation],
   ].map(([label, glyph, value]) => '<div class="header-stat">' + money(value, glyph) + '<span>' + label + '</span></div>').join('');
 }
@@ -87,6 +88,7 @@ function officePage() {
     ['market', 'Tiervermittlung', 'Tiere mit Tiermünzen kaufen.', 'Tiere ansehen'],
     ['holding', 'Übergangslager', holding().length + ' Tiere warten auf ein Gehege.', 'Lager öffnen'],
     ['operations', 'Zoobetrieb', 'Tierpflege und Imbissstand verwalten.', 'Verwalten'],
+    ['settings', 'Einstellungen', 'Zeit vorspulen und nach Updates suchen.', 'Öffnen'],
     ['diary', 'Zoo-Tagebuch', 'Einzüge, Geburten und weitere Ereignisse.', 'Ansehen'],
   ];
   return '<h1 class="page-title">Büro</h1><div class="grid">' + cards.map(([key, title, description, action]) =>
@@ -155,7 +157,7 @@ function penView(pen) {
   const { message } = breeding(zoo, pen);
   return '<div class="pen-summary"><span>' + climates[pen.climate].label + ' · ' + pen.area + ' m² · ' + fences[pen.fence].label + '</span>' +
     '<strong>' + (score === null ? 'Keine Tiere' : score + ' % Zufriedenheit') + '</strong></div><p class="care">' + message + '</p>' +
-    '<div class="pen-actions"><button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere zuweisen</button><button class="secondary" data-open="config" data-id="' + pen.id + '">Gehege anpassen</button></div>' +
+    repairRow(pen) + '<div class="pen-actions"><button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere zuweisen</button><button class="secondary" data-open="config" data-id="' + pen.id + '">Gehege anpassen</button></div>' +
     (pen.clean ? '' : '<button class="secondary wide" data-action="clean" data-id="' + pen.id + '" ' + (zoo.cash < 20 ? 'disabled' : '') + '>Gehege reinigen ' + money(20) + '</button>') +
     '<div class="animal-list">' + residents(zoo, pen.id).map(animal => animalRow(animal, 'animal')).join('') + '</div>';
 }
@@ -168,6 +170,7 @@ function animalView(animal) {
     lifeStage(zoo, animal) + '</p><p>' + age + ' Zoo-Jahre</p>' + (score ? '<strong>' + score.total + ' % Zufriedenheit</strong>' : '') + '</div></div>' +
     (score ? '<div class="need-list">' + score.categories.map(({ label, score, detail }) => '<div class="need"><div><strong>' + label +
       '</strong><span>' + score + ' %</span></div><progress aria-label="' + label + '" value="' + score + '" max="100"></progress><small>' + detail + '</small></div>').join('') + '</div>' : '') +
+    (score ? '<p>Spenden pro Monat ' + money(Math.round(stats(zoo).donationsByAnimal[animal.id] ?? 0)) + '</p>' : '') +
     '<div class="pen-actions">' +
     (animal.pen !== null ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +
     (animal.bred ? '<button class="secondary" data-action="release" data-id="' + animal.id + '" ' +
@@ -187,13 +190,41 @@ function assignView(pen) {
   const animals = holding();
   if (!animals.length) return '<div class="empty">Im Übergangslager warten gerade keine Tiere.</div><button class="primary" data-open="market">Zur Tiervermittlung</button>';
   return '<div class="animal-list">' + animals.map(animal => animalRow(animal, 'assign', 'Zuweisen', animal.id, !canAssign(zoo, animal, pen))).join('') +
-    '</div><p>Pro Gehege kannst du eine Tierart halten. Den passenden Platzbedarf findest du im Wiki.</p>';
+    '</div><p>Jede Tierart kann in genau einem Gehege leben. Den passenden Platzbedarf findest du im Wiki.</p>';
+}
+
+function repairRow(item) {
+  const cost = repairCost(item);
+  return '<div class="repair-row"><span>Zustand <strong>' + Math.round(item.condition) + ' %</strong></span>' +
+    '<button class="secondary" data-action="repair" data-id="' + item.id + '" ' +
+    (Math.round(item.condition) === 100 || zoo.cash < cost ? 'disabled' : '') + '>Reparieren ' + money(cost) + '</button></div>';
 }
 
 function operationsView() {
-  return '<p>Saldo pro Stunde ' + money(stats(zoo).net) + '</p><div class="animal-list">' + Object.entries(facilities).map(([key, info]) =>
+  const economy = stats(zoo);
+  const fiscalRows = [
+    ['Eintritt', money(economy.tickets)],
+    ...Object.entries(concessions).map(([key, info]) => [info.label, money(Math.round(economy.sales[key].revenue))]),
+    ['Spenden', money(Math.round(economy.donations))],
+    ['Futter und Personal', money(-(economy.feed + economy.wages))],
+    ['Saldo', money(Math.round(economy.net))],
+  ];
+  return '<article class="card card-body"><h3>Pro Zoo-Monat</h3><dl>' + rows(fiscalRows) + '</dl></article><div class="animal-list">' +
+    Object.entries(concessions).map(([key, info]) => {
+      const { coverage, units, perStand } = economy.sales[key];
+      return '<article class="card card-body"><h3>' + info.name + '</h3><p>' + perStand.length + ' gebaut · ' +
+        Math.round(coverage * 100) + ' % Nachfrage gedeckt · ' + Math.round(units) + ' Verkäufe / Monat</p>' +
+        perStand.map(({ stand }) => repairRow(stand)).join('') + '<button class="primary wide" data-action="stand" data-kind="' + key + '" ' +
+        (zoo.cash < info.cost ? 'disabled' : '') + '>Bauen ' + money(info.cost) + '</button></article>';
+    }).join('') + Object.entries(facilities).map(([key, info]) =>
     '<article class="card card-body"><h3>' + info.name + '</h3><p>' + info.description + '</p><button class="secondary wide" data-action="facility" data-key="' + key + '" ' +
     (zoo[key] || zoo.cash < info.cost ? 'disabled' : '') + '>' + (zoo[key] ? 'Aktiv' : info.action + ' ' + money(info.cost)) + '</button></article>').join('') + '</div>';
+}
+
+function settingsView() {
+  return '<div class="settings-actions"><button class="secondary" data-action="skip-month">2 Stunden vorspulen</button>' +
+    '<button class="secondary" data-action="skip-year">24 Stunden vorspulen</button>' +
+    '<button class="primary" data-action="update">Nach Updates suchen</button></div>';
 }
 
 function researchView() {
@@ -219,6 +250,7 @@ function showView(key, id = null, back = view) {
       '<div class="animal-list">' + holding().map(item => animalRow(item, 'animal')).join('') + '</div>' :
       '<div class="empty">Dein Übergangslager ist leer.</div>'],
     operations: ['Zoobetrieb', operationsView],
+    settings: ['Einstellungen', settingsView],
     research: ['Forschung', researchView],
     diary: ['Zoo-Tagebuch', diaryView],
   };
@@ -226,7 +258,7 @@ function showView(key, id = null, back = view) {
   if (!title) return closeView();
   view = { key, id, back };
   modal.innerHTML = '<div class="dialog-head">' + (back ? '<button class="close back" data-back aria-label="Zurück">‹</button>' : '') +
-    '<h2 id="dialog-title">' + title + '</h2><button class="close" data-close aria-label="Schließen">×</button></div>' + content();
+    '<h2 id="dialog-title">' + title + '</h2><button class="close" data-close aria-label="Schließen">×</button></div><div class="dialog-notice" role="status"></div>' + content();
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   const form = modal.querySelector('#config');
@@ -276,6 +308,14 @@ function runAction(data) {
   const id = Number(data.id);
   const animal = animalById(id);
   switch (data.action) {
+    case 'skip-month':
+      advance(zoo, MONTH);
+      return 'Ein Zoo-Monat ist vergangen.';
+    case 'skip-year':
+      advance(zoo, DAY);
+      return 'Ein Zoo-Jahr ist vergangen.';
+    case 'stand': return buildStand(zoo, data.kind) && 'Stand eröffnet.';
+    case 'repair': return repair(zoo, penById(id) ?? zoo.stands.find(stand => stand.id === id)) && 'Reparatur abgeschlossen.';
     case 'buy': return buy(zoo, data.kind, data.sex) && 'Tier wartet im Übergangslager.';
     case 'assign': return assign(zoo, id, view.id) && 'Tier wurde zugewiesen.';
     case 'move': return moveToHolding(zoo, id) && 'Tier ist im Übergangslager.';
@@ -306,6 +346,10 @@ document.addEventListener('click', event => {
     const { key, id, back } = view.back;
     showView(key, id, back);
   } else if (data.action) {
+    if (data.action === 'update') {
+      checkForUpdate(button);
+      return;
+    }
     const message = runAction(data);
     if (!message) return;
     save();
@@ -323,16 +367,19 @@ document.addEventListener('click', event => {
 
 function syncTime() {
   const latest = readSave();
-  if (latest?.version === 2 && latest.updated >= zoo.updated) zoo = latest;
-  tick(zoo);
+  if (latest?.version === 3 && latest.updated >= zoo.updated) zoo = latest;
+  const wasPaused = tick(zoo);
   save();
+  if (wasPaused) toast('Dein Zoo ist aus der Winterpause zurück.');
 }
 
 function refresh() {
-  const before = JSON.stringify([zoo.log[0], zoo.pens.map(pen => pen.clean), zoo.animals.map(animal => lifeStage(zoo, animal)), zoo.cash > 0]);
+  const snapshot = () => JSON.stringify([zoo.log[0], zoo.pens.map(pen => [pen.clean, Math.round(pen.condition)]),
+    zoo.stands.map(stand => Math.round(stand.condition)), zoo.animals.map(animal => lifeStage(zoo, animal)), zoo.cash > 0]);
+  const before = snapshot();
   const lastLog = zoo.log[0];
   syncTime();
-  const after = JSON.stringify([zoo.log[0], zoo.pens.map(pen => pen.clean), zoo.animals.map(animal => lifeStage(zoo, animal)), zoo.cash > 0]);
+  const after = snapshot();
   updateHeader();
   if (before !== after) {
     renderPage();
@@ -346,9 +393,70 @@ function refresh() {
       button.disabled = zoo[button.dataset.key] || zoo.cash < facilities[button.dataset.key].cost;
     }
   }
+  if (view?.key === 'operations' || view?.key === 'pen') {
+    for (const button of modal.querySelectorAll('[data-action="repair"]')) {
+      const id = Number(button.dataset.id);
+      const item = penById(id) ?? zoo.stands.find(stand => stand.id === id);
+      const cost = repairCost(item);
+      button.disabled = Math.round(item.condition) === 100 || zoo.cash < cost;
+      button.innerHTML = 'Reparieren ' + money(cost);
+    }
+  }
+  if (view?.key === 'operations') {
+    for (const button of modal.querySelectorAll('[data-action="stand"]')) {
+      button.disabled = zoo.cash < concessions[button.dataset.kind].cost;
+    }
+  }
   if (view?.key === 'pen') {
     const cleanButton = modal.querySelector('[data-action="clean"]');
     if (cleanButton) cleanButton.disabled = zoo.cash < 20;
+  }
+}
+
+const worker = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+const registration = worker?.register('./sw.js', { updateViaCache: 'none' }).catch(() => null);
+let currentController = worker?.controller;
+let updateReady = false;
+worker?.addEventListener('controllerchange', () => {
+  if (currentController) updateReady = true;
+  currentController = worker.controller;
+});
+
+async function checkForUpdate(button) {
+  button.disabled = true;
+  try {
+    if (updateReady) {
+      window.location.reload();
+      return;
+    }
+    const reg = await registration;
+    if (!reg) throw new Error('Service Worker unavailable');
+    const oldWorker = worker.controller;
+    await reg.update();
+    const next = reg.installing ?? reg.waiting ?? (reg.active !== oldWorker ? reg.active : null);
+    if (!next || !oldWorker) {
+      toast('Du spielst die aktuelle Version.');
+      return;
+    }
+    if (next.state !== 'activated') {
+      await new Promise((resolve, reject) => {
+        const watch = () => {
+          if (next.state === 'activated' || next.state === 'redundant') {
+            next.removeEventListener('statechange', watch);
+            if (next.state === 'activated') resolve();
+            else reject(new Error('Update installation failed'));
+          }
+        };
+        next.addEventListener('statechange', watch);
+        next.postMessage('ACTIVATE_UPDATE');
+        watch();
+      });
+    }
+    window.location.reload();
+  } catch {
+    toast('Update-Suche fehlgeschlagen. Prüfe deine Verbindung.');
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -356,4 +464,3 @@ syncTime();
 renderPage();
 setInterval(() => { if (!document.hidden) refresh(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);
