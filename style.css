@@ -257,8 +257,7 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .park-entrance::before{content:"";position:absolute;inset:0;margin-inline:auto;width:min(100%,640px);background:url('./assets/park-entrance.webp') center 34%/cover no-repeat}
 @media(min-width:641px){.park-entrance::before{mask-image:linear-gradient(90deg,transparent,#000 11% 89%,transparent)}}
 .park-row .zoo-entry-caption{bottom:7px;min-height:0;width:max-content;max-width:48%;padding:0;gap:4px;background:none;text-shadow:0 1px 3px #162b21}
-.park-bend-right .zoo-entry-caption{left:auto;right:max(8px,calc((100% - 620px) / 2))}
-.park-row:not(.park-bend-right) .zoo-entry-caption{left:max(8px,calc((100% - 620px) / 2));right:auto}
+.park-row .zoo-entry-caption{left:max(8px,calc((100% - 620px) / 2));right:auto}
 .park-row .zoo-entry-caption>span:first-child{padding:4px 7px;background:#173e32ee}
 .park-row .zoo-entry-caption strong{display:block;font-size:.79rem;line-height:1.18}
 .park-row .zoo-entry-caption small{margin-top:2px;font-size:.66rem;line-height:1.15}

@@ -86,20 +86,21 @@ function updateHeader() {
   }
 }
 
-function zooEntry(item, row = null) {
+function zooEntry(item, row = null, offset = 0) {
   const isPen = Boolean(item.area);
   const animals = isPen ? residents(zoo, item.id) : [];
   const score = isPen ? penSatisfaction(zoo, item.id) : null;
   const name = isPen ? penName(item) : concessions[item.kind].name;
   const summary = isPen ? [item.area + ' m²', score === null ? 'Leer' : animals.length + ' Tiere · ' + score + ' % zufrieden'].join(' · ') :
     Math.round(item.condition) + ' % Zustand';
-  const visualArt = row ? parkArt(item, row, animals, zoo) : '';
+  const visualArt = row ? parkArt(item, row, animals, zoo, offset) : '';
   const style = row ? ' style="--row-height:' + row.height + 'px"' : '';
-  const rowClass = row ? 'scene-entry park-row park-' + parkGround(item) +
-    (row.turn > 0 ? ' park-bend-right' : '') : 'card';
+  const rowClass = row ? 'scene-entry park-row park-' + parkGround(item) : 'card';
+  const caption = row && isPen ? '' : '<span class="zoo-entry-caption"><span><strong>' + name +
+    '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span>';
   return '<article class="' + rowClass + ' zoo-entry"' + style + '><button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
-    '" data-id="' + item.id + '">' + visualArt + '<span class="zoo-entry-caption"><span><strong>' + name + '</strong><small>' +
-    summary + (row && animals.some(animal => lifeStage(zoo, animal) === 'Jungtier') ? ' · Jungtiere' : '') + '</small></span><span aria-hidden="true">›</span></span></button></article>';
+    '" data-id="' + item.id + '"' + (caption ? '' : ' aria-label="' + escapeText(name) + ' öffnen"') + '>' +
+    visualArt + caption + '</button></article>';
 }
 
 function zooPage() {
@@ -113,11 +114,14 @@ function zooPage() {
     const entrance = parkRow(null, 0);
     const rows = [entrance];
     let penIndex = 0;
+    let offset = entrance.height;
     const sections = groups.map(([name, items]) => '<section class="zoo-group"><h2 class="scenic-group-name">' +
       escapeText(name) + '</h2>' + items.map(item => {
         const row = parkRow(item, item.area ? penIndex++ : 0);
         rows.push(row);
-        return zooEntry(item, row);
+        const entry = zooEntry(item, row, offset);
+        offset += row.height;
+        return entry;
       }).join('') + '</section>').join('');
     return toolbar + '<div class="scenic-zoo park"><section class="park-row park-forest park-entrance" style="--row-height:' +
       entrance.height + 'px">' + parkArt(null, entrance, [], zoo) + '<h2 class="scenic-group-name">Haupteingang</h2></section>' +

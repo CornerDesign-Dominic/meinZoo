@@ -23,12 +23,11 @@ export function parkRow(item, index) {
 export function pathSegment(row, offset = 0) {
   const { height, turn } = row;
   if (!turn) return ' V' + (offset + height);
-  const bend = center + turn * 95;
-  const shoulder = center + turn * 42;
-  const y = position => Math.round(offset + height * position);
-  return ' C' + center + ' ' + y(.15) + ' ' + shoulder + ' ' + y(.19) + ' ' + bend + ' ' + y(.34) +
-    ' C' + (bend + turn * 22) + ' ' + y(.44) + ' ' + (bend + turn * 22) + ' ' + y(.56) + ' ' + bend + ' ' + y(.66) +
-    ' C' + shoulder + ' ' + y(.81) + ' ' + center + ' ' + y(.85) + ' ' + center + ' ' + y(1);
+  const x = distance => center + turn * distance;
+  const y = fraction => Math.round(offset + height * fraction);
+  // Matching vertical tangents keep adjoining rows continuous.
+  return ' C' + center + ' ' + y(.20) + ' ' + x(108) + ' ' + y(.24) + ' ' + x(108) + ' ' + y(.50) +
+    ' C' + x(108) + ' ' + y(.76) + ' ' + center + ' ' + y(.80) + ' ' + center + ' ' + y(1);
 }
 
 function prop(name, x, y, width, height) {
@@ -36,24 +35,39 @@ function prop(name, x, y, width, height) {
     '" height="' + height + '"/>';
 }
 
-function walkway(row, id) {
+function walkway(row, id, offset) {
   const entrance = row.size === 'entrance';
-  const leadIn = 40;
-  const d = entrance ? 'M200 ' + (row.height - leadIn) + 'V' + row.height : 'M200 0' + pathSegment(row);
   const stone = 'park-stone-' + id;
   const fade = 'park-fade-' + id;
-  return '<defs><pattern id="' + stone + '" patternUnits="userSpaceOnUse" width="28" height="24">' +
-    '<image href="./assets/park-paving.webp" width="28" height="24" preserveAspectRatio="none"/></pattern>' +
-    (entrance ? '<linearGradient id="' + fade + '-gradient" x2="0" y2="1">' +
-      '<stop stop-color="white" stop-opacity="0"/><stop offset=".78" stop-color="white"/></linearGradient><mask id="' + fade +
-      '"><rect width="400" height="' + leadIn + '" y="' + (row.height - leadIn) + '" fill="url(#' + fade + '-gradient)"/></mask>' : '') + '</defs>' +
-    '<g fill="none" stroke-linejoin="round"' + (entrance ? ' mask="url(#' + fade + ')"' : '') + '>' +
-    '<path d="' + d + '" stroke="#514a35" stroke-opacity=".22" stroke-width="50"/>' +
-    '<path d="' + d + '" stroke="#796a55" stroke-width="44"/>' +
-    '<path d="' + d + '" stroke="#c9ab83" stroke-width="40"/>' +
-    '<path d="' + d + '" stroke="#9e8464" stroke-width="39" stroke-dasharray="2 8"/>' +
-    '<path d="' + d + '" stroke="url(#' + stone + ')" stroke-width="33"/>' +
-    '<path d="' + d + '" stroke="#6e583a" stroke-opacity=".12" stroke-width="33"/></g>';
+  const paving = '<pattern id="' + stone + '" patternUnits="userSpaceOnUse" y="' + -(offset % 24) + '" width="28" height="24">' +
+    '<image href="./assets/park-paving.webp" width="28" height="24" preserveAspectRatio="none"/></pattern>';
+  const surface = 'url(#' + stone + ')';
+  if (entrance) {
+    const top = row.height - 48;
+    const bottom = row.height;
+    const middle = top + 21;
+    const end = bottom - 13;
+    const mouth = (wide, narrow) => 'M' + (200 - wide) + ' ' + top +
+      'C' + (200 - wide) + ' ' + middle + ' ' + (200 - narrow) + ' ' + end + ' ' + (200 - narrow) + ' ' + bottom +
+      'H' + (200 + narrow) + 'C' + (200 + narrow) + ' ' + end + ' ' + (200 + wide) + ' ' + middle + ' ' + (200 + wide) +
+      ' ' + top + 'Z';
+    return '<defs>' + paving + '<linearGradient id="' + fade + '-gradient" x2="0" y2="1">' +
+      '<stop stop-color="white" stop-opacity="0"/><stop offset=".82" stop-color="white"/></linearGradient>' +
+      '<mask id="' + fade + '"><rect x="153" y="' + top + '" width="94" height="48" fill="url(#' + fade + '-gradient)"/></mask>' +
+      '<clipPath id="' + fade + '-edges"><path d="M148 ' + top + 'H252V' + bottom + 'H148Z ' + mouth(44, 22) +
+      '" clip-rule="evenodd"/></clipPath></defs>' +
+      '<g mask="url(#' + fade + ')"><image href="./assets/park-forest.webp" x="148" y="' + top +
+      '" width="104" height="48" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + fade + '-edges)"/>' +
+      '<path d="' + mouth(44, 22) + '" fill="#927757"/><path d="' + mouth(41, 20) + '" fill="#d2b38b"/>' +
+      '<path d="' + mouth(38, 16.5) + '" fill="' + surface + '"/><path d="' + mouth(38, 16.5) +
+      '" fill="#6e583a" opacity=".08"/></g>';
+  }
+  const d = 'M200 0' + pathSegment(row);
+  return '<defs>' + paving + '</defs><g fill="none" stroke-linejoin="round">' +
+    '<path d="' + d + '" stroke="#927757" stroke-width="44"/>' +
+    '<path d="' + d + '" stroke="#d2b38b" stroke-width="40"/>' +
+    '<path d="' + d + '" stroke="' + surface + '" stroke-width="33"/>' +
+    '<path d="' + d + '" stroke="#6e583a" stroke-opacity=".08" stroke-width="33"/></g>';
 }
 
 const decorModels = {
@@ -239,7 +253,7 @@ function exhibit(item, row, animals, zoo) {
     clearing + fenceMarkup(points, item.fence, true) + stones + plants + shelter + water + sprites + fenceMarkup(points, item.fence, false);
 }
 
-export function parkArt(item, row, animals, zoo) {
+export function parkArt(item, row, animals, zoo, offset = 0) {
   let objects;
   if (row.size === 'entrance') {
     objects = '';
@@ -249,7 +263,7 @@ export function parkArt(item, row, animals, zoo) {
     objects = exhibit(item, row, animals, zoo);
   }
   return '<svg class="park-drawing" viewBox="0 0 400 ' + row.height +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + walkway(row, item?.id ?? 'entrance') + landscapeDecor(item, row, zoo) + objects + '</svg>';
+    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + walkway(row, item?.id ?? 'entrance', offset) + landscapeDecor(item, row, zoo) + objects + '</svg>';
 }
 
 export function parkVisitors(rows, guests) {
