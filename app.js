@@ -2,7 +2,7 @@ import { parkRow, parkArt, parkVisitors, parkGround } from './park.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, stepArea, plantLevels, waterLevels, defaultConfig,
-  loadGame, stats, build, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
+  loadGame, stats, build, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
   facility, tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, configPrice, breeding } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
@@ -371,7 +371,8 @@ function penView(pen) {
     '<strong>' + (score === null ? 'Keine Tiere' : score + ' % Zufriedenheit') + '</strong></div><p class="care">' + message + '</p>' +
     repairRow(pen) + '<div class="pen-actions"><button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere zuweisen</button><button class="secondary" data-open="config" data-id="' + pen.id + '">Gehege anpassen</button><button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button></div>' +
     (pen.clean ? '' : '<button class="secondary wide" data-action="clean" data-id="' + pen.id + '" ' + (zoo.cash < 20 ? 'disabled' : '') + '>Gehege reinigen ' + money(20) + '</button>') +
-    '<div class="animal-list">' + animals.map(animal => animalRow(animal, 'animal')).join('') + '</div></div>';
+    '<div class="animal-list">' + animals.map(animal => animalRow(animal, 'animal')).join('') + '</div>' +
+    (animals.length === 0 ? '<button class="quiet" data-action="demolish" data-id="' + pen.id + '">Gehege abreißen</button>' : '') + '</div>';
 }
 
 function animalView(animal) {
@@ -434,7 +435,8 @@ function operationsView() {
 }
 
 function settingsView() {
-  return '<div class="settings-actions"><button class="secondary" data-action="skip-month">2 Stunden vorspulen</button>' +
+  return '<div class="settings-actions"><button class="secondary" data-action="test-cash">+1.000 Zoogeld</button>' +
+    '<button class="secondary" data-action="test-tokens">+100 Tiermünzen</button><button class="secondary" data-action="skip-month">2 Stunden vorspulen</button>' +
     '<button class="secondary" data-action="skip-year">24 Stunden vorspulen</button>' +
     '<button class="primary" data-action="update">Nach Updates suchen</button></div>';
 }
@@ -535,6 +537,17 @@ function runAction(data) {
   const id = Number(data.id);
   const animal = animalById(id);
   switch (data.action) {
+    case 'test-cash':
+      zoo.cash += 1000;
+      return '1.000 Zoogeld hinzugefügt.';
+    case 'test-tokens':
+      zoo.tokens += 100;
+      return '100 Tiermünzen hinzugefügt.';
+    case 'demolish': {
+      const pen = penById(id);
+      if (!pen || residents(zoo, id).length || !window.confirm(penName(pen) + ' abreißen? Der Baupreis wird nicht erstattet.')) return false;
+      return demolish(zoo, id) && 'Gehege abgerissen.';
+    }
     case 'skip-month':
       advance(zoo, MONTH);
       return 'Ein Zoo-Monat ist vergangen.';
@@ -634,8 +647,10 @@ document.addEventListener('click', event => {
     }
     const message = runAction(data);
     if (!message) return;
+    if (data.action === 'demolish') clearPenRoute();
     save();
     renderPage();
+    if (data.action === 'demolish') window.scrollTo(0, 0);
     if (['move', 'release', 'return'].includes(data.action)) {
       const back = view.back;
       if (back) showView(back.key, back.id, back.back);

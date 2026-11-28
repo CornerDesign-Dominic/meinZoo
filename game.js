@@ -203,6 +203,14 @@ export function build(zoo, config, id = null) {
   return true;
 }
 
+export function demolish(zoo, id) {
+  const index = zoo.pens.findIndex(pen => pen.id === id);
+  if (index === -1 || residents(zoo, id).length > 0) return false;
+  const [pen] = zoo.pens.splice(index, 1);
+  log(zoo, penName(pen) + ' wurde abgerissen.');
+  return true;
+}
+
 export function buy(zoo, kind, sex) {
   const info = species[kind];
   if (!Object.hasOwn(species, kind) || !['w', 'm'].includes(sex) || zoo.tokens < info.price) return false;
