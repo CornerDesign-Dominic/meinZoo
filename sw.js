@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v35';
+const cacheName = 'meinzoo-v36';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './animal-poses.js', './park.js', './style.css', './manifest.webmanifest',
   './assets/icon.png', './assets/icon-512.png',
   ...['rust', 'teal', 'ochre'].map(color => './assets/park-guest-' + color + '.webp'),
