@@ -39,6 +39,7 @@ const icons = {
   token: '<path d="m12 3 8 5v8l-8 5-8-5V8zM12 9v6m-3-3h6"/>',
   star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
   guests: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m3 10v-2a6 6 0 0 0-2-4"/>',
+  back: '<path d="m12 5-7 7 7 7M5 12h14"/>',
   tools: '<path d="m14 6 4 4m-7-2 5-5 5 5-5 5m-3-3-8 9a2 2 0 0 1-3-3l8-8"/>',
   paw: '<path d="M12 12c-3 0-6 4-6 6 0 2 2 3 4 2l2-1 2 1c2 1 4 0 4-2 0-2-3-6-6-6Z"/><ellipse cx="4.7" cy="10" rx="1.6" ry="2.4"/><ellipse cx="9" cy="5.8" rx="1.7" ry="2.6"/><ellipse cx="15" cy="5.8" rx="1.7" ry="2.6"/><ellipse cx="19.3" cy="10" rx="1.6" ry="2.4"/>',
   lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
@@ -453,8 +454,11 @@ function renderPage() {
   const scene = zooOverview && zoo.zooLayout !== 'compact';
   document.body.classList.toggle('show-pixel-zoo', scene);
   document.body.classList.toggle('show-compact-zoo', zooOverview && !scene);
+  const atFence = Boolean(pen && !penSection() && !activeAnimalId && !activeStandId && page === 'zoo');
+  document.body.classList.toggle('show-enclosure-fence', atFence);
   updateHeader();
-  nav.innerHTML = Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' + (page === key ? 'aria-current="page"' : '') + '>' + icon(key) + '<span>' + label + '</span></button>').join('');
+  nav.innerHTML = (atFence ? '<button type="button" data-pen-back>' + icon('back') + '<span>Zurück</span></button>' : '') +
+    Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' + (page === key ? 'aria-current="page"' : '') + '>' + icon(key) + '<span>' + label + '</span></button>').join('');
   if (activeAnimalId) {
     const animal = animalById(activeAnimalId);
     app.innerHTML = animal ? animalPage(animal) :
@@ -588,9 +592,9 @@ function enclosurePlaque(title, subtitle, backAttr, backLabel) {
     escapeText(title) + '</h1>' + (subtitle ? '<p>' + escapeText(subtitle) + '</p>' : '') + '</div></div>';
 }
 
-function enclosureSectionButton(section, symbol, label, status) {
+function enclosureSectionButton(section, symbol, label) {
   return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + icon(symbol) +
-    '<strong>' + label + '</strong><small>' + status + '</small></button>';
+    '<strong>' + label + '</strong></button>';
 }
 
 function penPage(pen) {
@@ -609,17 +613,21 @@ function penPage(pen) {
   const score = penSatisfaction(zoo, pen.id);
   const condition = Math.round(pen.condition);
   const pregnant = animals.filter(animal => animal.pregnancy).length;
-  const fenceSign = '<dl class="enclosure-fence-sign">' + rows([
+  const board = '<dl class="enclosure-fence-sign" aria-label="Gehegezustand und Bestand">' + rows([
     ['Tiere', animals.length + ' / ' + capacity],
     ['Zufriedenheit', score === null ? '–' : score + ' %'],
+    ['Zustand', condition + ' %'],
+    ['Zuchtchance', breedingUpgrade(zoo, kind).chance + ' %'],
+    ...(pregnant ? [['Trächtig', pregnant]] : []),
   ]) + '</dl>';
-  return start + enclosurePlaque(name, '', 'data-pen-back', 'Zum Zoo') +
-    '<div class="enclosure-scene"><div class="pixel-preview">' + pixelScene(kind, animals, zoo, true) + '</div>' + fenceSign + '</div>' +
+  return start + '<div class="detail-heading sr-only"><h1 tabindex="-1">' + escapeText(name) + '</h1></div>' +
+    '<div class="enclosure-scene"><div class="pixel-preview">' + pixelScene(kind, animals, zoo, true) + '</div></div>' +
+    '<div class="enclosure-fence-controls">' + board +
     '<div class="enclosure-choices" role="group" aria-label="Gehege erkunden">' +
-    enclosureSectionButton('verwaltung', 'tools', 'Verwaltung', 'Zustand ' + condition + ' %') +
-    enclosureSectionButton('tiere', 'paw', 'Tiertafel', animals.length + ' / ' + capacity + ' Tiere') +
-    enclosureSectionButton('forschung', 'lab', 'Forschung', pregnant ? pregnant + ' trächtig' : 'Zuchtchance ' + breedingUpgrade(zoo, kind).chance + ' %') +
-    '</div></article>';
+    enclosureSectionButton('verwaltung', 'tools', 'Verwaltung') +
+    enclosureSectionButton('tiere', 'paw', 'Tiertafel') +
+    enclosureSectionButton('forschung', 'lab', 'Forschung') +
+    '</div></div></article>';
 }
 
 function penAnimalBoard(pen, animals, capacity) {
