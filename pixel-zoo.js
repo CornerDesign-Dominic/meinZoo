@@ -27,7 +27,7 @@ export function pixelPortrait(zoo, animal) {
   const young = lifeStage(zoo, animal) === 'Jungtier';
   const appearance = animalAppearance(animal, young);
   return '<div class="detail-portrait" aria-hidden="true"><img class="portrait-habitat" src="' + asset(animal.kind) +
-    '" alt=""><img class="portrait-animal" src="' + asset(appearance + '-pose-0') + '" alt=""></div>';
+    '" alt=""><img class="portrait-animal' + (animal.albino ? ' animal-albino' : '') + '" src="' + asset(appearance + '-pose-0') + '" alt=""></div>';
 }
 
 function habitatAnimals(kind, residents, zoo) {
@@ -48,7 +48,7 @@ function habitatAnimals(kind, residents, zoo) {
     const offset = -((elapsed + animal.id * 7.1) % poseCycle);
     return '<span class="pixel-resident" data-animal-id="' + animal.id + '" style="--x:' + x + '%;--y:' + y +
       '%;--animal-scale:' + scale.toFixed(3) + ';--pose-cycle:' + poseCycle + 's;--pose-offset:' + offset.toFixed(1) + 's">' +
-      sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal') + '</span>';
+      sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal' + (animal.albino ? ' animal-albino' : '')) + '</span>';
   }).join('');
 }
 
