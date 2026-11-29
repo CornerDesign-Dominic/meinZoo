@@ -6,6 +6,9 @@ const monthlyWear = 3;
 const realDays = days => Math.round(days * DAY / 365);
 const zooBreedingBonus = 10;
 const breedingUpgradeBonus = 5;
+const acclimationPenalty = 10;
+const youngReleaseMultiplier = 0.5;
+export const breedingSatisfaction = 55;
 export const concessions = {
   drinks: { name: 'Getränkestand', label: 'Getränke', demand: 0.5, price: 2, cost: 450 },
   food: { name: 'Essensstand', label: 'Essen', demand: 0.25, price: 4, cost: 550 },
@@ -18,30 +21,21 @@ export const climates = {
   savanna: { label: 'Savanne' },
 };
 export const fences = {
-  wood: { label: 'Holzzaun', cost: 0, strength: 1 },
-  mesh: { label: 'Gitterzaun', cost: 160, strength: 2 },
-  steel: { label: 'Stahlzaun', cost: 340, strength: 3 },
+  wood: { label: 'Holzzaun', cost: 0 },
+  mesh: { label: 'Gitterzaun', cost: 160 },
+  steel: { label: 'Stahlzaun', cost: 340 },
 };
 export const species = {
-  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', fence: 1, area: 25, plants: 2, water: 1, group: 2, price: 24, lifespan: [12, 16], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, release: 25, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
-  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', fence: 2, area: 15, plants: 1, water: 1, group: 3, price: 18, lifespan: [8, 12], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, release: 19, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
-  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', fence: 3, area: 80, plants: 1, water: 2, group: 2, price: 65, lifespan: [25, 35], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, release: 67, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
+  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, group: 2, optimalGroup: [1, 2], groupAdvice: 'Einzeln oder zu zweit. Ab dem dritten erwachsenen Tier sinkt der Wert für die Zusammensetzung.', price: 24, lifespan: [12, 16], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, release: 25, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
+  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, group: 3, optimalGroup: [4, 6], groupAdvice: 'Zwei erwachsene Männchen und zwei Weibchen passen gut zusammen. Bei drei zu zwei gibt es einen kleinen Abzug, bei vier zu eins einen deutlichen.', price: 18, lifespan: [8, 12], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, release: 19, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
+  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, group: 2, optimalGroup: [3, 5], groupAdvice: 'Eine Weibchengruppe oder ein erwachsenes Männchen mit mehreren Weibchen passt gut. Ab zwei erwachsenen Männchen bekommen alle Tiere einen Abzug, die Männchen den stärksten.', price: 65, lifespan: [25, 35], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, release: 67, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
 };
-export const facilities = {
-  keeper: { name: 'Tierpflege', action: 'Einstellen', cost: 450, description: 'Reinigt die Gehege automatisch. Lohn: 15 Zoogeld je echter Stunde.' },
-};
-export const plantLevels = ['Keine', 'Locker', 'Dicht'];
-export const waterLevels = ['Keines', 'Tränke', 'Wasserbecken'];
 export const enclosurePlans = {
   fox: { min: 3, max: 8, area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
   meerkat: { min: 4, max: 8, area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
   lion: { min: 3, max: 6, area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
 };
 
-function habitatEquipment(kind) {
-  const info = species[kind];
-  return { plants: info?.plants ?? 0, water: info?.water ?? 0 };
-}
 function penKind(zoo, pen) {
   return pen.kind ?? residents(zoo, pen.id)[0]?.kind ?? Object.keys(species).find(kind => species[kind].climate === pen.climate);
 }
@@ -49,20 +43,33 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, breedingUpgrades: {}, pens: [], animals: [], log: [], nextId: 1, keeper: false, stands: [] };
+  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, breedingUpgrades: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
   if (saved?.version === 3) {
-    if (saved.breedingUpgrades && saved.pens.every(pen => pen.kind)) return saved;
-    return { ...saved, breedingUpgrades: {}, pens: saved.pens.map(({ progress, target, ...pen }) => ({
-      ...pen, kind: penKind(saved, pen),
-    })), animals: saved.animals.map(animal => ({
-      ...animal, genes: geneQuality(animal), carrier: animal.carrier ?? (animal.id % 10 === 1),
-      ...(animal.sex === 'm' && animal.pen !== null && {
-        nextAttempt: Math.max(saved.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts,
+    const hasBreeding = Boolean(saved.breedingUpgrades);
+    if (hasBreeding && !Object.hasOwn(saved, 'keeper') && saved.pens.every(pen =>
+      pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return saved;
+
+    const { keeper, firstBirth, ...state } = saved;
+    return {
+      ...state,
+      cash: saved.cash + (keeper ? 450 : 0),
+      breedingUpgrades: saved.breedingUpgrades ?? {},
+      pens: saved.pens.map(({ progress, target, clean, cleaned, plants, water, ...pen }) => {
+        const kind = penKind(saved, pen);
+        // Keep the usable capacity of pre-upgrade saves, even if it was inferred from resident count.
+        const capacity = pen.capacity ?? Math.max(1, residents(saved, pen.id).length, Math.floor(pen.area / species[kind].area));
+        return { ...pen, kind, capacity };
       }),
-    })) };
+      animals: hasBreeding ? saved.animals : saved.animals.map(animal => ({
+        ...animal, genes: geneQuality(animal), carrier: animal.carrier ?? (animal.id % 10 === 1),
+        ...(animal.sex === 'm' && animal.pen !== null && {
+          nextAttempt: Math.max(saved.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts,
+        }),
+      })),
+    };
   }
   if (![1, 2].includes(saved?.version)) return newGame(now);
   const { kiosk, ...state } = saved;
@@ -87,8 +94,6 @@ export function loadGame(saved, now = Date.now()) {
         climate: species[kind].climate,
         area: { fox: 100, meerkat: 150, lion: 500 }[kind],
         fence: { fox: 'wood', meerkat: 'mesh', lion: 'steel' }[kind],
-        progress: 0,
-        target: due === null ? null : Math.max(1, due - saved.time),
       }),
       condition: 100,
     })),
@@ -99,16 +104,9 @@ export function residents(zoo, id) {
   return zoo.animals.filter(animal => animal.pen === id);
 }
 
-function enclosureCapacity(pen, kind, count) {
-  // Old saves keep their usable space as well as any already housed animals.
-  return pen.capacity ?? Math.max(1, count, Math.floor(pen.area / species[kind].area));
-}
-
 export function enclosureInfo(zoo, pen) {
-  const animals = residents(zoo, pen.id);
   const kind = penKind(zoo, pen);
-  const capacity = enclosureCapacity(pen, kind, animals.length);
-  return { kind, capacity, max: Math.max(capacity, enclosurePlans[kind].max) };
+  return { kind, capacity: pen.capacity, max: Math.max(pen.capacity, enclosurePlans[kind].max) };
 }
 
 export function hasEnclosure(zoo, kind) {
@@ -138,7 +136,6 @@ export function stats(zoo) {
   const reputation = zoo.releaseReputation + housed.reduce((sum, animal) => sum + animalAppeal(animal), 0);
   const guests = housed.length ? (12 + Math.floor(reputation * 1.4)) * (MONTH / HOUR) : 0;
   const feed = housed.reduce((sum, animal) => sum + species[animal.kind].feed, 0) * (MONTH / HOUR);
-  const wages = 15 * Number(zoo.keeper) * (MONTH / HOUR);
   const tickets = guests * 3;
   const sales = Object.fromEntries(Object.entries(concessions).map(([kind, info]) => {
     const stands = zoo.stands.filter(stand => stand.kind === kind);
@@ -152,10 +149,9 @@ export function stats(zoo) {
   // A guest can donate in two different enclosures. Within each enclosure,
   // split expected donations according to each animal's welfare.
   const groups = zoo.pens.map(pen => {
-    const weights = residents(zoo, pen.id).map(animal => {
-      const happiness = satisfaction(zoo, animal).total / 100;
-      return [animal.id, (happiness * pen.condition / 100) ** 3];
-    });
+    const animals = residents(zoo, pen.id);
+    const welfare = enclosureWelfare(zoo, pen, animals);
+    const weights = animals.map(animal => [animal.id, (animalSatisfaction(zoo, animal, pen, welfare).total / 100) ** 3]);
     return { weights, weight: weights.reduce((sum, [, weight]) => sum + weight, 0) };
   }).filter(group => group.weight > 0);
   const totalWeight = groups.reduce((sum, group) => sum + group.weight, 0);
@@ -173,39 +169,67 @@ export function stats(zoo) {
   }
   const donations = Object.values(donationsByAnimal).reduce((sum, amount) => sum + amount, 0);
   const concessionRevenue = Object.values(sales).reduce((sum, item) => sum + item.revenue, 0);
-  return { reputation, guests, tickets, sales, donations, donationsByAnimal, feed, wages,
-    net: tickets + concessionRevenue + donations - feed - wages };
+  return { reputation, guests, tickets, sales, donations, donationsByAnimal, feed,
+    net: tickets + concessionRevenue + donations - feed };
 }
 
-const ratio = (actual, need) => Math.min(100, Math.round(actual / need * 100));
-const average = scores => Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length);
+export const adulthoodTime = animal => animal.born + adultAge(animal);
+
+export function enclosureWelfare(zoo, pen, animals = residents(zoo, pen.id)) {
+  const kind = penKind(zoo, pen);
+  const [min, max] = species[kind].optimalGroup;
+  const count = animals.length;
+  const group = count < min ? Math.round(100 * count / min) : Math.max(0, 100 - Math.max(0, count - max) * 20);
+  const adults = animals.filter(animal => lifeStage(zoo, animal) !== 'Jungtier');
+  const males = adults.filter(animal => animal.sex === 'm').length;
+  const females = adults.length - males;
+  const occupancy = count * 100 / pen.capacity;
+  const crowding = Math.max(0, occupancy - 100);
+  let composition = 100;
+  if (kind === 'fox') composition -= Math.max(0, adults.length - 2) * 25;
+  if (kind === 'meerkat') composition -= Math.max(0, males - Math.max(1, females)) * 15;
+  if (kind === 'lion' && males > 1) composition = 70;
+  const lionConflict = kind === 'lion' && males > 1;
+  const compositionIssue = lionConflict ? 'Zwei oder mehr erwachsene Löwenmännchen im Gehege.' :
+    composition < 100 ? (kind === 'fox' ? 'Mehr als zwei erwachsene Füchse im Gehege.' : 'Zu viele erwachsene Männchen im Verhältnis zu den Weibchen.') : '';
+  return { count, group, min, max, males, females, occupancy, crowding, composition: Math.max(0, composition), compositionIssue, lionConflict };
+}
+
+export function acclimationTime(zoo, animal) {
+  return Math.max(0, (animal.enteredAt ?? -MONTH) + MONTH - zoo.time);
+}
+
+const formatWelfare = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 
 export function satisfaction(zoo, animal) {
   const pen = zoo.pens.find(item => item.id === animal.pen);
-  if (!pen) return null;
-  const info = species[animal.kind];
-  const count = residents(zoo, pen.id).length;
-  const area = Math.floor(pen.area / count);
-  const space = pen.capacity === undefined ?
-    { score: ratio(area, info.area), detail: area + ' von ' + info.area + ' m² je Tier' } :
-    { score: ratio(pen.capacity, count), detail: count + ' von ' + pen.capacity + ' Tierplätzen belegt' };
-  const { plants, water } = habitatEquipment(animal.kind);
+  return pen ? animalSatisfaction(zoo, animal, pen, enclosureWelfare(zoo, pen)) : null;
+}
+
+function animalSatisfaction(zoo, animal, pen, welfare) {
+  const { count, group, min, max, males, females, occupancy, crowding, composition, compositionIssue, lionConflict } = welfare;
+  const maleConflict = lionConflict && animal.sex === 'm' && lifeStage(zoo, animal) !== 'Jungtier';
+  const ratioScore = maleConflict ? 25 : composition;
+  const acclimation = acclimationTime(zoo, animal) / MONTH * acclimationPenalty;
   const categories = [
-    { label: 'Platz', ...space },
-    { label: 'Bepflanzung', score: ratio(plants, info.plants), detail: plantLevels[plants] + ' · Bedarf: ' + plantLevels[info.plants] },
-    { label: 'Wasser', score: ratio(water, info.water), detail: waterLevels[water] + ' · Bedarf: ' + waterLevels[info.water] },
-    { label: 'Klima', score: pen.climate === info.climate ? 100 : 25, detail: climates[pen.climate].label + ' · Bedarf: ' + climates[info.climate].label },
-    { label: 'Zaun', score: ratio(fences[pen.fence].strength, info.fence), detail: fences[pen.fence].label + ' · Bedarf: Stufe ' + info.fence },
-    { label: 'Gruppe', score: ratio(count, info.group), detail: count + ' · mindestens ' + info.group + ' Tiere' },
-    { label: 'Instandhaltung', score: Math.round(pen.condition), detail: Math.round(pen.condition) + ' % Gehegezustand' },
-    { label: 'Pflege', score: (pen.clean ? 100 : 40) - (zoo.cash <= 0 ? 30 : 0), detail: pen.clean ? 'Gehege sauber' : 'Gehege reinigen' },
+    { label: 'Gruppengröße', score: group, detail: count + ' Tiere · optimal ' + min + '–' + max },
+    { label: 'Geschlechterverhältnis', score: ratioScore, detail: males + ' Männchen und ' + females + ' Weibchen (erwachsen)' +
+      (compositionIssue ? ' · ' + compositionIssue : '') },
+    { label: 'Gehegezustand', score: Math.round(pen.condition), detail: 'Reparieren erhöht den Zustand.' },
+    { label: 'Platz', score: Math.max(0, Math.round(100 - crowding)), detail: count + ' von ' + pen.capacity +
+      ' Plätzen belegt · ' + formatWelfare.format(occupancy) + ' %', penalty: crowding },
   ];
-  return { total: average(categories.map(item => item.score)), categories };
+  if (acclimation > 0) categories.push({ label: 'Eingewöhnung', detail: 'Der Abzug sinkt nach dem Einsetzen über einen Zoo-Monat.', penalty: acclimation });
+  const total = 30 + group * 0.2 + ratioScore * 0.25 + pen.condition * 0.25 - crowding - acclimation;
+  return { total: Math.max(0, Math.round(total)), categories };
 }
 
 export function penSatisfaction(zoo, id) {
+  const pen = zoo.pens.find(item => item.id === id);
   const animals = residents(zoo, id);
-  return animals.length ? average(animals.map(animal => satisfaction(zoo, animal).total)) : null;
+  if (!pen || !animals.length) return null;
+  const welfare = enclosureWelfare(zoo, pen, animals);
+  return Math.round(animals.reduce((sum, animal) => sum + animalSatisfaction(zoo, animal, pen, welfare).total, 0) / animals.length);
 }
 
 function log(zoo, message) {
@@ -227,7 +251,7 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
 }
 
 function openEnclosure(zoo, config) {
-  const pen = { ...config, id: zoo.nextId++, clean: true, cleaned: zoo.time, condition: 100 };
+  const pen = { ...config, id: zoo.nextId++, condition: 100 };
   zoo.pens.push(pen);
   log(zoo, penName(zoo, pen) + ' eröffnet.');
   return pen;
@@ -281,7 +305,7 @@ export function canAssign(zoo, animal, pen) {
   if (penKind(zoo, pen) !== animal.kind) return false;
   const animals = residents(zoo, pen.id);
   const housedElsewhere = zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
-  return !housedElsewhere && animals.length < enclosureCapacity(pen, animal.kind, animals.length) &&
+  return !housedElsewhere && animals.length < pen.capacity &&
     (!animals.length || animals[0].kind === animal.kind);
 }
 
@@ -289,11 +313,8 @@ export function assign(zoo, id, penId) {
   const animal = zoo.animals.find(item => item.id === id);
   const pen = zoo.pens.find(item => item.id === penId);
   if (!canAssign(zoo, animal, pen)) return false;
-  if (!residents(zoo, pen.id).length) {
-    pen.cleaned = zoo.time;
-    pen.clean = true;
-  }
   animal.pen = pen.id;
+  animal.enteredAt = zoo.time;
   if (animal.sex === 'm') animal.nextAttempt = Math.max(zoo.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts;
   log(zoo, animal.name + ' ist ins Gehege eingezogen.');
   return true;
@@ -304,16 +325,28 @@ export function moveToHolding(zoo, id) {
   if (!animal || animal.pen === null) return false;
   animal.pen = null;
   delete animal.nextAttempt;
+  delete animal.enteredAt;
   log(zoo, animal.name + ' wurde ins Übergangslager gebracht.');
   return true;
 }
 
+export function releaseReward(zoo, animal) {
+  // Otherwise purchased animals could be cycled through release for profit and reputation.
+  if (!animal.bred) return { tokens: 0, reputation: 0 };
+  const multiplier = lifeStage(zoo, animal) === 'Jungtier' ? youngReleaseMultiplier : 1;
+  return {
+    tokens: Math.floor(species[animal.kind].release * multiplier),
+    reputation: Math.floor(Math.ceil(animalAppeal(animal) / 3) * multiplier),
+  };
+}
+
 export function release(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
-  if (!animal?.bred || lifeStage(zoo, animal) === 'Jungtier' || (satisfaction(zoo, animal)?.total ?? 0) < 80) return false;
+  if (!animal) return false;
+  const { tokens, reputation } = releaseReward(zoo, animal);
   zoo.animals = zoo.animals.filter(item => item.id !== id);
-  zoo.tokens += species[animal.kind].release;
-  zoo.releaseReputation += Math.ceil(animalAppeal(animal) / 3);
+  zoo.tokens += tokens;
+  zoo.releaseReputation += reputation;
   log(zoo, animal.name + ' wurde ausgewildert.');
   return true;
 }
@@ -324,15 +357,6 @@ export function returnAnimal(zoo, id) {
   zoo.animals = zoo.animals.filter(item => item.id !== id);
   zoo.tokens += species[animal.kind].price;
   log(zoo, animal.name + ' wurde an die Tiervermittlung zurückgegeben.');
-  return true;
-}
-
-export function clean(zoo, id) {
-  const pen = zoo.pens.find(item => item.id === id);
-  if (!pen || pen.clean || zoo.cash < 20) return false;
-  zoo.cash -= 20;
-  pen.clean = true;
-  pen.cleaned = zoo.time;
   return true;
 }
 
@@ -353,14 +377,6 @@ export function buildStand(zoo, kind) {
   zoo.cash -= concessions[kind].cost;
   zoo.stands.push({ id: zoo.nextId++, kind, condition: 100 });
   log(zoo, concessions[kind].name + ' eröffnet.');
-  return true;
-}
-
-export function facility(zoo, key) {
-  if (!Object.hasOwn(facilities, key) || zoo[key] || zoo.cash < facilities[key].cost) return false;
-  zoo.cash -= facilities[key].cost;
-  zoo[key] = true;
-  log(zoo, 'Tierpflege eingestellt.');
   return true;
 }
 
@@ -441,7 +457,7 @@ export function breeding(zoo, pen) {
   const animals = residents(zoo, pen.id);
   const kind = penKind(zoo, pen);
   if (!animals.length) return { rate: 0, message: 'Setze Tiere ins Gehege.' };
-  if (!pen.storeYoung && animals.length >= enclosureCapacity(pen, kind, animals.length)) {
+  if (!pen.storeYoung && animals.length >= pen.capacity) {
     return { rate: 0, message: 'Für Nachwuchs fehlt Platz.' };
   }
   if (animals.length < species[kind].group) return { rate: 0, message: 'Für Nachwuchs ist die Gruppe zu klein.' };
@@ -451,7 +467,9 @@ export function breeding(zoo, pen) {
     return { rate: 0, message: pairs.some(pair => pair.familyOnly) ? 'Kein Zuchtpaar · Nur enge Familie im Gehege.' :
       'Für Nachwuchs brauchst du ein erwachsenes Weibchen und Männchen.' };
   }
-  if (penSatisfaction(zoo, pen.id) < 55) return { rate: 0, message: 'Für Nachwuchs muss die Zufriedenheit mindestens 55 % betragen.' };
+  if (penSatisfaction(zoo, pen.id) < breedingSatisfaction) {
+    return { rate: 0, message: 'Für Nachwuchs muss die Zufriedenheit mindestens ' + breedingSatisfaction + ' % betragen.' };
+  }
   if (!pairs.some(pair => pair.partners.some(female => readyToConceive(zoo, female)))) {
     return { rate: 0, message: 'Aktuell ist kein Weibchen zuchtbereit.' };
   }
@@ -465,7 +483,7 @@ function refillBreeders(zoo, pen, kind) {
     lifeStage(zoo, animal) === 'Erwachsen').sort((a, b) => geneQuality(b) - geneQuality(a));
   const pool = [...adults, ...available];
   const missing = Math.max(0, species[kind].group - adults.length);
-  const open = enclosureCapacity(pen, kind, animals.length) - animals.length;
+  const open = pen.capacity - animals.length;
   let best = null;
   for (const male of pool.filter(animal => animal.sex === 'm')) {
     for (const female of pool.filter(animal => animal.sex === 'w')) {
@@ -539,6 +557,7 @@ function simulate(zoo, delta) {
   zoo.cash = Math.max(0, zoo.cash + value);
   zoo.time += delta;
   zoo.animals = zoo.animals.filter(animal => {
+    if (animal.enteredAt !== undefined && !acclimationTime(zoo, animal)) delete animal.enteredAt;
     if (animal.pen === null) animal.born += Math.max(0, Math.min(delta, zoo.time - animal.born - adultAge(animal)));
     if (zoo.time - animal.born < animal.span * DAY) return true;
     log(zoo, animal.name + ' ist im hohen Alter gestorben.');
@@ -554,12 +573,7 @@ function simulate(zoo, delta) {
   for (const animal of [...zoo.animals]) {
     if (animal.pregnancy) deliver(zoo, animal);
   }
-  for (const pen of zoo.pens) {
-    const animals = residents(zoo, pen.id);
-    if (zoo.keeper || !animals.length) pen.cleaned = zoo.time;
-    pen.clean = zoo.time - pen.cleaned < 2 * DAY;
-    advanceBreeding(zoo, pen);
-  }
+  for (const pen of zoo.pens) advanceBreeding(zoo, pen);
 }
 
 export function advance(zoo, elapsed) {

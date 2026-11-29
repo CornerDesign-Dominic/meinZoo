@@ -29,7 +29,6 @@
 .office-business-card .wide{gap:8px;text-align:left}
 .office-business-card .office-action-note{margin:6px 0 0;color:#884534}
 .office-business-card button:not(:disabled)+.office-action-note{display:none}
-.office-active{display:inline-block;padding:3px 9px;border-radius:999px;background:#e4eee1;font-size:.8rem}
 .office-settings-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
 .office-checklist{margin:0;padding-left:20px;font-size:.875rem}
 .office-checklist li{margin:3px 0}
