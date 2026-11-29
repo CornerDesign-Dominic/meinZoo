@@ -30,7 +30,7 @@ export function pixelPortrait(zoo, animal) {
     '" alt=""><img class="portrait-animal' + (animal.albino ? ' animal-albino' : '') + '" src="' + asset(appearance + '-pose-0') + '" alt=""></div>';
 }
 
-function habitatAnimals(kind, residents, zoo) {
+function habitatAnimals(kind, residents, zoo, interactive) {
   const habitat = habitats[kind];
   if (!residents.length || !habitat) return '';
   const elapsed = Date.now() / 1000;
@@ -46,16 +46,19 @@ function habitatAnimals(kind, residents, zoo) {
     const depth = .8 + (y - 70) * .012;
     const scale = habitats[animal.kind].scale * depth * (young ? .64 : 1);
     const offset = -((elapsed + animal.id * 7.1) % poseCycle);
-    return '<span class="pixel-resident" data-animal-id="' + animal.id + '" style="--x:' + x + '%;--y:' + y +
+    const tag = interactive ? 'button' : 'span';
+    const action = interactive ? ' type="button" data-open="animal" data-id="' + animal.id +
+      '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
+    return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action + ' style="--x:' + x + '%;--y:' + y +
       '%;--animal-scale:' + scale.toFixed(3) + ';--pose-cycle:' + poseCycle + 's;--pose-offset:' + offset.toFixed(1) + 's">' +
-      sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal' + (animal.albino ? ' animal-albino' : '')) + '</span>';
+      sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal' + (animal.albino ? ' animal-albino' : '')) + '</' + tag + '>';
   }).join('');
 }
 
-export function pixelScene(kind, residents = [], zoo = null) {
+export function pixelScene(kind, residents = [], zoo = null, interactive = false) {
   return '<span class="pixel-art"><img class="pixel-painting" src="' + asset(kind) + '" alt="" draggable="false">' +
     (kind === 'entrance' ? sprite('cashier', 3, cashier, 'pixel-cashier') + '<span class="pixel-ticket-sign">Kasse</span>' : '') +
-    habitatAnimals(kind, residents, zoo) + '</span>';
+    habitatAnimals(kind, residents, zoo, interactive) + '</span>';
 }
 
 // Alternate stalls retain the exact silhouette, ground alignment and dimensions of the original artwork.

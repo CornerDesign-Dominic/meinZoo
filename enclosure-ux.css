@@ -239,3 +239,306 @@
 .breeding-controls [aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px currentColor;
 }
+
+/* The wood signs and field notes share the palette of the zoo path and habitats. */
+.enclosure-world {
+  --field-paper: #fff2d5;
+  --field-ink: #3e3525;
+  color: var(--field-ink);
+}
+
+.enclosure-plaque {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 9px 13px 9px 9px;
+  border: 2px solid #6c452d;
+  border-radius: 7px;
+  background: repeating-linear-gradient(0deg, #68412520 0 1px, transparent 1px 9px),
+    linear-gradient(#ecbd80, #d89e62);
+  box-shadow: inset 0 0 0 2px #ffe0a985, 0 3px 0 #62412a;
+}
+
+.enclosure-plaque h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(1.4rem, 5vw, 2.15rem);
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+
+.enclosure-plaque p {
+  margin-top: 2px;
+  color: #523823;
+  font-size: .79rem;
+  font-weight: 650;
+}
+
+.enclosure-back {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #22392c;
+  border-radius: 6px;
+  background: #3d5233;
+  box-shadow: inset 0 0 0 2px #acb07b63;
+  color: #fff4db;
+  font-size: 2rem;
+  line-height: .8;
+}
+
+.enclosure-scene,
+.animal-file-portrait {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #705034;
+  border-radius: 9px;
+  background: #85bce0;
+  box-shadow: 0 3px 0 #805d3a47;
+}
+
+.enclosure-scene .pixel-preview {
+  aspect-ratio: 4 / 3;
+  background-size: cover;
+  background-position: center;
+  background-image: url('./assets/pixel-midground.webp'), url('./assets/pixel-horizon.webp');
+}
+
+.enclosure-scene button.pixel-resident {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+.enclosure-fence-sign {
+  position: absolute;
+  bottom: 4%;
+  left: 5%;
+  min-width: 130px;
+  margin: 0;
+  padding: 5px 11px;
+  border: 2px solid #6e482f;
+  border-radius: 5px;
+  background: repeating-linear-gradient(0deg, #9b632235 0 1px, transparent 1px 7px), #e6b77b;
+  box-shadow: inset 0 0 0 1px #f8d090, 2px 3px 0 #4c321cb3;
+  pointer-events: none;
+}
+
+.enclosure-fence-sign > div {
+  gap: 9px;
+  padding: 2px 0;
+  border-color: #70492e38;
+  font-size: .76rem;
+  font-weight: 750;
+}
+
+.enclosure-fence-sign > div:first-child {
+  border-top: 0;
+}
+
+.enclosure-fence-sign dt {
+  color: #4c3324;
+}
+
+.enclosure-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.enclosure-section-button {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  align-items: start;
+  gap: 4px;
+  min-width: 0;
+  min-height: 91px;
+  padding: 9px 3px 7px;
+  border: 2px solid #b29462;
+  border-radius: 7px;
+  background: linear-gradient(#fff4d9, #ead4ac);
+  box-shadow: inset 0 0 0 1px #fff6db, 0 3px 0 #ad926d70;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.enclosure-section-button svg {
+  width: 23px;
+  height: 23px;
+  color: #536039;
+}
+
+.enclosure-section-button strong {
+  font-size: clamp(.78rem, 3.4vw, 1rem);
+}
+
+.enclosure-section-button small {
+  font-size: clamp(.64rem, 2.6vw, .79rem);
+  color: #5f523a;
+}
+
+.enclosure-world .detail-panel,
+.enclosure-world .detail-metrics > div {
+  border: 1px solid #c2a16c;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #fff7e5, var(--field-paper));
+  box-shadow: inset 0 0 0 1px #fff9e8, 0 2px 0 #92764829;
+}
+
+.enclosure-world .detail-panel h2 {
+  font-family: Georgia, serif;
+}
+
+.enclosure-world .detail-panel dl > div {
+  border-color: #d0b6916b;
+}
+
+.enclosure-world .secondary {
+  border: 1px solid #a7aa7b;
+  border-radius: 6px;
+  background: #e1e5c8;
+}
+
+.enclosure-world .primary {
+  border-radius: 6px;
+  background: #425c35;
+}
+
+.enclosure-world .enclosure-config {
+  margin-top: 12px;
+}
+
+.enclosure-tiere .detail-panel {
+  border: 5px solid #53704b;
+  box-shadow: inset 0 0 0 1px #c1a272, 0 3px 0 #3246337a;
+}
+
+.animal-board-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.animal-board-ticket {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #b69963;
+  border-radius: 6px;
+  background: #f9e7be;
+  text-align: left;
+}
+
+.animal-board-ticket .detail-portrait {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-bottom: 1px solid #c2a16c;
+}
+
+.animal-board-ticket .portrait-animal {
+  width: 78%;
+  height: 100%;
+}
+
+.animal-board-caption {
+  display: grid;
+  gap: 3px;
+  padding: 7px 8px 9px;
+  overflow-wrap: anywhere;
+}
+
+.animal-board-caption small {
+  font-size: .73rem;
+  line-height: 1.25;
+}
+
+.animal-board-status {
+  color: #374c32;
+  font-weight: 750;
+}
+
+.enclosure-world .research-notes {
+  border-left: 5px solid #5e7142;
+}
+
+.research-chance {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 3px;
+  color: #3f572f;
+}
+
+.research-chance strong {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.research-notes progress {
+  width: 100%;
+  accent-color: #546a43;
+}
+
+.animal-file-portrait {
+  margin-bottom: 8px;
+}
+
+@media (min-width: 560px) {
+  .enclosure-scene .pixel-preview { aspect-ratio: 1.65; }
+  .animal-board-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.enclosure-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.enclosure-card-heading svg {
+  color: #52653d;
+}
+
+.enclosure-condition {
+  width: 100%;
+  margin-top: 8px;
+  accent-color: #886027;
+}
+
+.enclosure-world .research-notes {
+  background: repeating-linear-gradient(0deg, #aa895410 0 1px, transparent 1px 23px),
+    linear-gradient(150deg, #fff7e5, var(--field-paper));
+}
+
+.partner-portrait {
+  width: 58px;
+  overflow: hidden;
+  border: 1px solid #b69963;
+  border-radius: 6px;
+}
+
+.animal .partner-portrait img {
+  border-radius: 0;
+}
+
+.animal .partner-portrait .portrait-habitat {
+  width: 100%;
+  height: 100%;
+}
+
+.animal .partner-portrait .portrait-animal {
+  width: 82%;
+  height: 96%;
+  object-fit: contain;
+}
