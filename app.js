@@ -1,6 +1,6 @@
 import { selectAnimalPoses } from './animal-poses.js';
 import { parkRow, parkArt, parkVisitors } from './park.js';
-import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, habitatScene, standScene } from './zoo-view.js';
+import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup, standScene } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, plantLevels, waterLevels, defaultConfig,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, clean,
@@ -87,14 +87,14 @@ function updateHeader() {
   }
 }
 
-function zooEntry(item, row = null, offset = 0) {
+function zooEntry(item, row = null) {
   const isPen = Boolean(item.area);
   const animals = isPen ? residents(zoo, item.id) : [];
   const score = isPen ? penSatisfaction(zoo, item.id) : null;
   const name = isPen ? penName(item) : concessions[item.kind].name;
   const summary = isPen ? [animals.length + ' / ' + enclosureInfo(zoo, item).capacity + ' Plätze', score === null ? 'Leer' : score + ' % zufrieden'].join(' · ') :
     Math.round(item.condition) + ' % Zustand';
-  const visualArt = row ? parkArt(item, row, animals, zoo, offset) : '';
+  const visualArt = row ? parkArt(item, row, animals, zoo) : '';
   const style = row ? ' style="--row-height:' + row.height + 'px"' : '';
   const rowClass = row ? 'scene-entry park-row park-forest' : 'card';
   const caption = row && isPen ? '' : '<span class="zoo-entry-caption"><span><strong>' + name +
@@ -115,7 +115,6 @@ function zooPage() {
     const entrance = parkRow(null, 0);
     const rows = [entrance];
     let penIndex = 0;
-    let offset = rows[0].height;
     const ordered = [...zoo.pens, ...zoo.stands].sort((a, b) => a.id - b.id);
     let previousGroup;
     const sections = ordered.map(item => {
@@ -124,9 +123,7 @@ function zooPage() {
       previousGroup = group;
       const row = parkRow(item, item.area ? penIndex++ : 0);
       rows.push(row);
-      const entry = zooEntry(item, row, offset);
-      offset += row.height;
-      return '<section class="zoo-group">' + label + entry + '</section>';
+      return '<section class="zoo-group">' + label + zooEntry(item, row) + '</section>';
     }).join('');
     const start =
       '<section class="park-row park-forest park-entrance" style="--row-height:' +
@@ -134,7 +131,7 @@ function zooPage() {
     const empty = parkRow(defaultConfig, penIndex);
     rows.push(empty);
     const buildPlot = '<section class="park-row park-forest park-build-plot' + (empty.turn < 0 ? ' park-build-plot-right' : '') +
-      '" style="--row-height:' + empty.height + 'px">' + parkArt(null, empty, [], zoo, offset, 'empty-plot') +
+      '" style="--row-height:' + empty.height + 'px">' + parkArt(null, empty, [], zoo) +
       '<button class="primary" data-open="config">+ Gehege hinzufügen</button></section>';
     return toolbar + '<div class="scenic-zoo park">' + start + sections + buildPlot +
       parkVisitors(rows, stats(zoo).guests) + '</div>';
@@ -361,7 +358,7 @@ function updateConfig(form) {
     const row = parkRow(config, 0);
     preview.dataset.kind = kind;
     preview.innerHTML = '<div class="park-row enclosure-preview" style="--row-height:' + row.height + 'px">' +
-      parkArt(config, row, pen ? residents(zoo, pen.id) : [], zoo, 0, 'builder-preview') + '</div>';
+      parkArt(config, row, pen ? residents(zoo, pen.id) : [], zoo) + '</div>';
   }
   const button = form.querySelector('#config-submit');
   button.disabled = duplicate || price === null || zoo.cash < price;
@@ -383,7 +380,14 @@ function penView(pen) {
   const { message } = breeding(zoo, pen);
   const animals = residents(zoo, pen.id);
   const info = enclosureInfo(zoo, pen);
-  return '<div class="pen-stage">' + habitatScene(pen, animals, zoo, 'detail') + '</div><div class="pen-page-content"><div class="pen-summary"><span>' + climates[pen.climate].label + ' · ' + animals.length + ' / ' + info.capacity + ' Plätze' + '</span>' +
+  const row = parkRow(pen, zoo.pens.filter(item => item.id < pen.id).length);
+  const art = parkArt(pen, row, animals, zoo, true);
+  const animal = animals[0];
+  const stage = animal ? '<button class="zoo-entry-main" data-open="animal" data-id="' + animal.id +
+    '" aria-label="' + escapeText(animal.name) + '">' + art + '</button>' : art;
+  return '<div class="pen-stage park-row park-forest" style="--row-height:' + row.height + 'px">' + stage +
+    (animals.some(animal => lifeStage(zoo, animal) === 'Jungtier') ? '<span class="scene-young">Jungtiere</span>' : '') +
+    '</div><div class="pen-page-content"><div class="pen-summary"><span>' + climates[pen.climate].label + ' · ' + animals.length + ' / ' + info.capacity + ' Plätze' + '</span>' +
     '<strong>' + (score === null ? 'Keine Tiere' : score + ' % Zufriedenheit') + '</strong></div><p class="care">' + message + '</p>' +
     repairRow(pen) + '<div class="pen-actions"><button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere zuweisen</button>' +
     (info.capacity < info.max ? '<button class="secondary" data-open="config" data-id="' + pen.id + '">Kapazität ausbauen</button>' : '') +
