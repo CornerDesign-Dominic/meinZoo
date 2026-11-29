@@ -76,8 +76,6 @@ dialog::backdrop{background:#132d25a8}
 .animal small{display:block}
 .animal .secondary{font-size:.8rem;padding:6px}
 .animal-link>span:last-child{font-size:1.3rem}
-.animal-profile{display:flex;align-items:center;gap:12px}
-.animal-profile img{width:82px;height:82px;object-fit:cover;border-radius:11px}
 .need-list{display:grid;gap:4px;margin:12px 0}
 .need{padding:7px 9px;border-radius:8px;background:var(--paper)}
 .need>div{display:flex;justify-content:space-between;font-size:.87rem}
@@ -128,16 +126,9 @@ header .hud-row .currency.guests svg{color:#d8e8de}
 .zoo-entry-main{width:100%;display:block;padding:0;background:none;border:0;text-align:left}
 .zoo-entry-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px}
 .zoo-entry-caption small{display:block}
-.scene-young{position:absolute;top:9px;right:9px;z-index:4;background:#f5d489;color:#3b341f;border-radius:999px;padding:4px 8px;font-size:.75rem;font-weight:750}
 #config-preview{border-radius:12px;overflow:hidden;margin-bottom:10px}
 .fields input:not([type="hidden"]){min-width:0;width:100%;min-height:44px;padding:7px;border:1px solid #bccbbb;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
 
-main:has(.pen-stage){width:100%;padding-top:0}
-.pen-page-heading,.pen-page-content{width:min(100% - 28px,920px);margin-inline:auto}
-.pen-page-heading{padding:6px 0 13px}
-.pen-page-heading .quiet{padding-inline:0}
-.pen-page-heading .page-title{margin:0;font-size:clamp(1.7rem,5vw,2.8rem)}
-.pen-page-content{padding-top:14px}
 .enclosure-species{display:grid;gap:4px;font-size:.88rem;font-weight:700}
 .enclosure-species strong{min-height:44px;display:flex;align-items:center}
 .zoo-first-build{margin:14px 0}
@@ -166,7 +157,6 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-build{bottom:17%}
 .pixel-ticket-sign{position:absolute;left:50%;top:47.8%;transform:translate(-50%,-50%);color:#462d1c;font:700 clamp(.82rem,2.5dvh,1.35rem)/1 Georgia,serif;letter-spacing:.035em}
 .pixel-preview{position:relative;aspect-ratio:3 / 2;overflow:hidden;background:#85bce0 url('./assets/pixel-horizon.webp') center bottom / auto 100%}
-.pen-stage.pixel-preview{width:min(100%,720px);margin-inline:auto}
 .pixel-preview .zoo-entry-main{position:absolute;inset:0}
 .pixel-sprite{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);transform:translate(-50%,-100%);pointer-events:none}
 .pixel-sprite img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;opacity:0}

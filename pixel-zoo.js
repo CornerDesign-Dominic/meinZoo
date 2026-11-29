@@ -18,6 +18,18 @@ function sprite(name, count, { x, y, size }, extra = '') {
     '%;--size:' + size + '%" aria-hidden="true">' + frames + '</span>';
 }
 
+function animalAppearance(animal, young) {
+  if (animal.kind !== 'lion') return animal.kind;
+  return young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion';
+}
+
+export function pixelPortrait(zoo, animal) {
+  const young = lifeStage(zoo, animal) === 'Jungtier';
+  const appearance = animalAppearance(animal, young);
+  return '<div class="detail-portrait" aria-hidden="true"><img class="portrait-habitat" src="' + asset(animal.kind) +
+    '" alt=""><img class="portrait-animal" src="' + asset(appearance + '-pose-0') + '" alt=""></div>';
+}
+
 function habitatAnimals(kind, residents, zoo) {
   const habitat = habitats[kind];
   if (!residents.length || !habitat) return '';
@@ -30,7 +42,7 @@ function habitatAnimals(kind, residents, zoo) {
     return { animal, x, y };
   }).sort((a, b) => a.y - b.y).map(({ animal, x, y }) => {
     const young = lifeStage(zoo, animal) === 'Jungtier';
-    const appearance = animal.kind === 'lion' ? (young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion') : animal.kind;
+    const appearance = animalAppearance(animal, young);
     const depth = .8 + (y - 70) * .012;
     const scale = habitats[animal.kind].scale * depth * (young ? .64 : 1);
     const offset = -((elapsed + animal.id * 7.1) % poseCycle);
