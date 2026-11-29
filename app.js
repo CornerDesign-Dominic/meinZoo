@@ -1,4 +1,4 @@
-import { pixelScene, pixelPortrait, pixelWalkway } from './pixel-zoo.js';
+import { pixelScene, pixelPortrait, pixelWalkway, standScene } from './pixel-zoo.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, facilities, concessions, climates, fences, plantLevels, waterLevels,
@@ -14,6 +14,8 @@ const format = new Intl.NumberFormat('de-DE');
 let zoo = loadGame(readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1'));
 const penFromHash = () => Number(window.location.hash.match(/^#gehege-(\d+)$/)?.[1]) || null;
 const animalFromHash = () => Number(window.location.hash.match(/^#tier-(\d+)$/)?.[1]) || null;
+const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
+let activeStandId = standFromHash();
 let activePenId = penFromHash();
 let activeAnimalId = animalFromHash();
 const collapsedGroups = new Set();
@@ -156,6 +158,28 @@ function groupView(item) {
     '</div><p class="form-note">Aktuell: ' + escapeText(groupFor(item)) + '</p><button type="submit" class="primary wide">Gruppe speichern</button></form>';
 }
 
+function standPage(stand) {
+  const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
+  const design = stand.design === 'alternative' ? 'alternative' : 'classic';
+  const alternative = stand.kind === 'drinks' ? 'Erfrischung' : 'Waldküche';
+  return '<article class="detail-page">' + detailHero(concessions[stand.kind].name,
+    '<div class="pixel-preview">' + standScene(stand) + '</div>', 'data-stand-back', 'Zum Zoo', escapeText(groupFor(stand))) +
+    '<dl class="detail-metrics">' + rows([['Verkäufe / Monat', format.format(Math.round(units))],
+      ['Einnahmen / Monat', money(Math.round(units * concessions[stand.kind].price))],
+      ['Zustand', Math.round(stand.condition) + ' %']]) + '</dl><div class="detail-sections">' +
+    '<section class="detail-panel card"><h2>Verwaltung</h2>' + repairRow(stand) +
+    '<div class="detail-actions"><button class="secondary" data-open="group" data-id="' + stand.id + '">Bereich ändern</button>' +
+    (['drinks','food'].includes(stand.kind) ? '<button class="secondary" data-open="stand-design" data-id="' + stand.id + '">Design</button>' : '') +
+    '</div></section></div></article>';
+}
+function standDesignView(stand) {
+  return '<div class="stand-design-grid">' + ['classic', 'alternative'].map(design => {
+    const active = (stand.design || 'classic') === design;
+    const label = design === 'classic' ? 'Klassisch' : stand.kind === 'drinks' ? 'Erfrischung' : 'Waldküche';
+    return '<button class="secondary stand-design-choice" aria-pressed="' + active + '" data-action="stand-design" data-id="' + stand.id + '" data-design="' + design + '">' +
+      standScene({...stand, design}) + '<strong>' + label + '</strong><small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
+  }).join('') + '</div>';
+}
 function standView(stand) {
   const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
   return '<div class="pixel-preview">' + pixelScene('stand') + '</div><section class="card card-body stand-summary">' +
@@ -324,7 +348,7 @@ function detailHero(title, motif, backAttr, backLabel, subtitle = '') {
 }
 
 function pageFromHistory() {
-  if (penFromHash()) return 'zoo';
+  if (penFromHash() || standFromHash()) return 'zoo';
   const previous = window.history.state?.page;
   if (Object.hasOwn(pages, previous)) return previous;
   return animalFromHash() && zoo.animals.some(animal => animal.id === animalFromHash() && animal.pen === null) ? 'office' : 'zoo';
@@ -336,11 +360,18 @@ function showDetail() {
   app.querySelector('.detail-heading h1')?.focus({ preventScroll: true });
 }
 
+function openStand(id) {
+  if (!standById(id)) return;
+  closeView(); page = 'zoo'; activePenId = null; activeAnimalId = null; activeStandId = id;
+  if (standFromHash() !== id) window.history.pushState({page}, '', '#stand-' + id);
+  showDetail();
+}
 function openPen(id, replace = false) {
   if (!penById(id)) return;
   closeView();
   page = 'zoo';
   activePenId = id;
+  activeStandId = null;
   activeAnimalId = null;
   if (penFromHash() !== id) {
     window.history[replace ? 'replaceState' : 'pushState']({ page }, '', '#gehege-' + id);
@@ -355,6 +386,7 @@ function openAnimal(id) {
   }
   closeView();
   activePenId = null;
+  activeStandId = null;
   activeAnimalId = id;
   window.history.pushState({ page, animalEntry: true }, '', '#tier-' + id);
   showDetail();
@@ -382,6 +414,7 @@ function clearPenRoute() {
 window.addEventListener('popstate', () => {
   closeView();
   activePenId = penFromHash();
+  activeStandId = standFromHash();
   activeAnimalId = animalFromHash();
   page = pageFromHistory();
   renderPage();
@@ -392,7 +425,7 @@ function renderPage() {
   const previous = app.querySelector('.pixel-scroll');
   if (previous) zooScroll = previous.scrollLeft;
   const pen = penById(activePenId);
-  const zooOverview = page === 'zoo' && !pen && !activeAnimalId;
+  const zooOverview = page === 'zoo' && !pen && !activeAnimalId && !standById(activeStandId);
   const scene = zooOverview && zoo.zooLayout !== 'compact';
   document.body.classList.toggle('show-pixel-zoo', scene);
   document.body.classList.toggle('show-compact-zoo', zooOverview && !scene);
@@ -404,7 +437,7 @@ function renderPage() {
       '<p class="empty">Dieses Tier ist nicht mehr in deinem Zoo.</p><button class="quiet" data-animal-back>Zurück</button>';
   } else if (page === 'wiki') renderWiki();
   else {
-    app.innerHTML = pen ? penPage(pen) : page === 'zoo' ? zooPage() : officePage();
+    app.innerHTML = standById(activeStandId) ? standPage(standById(activeStandId)) : pen ? penPage(pen) : page === 'zoo' ? zooPage() : officePage();
     const scroll = app.querySelector('.pixel-scroll');
     if (scroll) {
       scroll.scrollLeft = zooScroll;
@@ -749,7 +782,7 @@ function showView(key, id = null, back = view) {
   const stand = standById(id);
   const item = pen ?? stand;
   const views = {
-    'stand-detail': [stand && concessions[stand.kind].name, () => standView(stand)],
+    'stand-design': [stand && ['drinks','food'].includes(stand.kind) && 'Design auswählen', () => standDesignView(stand)],
     group: [item && 'Bereich ändern', () => groupView(item)],
     build: ['Neues Gehege', buildView],
     'build-config': [canBuildEnclosure(zoo, animal) && species[animal.kind].enclosureName, () => configView(null, animal)],
@@ -877,6 +910,12 @@ function runAction(data) {
     case 'skip-year':
       advance(zoo, DAY);
       return 'Ein Zoo-Jahr ist vergangen.';
+    case 'stand-design': {
+      const stand = standById(id);
+      if (!stand || !['drinks','food'].includes(stand.kind) || !['classic','alternative'].includes(data.design)) return false;
+      stand.design = data.design;
+      return 'Design übernommen.';
+    }
     case 'stand': return buildStand(zoo, data.kind) && 'Stand eröffnet.';
     case 'repair': return repair(zoo, penById(id) ?? zoo.stands.find(stand => stand.id === id)) && 'Reparatur abgeschlossen.';
     case 'buy': return buy(zoo, data.kind, data.sex) && 'Tier wartet im Übergangslager.';
@@ -935,7 +974,13 @@ document.addEventListener('click', event => {
     }
   }
   syncTime();
-  if (data.penBack !== undefined) {
+  if (data.standBack !== undefined) {
+    activeStandId = null;
+    window.history.replaceState({page:'zoo'}, '', window.location.pathname + window.location.search);
+    showDetail();
+  } else if (data.open === 'stand-detail') {
+    openStand(Number(data.id));
+  } else if (data.penBack !== undefined) {
     clearPenRoute();
     renderPage();
     window.scrollTo(0, 0);
@@ -947,10 +992,11 @@ document.addEventListener('click', event => {
     openPen(Number(data.id));
   } else if (data.page) {
     closeView();
-    if (data.page !== page || activePenId || activeAnimalId) {
+    if (data.page !== page || activePenId || activeAnimalId || activeStandId) {
       window.history.pushState({ page: data.page }, '', window.location.pathname + window.location.search);
     }
     activePenId = null;
+    activeStandId = null;
     activeAnimalId = null;
     page = data.page;
     if (page === 'wiki') wikiState.kind = null;
@@ -981,6 +1027,8 @@ document.addEventListener('click', event => {
     if (data.action === 'demolish') window.scrollTo(0, 0);
     if (activeAnimalId === Number(data.id) && ['release', 'return'].includes(data.action)) {
       leaveAnimal(null);
+    } else if (data.action === 'stand-design') {
+      closeView();
     } else if (data.action === 'place') {
       backView();
     } else {
