@@ -300,10 +300,6 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.show-enclosure-fence [data-pen-back] {
-  color: var(--ink);
-}
-
 .enclosure-overview {
   max-width: none;
 }

@@ -39,14 +39,15 @@ const icons = {
   token: '<path d="m12 3 8 5v8l-8 5-8-5V8zM12 9v6m-3-3h6"/>',
   star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
   guests: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m3 10v-2a6 6 0 0 0-2-4"/>',
-  back: '<path d="m12 5-7 7 7 7M5 12h14"/>',
   tools: '<path d="m14 6 4 4m-7-2 5-5 5 5-5 5m-3-3-8 9a2 2 0 0 1-3-3l8-8"/>',
   paw: '<path d="M12 12c-3 0-6 4-6 6 0 2 2 3 4 2l2-1 2 1c2 1 4 0 4-2 0-2-3-6-6-6Z"/><ellipse cx="4.7" cy="10" rx="1.6" ry="2.4"/><ellipse cx="9" cy="5.8" rx="1.7" ry="2.6"/><ellipse cx="15" cy="5.8" rx="1.7" ry="2.6"/><ellipse cx="19.3" cy="10" rx="1.6" ry="2.4"/>',
   lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
   year: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
-const money = (value, type = 'coin') => '<span class="currency ' + type + '">' + icon(type) + (typeof value === 'number' ? format.format(value) : value) + '</span>';
+const chromeIcon = name => '<img class="chrome-icon" src="./assets/ui-' + name + '.webp" alt="" width="40" height="40" draggable="false">';
+const money = (value, type = 'coin', illustrated = false) => '<span class="currency ' + type + '">' +
+  (illustrated ? chromeIcon(type) : icon(type)) + (typeof value === 'number' ? format.format(value) : value) + '</span>';
 const img = (kind, variant, decorative = false) => '<img src="./assets/' + kind + '-' + variant + '.webp" alt="' + (decorative ? '' : species[kind].name) + '">';
 const pages = { zoo: 'Zoo', wiki: 'Wiki', office: 'Büro' };
 let page = pageFromHistory();
@@ -91,13 +92,13 @@ function updateHeader() {
   const { reputation, guests } = stats(zoo);
   const calendar = Math.floor(zoo.time / MONTH);
   const columns = [
-    [money(zoo.cash), money(zoo.tokens, 'token')],
-    ['Jahr ' + (Math.floor(calendar / 12) + 1), 'Monat ' + (calendar % 12 + 1)],
-    [money(reputation, 'star'), money(guests, 'guests')],
+    [money(zoo.cash, 'coin', true), money(zoo.tokens, 'token', true)],
+    [chromeIcon('calendar') + '<span>Jahr ' + (Math.floor(calendar / 12) + 1) + '</span>', 'Monat ' + (calendar % 12 + 1)],
+    [money(reputation, 'star', true), money(guests, 'guests', true)],
   ];
   const labels = [['Zoogeld', 'Tiermünzen'], ['', ''], ['Zoo-Ansehen', 'Besucher pro Monat']];
   const balances = document.querySelector('#balances');
-  const content = columns.map((column, index) => '<div class="hud-column">' +
+  const content = columns.map((column, index) => '<div class="hud-column' + (index === 1 ? ' hud-calendar' : '') + '">' +
     column.map((value, row) => '<div class="hud-row" title="' + labels[index][row] + '">' +
       (labels[index][row] ? '<span class="sr-only">' + labels[index][row] + ' </span>' : '') + value + '</div>').join('') + '</div>'
   ).join('');
@@ -457,8 +458,8 @@ function renderPage() {
   const atFence = Boolean(pen && !penSection() && !activeAnimalId && !activeStandId && page === 'zoo');
   document.body.classList.toggle('show-enclosure-fence', atFence);
   updateHeader();
-  nav.innerHTML = (atFence ? '<button type="button" data-pen-back>' + icon('back') + '<span>Zurück</span></button>' : '') +
-    Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' + (page === key ? 'aria-current="page"' : '') + '>' + icon(key) + '<span>' + label + '</span></button>').join('');
+  nav.innerHTML = (atFence ? '<button type="button" data-pen-back>' + chromeIcon('back') + '<span>Zurück</span></button>' : '') +
+    Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' + (page === key ? 'aria-current="page"' : '') + '>' + chromeIcon(key) + '<span>' + label + '</span></button>').join('');
   if (activeAnimalId) {
     const animal = animalById(activeAnimalId);
     app.innerHTML = animal ? animalPage(animal) :
