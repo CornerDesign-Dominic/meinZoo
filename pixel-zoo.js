@@ -74,7 +74,7 @@ export function pixelWalkway(zoo, entries, guests) {
   }).join('');
   return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
     '<div class="pixel-track"><div class="pixel-panels">' +
-    '<div class="pixel-panel pixel-entrance" aria-label="Kasse">' + pixelScene('entrance') + '</div>' + panels +
+    '<button type="button" class="pixel-panel pixel-entrance" data-page="office" aria-label="Kasse – Büro öffnen">' + pixelScene('entrance') + '</button>' + panels +
     '<div class="pixel-panel pixel-plot">' + pixelScene('empty') +
     '<button class="primary pixel-build" data-open="build">+ Gehege</button></div></div>' +
     '<div class="pixel-path" aria-hidden="true"></div>' +
