@@ -1,7 +1,8 @@
-const cacheName = 'meinzoo-v34';
+const cacheName = 'meinzoo-v35';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './animal-poses.js', './park.js', './style.css', './manifest.webmanifest',
-  './assets/icon.png', ...['forest', 'dry', 'savanna', 'guest-rust', 'guest-teal', 'guest-ochre'].map(kind => './assets/park-' + kind + '.webp'), './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp', './assets/forest-overhead.webp', './assets/dry-overhead.webp', './assets/savanna-overhead.webp', './assets/forest-overhead-mobile.webp', './assets/dry-overhead-mobile.webp', './assets/savanna-overhead-mobile.webp',
-  ...['entrance', 'stand', 'empty', 'meerkat', 'fox', 'lion', 'stand-overhang', 'meerkat-overhang', 'fox-overhang', 'lion-overhang'].map(name => './assets/zoo-row-' + name + '.webp'),
+  './assets/icon.png', './assets/icon-512.png',
+  ...['rust', 'teal', 'ochre'].map(color => './assets/park-guest-' + color + '.webp'),
+  ...['entrance', 'stand', 'empty', 'meerkat', 'fox', 'lion'].map(name => './assets/zoo-scene-' + name + '.webp'),
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['alert', 'curious', 'resting', 'withdrawn'].map(pose =>
     './assets/' + kind + '-pose-' + pose + '.webp')),
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp', './assets/' + kind + '-sprite.webp'])];

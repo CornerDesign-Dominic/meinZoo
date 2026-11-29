@@ -7,19 +7,19 @@ const speciesForClimate = { dry: 'meerkat', forest: 'fox', savanna: 'lion' };
 // Coordinates trace the painted rows. Each route shares the same straight connection at both ends.
 const scenes = {
   entrance: { height: 196 },
-  stand: { height: 185, overhang: [30, -14, 69, 36] },
+  stand: { height: 185 },
   empty: { height: 176 },
   meerkat: {
-    height: 262, focus: [136, .64], animalSize: 40, overhang: [31, -7, 59, 33],
-    route: [[.075, 202], [.20, 248], [.35, 300], [.50, 316], [.65, 302], [.80, 254], [.91, 208], [.97, 200]],
+    height: 262, focus: [136, .64], animalSize: 40,
+    route: [[.08, 200], [.16, 224], [.26, 262], [.38, 298], [.49, 308], [.60, 300], [.72, 278], [.82, 247], [.93, 202]],
   },
   fox: {
-    height: 288, focus: [144, .667], animalSize: 51, overhang: [30, -18, 72, 55],
-    route: [[.07, 204], [.20, 268], [.35, 312], [.50, 327], [.65, 304], [.80, 248], [.93, 204], [.97, 200]],
+    height: 288, bleed: 21, focus: [144, .638], animalSize: 51,
+    route: [[.04, 206], [.12, 251], [.24, 294], [.38, 319], [.50, 318], [.64, 294], [.76, 258], [.86, 214], [.94, 200]],
   },
   lion: {
-    height: 300, focus: [140, .66], animalSize: 72, overhang: [22, -21, 104, 65],
-    route: [[.09, 200], [.18, 248], [.27, 300], [.39, 324], [.53, 344], [.66, 320], [.77, 276], [.84, 240], [.93, 204], [.97, 200]],
+    height: 300, focus: [140, .66], animalSize: 72,
+    route: [[.10, 200], [.19, 247], [.30, 306], [.45, 330], [.58, 326], [.70, 305], [.80, 264], [.89, 198], [.97, 200]],
   },
 };
 
@@ -33,9 +33,11 @@ export function emptyParkRow(index) {
   return { name: 'empty', ...scenes.empty, mirror: Boolean(index % 2) };
 }
 
-function artwork(name, x, y, w, h) {
-  return '<image href="./assets/zoo-row-' + name + '.webp" x="' + x + '" y="' + y +
-    '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>';
+function artwork(row) {
+  // Some paintings include a transparent upper extension in the same image.
+  const top = row.bleed ?? 0;
+  return '<image href="./assets/zoo-scene-' + row.name + '.webp" x="0" y="' + (-top) +
+    '" width="' + width + '" height="' + (row.height + top) + '" preserveAspectRatio="none"/>';
 }
 
 function animalArt(row, animals, zoo) {
@@ -50,13 +52,8 @@ function animalArt(row, animals, zoo) {
     '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMax meet"/></g>';
 }
 
-const vacantPlot = '<path class="park-empty-plot" d="M32 43Q60 27 125 36Q153 41 159 69L159 116Q153 143 119 146L65 145Q27 141 25 111L25 64Q25 49 32 43Z"/>';
-
 export function parkArt(row, animals, zoo, mode = 'scene') {
-  const contents = artwork(row.name, 0, 0, width, row.height) +
-    (row.name === 'empty' ? vacantPlot : '') +
-    (row.overhang && mode === 'scene' ? artwork(row.name + '-overhang', ...row.overhang) : '') +
-    (row.focus ? animalArt(row, animals, zoo) : '');
+  const contents = artwork(row) + (row.focus ? animalArt(row, animals, zoo) : '');
   const closeWidth = 320;
   const frame = mode === 'detail' ? (row.mirror ? width - closeWidth : 0) + ' 0 ' + closeWidth : '0 0 ' + width;
   const scene = row.mirror ? '<g transform="translate(' + width + ' 0) scale(-1 1)">' + contents + '</g>' : contents;

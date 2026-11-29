@@ -96,7 +96,7 @@ function zooEntry(item, row = null) {
     Math.round(item.condition) + ' % Zustand';
   const visualArt = row ? parkArt(row, animals, zoo) : '';
   const style = row ? ' style="--row-height:' + row.height + '"' : '';
-  const rowClass = row ? 'scene-entry park-row park-forest' : 'card';
+  const rowClass = row ? 'scene-entry park-row' : 'card';
   const caption = row && isPen ? '' : '<span class="zoo-entry-caption"><span><strong>' + name +
     '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span>';
   return '<article class="' + rowClass + ' zoo-entry"' + style + '>' + '<button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
@@ -126,11 +126,11 @@ function zooPage() {
       return '<section class="zoo-group">' + label + zooEntry(item, row) + '</section>';
     }).join('');
     const start =
-      '<section class="park-row park-forest park-entrance" style="--row-height:' +
+      '<section class="park-row park-entrance" style="--row-height:' +
       entrance.height + '">' + parkArt(entrance, [], zoo) + '<h2 class="scenic-group-name">Haupteingang</h2></section>';
     const empty = emptyParkRow(penIndex);
     rows.push(empty);
-    const buildPlot = '<section class="park-row park-forest park-build-plot' + (empty.mirror ? ' park-build-plot-right' : '') +
+    const buildPlot = '<section class="park-row park-build-plot' + (empty.mirror ? ' park-build-plot-right' : '') +
       '" style="--row-height:' + empty.height + '">' + parkArt(empty, [], zoo) +
       '<button class="primary" data-open="config">+ Gehege hinzufügen</button></section>';
     return toolbar + '<div class="scenic-zoo park">' + start + sections + buildPlot +
@@ -388,7 +388,7 @@ function penView(pen) {
   const animal = animals[0];
   const stage = animal ? '<button class="zoo-entry-main" data-open="animal" data-id="' + animal.id +
     '" aria-label="' + escapeText(animal.name) + '">' + art + '</button>' : art;
-  return '<div class="pen-stage park-row park-forest" style="--row-height:' + row.height + '">' + stage +
+  return '<div class="pen-stage park-row" style="--row-height:' + row.height + '">' + stage +
     (animals.some(animal => lifeStage(zoo, animal) === 'Jungtier') ? '<span class="scene-young">Jungtiere</span>' : '') +
     '</div><div class="pen-page-content"><div class="pen-summary"><span>' + climates[pen.climate].label + ' · ' + animals.length + ' / ' + info.capacity + ' Plätze' + '</span>' +
     '<strong>' + (score === null ? 'Keine Tiere' : score + ' % Zufriedenheit') + '</strong></div><p class="care">' + message + '</p>' +
