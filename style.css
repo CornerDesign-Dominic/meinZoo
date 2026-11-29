@@ -153,7 +153,7 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-entrance,.pixel-plot,.pixel-panel[data-open="stand-detail"]{width:min(94vw,54dvh,560px);aspect-ratio:auto}
 .pixel-path{height:var(--path-height);background:#d7a476 url('./assets/pixel-path.webp') repeat-x 0 0 / auto 100%;image-rendering:pixelated}
 .pixel-build,.pixel-plaque{position:absolute;z-index:1;left:50%;bottom:5%;transform:translateX(-50%)}
-.pixel-plaque{white-space:nowrap;padding:4px 10px;background:#18392cdd;border:1px solid #f1e2c45c;border-radius:5px;color:#fff7dc;font-size:.82rem;font-weight:750}
+.pixel-plaque{top:12px;bottom:auto;white-space:nowrap;padding:4px 10px;background:#18392cdd;border:1px solid #f1e2c45c;border-radius:5px;color:#fff7dc;font-size:.82rem;font-weight:750}
 .pixel-build{bottom:17%}
 .pixel-ticket-sign{position:absolute;left:50%;top:47.8%;transform:translate(-50%,-50%);color:#462d1c;font:700 clamp(.82rem,2.5dvh,1.35rem)/1 Georgia,serif;letter-spacing:.035em}
 .pixel-preview{position:relative;aspect-ratio:3 / 2;overflow:hidden;background:#85bce0 url('./assets/pixel-horizon.webp') center bottom / auto 100%}
