@@ -6,6 +6,7 @@ const habitats = {
   fox: { scale: .67, spots: [[52, 81], [65, 78], [41, 81], [58, 85], [27, 82], [74, 85], [34, 86], [82, 80]] },
   meerkat: { scale: .45, spots: [[53, 80], [66, 82], [43, 85], [57, 87], [25, 84], [75, 86], [34, 78], [85, 82]] },
 };
+const poseCycle = 54;
 const cashier = { x: 53, y: 77.5, size: 19 };
 
 const asset = name => './assets/pixel-' + name + '.webp';
@@ -20,6 +21,7 @@ function sprite(name, count, { x, y, size }, extra = '') {
 function habitatAnimals(kind, residents, zoo) {
   const habitat = habitats[kind];
   if (!residents.length || !habitat) return '';
+  const elapsed = Date.now() / 1000;
   return residents.map((animal, index) => {
     // The first places are near the clearings. Older large saves can use the rest of the ground.
     const [x, y] = habitat.spots[index] ?? [
@@ -31,9 +33,9 @@ function habitatAnimals(kind, residents, zoo) {
     const appearance = animal.kind === 'lion' ? (young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion') : animal.kind;
     const depth = .8 + (y - 70) * .012;
     const scale = habitats[animal.kind].scale * depth * (young ? .64 : 1);
-    const offset = -(animal.id * 3.7 % 19);
+    const offset = -((elapsed + animal.id * 7.1) % poseCycle);
     return '<span class="pixel-resident" data-animal-id="' + animal.id + '" style="--x:' + x + '%;--y:' + y +
-      '%;--animal-scale:' + scale.toFixed(3) + ';--pose-offset:' + offset.toFixed(1) + 's">' +
+      '%;--animal-scale:' + scale.toFixed(3) + ';--pose-cycle:' + poseCycle + 's;--pose-offset:' + offset.toFixed(1) + 's">' +
       sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal') + '</span>';
   }).join('');
 }

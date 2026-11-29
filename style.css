@@ -148,14 +148,14 @@ main:has(.pen-stage){width:100%;padding-top:0}
 .show-pixel-zoo nav{position:relative}
 .pixel-zoo{--path-height:18%;--human-height:clamp(48px,11dvh,120px);position:relative;height:100%;overflow:hidden;background:#83bce0;isolation:isolate}
 .pixel-backdrop{position:absolute;inset:0 0 var(--path-height);background:#85bce0 url('./assets/pixel-horizon.webp') repeat-x var(--backdrop-shift,0px) bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
-.pixel-midground{position:absolute;inset:auto 0 var(--path-height);height:37%;background:url('./assets/pixel-midground.webp') repeat-x var(--midground-shift,0px) bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
+.pixel-midground{position:absolute;inset:auto 0 var(--path-height);height:42%;background:url('./assets/pixel-midground.webp') repeat-x var(--midground-shift,0px) bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
 .pixel-scroll{position:relative;height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pinch-zoom}
 .pixel-scroll::-webkit-scrollbar{display:none}
 .pixel-track{position:relative;isolation:isolate;width:max-content;min-width:100%;height:100%;overflow:hidden}
 .pixel-panels{height:calc(100% - var(--path-height));display:flex}
 .pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:1.17;min-height:0;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden}
 .pixel-panel.pixel-lion{aspect-ratio:1.25}
-.pixel-panel.pixel-meerkat{aspect-ratio:1.12}
+.pixel-panel.pixel-meerkat{aspect-ratio:.90}
 button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
 .pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
@@ -174,10 +174,10 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-resident{position:absolute;left:var(--x);top:var(--y);width:calc(var(--human-height, 10.5dvh) * var(--animal-scale));max-width:22%;aspect-ratio:4 / 3;transform:translate(-50%,-100%);pointer-events:none}
 .pixel-resident .pixel-sprite{inset:0;transform:none}
 @media(prefers-reduced-motion:no-preference){
-  .pixel-animal img:first-child{animation:pixel-rest 19s step-end infinite}
-  .pixel-animal img:nth-child(2){animation:pixel-second 19s step-end infinite}
-  .pixel-animal img:nth-child(3){animation:pixel-third 19s step-end infinite}
-  .pixel-animal{animation:pixel-breath 2.6s steps(2,end) infinite}
+  .pixel-animal img:first-child{animation:pixel-rest var(--pose-cycle) step-end infinite}
+  .pixel-animal img:nth-child(2){animation:pixel-second var(--pose-cycle) step-end infinite}
+  .pixel-animal img:nth-child(3){animation:pixel-third var(--pose-cycle) step-end infinite}
+  .pixel-animal{animation:pixel-breath 5s ease-in-out infinite}
   .pixel-animal img{animation-delay:var(--pose-offset,0s)}
   .pixel-cashier img:first-child{animation:pixel-cashier-rest 8s step-end infinite}
   .pixel-cashier img:nth-child(2){animation:pixel-blink 8s step-end infinite}
@@ -185,10 +185,10 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
   .pixel-verge img{animation:pixel-breeze 5s ease-in-out infinite alternate}
   .pixel-verge img+img{animation-delay:-2.3s}
 }
-@keyframes pixel-breath{0%,100%{scale:1}50%{scale:1 1.022}}
-@keyframes pixel-rest{0%,72%{opacity:1}41%,88%{opacity:0}}
-@keyframes pixel-second{0%,72%{opacity:0}41%{opacity:1}}
-@keyframes pixel-third{0%{opacity:0}88%{opacity:1}}
+@keyframes pixel-breath{0%,100%{scale:1}50%{scale:1 1.014}}
+@keyframes pixel-rest{0%{opacity:1}48%{opacity:0}}
+@keyframes pixel-second{0%,77%{opacity:0}48%{opacity:1}}
+@keyframes pixel-third{0%{opacity:0}77%{opacity:1}}
 @keyframes pixel-cashier-rest{0%,47%,83%{opacity:1}44%,68%{opacity:0}}
 @keyframes pixel-blink{0%,47%{opacity:0}44%{opacity:1}}
 @keyframes pixel-ticket{0%,83%{opacity:0}68%{opacity:1}}
