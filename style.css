@@ -317,14 +317,6 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-verge{position:absolute;pointer-events:none;inset:auto -94px -22px;display:flex;justify-content:space-between;transform:translateX(var(--foreground-shift,0px));z-index:2}
 .pixel-verge img{width:clamp(128px,36vw,292px);align-self:end;image-rendering:pixelated;transform-origin:50% 100%}
 .pixel-verge img+img{margin-right:-146px;scale:-1 1}
-.pixel-guest{position:absolute;left:0;bottom:calc(var(--path-height) * .41);height:var(--human-height);aspect-ratio:7 / 10;pointer-events:none;animation:pixel-guest-walk 52s linear infinite}
-.pixel-walker img{animation:pixel-footfall .8s step-end infinite}
-.pixel-walker img:nth-child(2){animation-delay:-.6s}
-.pixel-walker img:nth-child(3){animation-delay:-.4s}
-.pixel-walker img:nth-child(4){animation-delay:-.2s}
-@keyframes pixel-footfall{0%{opacity:1}25%{opacity:0}}
-@keyframes pixel-guest-walk{from{left:-90px}to{left:100%}}
-@media(prefers-reduced-motion:reduce){.pixel-guest{display:none}}
 .zoo-layout{position:fixed;z-index:3;left:50%;bottom:calc(var(--navigation-height) + 1px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:3px;padding:3px;border:1px solid #e5ede06b;border-radius:24px;background:#102c22eb;color:#fff9e8;white-space:nowrap}
 .pixel-zoo .zoo-layout{position:absolute;bottom:10px}
 .zoo-layout button{min-height:40px;min-width:80px;padding:4px 11px;border:0;border-radius:20px;background:transparent;font-size:.83rem;font-weight:750}
@@ -353,5 +345,14 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 
 /* Visitors move in world coordinates independent of the scrolling viewport. */
 .visitor-layer{position:absolute;inset:auto 0 0;height:var(--path-height);font-size:var(--human-height);pointer-events:none;z-index:1;}
-.sim-visitor{position:absolute;top:0;left:0;height:var(--human-height);width:auto;aspect-ratio:7/10;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;}
+.sim-visitor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--human-height) * .7);
+  height: var(--human-height);
+  background: url('./assets/pixel-visitor-atlas.webp') no-repeat 0 0 / 400% 400%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
 @media(prefers-reduced-motion:reduce){.visitor-layer{display:none}}

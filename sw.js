@@ -1,6 +1,6 @@
-const cacheName = 'meinzoo-v60';
-const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './visitors.js', './visitor-poses.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
-  './assets/pixel-visitor-up.webp', './assets/pixel-visitor-down.webp', './assets/pixel-visitor-back.webp',
+const cacheName = 'meinzoo-v61';
+const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
+  './assets/pixel-visitor-atlas.webp',
   './assets/fonts/bree-serif.woff2', './assets/fonts/pixelify-sans.woff2',
   './assets/icon.png', './assets/icon-512.png', './assets/ui-walkway-sign.webp',
   ...['zoo', 'wiki', 'office', 'back', 'coin', 'token', 'star', 'guests', 'calendar'].map(name => './assets/ui-' + name + '.webp'),
@@ -8,8 +8,7 @@ const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', '
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp',
     ...[0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')]),
   ...['lioness', 'lion-cub'].flatMap(kind => [0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
-  ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp'),
-  ...[0, 1, 2, 3].map(frame => './assets/pixel-visitor-' + frame + '.webp')];
+  ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp')];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));

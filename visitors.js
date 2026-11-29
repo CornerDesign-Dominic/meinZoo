@@ -1,4 +1,3 @@
-import { visitorFrame } from './visitor-poses.js';
 // Purely visual simulation; does not modify the economic game state.
 export const visitorConfig = Object.freeze({
   visitorsPerFigure: 10, lanes: 4, speedMin: 15, speedMax: 22, referenceHeight: 75,
@@ -6,6 +5,9 @@ export const visitorConfig = Object.freeze({
   queueSize: 5, purchase: {drinks:.5, food:.25, merch:.1}
 });
 const C = visitorConfig;
+// The shared 4×4 atlas contains side, rear three-quarter, front three-quarter and rear idle rows.
+const spriteRows = { right: 0, up: 1, down: 2, standing: 3 };
+const spritePositions = ['0%', '33.333333%', '66.666667%', '100%'];
 const random = (a,b) => a + Math.random()*(b-a);
 const laneY = lane => .22 + lane*.19;
 const randomLane = () => Math.floor(Math.random()*C.lanes);
@@ -99,14 +101,15 @@ function draw(){
     visible.add(v.id);
     let node=nodes.get(v.id);
     if(!node){
-      node=document.createElement('img');node.className='sim-visitor';node.alt='';node.draggable=false;
+      node=document.createElement('span');
+      node.className='sim-visitor';
       nodes.set(v.id,node);layer.append(node);
     }
     const standing=v.state==='watch'||(v.state==='queue'&&v.arrived);
     const index=standing?0:Math.floor(v.phase*4)%4;
-    const src=visitorFrame(v.direction,index,standing);
-    if(node.getAttribute('src')!==src)node.src=src;
-    node.classList.toggle('visitor-watching',standing);
+    const row = spriteRows[standing ? 'standing' : v.direction];
+    const position = spritePositions[index] + ' ' + spritePositions[row];
+    if (node.style.backgroundPosition !== position) node.style.backgroundPosition = position;
     node.style.transform='translate3d('+v.x+'px,'+(v.y*pathHeight)+'px,0) translate(-50%,-100%)';
     node.style.zIndex=String(1+Math.round(v.y*100));
   }
