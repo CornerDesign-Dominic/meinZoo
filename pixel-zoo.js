@@ -68,16 +68,18 @@ export function standScene(stand) {
   return '<span class="pixel-art stand-alt stand-alt-' + stand.kind + '"><img class="pixel-painting" src="' + asset('stand') + '" alt="" draggable="false"><span class="stand-alt-sign">' + label + '</span></span>';
 }
 
+const walkwaySign = name => '<span class="pixel-plaque" aria-hidden="true">' + escapeText(name) + '</span>';
+
 export function pixelWalkway(zoo, entries, guests) {
   const panels = entries.map(({ item, kind, name, residents }) => {
     const action = item.area ? 'pen' : 'stand-detail';
     return '<button class="pixel-panel pixel-' + kind + '" data-open="' + action + '" data-id="' + item.id +
       '" data-visitor-type="' + (item.area ? 'pen' : 'stand') + '" data-visitor-kind="' + item.kind + '" data-visitor-appeal="' + residents.reduce((sum, animal) => sum + animalAppeal(animal), 0) + '" aria-label="' + escapeText(name) + '">' + (item.area ? pixelScene(kind, residents, zoo) : standScene(item)) +
-      '<span class="pixel-plaque">' + escapeText(name) + '</span></button>';
+      walkwaySign(name) + '</button>';
   }).join('');
   return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
     '<div class="pixel-track"><div class="pixel-panels">' +
-    '<button type="button" class="pixel-panel pixel-entrance" data-page="office" aria-label="Kasse – Büro öffnen">' + pixelScene('entrance') + '</button>' + panels +
+    '<button type="button" class="pixel-panel pixel-entrance" data-page="office" aria-label="Kasse – Büro öffnen">' + pixelScene('entrance') + walkwaySign('Kasse') + '</button>' + panels +
     '<div class="pixel-panel pixel-plot">' + pixelScene('empty') +
     '<button class="primary pixel-build" data-open="build">+ Gehege</button></div></div>' +
     '<div class="pixel-path" aria-hidden="true"></div>' +
