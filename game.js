@@ -4,8 +4,8 @@ export const MONTH = HOUR * 2;
 const visitorsPerStand = 1000;
 const monthlyWear = 3;
 const realDays = days => Math.round(days * DAY / 365);
-const zooBreedingBonus = 10;
-const breedingUpgradeBonus = 5;
+const breedingResearchBaseCost = 500;
+const breedingResearchCostPerPoint = 50;
 const acclimationPenalty = 10;
 const youngReleaseMultiplier = 0.5;
 export const breedingSatisfaction = 55;
@@ -432,8 +432,8 @@ const readyToConceive = (zoo, animal) => !animal.pregnancy && (animal.recoveryUn
 export function breedingUpgrade(zoo, kind) {
   const { base, maxBonus } = species[kind].reproduction;
   const bonus = zoo.breedingUpgrades[kind] ?? 0;
-  return { base, zooBonus: zooBreedingBonus, bonus, maxBonus, chance: base + zooBreedingBonus + bonus,
-    cost: bonus < maxBonus ? 250 * (1 + bonus / breedingUpgradeBonus) : null };
+  return { base, bonus, maxBonus, chance: base + bonus,
+    cost: bonus < maxBonus ? breedingResearchBaseCost + bonus * breedingResearchCostPerPoint : null };
 }
 
 export function upgradeBreeding(zoo, pen) {
@@ -442,7 +442,7 @@ export function upgradeBreeding(zoo, pen) {
   const { cost, bonus } = breedingUpgrade(zoo, kind);
   if (cost === null || zoo.cash < cost) return false;
   zoo.cash -= cost;
-  zoo.breedingUpgrades[kind] = bonus + breedingUpgradeBonus;
+  zoo.breedingUpgrades[kind] = bonus + 1;
   return true;
 }
 

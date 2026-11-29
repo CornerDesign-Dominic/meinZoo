@@ -703,12 +703,11 @@ function penBreedingPanel(pen, kind, animals) {
     '<div class="research-chance"><strong>' + upgrade.chance + ' %</strong><span>je Zuchtversuch</span></div>' +
     '<p>' + breeding(zoo, pen).message + '</p><dl>' + rows([
       ['Basis der Tierart', upgrade.base + ' %'],
-      ['Zoo-Bonus', '+' + upgrade.zooBonus + ' Prozentpunkte'],
       ['Forschungsbonus', '+' + upgrade.bonus + ' / ' + upgrade.maxBonus + ' Prozentpunkte'],
     ]) + '</dl><progress aria-label="Fortschritt der Zuchtforschung" value="' + upgrade.bonus + '" max="' + upgrade.maxBonus + '"></progress>' +
     (upgrade.cost === null ? '<p>Zuchtforschung vollständig ausgebaut.</p>' :
       '<div class="detail-actions"><button class="primary" data-action="breeding-upgrade" data-id="' + pen.id + '"' +
-      (zoo.cash < upgrade.cost ? ' disabled' : '') + '>Zuchtchance +5 Prozentpunkte ' + money(upgrade.cost) + '</button></div>') +
+      (zoo.cash < upgrade.cost ? ' disabled' : '') + '>Zuchtchance +1 Prozentpunkt ' + money(upgrade.cost) + '</button></div>') +
     '</section><section class="detail-panel card"><h2>Nachwuchs</h2><p>Trächtige Weibchen · ' + pregnant.length + '</p></section>';
 }
 
