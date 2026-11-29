@@ -1,6 +1,7 @@
+import { visitorFrame } from './visitor-poses.js';
 // Purely visual simulation; does not modify the economic game state.
 export const visitorConfig = Object.freeze({
-  lanes: 4, speedMin: 15, speedMax: 22, referenceHeight: 75,
+  visitorsPerFigure: 10, lanes: 4, speedMin: 15, speedMax: 22, referenceHeight: 75,
   pointSpacing: 50, watchMin: 5, watchMax: 15, serviceMin: 3, serviceMax: 5,
   queueSize: 5, purchase: {drinks:.5, food:.25, merch:.1}
 });
@@ -25,7 +26,7 @@ function release(v) {
 }
 function spawn(x) {
   const lane=randomLane();
-  return {id:++nextId,x,y:laneY(lane),lane,speed:random(C.speedMin,C.speedMax),state:'walk',
+  return {id:++nextId,x,y:laneY(lane),lane,speed:random(C.speedMin,C.speedMax),state:'walk',direction:'right',
     seen:new Set(),bought:new Set(),timer:0,point:null,queue:null,phase:random(0,1)};
 }
 function continueWalk(v) {
@@ -51,6 +52,7 @@ function choose(v,b) {
 function move(v,x,y,dt) {
   const dx=x-v.x, dy=(y-v.y)*pathHeight;
   const distance=Math.hypot(dx,dy);
+  if(distance>.1) v.direction=Math.abs(dy)>Math.abs(dx)*.24 ? (dy<0?'up':'down') : 'right';
   const step=v.speed*scale*dt;
   if(distance<=step || distance<.1){v.x=x;v.y=y;return true;}
   v.x+=dx*step/distance;v.y+=dy*step/distance/pathHeight;return false;
@@ -102,7 +104,7 @@ function draw(){
     }
     const standing=v.state==='watch'||(v.state==='queue'&&v.arrived);
     const index=standing?0:Math.floor(v.phase*4)%4;
-    const src='./assets/pixel-visitor-'+index+'.webp';
+    const src=visitorFrame(v.direction,index,standing);
     if(node.getAttribute('src')!==src)node.src=src;
     node.classList.toggle('visitor-watching',standing);
     node.style.transform='translate3d('+v.x+'px,'+(v.y*pathHeight)+'px,0) translate(-50%,-100%)';
@@ -123,6 +125,7 @@ export function attachVisitors(root,guestCount){
   if(!next){track=null;layer=null;nodes.clear();return;}
   track=next;scroll=root.querySelector('.pixel-scroll');layer=track.querySelector('.visitor-layer');
   if(!layer)return;
+  for(const node of nodes.values())node.remove();
   nodes.clear();
   const oldWidth=width, oldScale=scale;
   pathHeight=track.querySelector('.pixel-path').offsetHeight||1;
@@ -152,7 +155,7 @@ export function attachVisitors(root,guestCount){
     if(v.point){const p=b?.points.find(p=>p.key===v.point.key);if(p)v.point=p;else continueWalk(v);}
     if(v.queue&&!current.has(v.queue))continueWalk(v);
   }
-  target=Math.max(0,Math.floor(guestCount/100));
+  target=Math.max(0,Math.floor(guestCount/C.visitorsPerFigure));
   while(visitors.length>target)release(visitors.pop());
   const initial=visitors.length===0;
   while(visitors.length<target){
