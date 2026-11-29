@@ -40,7 +40,6 @@ const icons = {
   star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
   guests: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m3 10v-2a6 6 0 0 0-2-4"/>',
   tools: '<path d="m14 6 4 4m-7-2 5-5 5 5-5 5m-3-3-8 9a2 2 0 0 1-3-3l8-8"/>',
-  paw: '<path d="M12 12c-3 0-6 4-6 6 0 2 2 3 4 2l2-1 2 1c2 1 4 0 4-2 0-2-3-6-6-6Z"/><ellipse cx="4.7" cy="10" rx="1.6" ry="2.4"/><ellipse cx="9" cy="5.8" rx="1.7" ry="2.6"/><ellipse cx="15" cy="5.8" rx="1.7" ry="2.6"/><ellipse cx="19.3" cy="10" rx="1.6" ry="2.4"/>',
   lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
   year: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
 };
@@ -587,8 +586,8 @@ function enclosurePlaque(title, subtitle) {
     '<p>' + escapeText(subtitle) + '</p></div>';
 }
 
-function enclosureSectionButton(section, symbol, label) {
-  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + icon(symbol) +
+function enclosureSectionButton(section, label) {
+  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + chromeIcon(section) +
     '<strong>' + label + '</strong></button>';
 }
 
@@ -619,10 +618,10 @@ function penPage(pen) {
     '<div class="enclosure-scene"><div class="pixel-preview">' + pixelScene(kind, animals, zoo, true) + '</div></div>' +
     '<div class="enclosure-fence-controls">' + board +
     '<div class="enclosure-choices" role="group" aria-label="Gehege erkunden">' +
-    enclosureSectionButton('verwaltung', 'tools', 'Verwaltung') +
-    enclosureSectionButton('tiere', 'paw', 'Tiertafel') +
-    enclosureSectionButton('forschung', 'lab', 'Forschung') +
-    '</div></div></article>';
+    enclosureSectionButton('verwaltung', 'Verwaltung') +
+    enclosureSectionButton('tiere', 'Tiertafel') +
+    enclosureSectionButton('forschung', 'Forschung') +
+    '</div>' + penAutomationPanel(pen) + '</div></article>';
 }
 
 function penAnimalBoard(pen, animals, capacity) {
@@ -652,7 +651,7 @@ function penManagement(pen, kind, animals) {
     '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + Math.round(pen.condition) + '" max="100"></progress>' +
     repairRow(pen) + '</section>' +
     penCapacityPanel(pen) +
-    penAutomationPanel(pen) + penWelfarePanel(pen, kind, animals) +
+    penWelfarePanel(pen, kind, animals) +
     '<section class="detail-panel card"><h2>Verwaltung</h2><div class="detail-actions">' +
     '<button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button>' +
     (animals.length === 0 ? '<button class="quiet enclosure-remove" data-action="demolish" data-id="' +
@@ -714,13 +713,13 @@ function penBreedingPanel(pen, kind, animals) {
 }
 
 function penAutomationPanel(pen) {
-  const toggle = (setting, label) => '<button class="secondary" data-action="breeding-automation" data-id="' +
+  const toggle = (setting, label) => '<button type="button" class="enclosure-automation-toggle" data-action="breeding-automation" data-id="' +
     pen.id + '" data-setting="' + setting + '" aria-pressed="' + Boolean(pen[setting]) + '">' +
-    label + ' · ' + (pen[setting] ? 'An' : 'Aus') + '</button>';
-  return '<section class="detail-panel card"><h2>Automatik</h2>' +
-    '<div class="detail-actions breeding-controls">' + toggle('storeYoung', 'Jungtiere einlagern') +
-    toggle('refillBreeders', 'Zuchtbestand auffüllen') + '</div>' +
-    '<p>Ohne automatische Einlagerung bleiben alle Jungtiere nach der Geburt im Gehege.</p></section>';
+    '<span>' + label + '</span><span class="enclosure-automation-state" aria-hidden="true">' +
+    (pen[setting] ? 'An' : 'Aus') + '<span class="enclosure-switch"></span></span></button>';
+  return '<section class="enclosure-automation" aria-labelledby="enclosure-automation-title">' +
+    '<h2 id="enclosure-automation-title">Automatik</h2>' + toggle('storeYoung', 'Jungtiere einlagern') +
+    toggle('refillBreeders', 'Zuchtbestand auffüllen') + '</section>';
 }
 
 function femaleBreedingStatus(animal) {
@@ -1195,6 +1194,9 @@ document.addEventListener('click', event => {
     save();
     renderPage();
     if (data.action === 'demolish') window.scrollTo(0, 0);
+    if (data.action === 'breeding-automation') {
+      app.querySelector('[data-action="breeding-automation"][data-setting="' + data.setting + '"]')?.focus({ preventScroll: true });
+    }
     if (activeAnimalId === Number(data.id) && ['release', 'return'].includes(data.action)) {
       leaveAnimal(null);
     } else if (data.action === 'stand-design') {
