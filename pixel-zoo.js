@@ -21,8 +21,8 @@ export function pixelScene(kind, residents = [], zoo = null) {
   const animal = residents[0];
   const resident = animal && animals[kind] ? sprite(kind + '-pose', 3, animals[kind],
     'pixel-animal' + (lifeStage(zoo, animal) === 'Jungtier' ? ' pixel-young' : '')) : '';
-  return '<img class="pixel-painting" src="' + asset(kind) + '" alt="" draggable="false">' +
-    (kind === 'entrance' ? sprite('cashier', 3, cashier, 'pixel-cashier') + '<span class="pixel-ticket-sign">Kasse</span>' : '') + resident;
+  return '<span class="pixel-art"><img class="pixel-painting" src="' + asset(kind) + '" alt="" draggable="false">' +
+    (kind === 'entrance' ? sprite('cashier', 3, cashier, 'pixel-cashier') + '<span class="pixel-ticket-sign">Kasse</span>' : '') + resident + '</span>';
 }
 
 export function pixelWalkway(zoo, entries, guests) {
@@ -32,7 +32,7 @@ export function pixelWalkway(zoo, entries, guests) {
       '" aria-label="' + escapeText(name) + '">' + pixelScene(kind, residents, zoo) +
       '<span class="pixel-plaque">' + escapeText(name) + '</span></button>';
   }).join('');
-  return '<div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
+  return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
     '<div class="pixel-track"><div class="pixel-panels">' +
     '<div class="pixel-panel pixel-entrance" aria-label="Kasse">' + pixelScene('entrance') + '</div>' + panels +
     '<div class="pixel-panel pixel-plot">' + pixelScene('empty') +

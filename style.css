@@ -147,20 +147,22 @@ main:has(.pen-stage){width:100%;padding-top:0}
 .show-pixel-zoo main{width:100%;height:100%;min-width:0;min-height:0;padding:0}
 .show-pixel-zoo nav{position:relative}
 .pixel-zoo{position:relative;height:100%;overflow:hidden;background:#83bce0;isolation:isolate}
-.pixel-scroll{height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pinch-zoom}
+.pixel-backdrop{position:absolute;inset:0 0 18%;background:#85bce0 url('./assets/pixel-horizon.webp') repeat-x var(--backdrop-shift,0px) bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
+.pixel-scroll{position:relative;height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pinch-zoom}
 .pixel-scroll::-webkit-scrollbar{display:none}
 .pixel-track{position:relative;isolation:isolate;width:max-content;min-width:100%;height:100%;overflow:hidden;--path-height:18%}
 .pixel-panels{height:calc(100% - var(--path-height));display:flex}
-.pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:640 / 430;min-height:0;border:0;border-radius:0;padding:0;background:#83bce0;overflow:hidden}
+.pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:640 / 430;min-height:0;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden}
 button.pixel-panel:focus-visible{outline-offset:-4px}
-.pixel-painting{display:block;width:100%;height:100%;object-fit:cover;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
-.pixel-entrance,.pixel-plot,.pixel-panel[data-open="stand-detail"]{aspect-ratio:380 / 430}
+.pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
+.pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
+.pixel-entrance,.pixel-plot,.pixel-panel[data-open="stand-detail"]{width:min(94vw,54dvh,560px);aspect-ratio:auto}
 .pixel-path{height:var(--path-height);background:#d7a476 url('./assets/pixel-path.webp') repeat-x 0 0 / auto 100%;image-rendering:pixelated}
 .pixel-build,.pixel-plaque{position:absolute;z-index:1;left:50%;bottom:5%;transform:translateX(-50%)}
 .pixel-plaque{white-space:nowrap;padding:4px 10px;background:#18392cdd;border:1px solid #f1e2c45c;border-radius:5px;color:#fff7dc;font-size:.82rem;font-weight:750}
 .pixel-build{bottom:17%}
 .pixel-ticket-sign{position:absolute;left:50%;top:47.8%;transform:translate(-50%,-50%);color:#462d1c;font:700 clamp(.82rem,2.5dvh,1.35rem)/1 Georgia,serif;letter-spacing:.035em}
-.pixel-preview{position:relative;aspect-ratio:640 / 430;overflow:hidden;background:#83bce0}
+.pixel-preview{position:relative;aspect-ratio:3 / 2;overflow:hidden;background:#85bce0 url('./assets/pixel-horizon.webp') center bottom / auto 100%}
 .pen-stage.pixel-preview{width:min(100%,720px);margin-inline:auto}
 .pixel-preview .zoo-entry-main{position:absolute;inset:0}
 .pixel-sprite{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);transform:translate(-50%,-100%);pointer-events:none}
@@ -190,7 +192,7 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-verge{position:absolute;pointer-events:none;inset:auto -94px -22px;display:flex;justify-content:space-between;transform:translateX(var(--foreground-shift,0px));z-index:2}
 .pixel-verge img{width:clamp(128px,36vw,292px);align-self:end;image-rendering:pixelated;transform-origin:50% 100%}
 .pixel-verge img+img{margin-right:-146px;scale:-1 1}
-.pixel-guest{position:absolute;left:0;bottom:calc(var(--path-height) * .41);height:18%;aspect-ratio:4 / 7;pointer-events:none;animation:pixel-guest-walk 52s linear infinite}
+.pixel-guest{position:absolute;left:0;bottom:calc(var(--path-height) * .41);height:13%;aspect-ratio:4 / 7;pointer-events:none;animation:pixel-guest-walk 52s linear infinite}
 .pixel-walker img{animation:pixel-footfall .8s step-end infinite}
 .pixel-walker img:nth-child(2){animation-delay:-.6s}
 .pixel-walker img:nth-child(3){animation-delay:-.4s}

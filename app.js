@@ -303,15 +303,18 @@ function renderPage() {
     if (scroll) {
       scroll.scrollLeft = zooScroll;
       const view = scroll.parentElement;
-      const updateForeground = () => view.style.setProperty('--foreground-shift', -(scroll.scrollLeft % 420) * .36 + 'px');
-      scroll.addEventListener('scroll', updateForeground, { passive: true });
+      const updateLayers = () => {
+        view.style.setProperty('--backdrop-shift', -(scroll.scrollLeft * .28) + 'px');
+        view.style.setProperty('--foreground-shift', -(scroll.scrollLeft * .20) + 'px');
+      };
+      scroll.addEventListener('scroll', updateLayers, { passive: true });
       scroll.addEventListener('wheel', event => {
         if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && !event.ctrlKey) {
           event.preventDefault();
           scroll.scrollLeft += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroll.clientWidth : 1);
         }
       }, { passive: false });
-      updateForeground();
+      updateLayers();
     }
   }
 }
