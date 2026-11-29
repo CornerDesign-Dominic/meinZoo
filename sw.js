@@ -1,11 +1,11 @@
-const cacheName = 'meinzoo-v37';
-const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './animal-poses.js', './park.js', './style.css', './manifest.webmanifest',
+const cacheName = 'meinzoo-v38';
+const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './style.css', './manifest.webmanifest',
   './assets/icon.png', './assets/icon-512.png',
-  ...['rust', 'teal', 'ochre'].map(color => './assets/park-guest-' + color + '.webp'),
-  ...['entrance', 'stand', 'empty', 'meerkat', 'fox', 'lion'].map(name => './assets/zoo-scene-' + name + '.webp'),
-  ...['fox', 'meerkat', 'lion'].flatMap(kind => ['alert', 'curious', 'resting', 'withdrawn'].map(pose =>
-    './assets/' + kind + '-pose-' + pose + '.webp')),
-  ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-game.webp', './assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp'])];
+  ...['entrance', 'stand', 'empty', 'lion', 'fox', 'meerkat', 'path', 'grass'].map(name => './assets/pixel-' + name + '.webp'),
+  ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp',
+    ...[0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')]),
+  ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp'),
+  ...[0, 1, 2, 3].map(frame => './assets/pixel-visitor-' + frame + '.webp')];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));

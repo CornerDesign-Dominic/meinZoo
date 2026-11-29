@@ -29,4 +29,4 @@ Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus 
 
 ## Zoo-Ansichten
 
-Unter **Zoo** wechseln **Szenen** und **Kompakt** zwischen zwei Ansichten derselben Gebäude. Gehege werden automatisch nach Klima gruppiert, Stände landen im Eingangsbereich. Die Gruppen lassen sich sortieren und in der kompakten Ansicht einklappen. Über **Bereich ändern** kann jedes Gebäude auch einer eigenen Gruppe zugeordnet werden. Der freie Bauplatz führt direkt zum Gehegebau. Mehr Plätze schaltest du im Gehegedetail frei, bei festem Umriss in der Zooansicht.
+Unter **Zoo** wechselst du mit dem Schalter über der Navigation zwischen **Szene** und **Kompakt**. Die Pixelszene beginnt an der Kasse. Wische seitlich, um den durchgehenden Weg entlangzugehen, und tippe ein Gehege oder einen Stand an. In der Kompaktansicht kannst du die Gruppen sortieren und einklappen. Über **Bereich ändern** lässt sich ein Gebäude einer anderen Gruppe zuordnen. Weitere Plätze schaltest du im Gehegedetail frei.
