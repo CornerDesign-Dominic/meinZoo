@@ -1,10 +1,10 @@
 import { lifeStage } from './game.js';
 import { escapeText } from './zoo-view.js';
 
-const animals = {
-  lion: { x: 55, y: 70, size: 29 },
-  fox: { x: 55, y: 78, size: 22 },
-  meerkat: { x: 56, y: 80, size: 17 },
+const habitats = {
+  lion: { scale: 1.23, spots: [[52, 73], [68, 79], [30, 79], [80, 73], [21, 82], [45, 82]] },
+  fox: { scale: .67, spots: [[52, 81], [65, 78], [41, 81], [58, 85], [27, 82], [74, 85], [34, 86], [82, 80]] },
+  meerkat: { scale: .45, spots: [[53, 80], [66, 82], [43, 85], [57, 87], [25, 84], [75, 86], [34, 78], [85, 82]] },
 };
 const cashier = { x: 53, y: 77.5, size: 19 };
 
@@ -17,22 +17,41 @@ function sprite(name, count, { x, y, size }, extra = '') {
     '%;--size:' + size + '%" aria-hidden="true">' + frames + '</span>';
 }
 
+function habitatAnimals(kind, residents, zoo) {
+  const habitat = habitats[kind];
+  if (!residents.length || !habitat) return '';
+  return residents.map((animal, index) => {
+    // The first places are near the clearings. Older large saves can use the rest of the ground.
+    const [x, y] = habitat.spots[index] ?? [
+      18 + ((index * 17) % 65), 76 + Math.floor((index - habitat.spots.length) / 5) % 9,
+    ];
+    return { animal, x, y };
+  }).sort((a, b) => a.y - b.y).map(({ animal, x, y }) => {
+    const young = lifeStage(zoo, animal) === 'Jungtier';
+    const appearance = animal.kind === 'lion' ? (young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion') : animal.kind;
+    const depth = .8 + (y - 70) * .012;
+    const scale = habitats[animal.kind].scale * depth * (young ? .64 : 1);
+    const offset = -(animal.id * 3.7 % 19);
+    return '<span class="pixel-resident" data-animal-id="' + animal.id + '" style="--x:' + x + '%;--y:' + y +
+      '%;--animal-scale:' + scale.toFixed(3) + ';--pose-offset:' + offset.toFixed(1) + 's">' +
+      sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal') + '</span>';
+  }).join('');
+}
+
 export function pixelScene(kind, residents = [], zoo = null) {
-  const animal = residents[0];
-  const resident = animal && animals[kind] ? sprite(kind + '-pose', 3, animals[kind],
-    'pixel-animal' + (lifeStage(zoo, animal) === 'Jungtier' ? ' pixel-young' : '')) : '';
   return '<span class="pixel-art"><img class="pixel-painting" src="' + asset(kind) + '" alt="" draggable="false">' +
-    (kind === 'entrance' ? sprite('cashier', 3, cashier, 'pixel-cashier') + '<span class="pixel-ticket-sign">Kasse</span>' : '') + resident + '</span>';
+    (kind === 'entrance' ? sprite('cashier', 3, cashier, 'pixel-cashier') + '<span class="pixel-ticket-sign">Kasse</span>' : '') +
+    habitatAnimals(kind, residents, zoo) + '</span>';
 }
 
 export function pixelWalkway(zoo, entries, guests) {
   const panels = entries.map(({ item, kind, name, residents }) => {
     const action = item.area ? 'pen' : 'stand-detail';
-    return '<button class="pixel-panel" data-open="' + action + '" data-id="' + item.id +
+    return '<button class="pixel-panel pixel-' + kind + '" data-open="' + action + '" data-id="' + item.id +
       '" aria-label="' + escapeText(name) + '">' + pixelScene(kind, residents, zoo) +
       '<span class="pixel-plaque">' + escapeText(name) + '</span></button>';
   }).join('');
-  return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
+  return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
     '<div class="pixel-track"><div class="pixel-panels">' +
     '<div class="pixel-panel pixel-entrance" aria-label="Kasse">' + pixelScene('entrance') + '</div>' + panels +
     '<div class="pixel-panel pixel-plot">' + pixelScene('empty') +

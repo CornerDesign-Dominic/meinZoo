@@ -305,6 +305,7 @@ function renderPage() {
       const view = scroll.parentElement;
       const updateLayers = () => {
         view.style.setProperty('--backdrop-shift', -(scroll.scrollLeft * .28) + 'px');
+        view.style.setProperty('--midground-shift', -(scroll.scrollLeft * .58) + 'px');
         view.style.setProperty('--foreground-shift', -(scroll.scrollLeft * .20) + 'px');
       };
       scroll.addEventListener('scroll', updateLayers, { passive: true });

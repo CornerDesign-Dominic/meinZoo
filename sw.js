@@ -1,9 +1,10 @@
-const cacheName = 'meinzoo-v39';
+const cacheName = 'meinzoo-v40';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './style.css', './manifest.webmanifest',
   './assets/icon.png', './assets/icon-512.png',
-  ...['entrance', 'stand', 'empty', 'lion', 'fox', 'meerkat', 'path', 'grass', 'horizon'].map(name => './assets/pixel-' + name + '.webp'),
+  ...['entrance', 'stand', 'empty', 'lion', 'fox', 'meerkat', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
   ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp',
     ...[0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')]),
+  ...['lioness', 'lion-cub'].flatMap(kind => [0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
   ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp'),
   ...[0, 1, 2, 3].map(frame => './assets/pixel-visitor-' + frame + '.webp')];
 
