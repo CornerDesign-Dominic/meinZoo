@@ -1,13 +1,33 @@
-:root{color-scheme:light;--ink:#173e32;--sub:#53685a;--paper:#f5f3e9;--card:#fffdf6;--line:#e1e5d8;--gold:#f5d489;--green:#235d44;--purple:#633d83;--navigation-height:57px;font:16px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("./assets/fonts/pixelify-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bree Serif";
+  src: url("./assets/fonts/bree-serif.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root{color-scheme:light;--ink:#173e32;--sub:#53685a;--paper:#f5f3e9;--card:#fffdf6;--line:#e1e5d8;--gold:#f5d489;--green:#235d44;--purple:#633d83;--navigation-height:57px;--title-font:"Pixelify Sans",system-ui,sans-serif;--text-font:"Bree Serif",Georgia,serif;font:16px/1.45 var(--text-font);color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
 body{margin:0;padding-bottom:calc(var(--navigation-height) + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
 button:disabled{opacity:.48;cursor:default}
 button:focus-visible{outline:3px solid #a7580e;outline-offset:3px}
 h1,h2,h3,p,dl{margin:0}
-h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;letter-spacing:-.045em}
-h2{font-size:1.25rem;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.08;overflow-wrap:anywhere}
+h2{font-size:1.25rem}
 h3{font-size:1.05rem}
+h1,h2,h3,h4,nav button,.office-action strong,.wiki-entry strong,.enclosure-section-button strong,.animal-board-caption strong {
+  font-family:var(--title-font);
+  font-weight:700;
+}
 p,small{color:var(--sub)}
 svg{width:20px;height:20px;flex:none}
 .width{width:min(100% - 28px,920px);margin-inline:auto}
@@ -77,8 +97,8 @@ nav button {
   border-radius: 7px;
   background: none;
   color: #442e20;
-  font-size: .78rem;
-  font-weight: 750;
+  font-size: .84rem;
+  font-weight: 700;
 }
 
 nav button[aria-current] {
@@ -260,13 +280,13 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
   border-inline-width: 14px;
   border-image: url('./assets/ui-walkway-sign.webp') 10 28 fill stretch;
   color: #402412;
-  font: 750 clamp(.76rem, 2.9vw, .97rem)/1.15 system-ui, sans-serif;
+  font: 700 clamp(.82rem, 3.4vw, 1.08rem)/1.15 var(--title-font);
   text-align: center;
   overflow-wrap: anywhere;
   filter: drop-shadow(0 2px 1px #33201270);
 }
 .pixel-build{bottom:17%}
-.pixel-ticket-sign{position:absolute;left:50%;top:47.8%;transform:translate(-50%,-50%);color:#462d1c;font:700 clamp(.82rem,2.5dvh,1.35rem)/1 Georgia,serif;letter-spacing:.035em}
+.pixel-ticket-sign{position:absolute;left:50%;top:47.8%;transform:translate(-50%,-50%);color:#462d1c;font:700 clamp(.82rem,2.5dvh,1.35rem)/1 var(--title-font);letter-spacing:.035em}
 .pixel-preview{position:relative;aspect-ratio:3 / 2;overflow:hidden;background:#85bce0 url('./assets/pixel-horizon.webp') center bottom / auto 100%}
 .pixel-preview .zoo-entry-main{position:absolute;inset:0}
 .pixel-sprite{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);transform:translate(-50%,-100%);pointer-events:none}
