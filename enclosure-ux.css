@@ -169,14 +169,45 @@
 
 .enclosure-config-note:empty { margin: 0; }
 
-.capacity-panel progress {
-  display: block;
-  width: 100%;
-  margin: 5px 0 10px;
-  accent-color: #546a43;
+.capacity-count {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #e9d6ad;
+  color: #573921;
+  font-size: .88rem;
 }
 
-.capacity-panel .enclosure-checkout { margin-top: 9px; }
+.capacity-slots {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.capacity-slots span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 22px;
+  border: 1px solid #c8ae84;
+  border-radius: 4px;
+  background: #ecdcbc;
+}
+
+.capacity-slots .slot-open {
+  border-color: #6b7547;
+  background: linear-gradient(#8f9d64, #66784d);
+  box-shadow: inset 0 1px #b4be8d;
+}
+
+.capacity-slots .slot-next {
+  border-color: #b08042;
+  background: #f1d39c;
+  color: #744718;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.capacity-panel .capacity-cost-note { color: #8a3c29; }
 
 .enclosure-config-figure {
   margin: 0 0 12px;

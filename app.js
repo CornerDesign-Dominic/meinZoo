@@ -458,8 +458,6 @@ function renderNavigation(pen) {
 
 function renderPage() {
   const previous = app.querySelector('.pixel-scroll');
-  const previousUpgrade = app.querySelector('[data-enclosure-upgrade]');
-  const capacityPreference = previousUpgrade?.elements.namedItem('capacity').value;
   if (previous) zooScroll = previous.scrollLeft;
   const pen = penById(activePenId);
   const zooOverview = page === 'zoo' && !pen && !activeAnimalId && !standById(activeStandId);
@@ -477,16 +475,6 @@ function renderPage() {
   } else if (page === 'wiki') renderWiki();
   else {
     app.innerHTML = standById(activeStandId) ? standPage(standById(activeStandId)) : pen ? penPage(pen) : page === 'zoo' ? zooPage() : officePage();
-    const upgrade = app.querySelector('[data-enclosure-upgrade]');
-    if (upgrade) {
-      updateConfig(upgrade, pen, null);
-      const options = upgrade.elements.namedItem('capacity');
-      if (previousUpgrade?.dataset.enclosureUpgrade === upgrade.dataset.enclosureUpgrade &&
-        [...options.options].some(option => option.value === capacityPreference)) {
-        options.value = capacityPreference;
-        updateConfig(upgrade, pen, null);
-      }
-    }
     const scroll = app.querySelector('.pixel-scroll');
     if (scroll) {
       scroll.scrollLeft = zooScroll;
@@ -521,35 +509,32 @@ function buildView() {
     eligible.map(animal => animalRow(animal, 'build-config')).join('') + '</div>';
 }
 
-function configView(pen, animal) {
-  return '<form id="' + (pen ? 'enclosure-upgrade" data-enclosure-upgrade="' + pen.id : 'config') +
-    '" class="enclosure-config"><div class="fields enclosure-config-fields">' +
-    (pen ? '' : '<div class="enclosure-species"><span>Zieht nach dem Bau ein</span><strong>' + escapeText(animal.name) + '</strong></div>') +
-    '<label>' + (pen ? 'Plätze nach dem Ausbau' : 'Tierplätze') + '<select name="capacity" aria-describedby="config-note"></select></label></div>' +
+function configView(animal) {
+  return '<form id="config" class="enclosure-config"><div class="fields enclosure-config-fields">' +
+    '<div class="enclosure-species"><span>Zieht nach dem Bau ein</span><strong>' + escapeText(animal.name) + '</strong></div>' +
+    '<label>Tierplätze<select name="capacity" aria-describedby="config-note"></select></label></div>' +
     '<p class="enclosure-config-note" id="config-note" role="status"></p>' +
-    (pen ? '' : '<figure class="enclosure-config-figure"><div id="config-preview"></div><figcaption id="config-habitat"></figcaption></figure>') +
+    '<figure class="enclosure-config-figure"><div id="config-preview"></div><figcaption id="config-habitat"></figcaption></figure>' +
     '<div class="enclosure-checkout">' +
-    (pen ? '' : '<div><span>Verfügbares Zoogeld</span><strong id="config-balance"></strong></div>') +
+    '<div><span>Verfügbares Zoogeld</span><strong id="config-balance"></strong></div>' +
     '<button type="submit" class="primary wide" id="config-submit"></button></div></form>';
 }
 
-function updateConfig(form, pen = null, animal = animalById(view?.id)) {
-  if (!pen && !animal) {
+function updateConfig(form) {
+  const animal = animalById(view?.id);
+  if (!animal) {
     backView();
     toast('Die Auswahl ist nicht mehr verfügbar.');
     return;
   }
-  if (animal && !canBuildEnclosure(zoo, animal)) {
+  if (!canBuildEnclosure(zoo, animal)) {
     backView();
     toast('Für dieses Tier kann gerade kein Gehege gebaut werden.');
     return;
   }
-  const info = pen && enclosureInfo(zoo, pen);
-  const kind = info?.kind ?? animal.kind;
+  const { kind } = animal;
   const speciesInfo = species[kind];
-  const plan = enclosurePlans[kind];
-  const min = info ? Math.max(plan.min, info.capacity + 1) : plan.min;
-  const max = info?.max ?? plan.max;
+  const { min, max, fence } = enclosurePlans[kind];
   const options = form.elements.namedItem('capacity');
   const signature = kind + '/' + min + '/' + max;
   if (options.dataset.options !== signature) {
@@ -557,7 +542,7 @@ function updateConfig(form, pen = null, animal = animalById(view?.id)) {
     options.innerHTML = Array.from({ length: Math.max(0, max - min + 1) }, (_, index) =>
       '<option value="' + (min + index) + '">' + (min + index) + ' Plätze</option>').join('');
   }
-  const price = pen ? enclosureUpgradePrice(zoo, pen, Number(options.value)) : enclosurePrice(kind, Number(options.value));
+  const price = enclosurePrice(kind, Number(options.value));
   options.disabled = min > max;
   const preview = form.querySelector('#config-preview');
   if (preview && preview.dataset.kind !== kind) {
@@ -565,11 +550,11 @@ function updateConfig(form, pen = null, animal = animalById(view?.id)) {
     preview.innerHTML = '<div class="pixel-preview">' +
       pixelScene(kind, [animal], zoo) + '</div>';
     form.querySelector('#config-habitat').textContent = 'Vorschau · ' + climates[speciesInfo.climate].label +
-      ' · ' + fences[plan.fence].label;
+      ' · ' + fences[fence].label;
   }
   const button = form.querySelector('#config-submit');
   button.disabled = price === null || zoo.cash < price;
-  const action = (pen ? 'Kapazität ausbauen' : 'Gehege bauen') +
+  const action = 'Gehege bauen' +
     (price === null ? '' : ' <span class="enclosure-price" aria-label="' + format.format(price) + ' Zoogeld">' + money(price) + '</span>');
   if (button.dataset.quote !== action) {
     button.dataset.quote = action;
@@ -581,7 +566,6 @@ function updateConfig(form, pen = null, animal = animalById(view?.id)) {
   const hint = min > max ? 'Alle ' + max + ' Plätze sind bereits freigeschaltet.' :
     price === null ? 'Für dieses Gehege ist gerade kein Ausbau möglich.' :
     zoo.cash < price ? 'Dir fehlen ' + format.format(Math.ceil(price - zoo.cash)) + ' Zoogeld.' :
-    info ? '' :
     'Die Art braucht eine Gruppe mit mindestens ' + speciesInfo.group + ' Tieren.';
   const note = form.querySelector('#config-note');
   if (note.textContent !== hint) note.textContent = hint;
@@ -664,19 +648,31 @@ function penAnimalBoard(pen, animals, capacity) {
 }
 
 function penManagement(pen, kind, animals) {
-  const { capacity, max } = enclosureInfo(zoo, pen);
   return '<section class="detail-panel card"><h2 class="enclosure-card-heading">' + icon('tools') + 'Zustand und Reparatur</h2>' +
     '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + Math.round(pen.condition) + '" max="100"></progress>' +
     repairRow(pen) + '</section>' +
-    '<section class="detail-panel card capacity-panel"><h2>Kapazität</h2>' +
-    '<p><strong>' + capacity + ' von ' + max + '</strong> Plätzen freigeschaltet</p>' +
-    '<progress aria-label="Freigeschaltete Tierplätze" value="' + capacity + '" max="' + max + '"></progress>' +
-    (capacity < max ? configView(pen) : '') + '</section>' +
+    penCapacityPanel(pen) +
     penAutomationPanel(pen) + penWelfarePanel(pen, kind, animals) +
     '<section class="detail-panel card"><h2>Verwaltung</h2><div class="detail-actions">' +
     '<button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button>' +
     (animals.length === 0 ? '<button class="quiet enclosure-remove" data-action="demolish" data-id="' +
       pen.id + '">Gehege abreißen</button>' : '') + '</div></section>';
+}
+
+function penCapacityPanel(pen) {
+  const { capacity, max } = enclosureInfo(zoo, pen);
+  const price = enclosureUpgradePrice(zoo, pen);
+  const slots = max <= 12 ? '<div class="capacity-slots" aria-hidden="true">' +
+    Array.from({ length: max }, (_, index) =>
+      '<span class="' + (index < capacity ? 'slot-open' : index === capacity ? 'slot-next' : '') + '">' +
+      (index === capacity ? '+' : '') + '</span>').join('') + '</div>' : '';
+  return '<section class="detail-panel card capacity-panel"><div class="detail-section-head"><h2>Kapazität</h2>' +
+    '<span class="capacity-count"><strong>' + capacity + '</strong> / ' + max + ' Plätze</span></div>' +
+    slots + (price === null ? '<p>Maximal ausgebaut</p>' :
+      '<div class="detail-actions"><button class="primary wide" data-action="enclosure-upgrade" data-id="' + pen.id +
+      '"' + (zoo.cash < price ? ' disabled' : '') + '><span>+1 Tierplatz</span>' + money(price) + '</button></div>' +
+      (zoo.cash < price ? '<p class="capacity-cost-note">Dir fehlen ' + format.format(Math.ceil(price - zoo.cash)) + ' Zoogeld.</p>' : '')) +
+    '</section>';
 }
 
 function penWelfarePanel(pen, kind, animals) {
@@ -947,7 +943,7 @@ function showView(key, id = null, back = view) {
     'stand-design': [stand && ['drinks','food'].includes(stand.kind) && 'Design auswählen', () => standDesignView(stand)],
     group: [item && 'Bereich ändern', () => groupView(item)],
     build: ['Neues Gehege', buildView],
-    'build-config': [canBuildEnclosure(zoo, animal) && species[animal.kind].enclosureName, () => configView(null, animal)],
+    'build-config': [canBuildEnclosure(zoo, animal) && species[animal.kind].enclosureName, () => configView(animal)],
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
     market: ['Tiere kaufen', () => marketView(pen)],
     holding: ['Übergangslager', holdingView],
@@ -1047,27 +1043,6 @@ modal.addEventListener('submit', event => {
   toast(animalById(id).name + ' ist ins neue Gehege eingezogen.');
 });
 
-app.addEventListener('change', event => {
-  const form = event.target.closest('[data-enclosure-upgrade]');
-  if (form) updateConfig(form, penById(activePenId), null);
-});
-
-app.addEventListener('submit', event => {
-  if (event.target.id !== 'enclosure-upgrade') return;
-  event.preventDefault();
-  syncTime();
-  const capacity = Number(new FormData(event.target).get('capacity'));
-  if (!upgradeEnclosure(zoo, activePenId, capacity)) {
-    updateConfig(event.target, penById(activePenId), null);
-    toast('Prüfe Kapazität und verfügbares Zoogeld.');
-    return;
-  }
-  save();
-  renderPage();
-  app.querySelector('.detail-heading h1')?.focus({ preventScroll: true });
-  toast('Kapazität ausgebaut.');
-});
-
 function runAction(data) {
   const id = Number(data.id);
   const animal = animalById(id);
@@ -1120,6 +1095,7 @@ function runAction(data) {
       advance(zoo, 0);
       return 'Automatik angepasst.';
     }
+    case 'enclosure-upgrade': return upgradeEnclosure(zoo, id) && 'Ein Tierplatz freigeschaltet.';
     case 'breeding-upgrade': return upgradeBreeding(zoo, penById(id)) && 'Zuchtchance verbessert.';
     default: return false;
   }
@@ -1247,6 +1223,12 @@ function canAffordBreedingUpgrade(id) {
   return cost !== null && zoo.cash >= cost;
 }
 
+function enclosureUpgradeShortfall(id) {
+  const pen = penById(id);
+  const price = pen && enclosureUpgradePrice(zoo, pen);
+  return price ? Math.max(0, Math.ceil(price - zoo.cash)) : 0;
+}
+
 function refresh() {
   const snapshot = () => {
     const selected = animalById(activeAnimalId);
@@ -1261,7 +1243,8 @@ function refresh() {
       selected && [Math.round((zoo.time - selected.born) / DAY * 10), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
       selected && Math.ceil(acclimationTime(zoo, selected) / 60000),
       selected && satisfaction(zoo, selected)?.total,
-      activePenId && [canAffordBreedingUpgrade(activePenId), penSatisfaction(zoo, activePenId)], zoo.cash > 0]);
+      activePenId && [canAffordBreedingUpgrade(activePenId), penSatisfaction(zoo, activePenId),
+        penSection() === 'verwaltung' && enclosureUpgradeShortfall(activePenId)], zoo.cash > 0]);
   };
   const before = snapshot();
   const lastLog = zoo.log[0];
@@ -1286,8 +1269,6 @@ function refresh() {
   }
   const form = modal.querySelector('#config');
   if (form) updateConfig(form);
-  const upgrade = app.querySelector('[data-enclosure-upgrade]');
-  if (upgrade) updateConfig(upgrade, penById(activePenId), null);
   if (['operations', 'stand-detail'].includes(view?.key)) {
     for (const button of modal.querySelectorAll('[data-action="repair"]')) {
       const id = Number(button.dataset.id);

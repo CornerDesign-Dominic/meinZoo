@@ -125,10 +125,9 @@ export function enclosurePrice(kind, capacity) {
   return plan.basePrice + (capacity - plan.min) * plan.perSlot;
 }
 
-export function enclosureUpgradePrice(zoo, pen, capacity) {
-  const info = enclosureInfo(zoo, pen);
-  if (!Number.isInteger(capacity) || capacity <= info.capacity || capacity > info.max) return null;
-  return (capacity - info.capacity) * enclosurePlans[info.kind].perSlot;
+export function enclosureUpgradePrice(zoo, pen) {
+  const { kind, capacity, max } = enclosureInfo(zoo, pen);
+  return capacity < max ? enclosurePlans[kind].perSlot : null;
 }
 
 export function stats(zoo) {
@@ -270,16 +269,16 @@ export function buildEnclosure(zoo, animalId, capacity) {
   return pen;
 }
 
-export function upgradeEnclosure(zoo, penId, capacity) {
+export function upgradeEnclosure(zoo, penId) {
   const pen = zoo.pens.find(item => item.id === penId);
   if (!pen) return false;
-  const price = enclosureUpgradePrice(zoo, pen, capacity);
+  const price = enclosureUpgradePrice(zoo, pen);
   if (price === null || zoo.cash < price) return false;
   const { kind } = enclosureInfo(zoo, pen);
   zoo.cash -= price;
   pen.kind = kind;
-  pen.capacity = capacity;
-  log(zoo, penName(zoo, pen) + ' bietet jetzt Platz für ' + capacity + ' Tiere.');
+  pen.capacity += 1;
+  log(zoo, penName(zoo, pen) + ' bietet jetzt Platz für ' + pen.capacity + ' Tiere.');
   return true;
 }
 
