@@ -11,7 +11,7 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 1. Unter **Büro → Neues Gehege** Tierart und anfängliche Kapazität wählen. Klima, Zaun und der visuelle Grundriss ergeben sich aus der Tierart.
 2. In der **Tiervermittlung** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
 3. Im **Zoo** das gebaute Gehege öffnen und **Tiere zuweisen** wählen. Pro Gehege ist eine Tierart möglich.
-4. Auf ein Tier tippen, um seine Zufriedenheit und die einzelnen Bedürfnisse zu sehen. Gehege lassen sich auch nachträglich anpassen.
+4. Auf ein Tier tippen, um seine Zufriedenheit und die einzelnen Bedürfnisse zu sehen. Die Kapazität lässt sich später ausbauen.
 
 Für einen schnellen Einstieg passen die Standardwerte des ersten Geheges zu zwei Rotfüchsen und lassen Platz für ein Jungtier. Die Gehegezufriedenheit ist der Durchschnitt aller Tierwerte. Die Fortpflanzung hängt zusätzlich von Alter, Geschlecht, Gruppengröße und Platz für den Nachwuchs ab.
 

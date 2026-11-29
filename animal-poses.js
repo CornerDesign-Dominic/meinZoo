@@ -1,11 +1,6 @@
 import { lifeStage, satisfaction } from './game.js';
 
-const poseNames = ['alert', 'curious', 'resting', 'withdrawn'];
-const species = ['fox', 'meerkat', 'lion'];
-
 const posePath = (kind, pose) => './assets/' + kind + '-pose-' + pose + '.webp';
-
-export const animalPoseAssets = species.flatMap(kind => poseNames.map(pose => posePath(kind, pose)));
 
 function noise(value) {
   let bits = value | 0;

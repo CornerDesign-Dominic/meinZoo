@@ -23,15 +23,6 @@ header{background:var(--ink);color:white;position:sticky;top:0;z-index:2;padding
 header .currency.coin svg{color:var(--gold)}
 header .currency.token svg{color:#d9baf8}
 main{padding-top:16px}
-.hero{min-height:225px;border-radius:24px;overflow:hidden;display:flex;align-items:end;padding:25px;color:#fff;background:linear-gradient(90deg,#102e24f0 0%,#102e24b8 40%,#102e2410 100%),url('./assets/fox-game.webp') center 52%/cover}
-.hero p{color:#e7f0e8;margin-top:8px}
-.hero .day{color:var(--gold);font-size:.77rem;font-weight:800;letter-spacing:.13em;margin-bottom:7px}
-.hero .primary{margin-top:16px;background:var(--gold);color:#302918}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.metrics div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:10px 4px;background:var(--card);border:1px solid var(--line);border-radius:15px;text-align:center}
-.metrics strong{font-size:1.35rem}
-.metrics span{font-size:.76rem;color:var(--sub)}
-.heading{display:flex;justify-content:space-between;align-items:center;margin:20px 0 9px}
 .page-title{margin:9px 0 17px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:17px;overflow:hidden}
@@ -39,8 +30,6 @@ main{padding-top:16px}
 .card-body{padding:13px}
 .card-body p{margin:5px 0 12px;font-size:.9rem}
 button.card{padding:0;text-align:left}
-.card-title{display:flex;justify-content:space-between;gap:6px}
-.card-title span{font-size:.86rem;color:var(--sub)}
 .primary,.secondary,.quiet,.close{border:0;border-radius:10px;padding:9px 12px;font-weight:750}
 .primary{background:var(--green);color:white}
 .primary .currency svg{color:var(--gold)}
@@ -49,7 +38,6 @@ button.card{padding:0;text-align:left}
 .quiet{color:var(--green)}
 .wide{width:100%;display:flex;justify-content:space-between;align-items:center}
 .empty{padding:18px;border-radius:15px;background:#e9eddf;color:var(--sub)}
-.latin{font-style:italic;color:var(--sub)}
 dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:7px 0;font-size:.84rem}
 dt{color:var(--sub)}
 dd{margin:0;text-align:right}
@@ -70,20 +58,12 @@ dialog::backdrop{background:#132d25a8}
 .animal{display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:12px;padding:8px}
 .animal img{width:58px;height:58px;object-fit:cover;border-radius:9px}
 .animal .quiet{padding:4px 0;display:flex;gap:8px;align-items:center;font-size:.84rem}
-.buy-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:7px 0}
-.buy-buttons button{font-size:.83rem}
 #notice:not(:empty){position:fixed;z-index:3;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:10px 14px;border-radius:10px;background:var(--ink);color:white;box-shadow:0 4px 20px #0003}
-@media(min-width:680px){.hero{min-height:290px;padding:32px}.metrics div{padding:15px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .mast{display:block;padding:8px 0 9px}
 .brand{font-size:1.2rem;line-height:1.05;margin-bottom:8px}
 .balances{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.header-stat{min-width:0;text-align:center;border-radius:8px;background:#ffffff13;padding:4px 2px;display:grid;justify-items:center;gap:1px}
-.header-stat>.currency{display:flex;gap:3px;font-size:clamp(.7rem,3.2vw,.88rem);max-width:100%;overflow:hidden}
-.header-stat>.currency svg{width:14px;height:14px;color:#d7e4d6}
-.header-stat>.currency.coin svg,.header-stat>.currency.star svg{color:var(--gold)}
-.header-stat>.currency.token svg{color:#d9baf8}
-.header-stat>span:last-child{font-size:clamp(.55rem,2.5vw,.7rem);font-weight:600;color:#e1ebe2}
 .nav-inner{grid-template-columns:repeat(3,1fr)}
 .office-card{display:flex;flex-direction:column;align-items:stretch}
 .office-card button{margin-top:auto}
@@ -114,7 +94,7 @@ dialog::backdrop{background:#132d25a8}
 .market-card .pen-actions{margin-bottom:0}
 #modal .empty+.primary{margin-top:10px}
 #notice:not(:empty){pointer-events:none}
-@media(min-width:680px){.mast{display:flex;align-items:center;min-height:74px}.brand{font-size:1.65rem;margin:0}.balances{width:min(60%,490px)}.header-stat{padding:5px}}
+@media(min-width:680px){.mast{display:flex;align-items:center;min-height:74px}.brand{font-size:1.65rem;margin:0}.balances{width:min(60%,490px)}}
 
 .repair-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;padding:7px 8px;border-radius:8px;background:var(--paper);font-size:.86rem}
 .repair-row .currency{margin-left:4px}
@@ -141,10 +121,6 @@ dialog::backdrop{background:#132d25a8}
 .wiki-sources{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:14px;font-size:.8rem}
 .wiki-sources a{color:var(--green)}
 
-.area-field{display:grid;gap:4px;font-weight:700;font-size:.88rem}
-.area-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:2px}
-.area-stepper button{padding:0;font-size:1.2rem}
-.area-stepper output{text-align:center;white-space:nowrap}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -157,7 +133,7 @@ header .hud-row .currency.guests svg{color:#d8e8de}
 .zoo-heading,.zoo-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .zoo-layout,.zoo-group-heading>div{display:flex;gap:4px}
 .zoo-layout button{font-size:.83rem}
-.zoo-layout [aria-pressed="true"],.builder-tabs [aria-pressed="true"]{background:var(--green);color:white}
+.zoo-layout [aria-pressed="true"]{background:var(--green);color:white}
 .zoo-groups,.zoo-entries{display:grid;gap:11px}
 .zoo-group-heading .quiet{min-width:40px;padding:4px}
 .zoo-entry-main{width:100%;display:block;padding:0;background:none;border:0;text-align:left}
@@ -165,10 +141,6 @@ header .hud-row .currency.guests svg{color:#d8e8de}
 .zoo-entry-caption small{display:block}
 .scene-young{position:absolute;top:9px;right:9px;z-index:4;background:#f5d489;color:#3b341f;border-radius:999px;padding:4px 8px;font-size:.75rem;font-weight:750}
 #config-preview{border-radius:12px;overflow:hidden;margin-bottom:10px}
-.builder-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:10px}
-.builder-tabs button{padding:5px 3px;font-size:.82rem}
-.builder-field[hidden]{display:none}
-.builder-field:not(:has([name="group"])){grid-template-columns:minmax(0,1fr)}
 .fields input:not([type="hidden"]){min-width:0;width:100%;min-height:44px;padding:7px;border:1px solid #bccbbb;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
 
 /* The zoo is a continuous strip of illustrations, with controls on top. */

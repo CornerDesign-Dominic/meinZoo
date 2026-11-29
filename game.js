@@ -10,9 +10,9 @@ export const concessions = {
 };
 
 export const climates = {
-  forest: { label: 'Gemäßigt', cost: 0 },
-  dry: { label: 'Trocken', cost: 140 },
-  savanna: { label: 'Savanne', cost: 240 },
+  forest: { label: 'Gemäßigt' },
+  dry: { label: 'Trocken' },
+  savanna: { label: 'Savanne' },
 };
 export const fences = {
   wood: { label: 'Holzzaun', cost: 0, strength: 1 },
@@ -29,21 +29,19 @@ export const facilities = {
 };
 export const plantLevels = ['Keine', 'Locker', 'Dicht'];
 export const waterLevels = ['Keines', 'Tränke', 'Wasserbecken'];
-export const enclosureArea = { min: 50, max: 500, step: 10 };
-export const defaultConfig = { climate: 'forest', area: 80, fence: 'wood' };
 export const enclosurePlans = {
   fox: { min: 3, max: 8, area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
   meerkat: { min: 4, max: 8, area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
   lion: { min: 3, max: 6, area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
 };
 
-export function habitatEquipment(kind) {
+function habitatEquipment(kind) {
   const info = species[kind];
   return { plants: info?.plants ?? 0, water: info?.water ?? 0 };
 }
 const habitatNames = { forest: 'Waldgehege', dry: 'Trockengehege', savanna: 'Savannengehege' };
 export const penName = pen => habitatNames[pen.climate] + ' ' + pen.id;
-export const penArt = pen => Object.keys(species).find(kind => species[kind].climate === pen.climate);
+const penArt = pen => Object.keys(species).find(kind => species[kind].climate === pen.climate);
 
 export function newGame(now = Date.now()) {
   return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, firstBirth: false, pens: [], animals: [], log: [], nextId: 1, keeper: false, stands: [] };
@@ -205,45 +203,6 @@ function addAnimal(zoo, kind, pen, sex, adult) {
   const animal = { id, kind, pen, sex, bred: !adult, born: zoo.time - (adult ? info.adult * DAY : 0), span, name: info.name + ' ' + id };
   zoo.animals.push(animal);
   return animal;
-}
-
-export function stepArea(area, direction) {
-  const { min, max, step } = enclosureArea;
-  const next = direction > 0 ? (Math.floor(area / step) + 1) * step : (Math.ceil(area / step) - 1) * step;
-  return Math.max(min, Math.min(max, next));
-}
-
-function validConfig(config, previous) {
-  const { min, max, step } = enclosureArea;
-  const validArea = Number.isInteger(config.area) && config.area >= min && config.area <= max &&
-    (config.area % step === 0 || config.area === previous?.area);
-  return Object.hasOwn(climates, config.climate) && validArea &&
-    Object.hasOwn(fences, config.fence);
-}
-
-export function configPrice(config, previous) {
-  if (!validConfig(config, previous)) return null;
-  const prices = item => [item.area * 6, climates[item.climate].cost, fences[item.fence].cost];
-  const before = previous ? prices(previous) : prices({ climate: 'forest', area: 0, fence: 'wood' });
-  return prices(config).reduce((sum, value, index) => sum + Math.max(0, value - before[index]), 0);
-}
-
-export function build(zoo, config, id = null) {
-  const pen = id === null ? null : zoo.pens.find(item => item.id === id);
-  if (id !== null && !pen) return false;
-  if (pen?.kind) return false;
-  const price = configPrice(config, pen);
-  if (price === null || zoo.cash < price) return false;
-  if (pen && residents(zoo, id).length > Math.floor(config.area / 10)) return false;
-  zoo.cash -= price;
-  const { climate, area, fence } = config;
-  if (pen) {
-    Object.assign(pen, { climate, area, fence });
-    log(zoo, penName(pen) + ' wurde angepasst.');
-  } else {
-    openEnclosure(zoo, { climate, area, fence });
-  }
-  return true;
 }
 
 function openEnclosure(zoo, config) {
