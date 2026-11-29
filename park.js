@@ -2,79 +2,78 @@ import { selectAnimalPoses } from './animal-poses.js';
 
 const width = 400;
 const center = width / 2;
-const detailWidth = 264;
-const rowHeights = { entrance: 144, small: 152, medium: 260, large: 328, stand: 152 };
-// Insets follow the inside curb of the painted backdrop, allowing for each habitat's silhouette.
-const plotLayouts = {
-  small: { x: 12, y: 14, width: 202, height: 119 },
-  medium: { x: 12, y: 31, width: 237, height: 196 },
-  large: { x: 12, y: 36, width: 239, height: 254 },
-};
-const habitats = {
-  dry: { focus: [.42, .69], size: 42 },
-  forest: { focus: [.43, .66], size: 50 },
-  savanna: { focus: [.56, .61], size: 62 },
-};
-// The waypoints trace the centre of the path painted into each backdrop.
-const routes = {
-  small: [[0, 200], [.15, 216], [.30, 261], [.47, 290], [.54, 287], [.67, 258], [.85, 215], [1, 200]],
-  medium: [[0, 200], [.10, 223], [.23, 277], [.38, 286], [.51, 304], [.64, 293], [.76, 277], [.86, 246], [1, 200]],
-  large: [[0, 200], [.12, 247], [.25, 283], [.36, 286], [.50, 304], [.67, 288], [.79, 278], [.87, 253], [1, 200]],
+const speciesForClimate = { dry: 'meerkat', forest: 'fox', savanna: 'lion' };
+
+// Coordinates trace the painted rows. Each route shares the same straight connection at both ends.
+const scenes = {
+  entrance: { height: 196 },
+  stand: { height: 185, overhang: [30, -14, 69, 36] },
+  empty: { height: 176 },
+  meerkat: {
+    height: 262, focus: [136, .64], animalSize: 40, overhang: [31, -7, 59, 33],
+    route: [[.075, 202], [.20, 248], [.35, 300], [.50, 316], [.65, 302], [.80, 254], [.91, 208], [.97, 200]],
+  },
+  fox: {
+    height: 288, focus: [144, .667], animalSize: 51, overhang: [30, -18, 72, 55],
+    route: [[.07, 204], [.20, 268], [.35, 312], [.50, 327], [.65, 304], [.80, 248], [.93, 204], [.97, 200]],
+  },
+  lion: {
+    height: 300, focus: [140, .66], animalSize: 72, overhang: [22, -21, 104, 65],
+    route: [[.09, 200], [.18, 248], [.27, 300], [.39, 324], [.53, 344], [.66, 320], [.77, 276], [.84, 240], [.93, 204], [.97, 200]],
+  },
 };
 
-export function parkRow(item, index) {
-  if (!item) return { height: rowHeights.entrance, turn: 0, size: 'entrance' };
-  if (!item.area) return { height: rowHeights.stand, turn: 0, size: 'stand' };
-  const size = item.area <= 100 ? 'small' : item.area <= 250 ? 'medium' : 'large';
-  return { size, height: rowHeights[size], turn: index % 2 ? -1 : 1 };
+export function parkRow(item, index, animalKind) {
+  const name = !item ? 'entrance' : !item.area ? 'stand' :
+    animalKind ?? (Object.hasOwn(speciesForClimate, item.climate) ? speciesForClimate[item.climate] : 'fox');
+  return { name, ...scenes[name], mirror: Boolean(item?.area && index % 2) };
 }
 
-function paintedImage(name, x, y, w, h) {
-  return '<image href="./assets/park-painted-' + name + '.webp" x="' + x + '" y="' + y +
+export function emptyParkRow(index) {
+  return { name: 'empty', ...scenes.empty, mirror: Boolean(index % 2) };
+}
+
+function artwork(name, x, y, w, h) {
+  return '<image href="./assets/zoo-row-' + name + '.webp" x="' + x + '" y="' + y +
     '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>';
 }
 
-function facing(row, content) {
-  return row.turn < 0 ? '<g transform="translate(' + width + ' 0) scale(-1 1)">' + content + '</g>' : content;
-}
-
-function enclosure(row, item, animals, zoo) {
-  const plot = plotLayouts[row.size];
-  const art = paintedImage(item.climate, plot.x, plot.y, plot.width, plot.height);
-  const { focus, size } = habitats[item.climate];
+function animalArt(row, animals, zoo) {
   const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const [pose] = selectAnimalPoses(zoo, animals, Date.now(), { reducedMotion });
-  if (!pose) return art;
-  const x = plot.x + plot.width * focus[0];
-  const y = plot.y + plot.height * focus[1];
-  const scale = size * (pose.young ? .76 : 1);
-  return art + '<g transform="translate(' + x + ' ' + y + ')">' +
-    '<ellipse cy="-1" rx="' + (scale * .26) + '" ry="' + (scale * .07) + '" fill="#372816" opacity=".24"/>' +
-    '<image data-park-animal="' + pose.animal.id + '" href="' + pose.path + '" x="' + (-scale / 2) + '" y="' + (-scale) +
-    '" width="' + scale + '" height="' + scale + '" preserveAspectRatio="xMidYMax meet"/></g>';
+  if (!pose) return '';
+  const [x, ground] = row.focus;
+  const size = row.animalSize * (pose.young ? .76 : 1);
+  return '<g transform="translate(' + x + ' ' + row.height * ground + ')">' +
+    '<ellipse cx="' + size * .08 + '" cy="-1" rx="' + size * .25 + '" ry="' + size * .055 + '" fill="#382714" opacity=".24"/>' +
+    '<image data-park-animal="' + pose.animal.id + '" href="' + pose.path + '" x="' + (-size / 2) + '" y="' + (-size) +
+    '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMax meet"/></g>';
 }
 
-const vacantPlot = '<path class="park-empty-plot" d="M30 28Q51 18 124 21Q150 21 167 37L201 63Q220 77 204 93Q179 115 155 126Q132 134 47 132Q14 131 14 108L14 51Q14 36 30 28Z"/>';
+const vacantPlot = '<path class="park-empty-plot" d="M32 43Q60 27 125 36Q153 41 159 69L159 116Q153 143 119 146L65 145Q27 141 25 111L25 64Q25 49 32 43Z"/>';
 
-export function parkArt(item, row, animals, zoo, closeUp = false) {
-  const backdrop = paintedImage(row.size, 0, 0, width, row.height);
-  const plot = row.turn ? (item ? enclosure(row, item, animals, zoo) : vacantPlot) : '';
-  const frame = closeUp ? (row.turn < 0 ? width - detailWidth : 0) + ' 0 ' + detailWidth + ' ' : '0 0 ' + width + ' ';
-  return '<svg class="park-drawing" viewBox="' + frame + row.height +
-    '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + facing(row, backdrop + plot) + '</svg>';
+export function parkArt(row, animals, zoo, mode = 'scene') {
+  const contents = artwork(row.name, 0, 0, width, row.height) +
+    (row.name === 'empty' ? vacantPlot : '') +
+    (row.overhang && mode === 'scene' ? artwork(row.name + '-overhang', ...row.overhang) : '') +
+    (row.focus ? animalArt(row, animals, zoo) : '');
+  const closeWidth = 320;
+  const frame = mode === 'detail' ? (row.mirror ? width - closeWidth : 0) + ' 0 ' + closeWidth : '0 0 ' + width;
+  const scene = row.mirror ? '<g transform="translate(' + width + ' 0) scale(-1 1)">' + contents + '</g>' : contents;
+  return '<svg class="park-drawing" viewBox="' + frame + ' ' + row.height +
+    '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + scene + '</svg>';
 }
 
 function visitorRoute(row, offset) {
-  const waypoints = routes[row.size];
-  if (!waypoints) return ' V' + (offset + row.height);
-  return waypoints.slice(1).map(([step, x]) =>
-    ' L' + (center + row.turn * (x - center)) + ' ' + (offset + step * row.height).toFixed(1)).join('');
+  if (!row.route) return ' V' + (offset + row.height);
+  return [...row.route, [1, center]].map(([step, x]) =>
+    ' L' + (row.mirror ? width - x : x) + ' ' + (offset + step * row.height).toFixed(1)).join('');
 }
 
 export function parkVisitors(rows, guests) {
   if (!guests) return '';
   let offset = 0;
-  const path = 'M' + center + ' ' + Math.round(rows[0].height * .48) + rows.map(row => {
+  const path = 'M' + center + ' ' + Math.round(rows[0].height * .58) + rows.map(row => {
     const segment = visitorRoute(row, offset);
     offset += row.height;
     return segment;

@@ -1,6 +1,3 @@
-import { concessions } from './game.js';
-
-
 export const climateGroups = { forest: 'Wald', dry: 'Wüste', savanna: 'Savanne' };
 export const escapeText = value => String(value).replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -31,7 +28,3 @@ export function reorderGroup(zoo, name, direction) {
   return true;
 }
 
-export function standScene(stand) {
-  return '<span class="stand-scene stand-' + stand.kind + '" aria-hidden="true"><span class="stand-building"><span>' +
-    concessions[stand.kind].label + '</span><i></i></span></span>';
-}
