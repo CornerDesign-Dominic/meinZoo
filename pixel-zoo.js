@@ -57,7 +57,7 @@ export function pixelWalkway(zoo, entries, guests) {
     '<div class="pixel-track"><div class="pixel-panels">' +
     '<div class="pixel-panel pixel-entrance" aria-label="Kasse">' + pixelScene('entrance') + '</div>' + panels +
     '<div class="pixel-panel pixel-plot">' + pixelScene('empty') +
-    '<button class="primary pixel-build" data-open="config">+ Gehege bauen</button></div></div>' +
+    '<button class="primary pixel-build" data-open="build">+ Gehege</button></div></div>' +
     '<div class="pixel-path" aria-hidden="true"></div>' +
     (guests ? '<div class="pixel-guest" aria-hidden="true">' +
       sprite('visitor', 4, { x: 50, y: 100, size: 100 }, 'pixel-walker') + '</div>' : '') +

@@ -20,9 +20,9 @@ export const fences = {
   steel: { label: 'Stahlzaun', cost: 340, strength: 3 },
 };
 export const species = {
-  fox: { name: 'Rotfuchs', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', fence: 1, area: 25, plants: 2, water: 1, group: 2, price: 24, lifespan: [12, 16], adult: 1, breed: 2, appeal: 10, release: 25, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
-  meerkat: { name: 'Erdmännchen', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', fence: 2, area: 15, plants: 1, water: 1, group: 3, price: 18, lifespan: [8, 12], adult: 0.75, breed: 1.5, appeal: 8, release: 19, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
-  lion: { name: 'Löwe', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', fence: 3, area: 80, plants: 1, water: 2, group: 2, price: 65, lifespan: [25, 35], adult: 3, breed: 4, appeal: 38, release: 67, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
+  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', fence: 1, area: 25, plants: 2, water: 1, group: 2, price: 24, lifespan: [12, 16], adult: 1, breed: 2, appeal: 10, release: 25, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
+  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', fence: 2, area: 15, plants: 1, water: 1, group: 3, price: 18, lifespan: [8, 12], adult: 0.75, breed: 1.5, appeal: 8, release: 19, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
+  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', fence: 3, area: 80, plants: 1, water: 2, group: 2, price: 65, lifespan: [25, 35], adult: 3, breed: 4, appeal: 38, release: 67, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
 };
 export const facilities = {
   keeper: { name: 'Tierpflege', action: 'Einstellen', cost: 450, description: 'Reinigt die Gehege automatisch. Lohn: 15 Zoogeld je echter Stunde.' },
@@ -39,16 +39,21 @@ function habitatEquipment(kind) {
   const info = species[kind];
   return { plants: info?.plants ?? 0, water: info?.water ?? 0 };
 }
-const habitatNames = { forest: 'Waldgehege', dry: 'Trockengehege', savanna: 'Savannengehege' };
-export const penName = pen => habitatNames[pen.climate] + ' ' + pen.id;
-const penArt = pen => Object.keys(species).find(kind => species[kind].climate === pen.climate);
+function penKind(zoo, pen) {
+  return pen.kind ?? residents(zoo, pen.id)[0]?.kind ?? Object.keys(species).find(kind => species[kind].climate === pen.climate);
+}
+
+export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
   return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, firstBirth: false, pens: [], animals: [], log: [], nextId: 1, keeper: false, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
-  if (saved?.version === 3) return saved;
+  if (saved?.version === 3) {
+    if (saved.pens.every(pen => pen.kind)) return saved;
+    return { ...saved, pens: saved.pens.map(pen => ({ ...pen, kind: penKind(saved, pen) })) };
+  }
   if (![1, 2].includes(saved?.version)) return newGame(now);
   const { kiosk, ...state } = saved;
   const occupied = new Map();
@@ -59,7 +64,7 @@ export function loadGame(saved, now = Date.now()) {
     return { ...animal, pen: null };
   });
   const moved = animals.some((animal, index) => animal.pen !== saved.animals[index].pen);
-  return {
+  return loadGame({
     ...state,
     animals,
     log: moved ? [{ message: 'Tiere aus doppelten Artgehegen warten im Übergangslager.', time: saved.time }, ...saved.log].slice(0, 20) : saved.log,
@@ -77,7 +82,7 @@ export function loadGame(saved, now = Date.now()) {
       }),
       condition: 100,
     })),
-  };
+  }, now);
 }
 
 export function residents(zoo, id) {
@@ -91,14 +96,18 @@ function enclosureCapacity(pen, kind, count) {
 
 export function enclosureInfo(zoo, pen) {
   const animals = residents(zoo, pen.id);
-  const kind = pen.kind ?? animals[0]?.kind ?? penArt(pen);
+  const kind = penKind(zoo, pen);
   const capacity = enclosureCapacity(pen, kind, animals.length);
   return { kind, capacity, max: Math.max(capacity, enclosurePlans[kind].max) };
 }
 
 export function hasEnclosure(zoo, kind) {
-  return zoo.pens.some(pen => pen.kind === kind) ||
+  return zoo.pens.some(pen => penKind(zoo, pen) === kind) ||
     zoo.animals.some(animal => animal.kind === kind && animal.pen !== null);
+}
+
+export function canBuildEnclosure(zoo, animal) {
+  return animal?.pen === null && Object.hasOwn(enclosurePlans, animal.kind) && !hasEnclosure(zoo, animal.kind);
 }
 
 export function enclosurePrice(kind, capacity) {
@@ -111,8 +120,6 @@ export function enclosurePrice(kind, capacity) {
 export function enclosureUpgradePrice(zoo, pen, capacity) {
   const info = enclosureInfo(zoo, pen);
   if (!Number.isInteger(capacity) || capacity <= info.capacity || capacity > info.max) return null;
-  // An empty former multi-purpose enclosure cannot duplicate a dedicated enclosure.
-  if (!pen.kind && !residents(zoo, pen.id).length && hasEnclosure(zoo, info.kind)) return null;
   return (capacity - info.capacity) * enclosurePlans[info.kind].perSlot;
 }
 
@@ -208,16 +215,21 @@ function addAnimal(zoo, kind, pen, sex, adult) {
 function openEnclosure(zoo, config) {
   const pen = { ...config, id: zoo.nextId++, clean: true, cleaned: zoo.time, condition: 100, progress: 0, target: null };
   zoo.pens.push(pen);
-  log(zoo, penName(pen) + ' eröffnet.');
+  log(zoo, penName(zoo, pen) + ' eröffnet.');
   return pen;
 }
 
-export function buildEnclosure(zoo, kind, capacity) {
+export function buildEnclosure(zoo, animalId, capacity) {
+  const animal = zoo.animals.find(item => item.id === animalId);
+  if (!canBuildEnclosure(zoo, animal)) return null;
+  const { kind } = animal;
   const price = enclosurePrice(kind, capacity);
-  if (price === null || zoo.cash < price || hasEnclosure(zoo, kind)) return null;
+  if (price === null || zoo.cash < price) return null;
   const { area, fence } = enclosurePlans[kind];
   zoo.cash -= price;
-  return openEnclosure(zoo, { kind, capacity, area, fence, climate: species[kind].climate });
+  const pen = openEnclosure(zoo, { kind, capacity, area, fence, climate: species[kind].climate });
+  assign(zoo, animalId, pen.id);
+  return pen;
 }
 
 export function upgradeEnclosure(zoo, penId, capacity) {
@@ -229,7 +241,7 @@ export function upgradeEnclosure(zoo, penId, capacity) {
   zoo.cash -= price;
   pen.kind = kind;
   pen.capacity = capacity;
-  log(zoo, penName(pen) + ' bietet jetzt Platz für ' + capacity + ' Tiere.');
+  log(zoo, penName(zoo, pen) + ' bietet jetzt Platz für ' + capacity + ' Tiere.');
   return true;
 }
 
@@ -237,7 +249,7 @@ export function demolish(zoo, id) {
   const index = zoo.pens.findIndex(pen => pen.id === id);
   if (index === -1 || residents(zoo, id).length > 0) return false;
   const [pen] = zoo.pens.splice(index, 1);
-  log(zoo, penName(pen) + ' wurde abgerissen.');
+  log(zoo, penName(zoo, pen) + ' wurde abgerissen.');
   return true;
 }
 
@@ -252,10 +264,9 @@ export function buy(zoo, kind, sex) {
 
 export function canAssign(zoo, animal, pen) {
   if (!animal || !pen || animal.pen !== null) return false;
-  if (pen.kind && pen.kind !== animal.kind) return false;
+  if (penKind(zoo, pen) !== animal.kind) return false;
   const animals = residents(zoo, pen.id);
-  const housedElsewhere = zoo.pens.some(item => item.kind === animal.kind && item.id !== pen.id) ||
-    zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
+  const housedElsewhere = zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
   return !housedElsewhere && animals.length < enclosureCapacity(pen, animal.kind, animals.length) &&
     (!animals.length || animals[0].kind === animal.kind);
 }
