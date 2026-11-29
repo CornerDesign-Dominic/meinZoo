@@ -1,4 +1,4 @@
-import { lifeStage, animalAppeal } from './game.js';
+import { lifeStage, animalAppeal, species } from './game.js';
 import { escapeText } from './zoo-view.js';
 
 const habitats = {
@@ -75,7 +75,7 @@ export function pixelWalkway(zoo, entries, guests) {
     const action = item.area ? 'pen' : 'stand-detail';
     return '<button class="pixel-panel pixel-' + kind + '" data-open="' + action + '" data-id="' + item.id +
       '" data-visitor-type="' + (item.area ? 'pen' : 'stand') + '" data-visitor-kind="' + item.kind + '" data-visitor-appeal="' + residents.reduce((sum, animal) => sum + animalAppeal(animal), 0) + '" aria-label="' + escapeText(name) + '">' + (item.area ? pixelScene(kind, residents, zoo) : standScene(item)) +
-      walkwaySign(name) + '</button>';
+      walkwaySign(item.area ? species[kind].name : name) + '</button>';
   }).join('');
   return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
     '<div class="pixel-track"><div class="pixel-panels">' +
