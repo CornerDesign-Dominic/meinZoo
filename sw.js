@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v32';
+const cacheName = 'meinzoo-v33';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './animal-poses.js', './park.js', './style.css', './manifest.webmanifest',
   './assets/icon.png', ...['forest', 'dry', 'savanna', 'guest-rust', 'guest-teal', 'guest-ochre'].map(kind => './assets/park-' + kind + '.webp'), './assets/icon-512.png', './assets/forest-scene.webp', './assets/dry-scene.webp', './assets/savanna-scene.webp', './assets/forest-overhead.webp', './assets/dry-overhead.webp', './assets/savanna-overhead.webp', './assets/forest-overhead-mobile.webp', './assets/dry-overhead-mobile.webp', './assets/savanna-overhead-mobile.webp',
   ...['entrance', 'small', 'medium', 'large', 'stand', 'dry', 'forest', 'savanna'].map(name => './assets/park-painted-' + name + '.webp'),

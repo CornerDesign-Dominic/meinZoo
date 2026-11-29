@@ -2,11 +2,13 @@ import { selectAnimalPoses } from './animal-poses.js';
 
 const width = 400;
 const center = width / 2;
+const detailWidth = 264;
 const rowHeights = { entrance: 144, small: 152, medium: 260, large: 328, stand: 152 };
+// Insets follow the inside curb of the painted backdrop, allowing for each habitat's silhouette.
 const plotLayouts = {
-  small: { x: 15, y: 17, width: 232, height: 119 },
-  medium: { x: 16, y: 31, width: 241, height: 196 },
-  large: { x: 16, y: 36, width: 243, height: 254 },
+  small: { x: 12, y: 14, width: 202, height: 119 },
+  medium: { x: 12, y: 31, width: 237, height: 196 },
+  large: { x: 12, y: 36, width: 239, height: 254 },
 };
 const habitats = {
   dry: { focus: [.42, .69], size: 42 },
@@ -52,12 +54,12 @@ function enclosure(row, item, animals, zoo) {
     '" width="' + scale + '" height="' + scale + '" preserveAspectRatio="xMidYMax meet"/></g>';
 }
 
-const vacantPlot = '<path class="park-empty-plot" d="M35 30Q55 18 138 21Q165 21 184 37L223 63Q244 77 226 95Q199 121 173 130Q149 138 53 136Q18 135 18 111L18 54Q18 38 35 30Z"/>';
+const vacantPlot = '<path class="park-empty-plot" d="M30 28Q51 18 124 21Q150 21 167 37L201 63Q220 77 204 93Q179 115 155 126Q132 134 47 132Q14 131 14 108L14 51Q14 36 30 28Z"/>';
 
 export function parkArt(item, row, animals, zoo, closeUp = false) {
   const backdrop = paintedImage(row.size, 0, 0, width, row.height);
   const plot = row.turn ? (item ? enclosure(row, item, animals, zoo) : vacantPlot) : '';
-  const frame = closeUp ? (row.turn < 0 ? width - 280 : 0) + ' 0 280 ' : '0 0 ' + width + ' ';
+  const frame = closeUp ? (row.turn < 0 ? width - detailWidth : 0) + ' 0 ' + detailWidth + ' ' : '0 0 ' + width + ' ';
   return '<svg class="park-drawing" viewBox="' + frame + row.height +
     '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + facing(row, backdrop + plot) + '</svg>';
 }
