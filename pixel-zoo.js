@@ -58,11 +58,18 @@ export function pixelScene(kind, residents = [], zoo = null) {
     habitatAnimals(kind, residents, zoo) + '</span>';
 }
 
+// Alternate stalls retain the exact silhouette, ground alignment and dimensions of the original artwork.
+export function standScene(stand) {
+  if (stand.design !== 'alternative' || !['drinks','food'].includes(stand.kind)) return pixelScene('stand');
+  const label = stand.kind === 'drinks' ? 'GETRÄNKE' : 'WALDKÜCHE';
+  return '<span class="pixel-art stand-alt stand-alt-' + stand.kind + '"><img class="pixel-painting" src="' + asset('stand') + '" alt="" draggable="false"><span class="stand-alt-sign">' + label + '</span></span>';
+}
+
 export function pixelWalkway(zoo, entries, guests) {
   const panels = entries.map(({ item, kind, name, residents }) => {
     const action = item.area ? 'pen' : 'stand-detail';
     return '<button class="pixel-panel pixel-' + kind + '" data-open="' + action + '" data-id="' + item.id +
-      '" aria-label="' + escapeText(name) + '">' + pixelScene(kind, residents, zoo) +
+      '" aria-label="' + escapeText(name) + '">' + (item.area ? pixelScene(kind, residents, zoo) : standScene(item)) +
       '<span class="pixel-plaque">' + escapeText(name) + '</span></button>';
   }).join('');
   return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
