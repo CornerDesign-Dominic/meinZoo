@@ -252,7 +252,7 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 .park-entrance{background-color:#496745}
 .park-entrance .scenic-group-name{background:#1d382ad9}
 .park-entrance{background-image:url('./assets/park-forest.webp')}
-.park-entrance::before{content:"";position:absolute;inset:0;margin-inline:auto;width:min(100%,640px);background:url('./assets/park-entrance.webp') center/100% 100% no-repeat}
+.park-entrance::before{content:"";position:absolute;inset:0;margin-inline:auto;width:min(100%,640px);background:url('./assets/park-entrance.webp') center/121.95% 100% no-repeat}
 @media(min-width:641px){.park-entrance::before{mask-image:linear-gradient(90deg,transparent,#000 11% 89%,transparent)}}
 .park-row .zoo-entry-caption{bottom:7px;min-height:0;width:max-content;max-width:48%;padding:0;gap:4px;background:none;text-shadow:0 1px 3px #162b21}
 .park-row .zoo-entry-caption{left:max(8px,calc((100% - 620px) / 2));right:auto}
@@ -291,9 +291,11 @@ main:has(.scenic-zoo),main:has(.pen-stage){width:100%;padding-top:0}
 @keyframes park-guest-step{to{transform:translateY(-.85px)}}
 
 .park-empty-plot{fill:#b0b6ae;fill-opacity:.78;stroke:#e9ece5;stroke-width:2;stroke-dasharray:6 4}
-.park-build-plot>.primary{position:absolute;left:calc(50% - min(22vw,140.8px));top:52%;z-index:5;transform:translate(-50%,-50%);max-width:40%;padding:7px 10px;font-size:.83rem}
-.park-build-plot-right>.primary{left:calc(50% + min(22vw,140.8px))}
+.park-build-plot>.primary{position:absolute;left:calc(50% - min(26vw,166px));top:52%;z-index:5;transform:translate(-50%,-50%);max-width:40%;padding:7px 10px;font-size:.83rem}
+.park-build-plot-right>.primary{left:calc(50% + min(26vw,166px))}
 
 .enclosure-preview{margin-bottom:13px;border-radius:12px}
 .enclosure-species{display:grid;gap:4px;font-size:.88rem;font-weight:700}
 .enclosure-species strong{min-height:44px;display:flex;align-items:center}
+
+.park .park-row,.enclosure-preview{height:calc(var(--row-height) * 1.22)}

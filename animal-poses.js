@@ -37,12 +37,8 @@ function choosePose(zoo, animal, now, reducedMotion) {
 }
 
 export function selectAnimalPoses(zoo, animals, now = Date.now(), { reducedMotion = false } = {}) {
-  const youngster = animals.find(animal => lifeStage(zoo, animal) === 'Jungtier');
-  const companion = youngster && (animals.find(animal => lifeStage(zoo, animal) !== 'Jungtier') ??
-    animals.find(animal => animal !== youngster));
-  const visible = youngster ? [companion, youngster].filter(Boolean) : animals.slice(0, 2);
-  return visible.map(animal => {
-    const pose = choosePose(zoo, animal, now, reducedMotion);
-    return { animal, pose, path: posePath(animal.kind, pose), young: lifeStage(zoo, animal) === 'Jungtier' };
-  });
+  const animal = animals[0];
+  if (!animal) return [];
+  const pose = choosePose(zoo, animal, now, reducedMotion);
+  return [{ animal, pose, path: posePath(animal.kind, pose), young: lifeStage(zoo, animal) === 'Jungtier' }];
 }
