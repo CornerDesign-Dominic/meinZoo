@@ -1,3 +1,4 @@
+import { attachVisitors } from './visitors.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standScene } from './pixel-zoo.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
@@ -471,7 +472,9 @@ function renderPage() {
       updateLayers();
     }
   }
+  attachVisitors(app, stats(zoo).guests);
 }
+window.addEventListener('resize', () => attachVisitors(app, stats(zoo).guests));
 
 function buildView() {
   const waiting = holding();
