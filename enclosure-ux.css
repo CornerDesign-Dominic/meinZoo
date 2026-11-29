@@ -1,0 +1,167 @@
+.enclosure-overview {
+  padding-top: 0;
+  margin-bottom: 16px;
+}
+
+.enclosure-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.enclosure-metrics > div {
+  display: grid;
+  gap: 2px;
+  justify-content: stretch;
+  padding: 9px 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  text-align: center;
+}
+
+.enclosure-metrics dt {
+  font-size: .72rem;
+  overflow-wrap: anywhere;
+}
+
+.enclosure-metrics dd {
+  font-size: clamp(1rem, 4vw, 1.3rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+.enclosure-next {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.enclosure-next p,
+.enclosure-note,
+.enclosure-config-note,
+.enclosure-config figcaption {
+  font-size: .86rem;
+}
+
+.enclosure-next button > span {
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+.enclosure-details {
+  display: grid;
+  gap: 18px;
+}
+
+.enclosure-details .animal-list {
+  margin: 8px 0;
+}
+
+.enclosure-care-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.enclosure-note {
+  margin-top: 5px;
+}
+
+.enclosure-breeding {
+  display: grid;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #e9eddf;
+  font-size: .85rem;
+}
+
+.enclosure-breeding strong {
+  color: var(--ink);
+}
+
+.enclosure-remove,
+.enclosure-config-note.is-unavailable {
+  color: #8a3c29;
+}
+
+.enclosure-config-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+
+.enclosure-config-note {
+  margin: 8px 0 14px;
+}
+
+.enclosure-config-figure {
+  margin: 0 0 12px;
+}
+
+.enclosure-config-figure #config-preview {
+  margin-bottom: 4px;
+}
+
+.enclosure-config figcaption {
+  color: var(--sub);
+}
+
+.enclosure-checkout {
+  display: grid;
+  gap: 8px;
+}
+
+.enclosure-checkout > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--sub);
+  font-size: .86rem;
+}
+
+.enclosure-checkout strong {
+  color: var(--ink);
+}
+
+.enclosure-price {
+  flex: none;
+  margin-left: 10px;
+}
+
+.enclosure-animal-profile {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.enclosure-animal-profile p {
+  font-size: .85rem;
+}
+
+.enclosure-animal-score {
+  display: grid;
+  margin-left: auto;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #e9eddf;
+  text-align: right;
+}
+
+.enclosure-animal-score span {
+  font-size: .73rem;
+}
+
+.enclosure-animal-needs > p {
+  font-size: .85rem;
+}
+
+.enclosure-animal-needs .need-attention {
+  background: #f5ecdd;
+}
+
+.enclosure-animal-needs .need-attention progress {
+  accent-color: #946018;
+}
+
+.enclosure-animal-actions {
+  margin-top: 15px;
+}

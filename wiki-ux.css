@@ -1,0 +1,115 @@
+.wiki-filters {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  margin-bottom: 4px;
+}
+
+.wiki-filters input,
+.wiki-filters select {
+  font-size: 1rem;
+}
+
+.wiki-climate-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wiki-result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 4px;
+  font-size: .88rem;
+}
+
+.wiki-result-bar .quiet {
+  text-align: end;
+  padding-inline: 4px;
+}
+
+button.wiki-entry {
+  min-height: 63px;
+  padding: 9px 14px;
+}
+
+.wiki-entry strong {
+  display: block;
+  line-height: 1.25;
+}
+
+.wiki-entry small {
+  margin-top: 3px;
+}
+
+.wiki-entry > span:last-child {
+  color: var(--green);
+}
+
+.wiki-empty p {
+  margin-top: 4px;
+}
+
+.wiki-facts {
+  padding: clamp(14px, 3vw, 20px);
+}
+
+.wiki-facts section + section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.wiki-facts section h2 {
+  margin: 0 0 8px;
+}
+
+.wiki-facts section p:last-child {
+  margin-bottom: 0;
+}
+
+.wiki-facts dl > div {
+  font-size: .9rem;
+}
+
+.wiki-facts dd {
+  font-weight: 650;
+}
+
+.wiki-facts .wiki-long-facts > div {
+  display: grid;
+  gap: 2px;
+}
+
+.wiki-facts .wiki-long-facts dd {
+  max-width: none;
+  text-align: start;
+  font-weight: 500;
+}
+
+.wiki-sources {
+  margin-top: 0;
+}
+
+.wiki-sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 345px) {
+  .wiki-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wiki-facts dl > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .wiki-facts dd {
+    max-width: none;
+    text-align: start;
+  }
+}

@@ -8,9 +8,9 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 
 ## Spielstart
 
-1. Unter **Büro → Neues Gehege** Tierart und anfängliche Kapazität wählen. Klima, Zaun und der visuelle Grundriss ergeben sich aus der Tierart.
-2. In der **Tiervermittlung** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
-3. Im **Zoo** das gebaute Gehege öffnen und **Tiere zuweisen** wählen. Pro Gehege ist eine Tierart möglich.
+1. Unter **Büro → Gehege bauen** Tierart und anfängliche Kapazität wählen. Klima, Zaun und der visuelle Grundriss ergeben sich aus der Tierart.
+2. Unter **Büro → Tiere kaufen** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
+3. Im **Übergangslager** beim Tier **Gehege auswählen** oder im Zoo ein passendes Gehege öffnen und **Tiere einziehen lassen** wählen. Pro Gehege ist eine Tierart möglich.
 4. Auf ein Tier tippen, um seine Zufriedenheit und die einzelnen Bedürfnisse zu sehen. Die Kapazität lässt sich später ausbauen.
 
 Für einen schnellen Einstieg passen die Standardwerte des ersten Geheges zu zwei Rotfüchsen und lassen Platz für ein Jungtier. Die Gehegezufriedenheit ist der Durchschnitt aller Tierwerte. Die Fortpflanzung hängt zusätzlich von Alter, Geschlecht, Gruppengröße und Platz für den Nachwuchs ab.
@@ -21,7 +21,7 @@ Die Forschung im Büro enthält Hinweise zur Haltung und Fortpflanzung. Onlineha
 
 ## Zoobetrieb
 
-Ein Zoo-Monat dauert zwei echte Stunden. Eintritt, Essen, Getränke, Merch und tierbezogene Spenden erscheinen als Monatswerte unter **Büro → Zoobetrieb**. Die Werte zeigen die aktuelle erwartete Nachfrage, die automatisch in laufende Einnahmen einfließt. Pro Stand sind bis zu 1.000 Gäste pro Monat abgedeckt. Schlechter Zustand senkt die Verkäufe. Gehege und Stände verlieren pro Monat drei Prozentpunkte Zustand. Stände verschleißen zusätzlich mit ihren Verkäufen.
+Ein Zoo-Monat dauert zwei echte Stunden. Eintritt, Essen, Getränke, Merch und tierbezogene Spenden erscheinen als Monatswerte unter **Büro → Zoo verwalten**. Die Werte zeigen die aktuelle erwartete Nachfrage, die automatisch in laufende Einnahmen einfließt. Pro Stand sind bis zu 1.000 Gäste pro Monat abgedeckt. Schlechter Zustand senkt die Verkäufe. Gehege und Stände verlieren pro Monat drei Prozentpunkte Zustand. Stände verschleißen zusätzlich mit ihren Verkäufen.
 
 Ein Zoo läuft nach dem letzten Besuch bis zu 24 echte Stunden weiter. Danach hält die Winterpause Betrieb und Tieralter an. Beim nächsten Besuch wacht der Zoo auf. **Büro → Einstellungen** enthält die Testaktionen zum Vorspulen um zwei oder 24 Stunden und die Suche nach PWA-Updates.
 

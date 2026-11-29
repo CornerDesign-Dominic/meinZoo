@@ -1,0 +1,37 @@
+.office-home{max-width:680px;margin-inline:auto;padding-bottom:20px}
+.office-sections{display:grid;gap:22px}
+.office-section>h2{margin:0 0 8px;font-size:1rem;letter-spacing:normal}
+.office-actions{display:grid;gap:1px;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--line)}
+.office-action{display:grid;grid-template-columns:38px minmax(0,1fr) 14px;align-items:center;gap:11px;min-height:64px;padding:10px 12px;border:0;text-align:left;background:var(--card)}
+.office-action:hover{background:#edf2e8}
+.office-action:focus-visible{outline-offset:-4px}
+.office-action strong,.office-action small{display:block}
+.office-action strong{font-size:.98rem;line-height:1.2}
+.office-action small{margin-top:3px;font-size:.82rem;line-height:1.35}
+.office-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#e4eee1;color:var(--green)}
+.office-action[data-open="holding"] .office-icon,.office-action[data-open="operations"] .office-icon{background:#f3ebcf;color:#765421}
+.office-chevron{font-size:1.3rem;color:var(--sub)}
+
+.office-view{display:grid;gap:18px}
+.office-view section>h3{margin-bottom:8px}
+.office-view section>p,.office-business-card p{margin:4px 0 9px;font-size:.875rem}
+.office-view h4{margin:0;font-size:.95rem}
+.office-finances{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.office-balance{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#e4eee1}
+.office-view .office-balance h3{margin:0 0 2px}
+.office-balance p{font-size:.78rem}
+.office-balance>strong{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.office-balance>.office-loss{color:#a4382e}
+.office-ledgers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;padding:12px}
+.office-ledgers h4{margin-bottom:4px}
+.office-ledgers dl>div{padding:4px 0}
+.office-business-list{display:grid;gap:8px}
+.office-business-card .wide{gap:8px;text-align:left}
+.office-business-card .office-action-note{margin:6px 0 0;color:#884534}
+.office-business-card button:not(:disabled)+.office-action-note{display:none}
+.office-active{display:inline-block;padding:3px 9px;border-radius:999px;background:#e4eee1;font-size:.8rem}
+.office-settings-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}
+.office-checklist{margin:0;padding-left:20px;font-size:.875rem}
+.office-checklist li{margin:3px 0}
+.office-diary li{display:grid;gap:3px}
+.office-diary li strong{font-weight:650}
