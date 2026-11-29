@@ -44,26 +44,6 @@
   filter: drop-shadow(0 9px 7px #17231880);
 }
 
-.detail-back {
-  position: absolute;
-  z-index: 1;
-  inset: 10px auto auto 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border: 1px solid #fff4;
-  border-radius: 10px;
-  color: #fffdf6;
-  background: #173e32f5;
-  font-weight: 750;
-}
-
-.detail-back span {
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
 .detail-heading {
   margin: 15px 0;
 }
@@ -187,6 +167,17 @@
   margin: 8px 0 14px;
 }
 
+.enclosure-config-note:empty { margin: 0; }
+
+.capacity-panel progress {
+  display: block;
+  width: 100%;
+  margin: 5px 0 10px;
+  accent-color: #546a43;
+}
+
+.capacity-panel .enclosure-checkout { margin-top: 9px; }
+
 .enclosure-config-figure {
   margin: 0 0 12px;
 }
@@ -248,13 +239,8 @@
 }
 
 .enclosure-plaque {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
   margin: 0 0 8px;
-  padding: 9px 13px 9px 9px;
+  padding: 10px 13px;
   border: 2px solid #6c452d;
   border-radius: 7px;
   background: repeating-linear-gradient(0deg, #68412520 0 1px, transparent 1px 9px),
@@ -274,28 +260,9 @@
   font-weight: 650;
 }
 
-.enclosure-back {
-  display: grid;
-  width: 44px;
-  min-height: 44px;
-  place-items: center;
-  padding: 0;
-  border: 1px solid #22392c;
-  border-radius: 6px;
-  background: #3d5233;
-  box-shadow: inset 0 0 0 2px #acb07b63;
-  color: #fff4db;
-  font-size: 2rem;
-  line-height: .8;
-}
-
 .show-enclosure-fence main {
   width: 100%;
   padding-top: 0;
-}
-
-.show-enclosure-fence .nav-inner {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .enclosure-overview {

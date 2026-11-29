@@ -179,7 +179,7 @@ function standPage(stand) {
   const design = stand.design === 'alternative' ? 'alternative' : 'classic';
   const alternative = stand.kind === 'drinks' ? 'Erfrischung' : 'Waldküche';
   return '<article class="detail-page">' + detailHero(concessions[stand.kind].name,
-    '<div class="pixel-preview">' + standScene(stand) + '</div>', 'data-stand-back', 'Zum Zoo', escapeText(groupFor(stand))) +
+    '<div class="pixel-preview">' + standScene(stand) + '</div>', groupFor(stand)) +
     '<dl class="detail-metrics">' + rows([['Verkäufe / Monat', format.format(Math.round(units))],
       ['Einnahmen / Monat', money(Math.round(units * concessions[stand.kind].price))],
       ['Zustand', Math.round(stand.condition) + ' %']]) + '</dl><div class="detail-sections">' +
@@ -296,7 +296,7 @@ function wikiOrigin(kind) {
 function wikiPage() {
   if (wikiState.kind) {
     const { kind, tab } = wikiState;
-    return '<button class="quiet wiki-back" data-wiki-back>‹ Alle Tierarten</button><h1 class="page-title" id="wiki-title" tabindex="-1">' + species[kind].name +
+    return '<h1 class="page-title" id="wiki-title" tabindex="-1">' + species[kind].name +
       '</h1><div class="wiki-tabs" role="tablist" aria-label="Tierdetails">' + Object.entries(wikiTabs).map(([key, label]) =>
         '<button role="tab" id="wiki-tab-' + key + '" aria-controls="wiki-panel" aria-selected="' + (tab === key) +
         '" tabindex="' + (tab === key ? 0 : -1) + '" data-wiki-tab="' + key + '">' + label + '</button>'
@@ -363,9 +363,8 @@ app.addEventListener('keydown', event => {
   setWikiTab(tab);
 });
 
-function detailHero(title, motif, backAttr, backLabel, subtitle = '') {
-  return '<div class="detail-hero">' + motif +
-    '<button class="detail-back" ' + backAttr + '><span aria-hidden="true">‹</span> ' + backLabel + '</button></div>' +
+function detailHero(title, motif, subtitle = '') {
+  return '<div class="detail-hero">' + motif + '</div>' +
     '<div class="detail-heading"><h1 tabindex="-1">' + escapeText(title) + '</h1>' +
     (subtitle ? '<p>' + escapeText(subtitle) + '</p>' : '') + '</div>';
 }
@@ -445,6 +444,18 @@ window.addEventListener('popstate', () => {
   if (window.history.state?.restoreHolding) showView('holding');
 });
 
+function renderNavigation(pen) {
+  let backAction = '';
+  if (activeAnimalId) backAction = 'data-animal-back';
+  else if (activeStandId) backAction = 'data-stand-back';
+  else if (page === 'zoo' && pen) backAction = penSection() ? 'data-pen-overview' : 'data-pen-back';
+  else if (page === 'wiki' && wikiState.kind) backAction = 'data-wiki-back';
+  nav.classList.toggle('has-back', Boolean(backAction));
+  nav.innerHTML = (backAction ? '<button type="button" ' + backAction + '>' + chromeIcon('back') + '<span>Zurück</span></button>' : '') +
+    Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' +
+      (page === key ? 'aria-current="page"' : '') + '>' + chromeIcon(key) + '<span>' + label + '</span></button>').join('');
+}
+
 function renderPage() {
   const previous = app.querySelector('.pixel-scroll');
   const previousUpgrade = app.querySelector('[data-enclosure-upgrade]');
@@ -458,12 +469,11 @@ function renderPage() {
   const atFence = Boolean(pen && !penSection() && !activeAnimalId && !activeStandId && page === 'zoo');
   document.body.classList.toggle('show-enclosure-fence', atFence);
   updateHeader();
-  nav.innerHTML = (atFence ? '<button type="button" data-pen-back>' + chromeIcon('back') + '<span>Zurück</span></button>' : '') +
-    Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' + (page === key ? 'aria-current="page"' : '') + '>' + chromeIcon(key) + '<span>' + label + '</span></button>').join('');
+  renderNavigation(pen);
   if (activeAnimalId) {
     const animal = animalById(activeAnimalId);
     app.innerHTML = animal ? animalPage(animal) :
-      '<p class="empty">Dieses Tier ist nicht mehr in deinem Zoo.</p><button class="quiet" data-animal-back>Zurück</button>';
+      '<p class="empty">Dieses Tier ist nicht mehr in deinem Zoo.</p>';
   } else if (page === 'wiki') renderWiki();
   else {
     app.innerHTML = standById(activeStandId) ? standPage(standById(activeStandId)) : pen ? penPage(pen) : page === 'zoo' ? zooPage() : officePage();
@@ -518,7 +528,8 @@ function configView(pen, animal) {
     '<label>' + (pen ? 'Plätze nach dem Ausbau' : 'Tierplätze') + '<select name="capacity" aria-describedby="config-note"></select></label></div>' +
     '<p class="enclosure-config-note" id="config-note" role="status"></p>' +
     (pen ? '' : '<figure class="enclosure-config-figure"><div id="config-preview"></div><figcaption id="config-habitat"></figcaption></figure>') +
-    '<div class="enclosure-checkout"><div><span>Verfügbares Zoogeld</span><strong id="config-balance"></strong></div>' +
+    '<div class="enclosure-checkout">' +
+    (pen ? '' : '<div><span>Verfügbares Zoogeld</span><strong id="config-balance"></strong></div>') +
     '<button type="submit" class="primary wide" id="config-submit"></button></div></form>';
 }
 
@@ -566,11 +577,11 @@ function updateConfig(form, pen = null, animal = animalById(view?.id)) {
   }
   const balance = form.querySelector('#config-balance');
   const balanceText = format.format(zoo.cash);
-  if (balance.textContent !== balanceText) balance.textContent = balanceText;
+  if (balance && balance.textContent !== balanceText) balance.textContent = balanceText;
   const hint = min > max ? 'Alle ' + max + ' Plätze sind bereits freigeschaltet.' :
     price === null ? 'Für dieses Gehege ist gerade kein Ausbau möglich.' :
     zoo.cash < price ? 'Dir fehlen ' + format.format(Math.ceil(price - zoo.cash)) + ' Zoogeld.' :
-    info ? 'Aktuell ' + info.capacity + ' Plätze. Ausbau bis ' + max + ' Plätze.' :
+    info ? '' :
     'Die Art braucht eine Gruppe mit mindestens ' + speciesInfo.group + ' Tieren.';
   const note = form.querySelector('#config-note');
   if (note.textContent !== hint) note.textContent = hint;
@@ -587,10 +598,9 @@ function animalRow(animal, action, label, id = animal.id, disabled = false) {
   return '<article class="animal">' + core + '<button class="secondary" data-action="' + action + '" data-id="' + id + '" ' + (disabled ? 'disabled' : '') + '>' + label + '</button></article>';
 }
 
-function enclosurePlaque(title, subtitle, backAttr, backLabel) {
-  return '<div class="detail-heading enclosure-plaque"><button class="enclosure-back" ' + backAttr +
-    ' aria-label="' + backLabel + '" title="' + backLabel + '"><span aria-hidden="true">‹</span></button><div><h1 tabindex="-1">' +
-    escapeText(title) + '</h1>' + (subtitle ? '<p>' + escapeText(subtitle) + '</p>' : '') + '</div></div>';
+function enclosurePlaque(title, subtitle) {
+  return '<div class="detail-heading enclosure-plaque"><h1 tabindex="-1">' + escapeText(title) + '</h1>' +
+    '<p>' + escapeText(subtitle) + '</p></div>';
 }
 
 function enclosureSectionButton(section, symbol, label) {
@@ -607,7 +617,7 @@ function penPage(pen) {
   if (section) {
     const content = section === 'verwaltung' ? penManagement(pen, kind, animals) :
       section === 'tiere' ? penAnimalBoard(pen, animals, capacity) : penBreedingPanel(pen, kind, animals);
-    return start + enclosurePlaque(penSections[section], name, 'data-pen-overview', 'Zurück zum Gehege') +
+    return start + enclosurePlaque(penSections[section], name) +
       '<div class="detail-sections">' + content + '</div></article>';
   }
 
@@ -658,9 +668,11 @@ function penManagement(pen, kind, animals) {
   return '<section class="detail-panel card"><h2 class="enclosure-card-heading">' + icon('tools') + 'Zustand und Reparatur</h2>' +
     '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + Math.round(pen.condition) + '" max="100"></progress>' +
     repairRow(pen) + '</section>' +
-    '<section class="detail-panel card"><h2>Kapazität ausbauen</h2><p>' + capacity + ' Plätze freigeschaltet</p>' +
-    (capacity < max ? configView(pen) : '<p>Alle ' + max + ' Plätze sind freigeschaltet.</p>') + '</section>' +
-    penWelfarePanel(pen, kind, animals) +
+    '<section class="detail-panel card capacity-panel"><h2>Kapazität</h2>' +
+    '<p><strong>' + capacity + ' von ' + max + '</strong> Plätzen freigeschaltet</p>' +
+    '<progress aria-label="Freigeschaltete Tierplätze" value="' + capacity + '" max="' + max + '"></progress>' +
+    (capacity < max ? configView(pen) : '') + '</section>' +
+    penAutomationPanel(pen) + penWelfarePanel(pen, kind, animals) +
     '<section class="detail-panel card"><h2>Verwaltung</h2><div class="detail-actions">' +
     '<button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button>' +
     (animals.length === 0 ? '<button class="quiet enclosure-remove" data-action="demolish" data-id="' +
@@ -692,9 +704,6 @@ const penaltyLabel = value => '−' + penaltyFormat.format(value) + ' Prozentpun
 function penBreedingPanel(pen, kind, animals) {
   const upgrade = breedingUpgrade(zoo, kind);
   const pregnant = animals.filter(animal => animal.pregnancy);
-  const toggle = (setting, label) => '<button class="secondary" data-action="breeding-automation" data-id="' +
-    pen.id + '" data-setting="' + setting + '" aria-pressed="' + Boolean(pen[setting]) + '">' +
-    label + ' · ' + (pen[setting] ? 'An' : 'Aus') + '</button>';
   return '<section class="detail-panel card research-notes"><h2 class="enclosure-card-heading">' + icon('lab') + 'Zuchtchance</h2>' +
     '<div class="research-chance"><strong>' + upgrade.chance + ' %</strong><span>je Zuchtversuch</span></div>' +
     '<p>' + breeding(zoo, pen).message + '</p><dl>' + rows([
@@ -705,7 +714,14 @@ function penBreedingPanel(pen, kind, animals) {
     (upgrade.cost === null ? '<p>Zuchtforschung vollständig ausgebaut.</p>' :
       '<div class="detail-actions"><button class="primary" data-action="breeding-upgrade" data-id="' + pen.id + '"' +
       (zoo.cash < upgrade.cost ? ' disabled' : '') + '>Zuchtchance +5 Prozentpunkte ' + money(upgrade.cost) + '</button></div>') +
-    '</section><section class="detail-panel card"><h2>Nachwuchs und Automatik</h2><p>Trächtige Weibchen · ' + pregnant.length + '</p>' +
+    '</section><section class="detail-panel card"><h2>Nachwuchs</h2><p>Trächtige Weibchen · ' + pregnant.length + '</p></section>';
+}
+
+function penAutomationPanel(pen) {
+  const toggle = (setting, label) => '<button class="secondary" data-action="breeding-automation" data-id="' +
+    pen.id + '" data-setting="' + setting + '" aria-pressed="' + Boolean(pen[setting]) + '">' +
+    label + ' · ' + (pen[setting] ? 'An' : 'Aus') + '</button>';
+  return '<section class="detail-panel card"><h2>Automatik</h2>' +
     '<div class="detail-actions breeding-controls">' + toggle('storeYoung', 'Jungtiere einlagern') +
     toggle('refillBreeders', 'Zuchtbestand auffüllen') + '</div>' +
     '<p>Ohne automatische Einlagerung bleiben alle Jungtiere nach der Geburt im Gehege.</p></section>';
@@ -747,7 +763,6 @@ function animalPage(animal) {
   const stage = lifeStage(zoo, animal);
   const reward = releaseReward(zoo, animal);
   const place = canBuildEnclosure(zoo, animal) ? 'build-config' : 'place';
-  const origin = window.history.state?.animalEntry ? 'Zurück' : pen ? 'Zum Gehege' : 'Zum Übergangslager';
   const locationAction = pen ?
     '<button class="secondary" data-open="pen" data-id="' + pen.id + '">Gehege öffnen</button>' :
     '<button class="primary" data-open="' + place + '" data-id="' + animal.id + '">' +
@@ -759,7 +774,7 @@ function animalPage(animal) {
       (penalty > 0 ? '' : '<progress aria-label="' + label + '" value="' + score + '" max="100"></progress>') +
       '<small>' + detail + '</small></div>').join('') + '</div></section>' : '';
   return '<article class="detail-page enclosure-world animal-file">' +
-    enclosurePlaque(animal.name, info.latin, 'data-animal-back', origin) +
+    enclosurePlaque(animal.name, info.latin) +
     '<div class="animal-file-portrait">' + pixelPortrait(zoo, animal) + '</div>' +
     '<dl class="detail-metrics">' + rows([
       ['Zufriedenheit', score ? score.total + ' %' : '–'],
@@ -1130,7 +1145,7 @@ document.addEventListener('click', event => {
     if (data.wikiKind) {
       wikiState.kind = data.wikiKind;
       wikiState.tab = 'game';
-      renderWiki();
+      renderPage();
       window.scrollTo(0, 0);
       app.querySelector('#wiki-title')?.focus({ preventScroll: true });
       return;
@@ -1142,7 +1157,7 @@ document.addEventListener('click', event => {
     if (data.wikiBack !== undefined) {
       const previous = wikiState.kind;
       wikiState.kind = null;
-      renderWiki();
+      renderPage();
       app.querySelector('[data-wiki-kind="' + previous + '"]')?.focus();
       return;
     }
