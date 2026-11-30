@@ -216,8 +216,10 @@ function wikiResults() {
     [info.name, info.latin].some(name => normalizeName(name).includes(query))
   );
   const entries = matches.map(([kind, info]) =>
-    '<button class="card wiki-entry" data-wiki-kind="' + kind + '"><span><strong>' + info.name +
-    '</strong><small>' + climates[info.climate].label + '</small></span><span aria-hidden="true">›</span></button>'
+    '<button type="button" class="wiki-entry" data-wiki-kind="' + kind + '">' +
+    '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="66" height="48">' +
+    '<span><strong>' + info.name + '</strong><small><i>' + info.latin + '</i></small></span>' +
+    '<small class="wiki-climate">' + climates[info.climate].label + '</small></button>'
   ).join('');
   return { count: matches.length, entries: entries || '<div class="empty wiki-empty"><strong>Keine passende Tierart</strong>' +
     '<p>Versuche einen kürzeren Namen oder wähle alle Klimazonen.</p></div>' };
@@ -232,7 +234,7 @@ function updateWikiResults() {
 
 function wikiGame(kind) {
   const info = species[kind];
-  return img(kind, 'wiki') + '<div class="card-body wiki-facts"><section><h2>Gehege und Haltung</h2><dl>' +
+  return '<div class="wiki-facts"><section><h2>Gehege und Haltung</h2><dl>' +
     rows([['Klima', climates[info.climate].label], ['Plätze pro Gehege', enclosurePlans[kind].min + '–' + enclosurePlans[kind].max],
       ['Optimale Gruppengröße', info.optimalGroup.join('–') + ' Tiere'],
       ['Geschlechterverhältnis', info.groupAdvice]]) + '</dl>' +
@@ -254,9 +256,10 @@ function wikiGame(kind) {
 
 function wikiOrigin(kind) {
   const info = wildlife[kind];
-  return '<img class="range-map" src="./assets/' + kind + '-range.webp" alt="Weltkarte mit markierter natürlicher Verbreitung: ' + info.range + '">' +
-    '<div class="card-body wiki-facts"><section><p class="map-legend"><span aria-hidden="true"></span> Natürliche Verbreitung, vereinfacht</p>' +
-    '<h2>Steckbrief in freier Wildbahn</h2><dl class="wiki-long-facts">' + rows([['Wissenschaftlicher Name', '<i>' + species[kind].latin + '</i>'],
+  return '<div class="wiki-facts"><section><h2>Natürliche Verbreitung</h2>' +
+    '<figure class="wiki-range"><img class="range-map" src="./assets/' + kind + '-range.webp" alt="Weltkarte mit markierter natürlicher Verbreitung: ' + info.range +
+    '"><figcaption class="map-legend"><span aria-hidden="true"></span> Natürliches Verbreitungsgebiet, vereinfacht</figcaption></figure></section>' +
+    '<section><h2>Steckbrief in freier Wildbahn</h2><dl class="wiki-long-facts">' + rows([['Wissenschaftlicher Name', '<i>' + species[kind].latin + '</i>'],
       ['Verbreitung', info.range], ['Lebensraum', info.habitat], ['Nahrung', info.diet], ['Gewicht', info.weight],
       ['Lebenserwartung', info.lifespan]]) + '</dl></section><section><h2>Verhalten und Fortpflanzung</h2><p>' + info.behavior +
     '</p><p>' + info.reproduction + '</p></section><section><h2>Quellen</h2><div class="wiki-sources">' +
@@ -268,17 +271,22 @@ function wikiOrigin(kind) {
 function wikiPage() {
   if (wikiState.kind) {
     const { kind, tab } = wikiState;
-    return '<h1 class="page-title" id="wiki-title" tabindex="-1">' + species[kind].name +
-      '</h1><div class="wiki-tabs" role="tablist" aria-label="Tierdetails">' + Object.entries(wikiTabs).map(([key, label]) =>
+    return '<div class="wiki-world"><div class="directory-heading wiki-heading">' + chromeIcon('wiki') +
+      '<div><h1 id="wiki-title" tabindex="-1">' + species[kind].name + '</h1><i>' + species[kind].latin + '</i></div></div>' +
+      '<div class="wiki-portrait">' + img(kind, 'wiki') + '</div>' +
+      '<div class="wiki-tabs" role="tablist" aria-label="Tierdetails">' + Object.entries(wikiTabs).map(([key, label]) =>
         '<button role="tab" id="wiki-tab-' + key + '" aria-controls="wiki-panel" aria-selected="' + (tab === key) +
-        '" tabindex="' + (tab === key ? 0 : -1) + '" data-wiki-tab="' + key + '">' + label + '</button>'
-      ).join('') + '</div><article class="card wiki-panel" id="wiki-panel" role="tabpanel" aria-labelledby="wiki-tab-' + tab +
-      '">' + (tab === 'game' ? wikiGame(kind) : wikiOrigin(kind)) + '</article>';
+        '" tabindex="' + (tab === key ? 0 : -1) + '" data-wiki-tab="' + key + '">' +
+        chromeIcon(key === 'game' ? 'zoo' : 'shop-area') + '<span>' + label + '</span></button>'
+      ).join('') + '</div><article id="wiki-panel" role="tabpanel" aria-labelledby="wiki-tab-' + tab +
+      '">' + (tab === 'game' ? wikiGame(kind) : wikiOrigin(kind)) + '</article></div>';
   }
 
-  return '<h1 class="page-title">Tier-Wiki</h1><div class="fields wiki-filters" role="search" aria-label="Tierarten finden"><label>Tiername' +
-    '<input type="search" id="wiki-search" placeholder="z. B. Rotfuchs" autocomplete="off"></label>' +
-    '<div class="wiki-climate-field"><label for="wiki-climate">Klima</label><select name="wiki-climate" id="wiki-climate">' +
+  return '<div class="wiki-world"><div class="directory-heading wiki-heading">' + chromeIcon('wiki') +
+    '<h1 tabindex="-1">Tier-Wiki</h1></div><div class="wiki-filters" role="search" aria-label="Tierarten finden">' +
+    '<label class="wood-search"><span class="wood-search-icon" aria-hidden="true"></span><span class="sr-only">Tiername</span>' +
+    '<input type="search" id="wiki-search" placeholder="Tierart suchen" autocomplete="off"></label>' +
+    '<label class="wiki-climate-field"><span class="sr-only">Klima</span><select name="wiki-climate" id="wiki-climate">' +
     '<option value="">Alle Klimazonen</option>' + Object.entries(climates).map(([key, item]) => '<option value="' + key + '"' +
       (wikiState.climate === key ? ' selected' : '') + '>' + item.label + '</option>').join('') + '</select></div>' +
     '</div><div class="wiki-result-bar"><p id="wiki-status" role="status"></p>' +

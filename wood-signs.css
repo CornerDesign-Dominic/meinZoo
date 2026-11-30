@@ -108,3 +108,62 @@ button.wiki-entry:hover,
   background: none;
   box-shadow: none;
 }
+
+.wood-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 12px;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  color: #4b3623;
+}
+
+.wood-search:focus-within {
+  outline: 2px solid #536641;
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+.wood-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 5px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: 1rem var(--text-font);
+}
+
+.wood-search input::placeholder {
+  color: #66543b;
+}
+
+.wood-search-icon {
+  position: relative;
+  flex: 0 0 18px;
+  height: 18px;
+}
+
+.wood-search-icon::before,
+.wood-search-icon::after {
+  position: absolute;
+  content: "";
+}
+
+.wood-search-icon::before {
+  inset: 0 5px 5px 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.wood-search-icon::after {
+  right: 1px;
+  bottom: 0;
+  width: 2px;
+  height: 8px;
+  background: currentColor;
+  transform: rotate(-45deg);
+  transform-origin: bottom;
+}

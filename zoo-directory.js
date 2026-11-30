@@ -120,7 +120,7 @@ function mapResults(zoo) {
 
 export function renderZooMap(zoo) {
   return '<section class="zoo-directory" data-zoo-directory="map">' + heading('Karte', 'shop-area') +
-    '<div class="directory-body"><label class="map-search"><span class="map-search-icon" aria-hidden="true"></span>' +
+    '<div class="directory-body"><label class="wood-search"><span class="wood-search-icon" aria-hidden="true"></span>' +
     '<span class="sr-only">Karte durchsuchen</span><input type="search" data-directory-search autocomplete="off" ' +
     'placeholder="Gehege, Bude oder Gruppe suchen" value="' + esc(mapState.query) + '"></label>' +
     '<div class="directory-results" data-directory-results>' + mapResults(zoo) + '</div></div></section>';
