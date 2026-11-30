@@ -38,7 +38,7 @@ nav {
 }
 
 .page-title {
-  padding: 12px 15px;
+  padding: 9px 12px;
 }
 
 .office-section > h2 {
@@ -46,7 +46,7 @@ nav {
 }
 
 .office-actions {
-  gap: 6px;
+  gap: 3px;
   border: 0;
   overflow: visible;
   background: transparent;
@@ -68,7 +68,7 @@ button.wiki-entry:hover,
 }
 
 .directory-area[open] > summary {
-  margin-bottom: 6px;
+  margin-bottom: 3px;
 }
 
 .directory-map-row,

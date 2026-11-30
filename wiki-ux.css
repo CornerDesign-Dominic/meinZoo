@@ -1,6 +1,6 @@
 .wiki-filters {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .wiki-filters input,
@@ -10,7 +10,7 @@
 
 .wiki-climate-field {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -18,9 +18,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   min-height: 44px;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   font-size: .88rem;
 }
 
@@ -48,7 +48,7 @@ button.wiki-entry {
 }
 
 .wiki-empty p {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .wiki-facts {
@@ -56,13 +56,13 @@ button.wiki-entry {
 }
 
 .wiki-facts section + section {
-  margin-top: 18px;
+  margin-top: 9px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
 
 .wiki-facts section h2 {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
 }
 
 .wiki-facts section p:last-child {

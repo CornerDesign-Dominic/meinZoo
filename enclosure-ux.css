@@ -2,7 +2,7 @@
 .detail-page {
   max-width: 740px;
   margin-inline: auto;
-  padding-bottom: 24px;
+  padding-bottom: 12px;
 }
 
 .detail-portrait {
@@ -38,7 +38,7 @@
 }
 
 .detail-heading {
-  margin: 15px 0;
+  margin: 7.5px 0;
 }
 
 .detail-heading h1 {
@@ -47,15 +47,15 @@
 }
 
 .detail-heading p {
-  margin-top: 4px;
+  margin-top: 2px;
   font-size: .9rem;
 }
 
 .detail-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 3px;
+  margin-bottom: 6px;
 }
 
 .detail-metrics > div {
@@ -85,11 +85,11 @@
 
 .detail-sections {
   display: grid;
-  gap: 10px;
+  gap: 5px;
 }
 
 .detail-panel {
-  padding: 13px;
+  padding: 9px;
 }
 
 .detail-section-head {
@@ -97,26 +97,26 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 2px 10px;
+  gap: 2px 5px;
 }
 
 .detail-panel p,
 .detail-panel dl {
-  margin-top: 7px;
+  margin-top: 3.5px;
 }
 
 .detail-panel .animal-list {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
 }
 
 .detail-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 
 .detail-actions:not(:empty) {
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .detail-actions button {
@@ -124,7 +124,7 @@
 }
 
 .detail-panel .need-list {
-  gap: 6px;
+  gap: 3px;
   margin-bottom: 0;
 }
 
@@ -157,7 +157,7 @@
 }
 
 .enclosure-config-note {
-  margin: 8px 0 14px;
+  margin: 4px 0 7px;
 }
 
 .enclosure-config-note:empty { margin: 0; }
@@ -172,8 +172,8 @@
 
 .capacity-slots {
   display: flex;
-  gap: 4px;
-  margin-top: 10px;
+  gap: 2px;
+  margin-top: 5px;
 }
 
 .capacity-slots span {
@@ -203,11 +203,11 @@
 .capacity-panel .capacity-cost-note { color: #8a3c29; }
 
 .enclosure-config-figure {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
 }
 
 .enclosure-config-figure #config-preview {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .enclosure-config figcaption {
@@ -216,13 +216,13 @@
 
 .enclosure-checkout {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 
 .enclosure-checkout > div {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px;
   color: var(--sub);
   font-size: .86rem;
 }
@@ -266,8 +266,8 @@
   54%, 66%, 87% { left: 76%; translate: 0 0; }
   72%, 81% { left: 76%; translate: 0 102%; }
 }
-.stand-design-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;}
-.stand-design-choice {display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;min-width:0;border:3px solid var(--line);border-radius:14px;background:var(--card);}
+.stand-design-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;}
+.stand-design-choice {display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px;min-width:0;border:3px solid var(--line);border-radius:14px;background:var(--card);}
 .stand-design-choice .pixel-art {position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:3/2;}
 .stand-design-choice .pixel-painting {width:100%;height:100%;object-fit:contain;}
 .stand-design-choice[aria-pressed="true"] {border-color:var(--green);outline:2px solid var(--green);outline-offset:2px;box-shadow:0 0 0 5px rgba(35,93,68,.12);}
@@ -284,7 +284,7 @@
 }
 
 .enclosure-plaque {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   padding: 10px 13px;
   border-radius: 7px;
 }
@@ -339,7 +339,7 @@
 
 .shop-detail .enclosure-fence-controls {
   display: grid;
-  gap: 11px;
+  gap: 5.5px;
 }
 
 .shop-sign {
@@ -353,7 +353,7 @@
 .shop-ledger dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 12px;
+  gap: 0 6px;
 }
 
 .shop-ledger dl > div {
@@ -415,21 +415,21 @@
 }
 
 .enclosure-fence-controls {
-  width: min(100% - 28px, 740px);
-  margin: 12px auto 0;
+  width: min(100% - 2 * var(--page-gutter), 740px);
+  margin: 6px auto 0;
 }
 
 .enclosure-fence-sign {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 15px;
+  gap: 0 7.5px;
   margin: 0;
   padding: 7px 14px;
   border-radius: 7px;
 }
 
 .enclosure-fence-sign > div {
-  gap: 4px 9px;
+  gap: 2px 4.5px;
   padding: 5px 0;
   border-color: #70492e38;
   font-size: clamp(.71rem, 3.4vw, .9rem);
@@ -451,15 +451,15 @@
 .enclosure-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  margin-top: 11px;
+  gap: 3.5px;
+  margin-top: 5.5px;
 }
 
 .enclosure-section-button {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
   min-height: 84px;
   padding: 7px 3px;
@@ -478,7 +478,7 @@
 }
 
 .enclosure-automation {
-  margin-top: 12px;
+  margin-top: 6px;
   padding: 5px 8px 8px;
   border-radius: 7px;
 }
@@ -492,7 +492,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 7px;
+  gap: 3.5px;
   width: 100%;
   padding: 5px 9px;
   border: 1px solid #b99b69;
@@ -509,7 +509,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   font-size: .78rem;
 }
 
@@ -563,7 +563,7 @@
 }
 
 .enclosure-world .enclosure-config {
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .enclosure-tiere .detail-panel {
@@ -574,8 +574,8 @@
 .animal-board-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  margin-top: 10px;
+  gap: 4.5px;
+  margin-top: 5px;
 }
 
 .animal-board-ticket {
@@ -624,7 +624,7 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 3.5px;
   margin-top: 3px;
   color: #3f572f;
 }
@@ -640,7 +640,7 @@
 }
 
 .animal-file-portrait {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 @media (min-width: 560px) {
@@ -650,7 +650,7 @@
 .enclosure-card-heading {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 3.5px;
 }
 
 .enclosure-card-heading svg {
@@ -659,7 +659,7 @@
 
 .enclosure-condition {
   width: 100%;
-  margin-top: 8px;
+  margin-top: 4px;
   accent-color: #886027;
 }
 

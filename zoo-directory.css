@@ -3,15 +3,15 @@
   --directory-muted: #60513d;
   --directory-border: #bc9b64;
   width: min(100%, 740px);
-  margin: 0 auto 24px;
+  margin: 0 auto 12px;
   color: var(--directory-ink);
 }
 
 .directory-heading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 5px;
+  margin-bottom: 6px;
   padding: 8px 13px;
   border-radius: 7px;
 }
@@ -29,14 +29,14 @@
 .directory-body,
 .directory-results {
   display: grid;
-  gap: 9px;
+  gap: 4.5px;
 }
 
 .directory-tabs {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
+  gap: 2px;
   padding: 3px;
   border: 1px solid var(--directory-border);
   border-radius: 7px;
@@ -59,7 +59,7 @@
 
 .directory-filters {
   display: grid;
-  gap: 8px 12px;
+  gap: 4px 6px;
 }
 
 .directory-field {
@@ -88,7 +88,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
   align-items: end;
-  gap: 6px;
+  gap: 3px;
 }
 
 .directory-direction,
@@ -109,7 +109,7 @@
   display: flex;
   align-items: center;
   align-self: start;
-  gap: 8px;
+  gap: 4px;
   min-height: 38px;
   color: var(--directory-muted);
   font-size: .92rem;
@@ -125,7 +125,7 @@
 
 .directory-list {
   display: grid;
-  gap: 6px;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -146,14 +146,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 5px;
+  gap: 2.5px;
   padding-right: 6px;
 }
 
 .directory-entrance > span {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 3.5px;
   padding: 6px;
 }
 
@@ -162,7 +162,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   max-width: 39%;
   line-height: 1.1;
   font-size: .79rem;
@@ -178,7 +178,7 @@
   grid-template-columns: 42px minmax(0, 1fr) 11px;
   align-items: center;
   flex: 1;
-  gap: 6px;
+  gap: 3px;
   width: 100%;
   min-width: 0;
   padding: 6px;
@@ -225,7 +225,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   min-height: 54px;
   padding: 7px 10px;
   cursor: pointer;
@@ -266,15 +266,15 @@
 }
 
 .directory-area .directory-empty {
-  margin: 0 6px 6px;
+  margin: 0 3px 3px;
 }
 
 .directory-register dl {
   display: flex;
   align-items: start;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0 7px 7px;
+  gap: 2px 6px;
+  margin: 0 3.5px 3.5px;
   padding: 5px 3px 0;
   border-top: 1px solid #d4bb8b;
 }
@@ -306,7 +306,7 @@
 
 @media (min-width: 480px) {
   .directory-filters { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
-  .directory-entry { grid-template-columns: 48px minmax(0, 1fr) 14px; gap: 9px; }
+  .directory-entry { grid-template-columns: 48px minmax(0, 1fr) 14px; gap: 4.5px; }
   .directory-art { width: 48px; }
-  .directory-register dl { gap: 8px 19px; padding-inline: 7px; }
+  .directory-register dl { gap: 4px 9.5px; padding-inline: 7px; }
 }

@@ -1,21 +1,21 @@
 .zoo-placement {
   display: grid;
-  gap: 12px;
+  gap: 6px;
   max-width: 740px;
   margin: 0 auto;
-  padding-bottom: 20px;
+  padding-bottom: 10px;
 }
 
 .zoo-placement .enclosure-plaque {
   margin-bottom: 0;
-  padding: 13px 16px;
+  padding: 10px 12px;
 }
 
 .placement-entrance,
 .placement-row {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 4.5px;
   border: 0;
   border-radius: 7px;
 }
@@ -35,7 +35,7 @@
 
 .placement-dialog label {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
   font-size: .88rem;
   font-weight: 700;
@@ -61,7 +61,7 @@
 
 .placement-items {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -84,7 +84,7 @@
 .placement-group-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   padding: 7px 10px 7px 9px;
   border-radius: 7px;
 }
@@ -96,7 +96,7 @@
 
 .placement-group-content > .secondary {
   display: block;
-  margin: 0 0 8px auto;
+  margin: 0 0 4px auto;
 }
 
 .placement-row {
@@ -109,7 +109,7 @@
   flex: 1;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 3px;
   min-width: 0;
   padding: 4px 6px;
   border: 0;
@@ -171,11 +171,11 @@
 }
 
 [data-placement-drop="before"]::after {
-  top: -6px;
+  top: -3px;
 }
 
 [data-placement-drop="after"]::after {
-  bottom: -6px;
+  bottom: -3px;
 }
 
 .placement-empty {
@@ -184,7 +184,7 @@
 }
 
 .placement-dialog {
-  width: min(calc(100% - 28px), 380px);
+  width: min(calc(100% - 2 * var(--page-gutter)), 380px);
   padding: 14px;
   border: 2px solid #8f653d;
   border-radius: 9px;
@@ -195,7 +195,7 @@
 
 .placement-dialog h2,
 .placement-dialog .placement-feedback {
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
 .placement-dialog::backdrop {
@@ -206,11 +206,11 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 7px;
-  margin-top: 10px;
+  gap: 3.5px;
+  margin-top: 5px;
 }
 
 .placement-dialog-options {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
