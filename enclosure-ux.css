@@ -7,6 +7,7 @@
 
 .detail-portrait {
   position: relative;
+  display: block;
   aspect-ratio: 16 / 9;
   isolation: isolate;
 }
@@ -54,8 +55,6 @@
 .detail-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 3px;
-  margin-bottom: 6px;
 }
 
 .detail-metrics > div {
@@ -64,11 +63,13 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 8px 3px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
+  padding: 6px 3px;
+  border: 0;
   text-align: center;
+}
+
+.detail-metrics > div + div {
+  border-inline-start: 1px solid #aa855969;
 }
 
 .detail-metrics dt {
@@ -113,25 +114,6 @@
 
 .detail-actions button {
   flex: 1 1 150px;
-}
-
-.detail-panel .need-list {
-  gap: 3px;
-  margin-bottom: 0;
-}
-
-.detail-panel .need-attention {
-  background: #f5ecdd;
-}
-
-.detail-panel .need-attention progress {
-  accent-color: #946018;
-}
-
-@media (min-width: 600px) {
-  .detail-panel .need-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .enclosure-remove,
@@ -386,15 +368,6 @@
   pointer-events: auto;
 }
 
-.animal-file-portrait {
-  position: relative;
-  overflow: hidden;
-  border: 3px solid #705034;
-  border-radius: 9px;
-  background: #85bce0;
-  box-shadow: 0 3px 0 #805d3a47;
-}
-
 .enclosure-fence-controls {
   width: min(100% - 2 * var(--page-gutter), 740px);
   margin: 6px auto 0;
@@ -507,8 +480,7 @@
   background: #647b3d;
 }
 
-.enclosure-world .detail-panel,
-.enclosure-world .detail-metrics > div {
+.enclosure-world .detail-panel {
   border: 1px solid #c2a16c;
   border-radius: 8px;
   background: linear-gradient(150deg, #fff7e5, var(--field-paper));
@@ -536,9 +508,11 @@
 }
 
 .animal-board-ticket {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  padding: 0;
+  padding: 4px 4px 0;
   border: 1px solid #b69963;
   border-radius: 6px;
   background: #f9e7be;
@@ -547,13 +521,23 @@
 
 .animal-board-ticket .detail-portrait {
   aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-bottom: 1px solid #c2a16c;
+  background: radial-gradient(ellipse at 50% 40%, #fff1d2 10%, #ddc08c 100%);
+}
+
+.animal-board-ticket .detail-portrait::after,
+.animal-file-portrait .detail-portrait::after {
+  position: absolute;
+  inset: 0;
+  border-image: url('./assets/ui-portrait-frame.webp') 24 / 9px stretch;
+  pointer-events: none;
+  content: "";
 }
 
 .animal-board-ticket .portrait-animal {
-  width: 78%;
-  height: 100%;
+  bottom: 7%;
+  width: 80%;
+  height: 86%;
+  filter: drop-shadow(0 4px 3px #55382055);
 }
 
 .animal-board-caption {
@@ -588,20 +572,33 @@
   gap: 3px;
 }
 
-.animal-badge svg,
-.animal-life-phase svg {
-  width: 17px;
-  height: 17px;
+.animal-badge .chrome-icon {
+  width: 18px;
+  height: 18px;
 }
 
-.animal-badge-male { color: #255770; }
-.animal-badge-female,
+.animal-badge:is(.animal-badge-juvenile, .animal-badge-adult, .animal-badge-senior,
+  .animal-badge-pregnant, .animal-badge-ready, .animal-badge-recovering) .chrome-icon,
+.animal-life-phase .chrome-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.animal-board-traits .animal-badge {
+  white-space: nowrap;
+}
+
+.animal-badge .wiki-sex {
+  width: 17px;
+  text-align: center;
+}
+
 .animal-badge-pregnant { color: #8c415f; }
-.animal-badge-juvenile,
+.animal-badge-juvenile { color: #52642d; }
+.animal-badge-senior,
 .animal-badge-star { color: #80540c; }
 .animal-badge-adult,
 .animal-badge-ready { color: #375831; }
-.animal-badge-senior,
 .animal-badge-genes { color: #624674; }
 .animal-badge-recovering { color: #864326; }
 
@@ -612,9 +609,9 @@
   border: 1px solid #735d42;
   border-radius: 6px;
   background: linear-gradient(to right,
-    #dfb75d 0 var(--adult-start),
+    #a6b764 0 var(--adult-start),
     #7c9259 var(--adult-start) var(--senior-start),
-    #9c83a5 var(--senior-start) 100%);
+    #d8a65a var(--senior-start) 100%);
 }
 
 .animal-life-marker {
@@ -657,8 +654,103 @@
   accent-color: #546a43;
 }
 
+.animal-file .enclosure-plaque {
+  position: relative;
+  margin-bottom: 0;
+}
+
+.animal-file-cover {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
 .animal-file-portrait {
-  margin-bottom: 4px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.animal-file-portrait .detail-portrait {
+  max-height: 330px;
+  background: #dcc9a1;
+}
+
+.animal-file .detail-sections {
+  gap: 9px;
+}
+
+.animal-file .wood-panel-body dl > div {
+  gap: 8px;
+  border-color: #aa855969;
+}
+
+.animal-file .wood-panel-body dl > div:first-child {
+  border-top: 0;
+}
+
+.animal-file .wood-panel-body dd {
+  overflow-wrap: anywhere;
+}
+
+.animal-file .wood-panel-body > .detail-actions:first-child,
+.animal-file .need-list {
+  margin-top: 0;
+}
+
+.animal-file .detail-actions + p {
+  margin-top: 7px;
+  font-size: .86rem;
+}
+
+.animal-file .need-list {
+  gap: 5px;
+  margin-bottom: 0;
+}
+
+.animal-file .need {
+  border: 1px solid #b39261;
+  background: #fff3d699;
+}
+
+.animal-file .need-attention {
+  background: #f9ddb4ba;
+}
+
+.animal-file .need-attention progress {
+  accent-color: #946018;
+}
+
+.animal-file-partners {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #aa855969;
+}
+
+.animal-file-partners .animal-list {
+  margin-bottom: 0;
+}
+
+.animal-file-partners .animal-link {
+  gap: 8px;
+  border: 1px solid #b39261;
+  border-radius: 6px;
+  background: #fff3d699;
+}
+
+.animal-file-partners .partner-portrait {
+  flex: 0 0 58px;
+}
+
+.animal-file-partners .partner-portrait + span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 600px) {
+  .animal-file .need-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 560px) {
@@ -705,6 +797,20 @@
 
 .enclosure-forschung .wood-panel-body > * + :is(p, dl) {
   margin-top: 4px;
+}
+
+.enclosure-forschung dl > div {
+  gap: 8px;
+  border-color: #aa855969;
+}
+
+.enclosure-forschung dl > div:first-child {
+  border-top: 0;
+}
+
+.enclosure-forschung .currency .chrome-icon {
+  width: 23px;
+  height: 23px;
 }
 
 .enclosure-verwaltung .wood-panel .chrome-icon {

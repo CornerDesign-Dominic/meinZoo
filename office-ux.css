@@ -143,7 +143,7 @@
 }
 
 .return-duration dl { flex: 1; }
-.return-report dl > div:first-child { border-top: 0; }
+.return-report dl > div { border-top: 0; }
 .return-report .currency .chrome-icon { width: 18px; height: 18px; }
 .return-report .wood-panel-body p { font-size: .86rem; }
 .return-events {
@@ -154,7 +154,10 @@
 }
 .return-events li + li { margin-top: 5px; }
 .return-finances dl > div:nth-last-child(3),
-.return-finances dl > div:last-child { font-weight: 700; }
+.return-finances dl > div:last-child {
+  border-top: 2px solid #8a5a32;
+  font-weight: 700;
+}
 
 .nursery-view .holding-card > small {
   padding-inline: 8px;

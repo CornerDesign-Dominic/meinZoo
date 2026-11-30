@@ -6,7 +6,7 @@ import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-direc
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, canRaise, moveToNursery, release, returnAnimal, releaseReward,
-  tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
+  tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   adulthoodTime, seniorAgeFraction, acclimationTime, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
@@ -38,15 +38,6 @@ let dialogTrigger;
 let zooScroll = 0;
 
 const icons = {
-  male: '<circle cx="10" cy="14" r="5"/><path d="m14 10 6-6m-5 0h5v5"/>',
-  female: '<circle cx="12" cy="8" r="5"/><path d="M12 13v8m-3-3h6"/>',
-  juvenile: '<path d="M12 21v-9m0 4c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-3c0-5 3-8 8-8 0 5-3 8-8 8Z"/>',
-  adult: '<path d="m12 3 7 9h-3l5 6H3l5-6H5l7-9Zm0 15v4"/>',
-  senior: '<path d="M5 19c-2-7 4-13 15-15-1 10-6 17-13 15m-4 3L15 10m-6 6 6 1"/>',
-  pregnant: '<path d="M3 13v-2a7 7 0 0 1 14 0v2h4v3h-4a7 7 0 0 1-14 0m4-4h.01m5 0h.01m-4 4c1 1 2 1 3 0"/>',
-  recovering: '<path d="M18 7a8 8 0 1 0 2 8m-2-12v5h-5m-1 1v4l3 2"/>',
-  ready: '<path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6l-8 8Z"/><path d="m9 12 2 2 4-4"/>',
-  genes: '<path d="M6 3c0 10 12 8 12 18M18 3C18 13 6 11 6 21M7 6h10M7 18h10"/>',
   zoo: '<path d="M3 20h18M5 20v-8l7-7 7 7v8M9 20v-6h6v6"/>',
   office: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3m-12 5h18m-9 0v3"/>',
   wiki: '<path d="M12 6v15m0-15c-2-2-6-3-9-2v14c3-1 7 0 9 3 2-3 6-4 9-3V4c-3-1-7 0-9 2Z"/>',
@@ -67,6 +58,11 @@ const pages = { zoo: 'Zoo', map: 'Karte', wiki: 'Wiki', office: 'Büro' };
 let page = pageFromHistory();
 const sexes = { w: 'Weiblich', m: 'Männlich' };
 const lifePhaseIcons = { Jungtier: 'juvenile', Erwachsen: 'adult', Senior: 'senior' };
+const breedingStatusLabels = {
+  ready: 'Zuchtbereit',
+  pregnant: 'Trächtig · Geburt in',
+  recovering: 'Erholung · wieder zuchtbereit in',
+};
 const decimalAge = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const realDuration = ms => {
   const minutes = Math.max(1, Math.ceil(ms / 60000));
@@ -254,7 +250,7 @@ function wikiBadge(iconName, text) {
   return '<span class="wiki-badge">' + chromeIcon(iconName) + '<span>' + escapeText(text) + '</span></span>';
 }
 
-function wikiSexIcon(sex) {
+function sexIcon(sex) {
   return '<span class="wiki-sex wiki-sex-' + sex + '" aria-hidden="true">' + (sex === 'w' ? '♀' : '♂') + '</span>';
 }
 
@@ -273,12 +269,12 @@ function wikiGame(kind) {
     rows([['Klima', wikiBadge('climate-' + info.climate, climates[info.climate].label)],
       ['Gehegefläche', plan.area + ' m²'], ['Plätze bei Bau / Vollausbau', plan.min + ' / ' + plan.max],
       ['Optimale Gruppengröße', info.optimalGroup.join('–') + ' Tiere'],
-      [wikiSexIcon('w') + ' ' + wikiSexIcon('m') + ' Geschlechterverhältnis', info.groupAdvice]]) + '</dl>' +
+      [sexIcon('w') + ' ' + sexIcon('m') + ' Geschlechterverhältnis', info.groupAdvice]]) + '</dl>' +
     '<p>Jungtiere zählen bei Gruppengröße und Platz mit. Für das Geschlechterverhältnis zählen nur erwachsene Tiere.</p>') +
     woodPanel('Lebensalter &amp; Zucht', '<dl>' +
     rows([['Übliche Lebensdauer', info.lifespan.join('–') + ' Zoo-Jahre'],
-      ['Ausgewachsen ab · ' + wikiSexIcon('w') + ' Weibchen', realDuration(info.adult.w * DAY)],
-      ['Ausgewachsen ab · ' + wikiSexIcon('m') + ' Männchen', realDuration(info.adult.m * DAY)],
+      ['Ausgewachsen ab · ' + sexIcon('w') + ' Weibchen', realDuration(info.adult.w * DAY)],
+      ['Ausgewachsen ab · ' + sexIcon('m') + ' Männchen', realDuration(info.adult.m * DAY)],
       ['Fortpflanzungsalter', 'Ab dem Erwachsenwerden bis zur Seniorenphase'],
       ['Beginn der Seniorenphase', seniorAgeFraction * 100 + ' % der individuellen Lebensdauer'],
       ['Tragzeit', realDuration(gestation)], ['Jungtiere je Wurf', litter.join('–')],
@@ -623,7 +619,7 @@ function penPage(pen) {
   if (section) {
     const content = section === 'verwaltung' ? penManagement(pen, animals) :
       section === 'tiere' ? penAnimalBoard(pen, animals, capacity) :
-        section === 'automatik' ? penAutomationPanel(pen) : penBreedingPanel(pen, kind, animals);
+        section === 'automatik' ? penAutomationPanel(pen) : penBreedingPanel(pen, kind);
     return start + enclosurePlaque(penSections[section], name) +
       '<div class="detail-sections">' + content + '</div></article>';
   }
@@ -658,15 +654,15 @@ function penAnimalBoard(pen, animals, capacity) {
     const stage = lifeStage(zoo, animal);
     const breedingState = femaleBreedingIcon(animal, stage);
     return '<button class="animal-board-ticket" data-open="animal" data-id="' + animal.id + '">' +
-      pixelPortrait(zoo, animal) + '<span class="animal-board-caption"><strong>' + escapeText(animal.name) +
+      pixelPortrait(zoo, animal, { showHabitat: false }) + '<span class="animal-board-caption"><strong>' + escapeText(animal.name) +
       '</strong><span class="animal-board-traits">' + animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) +
-      animalBadge(lifePhaseIcons[stage], stage) +
-      (breedingState && breedingState !== 'ready' ? animalBadge(breedingState, femaleBreedingStatus(animal)) : '') +
-      '</span><small>' + animalAgeLabel(animal) + (animal.albino ? ' · Albino' : '') +
+      animalBadge(lifePhaseIcons[stage], stage) + '</span><small>' + animalAgeLabel(animal) + (animal.albino ? ' · Albino' : '') +
       '</small><span class="animal-board-traits">' +
       animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
-      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
-      '</span></span></button>';
+      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) + '</span>' +
+      (breedingState && breedingState !== 'ready' ? '<span class="animal-board-traits">' +
+        animalBadge(breedingState, breedingStatusLabels[breedingState], femaleBreedingCountdown(animal)) + '</span>' : '') +
+      '</span></button>';
   }).join('');
   const occupancy = '<small>' + animals.length + ' / ' + capacity + ' Plätze' +
     (animals.length > capacity ? ' · überbelegt' : '') + '</small>';
@@ -711,37 +707,39 @@ function penCapacityPanel(pen) {
 const penaltyFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const penaltyLabel = value => '−' + penaltyFormat.format(value) + ' Prozentpunkte';
 
-function penBreedingPanel(pen, kind, animals) {
+function penBreedingPanel(pen, kind) {
   const upgrade = breedingUpgrade(zoo, kind);
-  const pregnant = animals.filter(animal => animal.pregnancy);
   return woodPanel(icon('lab') + 'Zuchtchance',
     '<div class="research-chance"><strong>' + upgrade.chance + ' %</strong><span>je Zuchtversuch</span></div>' +
-    '<p>' + breeding(zoo, pen).message + '</p><dl>' + rows([
+    '<dl>' + rows([
       ['Basis der Tierart', upgrade.base + ' %'],
       ['Forschungsbonus', '+' + upgrade.bonus + ' / ' + upgrade.maxBonus + ' Prozentpunkte'],
     ]) + '</dl>') +
-    woodPanel('Zuchtforschung', researchProjectPanel(pen, kind)) +
-    woodPanel('Nachwuchs', '<p>Trächtige Weibchen · ' + pregnant.length + '</p>');
+    woodPanel('Zuchtforschung', researchProjectPanel(pen, kind));
 }
 
 function researchProjectPanel(pen, kind) {
-  if (!zoo.research.unlocked) {
-    return '<p>Schalte zuerst die Forschungsstation frei.</p><div class="detail-actions">' +
-      '<button class="secondary" data-open="research-station">Zur Forschungsstation</button></div>';
-  }
   const project = breedingResearch(zoo, kind);
   if (project.complete) return '<p>Alle Forschungsstufen abgeschlossen.</p>';
+  const { chance } = breedingUpgrade(zoo, kind);
+  const nextChance = ['Nächste Zuchtchance', chance + ' % → ' + (chance + 1) + ' %'];
   if (project.remaining !== null) {
     const status = project.observable ? 'Forschungsprojekt läuft.' :
       pen ? 'Pausiert · Im Gehege fehlt ein ausgewachsenes Tier.' : 'Pausiert · Das Gehege dieser Art fehlt.';
     return '<p>' + status + '</p>' +
       '<progress aria-label="Projektfortschritt" value="' + (project.duration - project.remaining) + '" max="' + project.duration + '"></progress>' +
-      '<p>Verbleibende Forschungszeit · ' + realDuration(project.remaining) + '</p>';
+      '<dl>' + rows([nextChance, ['Verbleibende Forschungszeit', realDuration(project.remaining)]]) + '</dl>';
   }
   if (!pen) return '<p>Baue ein Gehege, um diese Art zu erforschen.</p>';
-  const { chance } = breedingUpgrade(zoo, kind);
-  return '<dl>' + rows([['Nächste Zuchtchance', chance + ' % → ' + (chance + 1) + ' %'],
-    ['Forschungszeit', realDuration(project.duration)], ['Einmalige Projektkosten', money(project.cost, 'coin', true)]]) + '</dl>' +
+  const locked = !zoo.research.unlocked;
+  const details = '<dl>' + rows([
+    nextChance, ['Forschungszeit', realDuration(project.duration)],
+    ['Einmalige Projektkosten', money(project.cost, 'coin', true)],
+    ...(locked ? [['Forschungsstation · einmalig', money(researchStationCost, 'coin', true)]] : []),
+  ]) + '</dl>';
+  if (locked) return details + '<div class="detail-actions">' +
+    '<button class="primary" data-open="research-unlock">Forschungsstation freischalten</button></div>';
+  return details +
     '<div class="detail-actions"><button class="primary" data-action="start-breeding-research" data-id="' + pen.id + '"' +
     (!project.observable || zoo.cash < project.cost ? ' disabled' : '') + '>Forschungsprojekt starten</button></div>' +
     (!project.observable ? '<p>Im Gehege muss mindestens ein ausgewachsenes Tier leben.</p>' : '') +
@@ -773,10 +771,15 @@ function automationInfo(rule) {
     '</strong></p><p>' + rule.description + '</p></div>';
 }
 
-function femaleBreedingStatus(animal) {
-  if (animal.pregnancy) return 'Trächtig · Geburt in ' + realDuration(animal.pregnancy.due - zoo.time);
-  if (animal.recoveryUntil > zoo.time) return 'Erholung · zuchtbereit in ' + realDuration(animal.recoveryUntil - zoo.time);
-  return 'Zuchtbereit';
+function femaleBreedingCountdown(animal) {
+  const until = animal.pregnancy?.due ?? animal.recoveryUntil;
+  if (!(until > zoo.time)) return '';
+  const minutes = Math.floor((until - zoo.time) / 60000);
+  return minutes ? realDuration(minutes * 60000) : '< 1 Min.';
+}
+
+function femaleBreedingStatus(animal, state = femaleBreedingIcon(animal, lifeStage(zoo, animal))) {
+  return state && [breedingStatusLabels[state], femaleBreedingCountdown(animal)].filter(Boolean).join(' ');
 }
 
 function femaleBreedingIcon(animal, stage) {
@@ -787,8 +790,9 @@ function femaleBreedingIcon(animal, stage) {
 }
 
 function animalBadge(symbol, label, value = '') {
+  const artwork = symbol === 'male' || symbol === 'female' ? sexIcon(symbol === 'female' ? 'w' : 'm') : chromeIcon(symbol);
   return '<span class="animal-badge animal-badge-' + symbol + '" title="' + escapeText(label) + '">' +
-    (value === label ? '' : '<span class="sr-only">' + escapeText(label) + ' </span>') + icon(symbol) +
+    (value === label ? '' : '<span class="sr-only">' + escapeText(label) + ' </span>') + artwork +
     (value ? '<span>' + escapeText(value) + '</span>' : '') + '</span>';
 }
 
@@ -799,40 +803,44 @@ const lifePosition = animal => Math.min(100, Math.round(animalAge(animal) / anim
 function animalLifeTimeline(animal, stage) {
   const adultStart = (adulthoodTime(animal) - animal.born) / DAY / animal.span * 100;
   const seniorStart = seniorAgeFraction * 100;
-  return '<section class="detail-panel card"><h2>Lebensverlauf</h2>' +
-    '<div class="animal-life-track" aria-hidden="true" style="--adult-start:' + adultStart +
+  return woodPanel('Lebensverlauf', '<div class="animal-life-track" aria-hidden="true" style="--adult-start:' + adultStart +
     '%;--senior-start:' + seniorStart + '%;--age-position:' + lifePosition(animal) +
     '%"><span class="animal-life-marker"></span></div>' +
     '<div class="animal-life-legend">' + Object.entries(lifePhaseIcons).map(([label, symbol]) =>
       '<span class="animal-life-phase animal-badge-' + symbol + '"' + (label === stage ? ' aria-current="step"' : '') + '>' +
-      icon(symbol) + label + '</span>').join('') + '</div></section>';
+      chromeIcon(symbol) + label + '</span>').join('') + '</div>');
 }
 
 function animalBreedingPanel(animal, stage) {
   const { familyOnly, partners } = breedingPartners(zoo, animal);
   const breedingState = femaleBreedingIcon(animal, stage);
-  const femaleStatus = breedingState && femaleBreedingStatus(animal);
+  const femaleStatus = femaleBreedingStatus(animal, breedingState);
   const status = femaleStatus ? animalBadge(breedingState, femaleStatus, femaleStatus) :
     stage !== 'Erwachsen' ? (stage === 'Jungtier' ? 'Noch nicht erwachsen' : 'Senior') :
       isInHolding(animal) ? 'Im Übergangslager' :
         animal.nextAttempt > zoo.time ? 'Nächster Versuch in ' + realDuration(animal.nextAttempt - zoo.time) : 'Zuchtbereit';
-  const partnerList = partners.map(partner => '<button class="animal animal-link" data-open="animal" data-id="' +
-    partner.id + '"><span class="partner-portrait">' + pixelPortrait(zoo, partner) + '</span><span><strong>' + escapeText(partner.name) +
-    '</strong><small>' + (partner.sex === 'w' ? femaleBreedingStatus(partner) + ' · ' : '') +
-    albinoChance(animal, partner) + ' % Albino-Chance je Jungtier</small></span><span aria-hidden="true">›</span></button>').join('');
+  const partnerList = partners.map(partner => {
+    const status = femaleBreedingStatus(partner);
+    return '<button class="animal animal-link" data-open="animal" data-id="' +
+      partner.id + '"><span class="partner-portrait">' + pixelPortrait(zoo, partner) + '</span><span><strong>' + escapeText(partner.name) +
+      '</strong><small>' + (status ? escapeText(status) + ' · ' : '') +
+      albinoChance(animal, partner) + ' % Albino-Chance je Jungtier</small></span><span aria-hidden="true">›</span></button>';
+  }).join('');
   const genes = animalGenes(animal);
-  return '<section class="detail-panel card"><h2>Zucht und Gene</h2><dl>' + rows([
+  return woodPanel('Zucht und Gene', '<dl>' + rows([
+    ['Zuchtstatus', status],
     ['Genqualität', recordNumber.format(geneQuality(animal)) + ' %'],
     ...Object.entries(geneLabels).map(([key, label]) => [label + ' · Genwert', genes[key] + ' %']),
     ['Körperlänge', formatBodyLength(animalBodyLength(zoo, animal))],
     ['Ansehen im Zoo', format.format(animalAppeal(animal))],
     ['Albino-Merkmal', animal.albino ? 'Albino · +40 Prozentpunkte' :
       animal.carrier ? 'Träger · +' + albinoContribution(animal) + ' Prozentpunkte' : 'Kein Träger'],
-    ['Zuchtstatus', status],
     ...(animal.pregnancy ? [['Vater des erwarteten Wurfs', escapeText(animal.pregnancy.father.name)]] : []),
     ...(animal.parentNames ? [['Eltern', animal.parentNames.map(escapeText).join(' · ')]] : []),
-  ]) + '</dl><h3>Mögliche Zuchtpartner</h3>' + (partnerList ? '<div class="animal-list">' + partnerList + '</div>' :
-    '<p>' + (familyOnly ? 'Kein Zuchtpartner · Nur enge Familie im Gehege.' : 'Keine geeigneten Zuchtpartner im Gehege.') + '</p>') + '</section>';
+  ]) + '</dl><div class="animal-file-partners"><h3>Mögliche Zuchtpartner</h3>' +
+    (partnerList ? '<div class="animal-list">' + partnerList + '</div>' :
+      '<p>' + (familyOnly ? 'Kein Zuchtpartner · Nur enge Familie im Gehege.' : 'Keine geeigneten Zuchtpartner im Gehege.') + '</p>') +
+    '</div>');
 }
 
 function animalPage(animal) {
@@ -846,28 +854,29 @@ function animalPage(animal) {
     '<button class="secondary" data-open="pen" data-id="' + pen.id + '">Gehege öffnen</button>' :
     '<button class="primary" data-open="' + place + '" data-id="' + animal.id + '">' +
     (place === 'build-config' ? 'Gehege bauen' : 'Gehege auswählen') + '</button>';
-  const welfare = score ? '<section class="detail-panel card"><h2>Zufriedenheit</h2><div class="need-list">' +
+  const welfare = score ? woodPanel('Zufriedenheit', '<div class="need-list">' +
     score.categories.map(({ label, score, detail, penalty = 0 }) =>
       '<div class="need' + (penalty > 0 || score < 80 ? ' need-attention' : '') + '"><div><strong>' + label +
       '</strong><span>' + (penalty > 0 ? penaltyLabel(penalty) : score + ' %') + '</span></div>' +
       (penalty > 0 ? '' : '<progress aria-label="' + label + '" value="' + score + '" max="100"></progress>') +
-      '<small>' + detail + '</small></div>').join('') + '</div></section>' : '';
+      '<small>' + detail + '</small></div>').join('') + '</div>') : '';
   return '<article class="detail-page enclosure-world animal-file">' +
     enclosurePlaque(animal.name, info.latin) +
+    '<div class="wood-panel-body animal-file-cover">' +
     '<div class="animal-file-portrait">' + pixelPortrait(zoo, animal) + '</div>' +
     '<dl class="detail-metrics">' + rows([
       ['Zufriedenheit', score ? score.total + ' %' : '–'],
       ['Alter', animalAgeLabel(animal)],
       ['Geschlecht', animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex])],
-    ]) + '</dl><div class="detail-sections">' +
+    ]) + '</dl></div><div class="detail-sections">' +
     animalLifeTimeline(animal, stage) +
-    '<section class="detail-panel card"><h2>Haltung</h2><dl>' + rows([
+    woodPanel('Haltung', '<dl>' + rows([
       ['Aufenthalt', pen ? escapeText(penName(zoo, pen)) :
         animal.nursery ? 'Aufzuchtstation · wächst weiter' : 'Übergangslager · Alter pausiert'],
       ['Lebensphase', stage],
       ...(score ? [['Spenden pro Zoo-Monat', money(Math.round(stats(zoo).donationsByAnimal[animal.id] ?? 0))]] : []),
-    ]) + '</dl><div class="detail-actions">' + locationAction + '</div></section>' + welfare + animalBreedingPanel(animal, stage) +
-    '<section class="detail-panel card"><h2>Tier verwalten</h2><div class="detail-actions">' +
+    ]) + '</dl><div class="detail-actions">' + locationAction + '</div>') + welfare + animalBreedingPanel(animal, stage) +
+    woodPanel('Tier verwalten', '<div class="detail-actions">' +
     (!isInHolding(animal) ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +
     (canRaise(zoo, animal) ? '<button class="secondary" data-action="raise" data-id="' + animal.id + '">In die Aufzuchtstation</button>' : '') +
     '<button class="secondary" data-action="release" data-id="' + animal.id + '">Auswildern' +
@@ -875,7 +884,7 @@ function animalPage(animal) {
     (!animal.bred ? '<button class="quiet enclosure-remove" data-action="return" data-id="' + animal.id +
       '">Zurückgeben ' + money(info.price, 'token') + '</button>' : '') + '</div>' +
     (animal.bred ? (stage === 'Jungtier' ? '<p>Jungtiere bringen beim Auswildern eine geringere Belohnung.</p>' : '') :
-      '<p>Für gekaufte Tiere gibt es beim Auswildern keine Belohnung.</p>') + '</section></div></article>';
+      '<p>Für gekaufte Tiere gibt es beim Auswildern keine Belohnung.</p>')) + '</div></article>';
 }
 
 function marketView(pen) {
@@ -1030,15 +1039,17 @@ function researchView() {
     '<p>Direkte Eltern, Kinder und Geschwister können sich nicht paaren. Die Zuchtchance deiner Tierart kannst du im Gehegedetail erhöhen.</p></section></div>';
 }
 
+function researchUnlockPanel() {
+  return '<div class="office-view"><section class="card card-body">' +
+    '<p>Schalte die Forschungsstation einmalig frei. Jedes abgeschlossene Projekt erhöht die Zuchtchance der Tierart um einen Prozentpunkt.</p>' +
+    '<button class="primary wide" data-action="unlock-research"' + (zoo.cash < researchStationCost ? ' disabled' : '') +
+    '><span>Freischalten</span>' + money(researchStationCost, 'coin', true) + '</button>' +
+    (zoo.cash < researchStationCost ? '<p>Dir fehlen ' + format.format(Math.ceil(researchStationCost - zoo.cash)) + ' Zoogeld.</p>' : '') +
+    '</section></div>';
+}
+
 function researchStationView() {
-  if (!zoo.research.unlocked) {
-    return '<div class="office-view"><section class="card card-body"><h3>Zuchtforschung freischalten</h3>' +
-      '<p>Erforsche deine Tierarten, um ihre Zuchtchance dauerhaft zu erhöhen. Jede Stufe ist ein eigenes Projekt mit einmaligen Kosten.</p>' +
-      '<button class="primary wide" data-action="unlock-research"' + (zoo.cash < researchStationCost ? ' disabled' : '') +
-      '>Freischalten ' + money(researchStationCost, 'coin', true) + '</button>' +
-      (zoo.cash < researchStationCost ? '<p>Dir fehlen ' + format.format(Math.ceil(researchStationCost - zoo.cash)) + ' Zoogeld.</p>' : '') +
-      '</section></div>';
-  }
+  if (!zoo.research.unlocked) return researchUnlockPanel();
   return '<div class="office-view"><p>Projekte laufen parallel, mit einer Stufe je Tierart. In der Winterpause ruht die Forschung.</p>' +
     wikiSpecies.map(([kind, info]) => {
       const pen = zoo.pens.find(pen => enclosureInfo(zoo, pen).kind === kind);
@@ -1133,6 +1144,7 @@ function showView(key, id = null, back = view) {
     operations: ['Zoobetrieb', operationsView],
     settings: ['Einstellungen', settingsView],
     'research-station': ['Forschungsstation', researchStationView],
+    'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
     research: ['Forschung', researchView],
     'breeding-book': ['Zuchtbuch', breedingBookView],
     diary: ['Zoo-Tagebuch', diaryView],
@@ -1384,6 +1396,9 @@ document.addEventListener('click', event => {
       leaveAnimal(null);
     } else if (data.action === 'stand-design' || data.action === 'entrance-design') {
       closeView();
+    } else if (data.action === 'unlock-research' && view?.key === 'research-unlock') {
+      closeView();
+      app.querySelector('[data-action="start-breeding-research"]:enabled')?.focus({ preventScroll: true });
     } else if (data.action === 'place') {
       backView();
     } else {
@@ -1439,15 +1454,15 @@ function refresh(returning = false) {
       zoo.stands.map(stand => Math.round(stand.condition)), zoo.animals.map(animal => [animal.id, animal.pen, animal.nursery, lifeStage(zoo, animal), animal.pregnancy?.due,
         view?.key === 'nursery' && animal.nursery && realDuration(adulthoodTime(animal) - zoo.time),
         animal.recoveryUntil > zoo.time,
-        (activeAnimalId || section === 'tiere' && animal.pen === activePenId) && animal.pregnancy && realDuration(animal.pregnancy.due - zoo.time),
-        section === 'tiere' && animal.pen === activePenId && animalAgeLabel(animal),
-        activeAnimalId && animal.recoveryUntil > zoo.time && realDuration(animal.recoveryUntil - zoo.time)]),
+        (activeAnimalId || section === 'tiere' && animal.pen === activePenId) && femaleBreedingCountdown(animal),
+        section === 'tiere' && animal.pen === activePenId && animalAgeLabel(animal)]),
       selected && [animalAgeLabel(selected), lifePosition(selected), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
       selected && Math.ceil(acclimationTime(zoo, selected) / 60000),
       selected && satisfaction(zoo, selected)?.total,
       zoo.research.unlocked,
       view?.key === 'research-station' && (zoo.research.unlocked ? wikiSpecies.map(([kind]) => researchDisplayState(kind)) :
         Math.max(0, Math.ceil(researchStationCost - zoo.cash))),
+      view?.key === 'research-unlock' && Math.max(0, Math.ceil(researchStationCost - zoo.cash)),
       zoo.research.unlocked && researchPen && researchDisplayState(enclosureInfo(zoo, researchPen).kind),
       activePenId && [penSatisfaction(zoo, activePenId),
         penSection() === 'verwaltung' && enclosureUpgradeShortfall(activePenId)], zoo.cash > 0]);

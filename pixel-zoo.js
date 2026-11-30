@@ -29,11 +29,12 @@ function animalAppearance(animal, young) {
   return young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion';
 }
 
-export function pixelPortrait(zoo, animal) {
+export function pixelPortrait(zoo, animal, { showHabitat = true } = {}) {
   const young = lifeStage(zoo, animal) === 'Jungtier';
   const appearance = animalAppearance(animal, young);
-  return '<div class="detail-portrait" aria-hidden="true"><img class="portrait-habitat" src="' + asset(animal.kind) +
-    '" alt=""><img class="portrait-animal' + (animal.albino ? ' animal-albino' : '') + '" src="' + asset(appearance + '-pose-0') + '" alt=""></div>';
+  const habitat = showHabitat ? '<img class="portrait-habitat" src="' + asset(animal.kind) + '" alt="">' : '';
+  return '<span class="detail-portrait" aria-hidden="true">' + habitat +
+    '<img class="portrait-animal' + (animal.albino ? ' animal-albino' : '') + '" src="' + asset(appearance + '-pose-0') + '" alt=""></span>';
 }
 
 function habitatAnimals(kind, residents, zoo, interactive) {
