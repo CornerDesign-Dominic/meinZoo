@@ -75,15 +75,20 @@ function detailButton(entry, secondaryText) {
 }
 
 function jumpButton(id, label) {
-  return '<button type="button" class="directory-jump" data-zoo-jump="' + id + '" aria-label="' +
-    esc(label + ' im Zoo zeigen') + '">' + icon('shop-area') + '<span>Im Zoo zeigen</span></button>';
+  return '<button type="button" class="directory-map-action" data-zoo-jump="' + id + '" aria-label="' +
+    esc(label + ' im Zoo zeigen') + '">' + icon('shop-area') + '</button>';
 }
 
 function mapList(items, location) {
   if (!items.length) return '';
-  return '<ul class="directory-list">' + items.map(item =>
-    '<li class="directory-map-row">' + detailButton(item, location ? item.location : item.kindName) + jumpButton(item.id, item.name) + '</li>'
-  ).join('') + '</ul>';
+  return '<ul class="directory-list">' + items.map(item => {
+    const detailIcon = item.open === 'pen' ? 'tiere' : 'verwaltung';
+    return '<li class="directory-map-row"><div class="directory-map-label">' + artwork(item.art) +
+      '<span><strong>' + esc(item.name) + '</strong><small>' + esc(location ? item.location : item.kindName) + '</small></span></div>' +
+      '<button type="button" class="directory-map-action" data-open="' + item.open + '" data-id="' + item.id +
+      '" aria-label="' + esc(item.name + ' öffnen') + '">' + icon(detailIcon) + '</button>' +
+      jumpButton(item.id, item.name) + '</li>';
+  }).join('') + '</ul>';
 }
 
 function groupContent(group, filtered, query) {
@@ -98,7 +103,7 @@ function groupContent(group, filtered, query) {
   const open = query.length || mapState.expanded.has(group.id);
   return '<details class="directory-area" data-directory-area="' + esc(group.id) + '"' + (open ? ' open' : '') +
     '><summary><span><strong>' + esc(group.name) + '</strong><small>' + esc(counts || 'Noch keine Einträge') +
-    '</small></span></summary>' + (group.items.length
+    '</small></span>' + icon('map-chevron') + '</summary>' + (group.items.length
       ? '<div class="directory-area-jump">' + jumpButton(group.items[0].id, group.name) + '</div>' + list
       : '<p class="directory-empty">In diesem Bereich steht noch nichts.</p>') + '</details>';
 }
