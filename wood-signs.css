@@ -1,0 +1,111 @@
+:root {
+  --wood-oak: url('./assets/ui-placement-oak.webp');
+  --wood-birch: url('./assets/ui-placement-birch.webp');
+}
+
+.enclosure-plaque,
+.directory-heading,
+.page-title,
+.office-section > h2,
+.zoo-group-heading,
+.directory-area > summary,
+.placement-group-head,
+.pixel-plaque,
+.dialog-head {
+  border: 0;
+  border-image: var(--wood-oak) 24 fill / 9px stretch;
+  background: none;
+  color: #3e2a1e;
+}
+
+.directory-map-row,
+.directory-entrance,
+.directory-register > li,
+.placement-entrance,
+.placement-row,
+.office-action,
+button.wiki-entry,
+.zoo-entry,
+.enclosure-fence-sign,
+.enclosure-section-button {
+  border: 0;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  background: none;
+  color: #3e3525;
+}
+
+header {
+  background: linear-gradient(#422317d9, #382219e6), var(--wood-oak) center / 100% auto;
+}
+
+nav {
+  border-image: var(--wood-birch) 24 fill / 8px 0 0 stretch;
+  background: none;
+}
+
+.page-title {
+  padding: 12px 15px;
+}
+
+.office-section > h2,
+.zoo-group-heading {
+  padding: 7px 12px;
+}
+
+.office-actions {
+  gap: 6px;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.office-action:hover,
+button.wiki-entry:hover,
+.directory-map-row:hover {
+  filter: brightness(.97);
+}
+
+.directory-area {
+  border: 0;
+  background: #f7e6c8;
+}
+
+.directory-area > summary {
+  padding-inline: 13px;
+}
+
+.directory-area[open] > summary {
+  margin-bottom: 6px;
+}
+
+.directory-map-row,
+.directory-entrance {
+  padding-inline: 5px 9px;
+}
+
+.directory-register > li {
+  padding-inline: 5px;
+}
+
+.zoo-group-heading .quiet,
+.dialog-head .close {
+  color: #3e2a1e;
+}
+
+.dialog-head {
+  padding: 10px 13px;
+  background-color: var(--card);
+}
+
+.enclosure-automation {
+  border: 0;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  background: none;
+}
+
+.shop-ledger.detail-panel {
+  border: 0;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  background: none;
+  box-shadow: none;
+}

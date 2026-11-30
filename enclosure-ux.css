@@ -286,11 +286,7 @@
 .enclosure-plaque {
   margin: 0 0 8px;
   padding: 10px 13px;
-  border: 2px solid #6c452d;
   border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #68412520 0 1px, transparent 1px 9px),
-    linear-gradient(#ecbd80, #d89e62);
-  box-shadow: inset 0 0 0 2px #ffe0a985, 0 3px 0 #62412a;
 }
 
 .enclosure-plaque h1 {
@@ -429,10 +425,7 @@
   gap: 0 15px;
   margin: 0;
   padding: 7px 14px;
-  border: 2px solid #6e482f;
   border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #9b632222 0 1px, transparent 1px 8px), linear-gradient(#f0c591, #dca76e);
-  box-shadow: inset 0 0 0 2px #f8d0a1, 0 3px 0 #795333;
 }
 
 .enclosure-fence-sign > div {
@@ -470,10 +463,7 @@
   min-width: 0;
   min-height: 84px;
   padding: 7px 3px;
-  border: 2px solid #b29462;
   border-radius: 7px;
-  background: linear-gradient(#fff4d9, #ead4ac);
-  box-shadow: inset 0 0 0 1px #fff6db, 0 3px 0 #ad926d70;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -490,10 +480,7 @@
 .enclosure-automation {
   margin-top: 12px;
   padding: 5px 8px 8px;
-  border: 1px solid #8d623d;
   border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #8d562823 0 1px, transparent 1px 8px), #e6b47e;
-  box-shadow: inset 0 0 0 1px #f3cd9a, 0 2px 0 #795333;
 }
 
 .enclosure-automation h2 {

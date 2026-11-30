@@ -13,11 +13,7 @@
   gap: 10px;
   margin-bottom: 12px;
   padding: 8px 13px;
-  border: 2px solid #6c452d;
   border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #68412520 0 1px, transparent 1px 9px),
-    linear-gradient(#ecbd80, #d89e62);
-  box-shadow: inset 0 0 0 2px #ffe0a985, 0 3px 0 #62412a;
 }
 
 .directory-heading h1 {
