@@ -1,4 +1,6 @@
 .zoo-placement {
+  --placement-oak: url('./assets/ui-placement-oak.webp');
+  --placement-birch: url('./assets/ui-placement-birch.webp');
   display: grid;
   gap: 12px;
   max-width: 740px;
@@ -8,6 +10,11 @@
 
 .zoo-placement .enclosure-plaque {
   margin-bottom: 0;
+  padding: 13px 16px;
+  border: 0;
+  background: none;
+  border-image: var(--placement-oak) 24 fill / 10px stretch;
+  box-shadow: none;
 }
 
 .placement-entrance,
@@ -15,10 +22,9 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid #c6a576;
+  border: 0;
   border-radius: 7px;
-  background: linear-gradient(150deg, #fff8e5, #f3e2bc);
-  box-shadow: inset 0 0 0 1px #fffae5, 0 2px 0 #88613c26;
+  border-image: var(--placement-birch) 24 fill / 9px stretch;
 }
 
 .placement-entrance {
@@ -74,8 +80,10 @@
 }
 
 .placement-group {
-  border: 1px solid #aa8154;
   border-radius: 8px;
+}
+
+.placement-group:has([aria-expanded="true"]) {
   background: #f8e8c9;
   box-shadow: 0 2px 0 #88613c39;
 }
@@ -84,10 +92,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px 5px 5px;
+  padding: 7px 10px 7px 9px;
   border-radius: 7px;
-  background: repeating-linear-gradient(0deg, #7e4e2a24 0 1px, transparent 1px 8px),
-    linear-gradient(#f2c68c, #dba573);
+  border-image: var(--placement-oak) 24 fill / 9px stretch;
 }
 
 .placement-group-content {
@@ -102,7 +109,7 @@
 
 .placement-row {
   min-height: 55px;
-  padding: 4px 7px 4px 4px;
+  padding: 6px 10px 6px 9px;
 }
 
 .placement-row-action {
@@ -122,6 +129,7 @@
 
 .placement-row-action small {
   display: block;
+  color: #4b5140;
   font-size: .76rem;
 }
 
@@ -137,10 +145,11 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  border: 1px solid #997243;
+  border: 1px solid #835a37;
   border-radius: 6px;
-  background: #eac590;
-  color: #573a24;
+  background: #fff2ce70;
+  box-shadow: inset 0 1px #fff5dcad;
+  color: #53351e;
   font: 700 1.4rem/1 system-ui, sans-serif;
   cursor: grab;
   touch-action: none;
@@ -150,7 +159,7 @@
 
 .placement-grip:active {
   cursor: grabbing;
-  background: #dbae74;
+  background: #bd925c;
 }
 
 .placement-dragging > .placement-group-head,
