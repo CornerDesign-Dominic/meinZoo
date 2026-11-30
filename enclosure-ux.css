@@ -585,9 +585,74 @@
   line-height: 1.25;
 }
 
-.animal-board-status {
-  color: #374c32;
-  font-weight: 750;
+.animal-board-traits,
+.animal-life-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.animal-board-traits {
+  font-size: .79rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.animal-badge,
+.animal-life-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.animal-badge svg,
+.animal-life-phase svg {
+  width: 17px;
+  height: 17px;
+}
+
+.animal-badge-male { color: #255770; }
+.animal-badge-female,
+.animal-badge-pregnant { color: #8c415f; }
+.animal-badge-juvenile,
+.animal-badge-star { color: #80540c; }
+.animal-badge-adult,
+.animal-badge-ready { color: #375831; }
+.animal-badge-senior,
+.animal-badge-genes { color: #624674; }
+.animal-badge-recovering { color: #864326; }
+
+.animal-life-track {
+  position: relative;
+  height: 12px;
+  margin: 12px 0 10px;
+  border: 1px solid #735d42;
+  border-radius: 6px;
+  background: linear-gradient(to right,
+    #dfb75d 0 var(--adult-start),
+    #7c9259 var(--adult-start) var(--senior-start),
+    #9c83a5 var(--senior-start) 100%);
+}
+
+.animal-life-marker {
+  position: absolute;
+  inset-block: -4px;
+  left: clamp(0px, var(--age-position), 100%);
+  width: 3px;
+  border-radius: 2px;
+  background: #302619;
+  box-shadow: 0 0 0 1px #fff3d4;
+  transform: translateX(-50%);
+}
+
+.animal-life-legend {
+  font-size: .79rem;
+}
+
+.animal-life-phase[aria-current="step"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .enclosure-world .research-notes {

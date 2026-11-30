@@ -38,6 +38,15 @@ let dialogTrigger;
 let zooScroll = 0;
 
 const icons = {
+  male: '<circle cx="10" cy="14" r="5"/><path d="m14 10 6-6m-5 0h5v5"/>',
+  female: '<circle cx="12" cy="8" r="5"/><path d="M12 13v8m-3-3h6"/>',
+  juvenile: '<path d="M12 21v-9m0 4c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-3c0-5 3-8 8-8 0 5-3 8-8 8Z"/>',
+  adult: '<path d="m12 3 7 9h-3l5 6H3l5-6H5l7-9Zm0 15v4"/>',
+  senior: '<path d="M5 19c-2-7 4-13 15-15-1 10-6 17-13 15m-4 3L15 10m-6 6 6 1"/>',
+  pregnant: '<path d="M3 13v-2a7 7 0 0 1 14 0v2h4v3h-4a7 7 0 0 1-14 0m4-4h.01m5 0h.01m-4 4c1 1 2 1 3 0"/>',
+  recovering: '<path d="M18 7a8 8 0 1 0 2 8m-2-12v5h-5m-1 1v4l3 2"/>',
+  ready: '<path d="M12 20 4 12a5 5 0 0 1 8-6 5 5 0 0 1 8 6l-8 8Z"/><path d="m9 12 2 2 4-4"/>',
+  genes: '<path d="M6 3c0 10 12 8 12 18M18 3C18 13 6 11 6 21M7 6h10M7 18h10"/>',
   zoo: '<path d="M3 20h18M5 20v-8l7-7 7 7v8M9 20v-6h6v6"/>',
   office: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3m-12 5h18m-9 0v3"/>',
   wiki: '<path d="M12 6v15m0-15c-2-2-6-3-9-2v14c3-1 7 0 9 3 2-3 6-4 9-3V4c-3-1-7 0-9 2Z"/>',
@@ -57,6 +66,8 @@ const img = (kind, variant, decorative = false) => '<img src="./assets/' + kind 
 const pages = { zoo: 'Zoo', map: 'Karte', wiki: 'Wiki', office: 'Büro' };
 let page = pageFromHistory();
 const sexes = { w: 'Weiblich', m: 'Männlich' };
+const lifePhaseIcons = { Jungtier: 'juvenile', Erwachsen: 'adult', Senior: 'senior' };
+const decimalAge = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const realDuration = ms => {
   const minutes = Math.max(1, Math.ceil(ms / 60000));
   const hours = Math.floor(minutes / 60);
@@ -640,13 +651,17 @@ function penAnimalBoard(pen, animals, capacity) {
     '<button class="primary" data-open="market" data-id="' + pen.id + '">Passende Tiere kaufen</button>';
   const portraits = animals.map(animal => {
     const stage = lifeStage(zoo, animal);
-    const status = animal.pregnancy ? femaleBreedingStatus(animal) :
-      stage === 'Jungtier' ? 'Erwachsen in ' + realDuration(adulthoodTime(animal) - zoo.time) :
-        (satisfaction(zoo, animal)?.total ?? 0) + ' % zufrieden';
+    const breedingState = femaleBreedingIcon(animal, stage);
     return '<button class="animal-board-ticket" data-open="animal" data-id="' + animal.id + '">' +
       pixelPortrait(zoo, animal) + '<span class="animal-board-caption"><strong>' + escapeText(animal.name) +
-      '</strong><small>' + sexes[animal.sex] + ' · ' + stage + (animal.albino ? ' · Albino' : '') +
-      '</small><small class="animal-board-status">' + status + '</small></span></button>';
+      '</strong><span class="animal-board-traits">' + animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) +
+      animalBadge(lifePhaseIcons[stage], stage) +
+      (breedingState && breedingState !== 'ready' ? animalBadge(breedingState, femaleBreedingStatus(animal)) : '') +
+      '</span><small>' + animalAgeLabel(animal) + (animal.albino ? ' · Albino' : '') +
+      '</small><span class="animal-board-traits">' +
+      animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
+      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
+      '</span></span></button>';
   }).join('');
   return '<section class="detail-panel card"><div class="detail-section-head"><h2>Tiere im Gehege</h2>' +
     '<small>' + animals.length + ' / ' + capacity + ' Plätze' + (animals.length > capacity ? ' · überbelegt' : '') + '</small></div>' +
@@ -757,15 +772,46 @@ function automationInfo(rule) {
 
 function femaleBreedingStatus(animal) {
   if (animal.pregnancy) return 'Trächtig · Geburt in ' + realDuration(animal.pregnancy.due - zoo.time);
-  if (animal.recoveryUntil > zoo.time) return 'Zuchtbereit in ' + realDuration(animal.recoveryUntil - zoo.time);
+  if (animal.recoveryUntil > zoo.time) return 'Erholung · zuchtbereit in ' + realDuration(animal.recoveryUntil - zoo.time);
   return 'Zuchtbereit';
+}
+
+function femaleBreedingIcon(animal, stage) {
+  if (animal.sex !== 'w') return '';
+  if (animal.pregnancy) return 'pregnant';
+  if (animal.recoveryUntil > zoo.time) return 'recovering';
+  return stage === 'Erwachsen' && penById(animal.pen) ? 'ready' : '';
+}
+
+function animalBadge(symbol, label, value = '') {
+  return '<span class="animal-badge animal-badge-' + symbol + '" title="' + escapeText(label) + '">' +
+    (value === label ? '' : '<span class="sr-only">' + escapeText(label) + ' </span>') + icon(symbol) +
+    (value ? '<span>' + escapeText(value) + '</span>' : '') + '</span>';
+}
+
+const animalAge = animal => Math.max(0, zoo.time - animal.born) / DAY;
+const animalAgeLabel = animal => decimalAge.format(animalAge(animal)) + ' Jahre';
+const lifePosition = animal => Math.min(100, Math.round(animalAge(animal) / animal.span * 1000) / 10);
+
+function animalLifeTimeline(animal, stage) {
+  const adultStart = (adulthoodTime(animal) - animal.born) / DAY / animal.span * 100;
+  const seniorStart = seniorAgeFraction * 100;
+  return '<section class="detail-panel card"><h2>Lebensverlauf</h2>' +
+    '<div class="animal-life-track" aria-hidden="true" style="--adult-start:' + adultStart +
+    '%;--senior-start:' + seniorStart + '%;--age-position:' + lifePosition(animal) +
+    '%"><span class="animal-life-marker"></span></div>' +
+    '<div class="animal-life-legend">' + Object.entries(lifePhaseIcons).map(([label, symbol]) =>
+      '<span class="animal-life-phase animal-badge-' + symbol + '"' + (label === stage ? ' aria-current="step"' : '') + '>' +
+      icon(symbol) + label + '</span>').join('') + '</div></section>';
 }
 
 function animalBreedingPanel(animal, stage) {
   const { familyOnly, partners } = breedingPartners(zoo, animal);
-  const status = stage !== 'Erwachsen' ? (stage === 'Jungtier' ? 'Noch nicht erwachsen' : 'Senior') :
-    isInHolding(animal) ? 'Im Übergangslager' :
-      animal.sex === 'w' ? femaleBreedingStatus(animal) :
+  const breedingState = femaleBreedingIcon(animal, stage);
+  const femaleStatus = breedingState && femaleBreedingStatus(animal);
+  const status = femaleStatus ? animalBadge(breedingState, femaleStatus, femaleStatus) :
+    stage !== 'Erwachsen' ? (stage === 'Jungtier' ? 'Noch nicht erwachsen' : 'Senior') :
+      isInHolding(animal) ? 'Im Übergangslager' :
         animal.nextAttempt > zoo.time ? 'Nächster Versuch in ' + realDuration(animal.nextAttempt - zoo.time) : 'Zuchtbereit';
   const partnerList = partners.map(partner => '<button class="animal animal-link" data-open="animal" data-id="' +
     partner.id + '"><span class="partner-portrait">' + pixelPortrait(zoo, partner) + '</span><span><strong>' + escapeText(partner.name) +
@@ -790,7 +836,6 @@ function animalPage(animal) {
   const info = species[animal.kind];
   const pen = penById(animal.pen);
   const score = satisfaction(zoo, animal);
-  const age = Math.round(((zoo.time - animal.born) / DAY) * 10) / 10;
   const stage = lifeStage(zoo, animal);
   const reward = releaseReward(zoo, animal);
   const place = canBuildEnclosure(zoo, animal) ? 'build-config' : 'place';
@@ -809,9 +854,10 @@ function animalPage(animal) {
     '<div class="animal-file-portrait">' + pixelPortrait(zoo, animal) + '</div>' +
     '<dl class="detail-metrics">' + rows([
       ['Zufriedenheit', score ? score.total + ' %' : '–'],
-      ['Alter', format.format(age) + (age === 1 ? ' Zoo-Jahr' : ' Zoo-Jahre')],
-      ['Geschlecht', sexes[animal.sex]],
+      ['Alter', animalAgeLabel(animal)],
+      ['Geschlecht', animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex])],
     ]) + '</dl><div class="detail-sections">' +
+    animalLifeTimeline(animal, stage) +
     '<section class="detail-panel card"><h2>Haltung</h2><dl>' + rows([
       ['Aufenthalt', pen ? escapeText(penName(zoo, pen)) :
         animal.nursery ? 'Aufzuchtstation · wächst weiter' : 'Übergangslager · Alter pausiert'],
@@ -1386,15 +1432,14 @@ function refresh(returning = false) {
     const selected = animalById(activeAnimalId);
     const section = penSection();
     const researchPen = section === 'forschung' && penById(activePenId);
-    const showResidentTimes = section === 'tiere' || section === 'verwaltung';
     return JSON.stringify([zoo.log[0], zoo.pens.map(pen => Math.round(pen.condition)),
       zoo.stands.map(stand => Math.round(stand.condition)), zoo.animals.map(animal => [animal.id, animal.pen, animal.nursery, lifeStage(zoo, animal), animal.pregnancy?.due,
         view?.key === 'nursery' && animal.nursery && realDuration(adulthoodTime(animal) - zoo.time),
         animal.recoveryUntil > zoo.time,
-        (activeAnimalId || showResidentTimes && animal.pen === activePenId) && animal.pregnancy && realDuration(animal.pregnancy.due - zoo.time),
-        showResidentTimes && animal.pen === activePenId && lifeStage(zoo, animal) === 'Jungtier' && realDuration(adulthoodTime(animal) - zoo.time),
+        (activeAnimalId || section === 'tiere' && animal.pen === activePenId) && animal.pregnancy && realDuration(animal.pregnancy.due - zoo.time),
+        section === 'tiere' && animal.pen === activePenId && animalAgeLabel(animal),
         activeAnimalId && animal.recoveryUntil > zoo.time && realDuration(animal.recoveryUntil - zoo.time)]),
-      selected && [Math.round((zoo.time - selected.born) / DAY * 10), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
+      selected && [animalAgeLabel(selected), lifePosition(selected), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
       selected && Math.ceil(acclimationTime(zoo, selected) / 60000),
       selected && satisfaction(zoo, selected)?.total,
       zoo.research.unlocked,
