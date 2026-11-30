@@ -11,7 +11,6 @@
 }
 
 .placement-entrance,
-.placement-add,
 .placement-row {
   display: flex;
   align-items: center;
@@ -35,13 +34,6 @@
   text-align: right;
 }
 
-.placement-add {
-  flex-wrap: wrap;
-  align-items: end;
-  padding: 10px;
-}
-
-.placement-add label,
 .placement-dialog label {
   display: grid;
   gap: 4px;
@@ -50,11 +42,6 @@
   font-weight: 700;
 }
 
-.placement-add label {
-  flex: 1 1 100px;
-}
-
-.placement-add input,
 .placement-dialog input,
 .placement-dialog select {
   width: 100%;
@@ -69,22 +56,16 @@
 }
 
 .placement-feedback:empty,
-.placement-groups:empty,
 .placement-items:empty {
   display: none;
 }
 
-.placement-groups,
 .placement-items {
   display: grid;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.placement-groups {
-  gap: 12px;
 }
 
 .placement-group,
@@ -104,26 +85,19 @@
   align-items: center;
   gap: 8px;
   padding: 5px 8px 5px 5px;
-  border-bottom: 1px solid #aa8154;
-  border-radius: 7px 7px 0 0;
+  border-radius: 7px;
   background: repeating-linear-gradient(0deg, #7e4e2a24 0 1px, transparent 1px 8px),
     linear-gradient(#f2c68c, #dba573);
 }
 
-.placement-group h3 {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+.placement-group-content {
+  border-top: 1px solid #aa8154;
+  padding: 8px;
 }
 
-.placement-group h3 small {
-  margin-left: 3px;
-  color: #533e2c;
-  font-weight: 400;
-}
-
-.placement-group .placement-items {
-  margin: 8px;
+.placement-group-content > .secondary {
+  display: block;
+  margin: 0 0 8px auto;
 }
 
 .placement-row {
@@ -131,25 +105,28 @@
   padding: 4px 7px 4px 4px;
 }
 
-.placement-row > span {
+.placement-row-action {
+  display: flex;
   flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
-.placement-row small {
+.placement-row-action small {
   display: block;
   font-size: .76rem;
 }
 
-.placement-row .secondary,
-.placement-group-head .secondary {
-  flex: none;
-  max-width: 42%;
-  padding-inline: 7px;
-  font-size: .78rem;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+.placement-row-action[aria-expanded="true"] > [aria-hidden] {
+  transform: rotate(90deg);
 }
 
 .placement-grip {
@@ -205,10 +182,6 @@
   font-size: .86rem;
 }
 
-.placement-ungrouped-title {
-  margin-top: 4px;
-}
-
 .placement-dialog {
   width: min(calc(100% - 28px), 380px);
   padding: 14px;
@@ -234,4 +207,9 @@
   justify-content: flex-end;
   gap: 7px;
   margin-top: 10px;
+}
+
+.placement-dialog-options {
+  display: grid;
+  gap: 8px;
 }

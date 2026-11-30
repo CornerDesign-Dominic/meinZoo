@@ -28,6 +28,7 @@ let activeStandId = standFromHash();
 let activePenId = penFromHash();
 let activeAnimalId = animalFromHash();
 const collapsedGroups = new Set();
+const openPlacementGroups = new Set();
 const wikiState = { query: '', climate: '', kind: null, tab: 'game' };
 let view = null;
 let breedingBookIndex = 0;
@@ -472,6 +473,8 @@ function renderPage() {
   if (previous) zooScroll = previous.scrollLeft;
   const pen = penById(activePenId);
   const stand = standById(activeStandId);
+  const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
+  if (!editingLayout) openPlacementGroups.clear();
   const zooOverview = page === 'zoo' && !pen && !activeAnimalId && !stand;
   const scene = zooOverview && zoo.zooLayout !== 'compact';
   document.body.classList.toggle('show-pixel-zoo', scene);
@@ -492,9 +495,9 @@ function renderPage() {
     else if (page === 'zoo') app.innerHTML = zooPage();
     else if (page === 'map') app.innerHTML = renderZooMap(zoo);
     else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo);
-    else if (officeSection() === 'aufbau') {
-      app.innerHTML = renderZooLayout(zoo, zooItemName);
-      bindZooLayout(app, () => zoo, message => {
+    else if (editingLayout) {
+      app.innerHTML = renderZooLayout(zoo, zooItemName, openPlacementGroups);
+      bindZooLayout(app, () => zoo, openPlacementGroups, message => {
         save();
         renderPage();
         toast(message);
@@ -1294,7 +1297,7 @@ function goToPage(next, hash = next === 'map' ? '#karte' : '') {
 function syncTime() {
   const latest = readSave();
   if (latest?.version === 3 && latest.updated >= zoo.updated) zoo = loadGame(latest);
-  zoo.zooPlacement ??= getZooLayout(zoo);
+  if (!Array.isArray(zoo.zooPlacement?.order)) zoo.zooPlacement = getZooLayout(zoo);
   const wasPaused = tick(zoo);
   save();
   if (wasPaused) toast('Dein Zoo ist aus der Winterpause zurück.');
