@@ -103,9 +103,8 @@ function groupContent(group, filtered, query) {
   const open = query.length || mapState.expanded.has(group.id);
   return '<details class="directory-area" data-directory-area="' + esc(group.id) + '"' + (open ? ' open' : '') +
     '><summary><span><strong>' + esc(group.name) + '</strong><small>' + esc(counts || 'Noch keine Einträge') +
-    '</small></span>' + icon('map-chevron') + '</summary>' + (group.items.length
-      ? '<div class="directory-area-jump">' + jumpButton(group.items[0].id, group.name) + '</div>' + list
-      : '<p class="directory-empty">In diesem Bereich steht noch nichts.</p>') + '</details>';
+    '</small></span>' + icon('map-chevron') + '</summary>' + (list || '<p class="directory-empty">' +
+      (group.items.length ? 'Keine passenden Einträge.' : 'In diesem Bereich steht noch nichts.') + '</p>') + '</details>';
 }
 
 function mapResults(zoo) {

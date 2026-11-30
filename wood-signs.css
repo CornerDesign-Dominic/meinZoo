@@ -67,8 +67,15 @@ button.wiki-entry:hover,
   padding-inline: 13px;
 }
 
+.directory-area[open] {
+  border: 3px solid #694224;
+  border-radius: 9px;
+  background: #d4aa76;
+  box-shadow: inset 0 0 0 1px #f3d3a1, 0 2px 0 #63462935;
+}
+
 .directory-area[open] > summary {
-  margin-bottom: 3px;
+  margin: -1px -1px 5px;
 }
 
 .directory-map-row,

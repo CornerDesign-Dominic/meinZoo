@@ -260,14 +260,8 @@
 
 .directory-area[open] summary .directory-icon { transform: rotate(180deg); }
 
-.directory-area-jump {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0 6px 6px;
-}
-
 .directory-area .directory-list {
-  padding: 0 6px 6px;
+  padding: 0 5px 5px;
 }
 
 .directory-count,
@@ -286,7 +280,7 @@
 }
 
 .directory-area .directory-empty {
-  margin: 0 3px 3px;
+  margin: 0 5px 5px;
 }
 
 .directory-register dl {
