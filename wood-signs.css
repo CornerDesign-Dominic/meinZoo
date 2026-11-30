@@ -26,7 +26,8 @@
 .office-action,
 button.wiki-entry,
 .enclosure-fence-sign,
-.enclosure-section-button {
+.enclosure-section-button,
+.automation-rule {
   border: 0;
   border-image: var(--wood-birch) 24 fill / 9px stretch;
   background: none;

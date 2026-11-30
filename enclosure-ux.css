@@ -726,31 +726,24 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.enclosure-section-button svg {
-  width: clamp(30px, 9vw, 42px);
-  height: clamp(30px, 9vw, 42px);
-  color: #675331;
-}
-
 .automation-rules {
   display: grid;
   gap: 6px;
 }
 
-.enclosure-world .automation-rule {
+.automation-rule {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
   align-items: center;
   gap: 4px;
   padding: 5px;
-  overflow: visible;
 }
 
 .automation-rule .enclosure-automation-toggle {
   min-height: 52px;
   border: 0;
   border-radius: 6px;
-  background: #f8e6bf;
+  background: transparent;
 }
 
 .automation-info {

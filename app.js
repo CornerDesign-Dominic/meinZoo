@@ -44,7 +44,6 @@ const icons = {
   token: '<path d="m12 3 8 5v8l-8 5-8-5V8zM12 9v6m-3-3h6"/>',
   star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
   guests: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m3 10v-2a6 6 0 0 0-2-4"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2.8 2.8-1.1 2.3.9 2 2.4.7v4l-2.4.7-.9 2 1.1 2.3-2.8 2.8-2.3-1.1-2 .9-.7 2.4h-4l-.7-2.4-2-.9-2.3 1.1-2.8-2.8 1.1-2.3-.9-2-2.4-.7v-4l2.4-.7.9-2-1.1-2.3L5 5.2l2.3 1.1 2-.9z" transform="translate(2 1) scale(.83)"/>' ,
   tools: '<path d="m14 6 4 4m-7-2 5-5 5 5-5 5m-3-3-8 9a2 2 0 0 1-3-3l8-8"/>',
   lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
   year: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
@@ -593,7 +592,7 @@ function enclosurePlaque(title, subtitle) {
 }
 
 function enclosureSectionButton(section, label) {
-  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + (section === 'automatik' ? icon('gear') : chromeIcon(section)) +
+  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + chromeIcon(section) +
     '<strong>' + label + '</strong></button>';
 }
 
@@ -718,7 +717,7 @@ const automationRules = [
 
 function penAutomationPanel(pen) {
   return '<div class="automation-rules">' + automationRules.map(({ key, label }, index) =>
-    '<section class="detail-panel card automation-rule"><button type="button" class="enclosure-automation-toggle" data-action="breeding-automation" data-id="' +
+    '<section class="automation-rule"><button type="button" class="enclosure-automation-toggle" data-action="breeding-automation" data-id="' +
     pen.id + '" data-setting="' + key + '" aria-pressed="' + Boolean(pen[key]) + '"><span>' + label +
     '</span><span class="enclosure-automation-state" aria-hidden="true">' +
     (pen[key] ? 'An' : 'Aus') + '<span class="enclosure-switch"></span></span></button>' +
