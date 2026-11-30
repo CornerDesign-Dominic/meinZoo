@@ -1,0 +1,237 @@
+.zoo-placement {
+  display: grid;
+  gap: 12px;
+  max-width: 740px;
+  margin: 0 auto;
+  padding-bottom: 20px;
+}
+
+.zoo-placement .enclosure-plaque {
+  margin-bottom: 0;
+}
+
+.placement-entrance,
+.placement-add,
+.placement-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #c6a576;
+  border-radius: 7px;
+  background: linear-gradient(150deg, #fff8e5, #f3e2bc);
+  box-shadow: inset 0 0 0 1px #fffae5, 0 2px 0 #88613c26;
+}
+
+.placement-entrance {
+  padding: 6px 11px;
+}
+
+.placement-entrance img {
+  image-rendering: pixelated;
+}
+
+.placement-entrance small {
+  margin-left: auto;
+  text-align: right;
+}
+
+.placement-add {
+  flex-wrap: wrap;
+  align-items: end;
+  padding: 10px;
+}
+
+.placement-add label,
+.placement-dialog label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.placement-add label {
+  flex: 1 1 100px;
+}
+
+.placement-add input,
+.placement-dialog input,
+.placement-dialog select {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+
+.placement-feedback {
+  flex-basis: 100%;
+  color: #8b3b25;
+  font-size: .84rem;
+}
+
+.placement-feedback:empty,
+.placement-groups:empty,
+.placement-items:empty {
+  display: none;
+}
+
+.placement-groups,
+.placement-items {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placement-groups {
+  gap: 12px;
+}
+
+.placement-group,
+.placement-row {
+  position: relative;
+}
+
+.placement-group {
+  border: 1px solid #aa8154;
+  border-radius: 8px;
+  background: #f8e8c9;
+  box-shadow: 0 2px 0 #88613c39;
+}
+
+.placement-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 5px;
+  border-bottom: 1px solid #aa8154;
+  border-radius: 7px 7px 0 0;
+  background: repeating-linear-gradient(0deg, #7e4e2a24 0 1px, transparent 1px 8px),
+    linear-gradient(#f2c68c, #dba573);
+}
+
+.placement-group h3 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.placement-group h3 small {
+  margin-left: 3px;
+  color: #533e2c;
+  font-weight: 400;
+}
+
+.placement-group .placement-items {
+  margin: 8px;
+}
+
+.placement-row {
+  min-height: 55px;
+  padding: 4px 7px 4px 4px;
+}
+
+.placement-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.placement-row small {
+  display: block;
+  font-size: .76rem;
+}
+
+.placement-row .secondary,
+.placement-group-head .secondary {
+  flex: none;
+  max-width: 42%;
+  padding-inline: 7px;
+  font-size: .78rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.placement-grip {
+  flex: 0 0 44px;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #997243;
+  border-radius: 6px;
+  background: #eac590;
+  color: #573a24;
+  font: 700 1.4rem/1 system-ui, sans-serif;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.placement-grip:active {
+  cursor: grabbing;
+  background: #dbae74;
+}
+
+.placement-dragging > .placement-group-head,
+.placement-row.placement-dragging {
+  opacity: .57;
+}
+
+[data-placement-drop]::after {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: #356b3f;
+  content: "";
+  pointer-events: none;
+}
+
+[data-placement-drop="before"]::after {
+  top: -6px;
+}
+
+[data-placement-drop="after"]::after {
+  bottom: -6px;
+}
+
+.placement-empty {
+  padding: 6px 8px;
+  font-size: .86rem;
+}
+
+.placement-ungrouped-title {
+  margin-top: 4px;
+}
+
+.placement-dialog {
+  width: min(calc(100% - 28px), 380px);
+  padding: 14px;
+  border: 2px solid #8f653d;
+  border-radius: 9px;
+  background: #fff2d5;
+  color: #3e3525;
+  box-shadow: 0 5px 0 #745231;
+}
+
+.placement-dialog h2,
+.placement-dialog .placement-feedback {
+  margin-bottom: 8px;
+}
+
+.placement-dialog::backdrop {
+  background: #2820148a;
+}
+
+.placement-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 10px;
+}

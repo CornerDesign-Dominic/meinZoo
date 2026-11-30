@@ -1,6 +1,8 @@
 import { attachVisitors } from './visitors.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
-import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup } from './zoo-view.js';
+import { escapeText } from './zoo-view.js';
+import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutLocation, zooLayoutSections } from './zoo-layout.js';
+import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, releaseReward,
@@ -20,6 +22,7 @@ const penRoute = () => window.location.hash.match(/^#gehege-(\d+)(?:\/(verwaltun
 const penFromHash = () => Number(penRoute()?.[1]) || null;
 const penSection = () => penRoute()?.[2] ?? '';
 const animalFromHash = () => Number(window.location.hash.match(/^#tier-(\d+)$/)?.[1]) || null;
+const officeSection = () => window.location.hash.match(/^#buero\/(verwaltung|aufbau)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
@@ -49,7 +52,7 @@ const chromeIcon = name => '<img class="chrome-icon" src="./assets/ui-' + name +
 const money = (value, type = 'coin', illustrated = false) => '<span class="currency ' + type + '">' +
   (illustrated ? chromeIcon(type) : icon(type)) + (typeof value === 'number' ? format.format(value) : value) + '</span>';
 const img = (kind, variant, decorative = false) => '<img src="./assets/' + kind + '-' + variant + '.webp" alt="' + (decorative ? '' : species[kind].name) + '">';
-const pages = { zoo: 'Zoo', wiki: 'Wiki', office: 'Büro' };
+const pages = { zoo: 'Zoo', map: 'Karte', wiki: 'Wiki', office: 'Büro' };
 let page = pageFromHistory();
 const sexes = { w: 'Weiblich', m: 'Männlich' };
 const realDuration = ms => {
@@ -120,17 +123,21 @@ function zooEntry(item) {
     '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span></button></article>';
 }
 
+function zooItemName(item) {
+  return item.area ? penName(zoo, item) : concessions[item.kind].name;
+}
+
 function zooPage() {
-  const groups = zooGroups(zoo);
+  const groups = zooLayoutSections(zoo);
   const visual = zoo.zooLayout !== 'compact';
   const toolbar = '<div class="zoo-layout" aria-label="Zoo-Ansicht">' +
     ['scene', 'compact'].map((key, index) => '<button data-zoo-layout="' + key + '" aria-pressed="' +
       (visual === (index === 0)) + '">' + ['Szene', 'Kompakt'][index] + '</button>').join('') + '</div>';
   if (visual) {
-    const entries = [...zoo.pens, ...zoo.stands].sort((a, b) => a.id - b.id).map(item => ({
+    const entries = groups.flatMap(group => group.items).map(item => ({
       item,
       kind: item.area ? enclosureInfo(zoo, item).kind : 'stand',
-      name: item.area ? penName(zoo, item) : concessions[item.kind].name,
+      name: zooItemName(item),
       residents: item.area ? residents(zoo, item.id) : [],
     }));
     return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries, stats(zoo).guests) +
@@ -140,38 +147,23 @@ function zooPage() {
 
   return toolbar + '<div class="compact-heading"><h1 class="page-title">Gehege und Stände</h1>' +
     '<button class="primary" data-open="build">+ Gehege</button></div>' +
-    (!groups.length ? '<p class="empty">Hier erscheinen deine Gehege und Verkaufsstände.</p>' : '') +
-    '<div class="zoo-groups">' + groups.map(([name, items], index) => {
+    '<article class="card zoo-entry"><button class="zoo-entry-main" data-zoo-jump="entrance">' +
+    '<span class="zoo-entry-caption"><span><strong>Eingang</strong></span><span aria-hidden="true">›</span></span></button></article>' +
+    (!groups.some(group => group.items.length) ? '<p class="empty">Hier erscheinen deine Gehege und Verkaufsstände.</p>' : '') +
+    '<div class="zoo-groups">' + groups.map(({ name, items }) => {
+    if (!items.length) return '';
+    const entries = '<div class="zoo-entries">' + items.map(zooEntry).join('') + '</div>';
+    if (!name) return entries;
     const collapsed = collapsedGroups.has(name);
-    return '<section class="zoo-group"><div class="zoo-group-heading"><h2>' + escapeText(name) + '</h2><div>' +
-      '<button class="quiet" data-group-order="-1" data-group="' + escapeText(name) + '" aria-label="Gruppe nach oben" ' + (index === 0 ? 'disabled' : '') + '>↑</button>' +
-      '<button class="quiet" data-group-order="1" data-group="' + escapeText(name) + '" aria-label="Gruppe nach unten" ' + (index === groups.length - 1 ? 'disabled' : '') + '>↓</button>' +
+    return '<section class="zoo-group"><div class="zoo-group-heading"><h2>' + escapeText(name) + '</h2>' +
       '<button class="quiet" data-collapse="' + escapeText(name) + '" aria-label="' + (collapsed ? 'Gruppe aufklappen' : 'Gruppe einklappen') +
-      '" aria-expanded="' + !collapsed + '">' + (collapsed ? '›' : '⌄') + '</button></div></div>' +
-      (collapsed ? '' : '<div class="zoo-entries">' + items.map(item => zooEntry(item)).join('') + '</div>') + '</section>';
+      '" aria-expanded="' + !collapsed + '">' + (collapsed ? '›' : '⌄') + '</button></div>' +
+      (collapsed ? '' : entries) + '</section>';
   }).join('') + '</div>';
 }
 
 function standById(id) {
   return zoo.stands.find(stand => stand.id === id);
-}
-
-function groupField(item) {
-  const names = [...new Set([...Object.values(climateGroups), 'Eingangsbereich', ...zooGroups(zoo).map(([name]) => name)])];
-  return '<label>Gruppe<select name="group"><option value="">Automatisch</option>' +
-    names.map(name => '<option value="' + escapeText(name) + '"' + (item?.group === name ? ' selected' : '') + '>' +
-      escapeText(name) + '</option>').join('') +
-    '</select></label><label>Oder neue Gruppe<input name="new-group" maxlength="40" placeholder="z. B. Familienrunde"></label>';
-}
-
-function selectedGroup(form) {
-  const data = new FormData(form);
-  return (data.get('new-group') ?? '').trim().slice(0, 40) || data.get('group') || null;
-}
-
-function groupView(item) {
-  return '<form id="group-form"><div class="fields">' + groupField(item) +
-    '</div><p class="form-note">Aktuell: ' + escapeText(groupFor(item)) + '</p><button type="submit" class="primary wide">Gruppe speichern</button></form>';
 }
 
 function standPage(stand) {
@@ -181,7 +173,7 @@ function standPage(stand) {
   return '<article class="detail-page enclosure-world shop-detail">' +
     '<div class="shop-scene" aria-hidden="true">' + standScene(stand) + '</div>' +
     '<div class="enclosure-fence-controls"><section class="enclosure-plaque shop-sign">' +
-    '<p class="shop-location">' + escapeText(info.name) + ' · ' + escapeText(groupFor(stand)) + '</p>' +
+    '<p class="shop-location">' + [info.name, zooLayoutLocation(zoo, stand)].filter(Boolean).map(escapeText).join(' · ') + '</p>' +
     '<h1 tabindex="-1">' + escapeText(design.label) + '</h1><p>' + escapeText(design.menu) + '</p></section>' +
     '<section class="detail-panel card shop-ledger"><h2>Prognose pro Zoo-Monat</h2><dl>' +
     rows([['Verkäufe', format.format(Math.round(units))], ['Einnahmen', money(Math.round(units * info.price), 'coin', true)]]) +
@@ -191,8 +183,6 @@ function standPage(stand) {
     '<div class="enclosure-choices shop-actions">' +
     '<button class="enclosure-section-button" data-open="stand-design" data-id="' + stand.id + '">' +
     chromeIcon('shop-design') + '<strong>Design</strong></button>' +
-    '<button class="enclosure-section-button" data-open="group" data-id="' + stand.id + '">' +
-    chromeIcon('shop-area') + '<strong>Bereich ändern</strong></button>' +
     '</div></section></div></article>';
 }
 function standDesignView(stand) {
@@ -216,6 +206,10 @@ function entranceDesignView() {
 function officePage() {
   const waiting = holding().length;
   const sections = [
+    ['Zoo-Übersicht', [
+      ['zoo-management', 'verwaltung', 'Verwaltung', 'Gehege, Buden und Tiere durchsuchen und sortieren.'],
+      ['zoo-layout', 'shop-area', 'Zoo-Aufbau', 'Gruppen und Reihenfolge am Zoo-Weg festlegen.'],
+    ]],
     ['Gehege und Tiere', [
       ['build', 'zoo', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['market', 'token', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
@@ -223,7 +217,7 @@ function officePage() {
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
     ]],
     ['Betrieb', [
-      ['operations', 'coin', 'Zoo verwalten', 'Monatsbilanz ansehen, Stände bauen und Gebäude reparieren.'],
+      ['operations', 'coin', 'Finanzen und Bau', 'Monatsbilanz ansehen, Stände bauen und Gebäude reparieren.'],
       ['entrance-design', 'zoo', 'Kassendesign', entranceDesigns[activeEntranceDesign(zoo.entranceDesign)].label],
       ['breeding-book', 'wiki', 'Zuchtbuch', 'Zahlen und Rekorde deiner Tierarten.'],
       ['diary', 'year', 'Zoo-Tagebuch', 'Einzüge, Geburten und andere Ereignisse ansehen.'],
@@ -237,7 +231,8 @@ function officePage() {
     sections.map(([heading, actions]) =>
       '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
       actions.map(([key, symbol, label, description]) =>
-        '<button class="office-action" data-open="' + key + '"><span class="office-icon">' + icon(symbol) +
+        '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
+        (key.startsWith('zoo-') ? chromeIcon(symbol) : icon(symbol)) +
         '</span><span><strong>' + label + '</strong><small>' + description +
         '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
       ).join('') + '</div></section>'
@@ -376,6 +371,8 @@ app.addEventListener('keydown', event => {
 
 function pageFromHistory() {
   if (penFromHash() || standFromHash()) return 'zoo';
+  if (officeSection()) return 'office';
+  if (window.location.hash === '#karte') return 'map';
   const previous = window.history.state?.page;
   if (Object.hasOwn(pages, previous)) return previous;
   return animalFromHash() && zoo.animals.some(animal => animal.id === animalFromHash() && animal.pen === null) ? 'office' : 'zoo';
@@ -384,17 +381,24 @@ function pageFromHistory() {
 function showDetail() {
   renderPage();
   window.scrollTo(0, 0);
-  app.querySelector('.detail-heading h1, .shop-sign h1')?.focus({ preventScroll: true });
+  app.querySelector('h1[tabindex="-1"]')?.focus({ preventScroll: true });
+}
+
+function directoryBack() {
+  if (page === 'map' || page === 'office' && officeSection() === 'verwaltung') return true;
+  return Boolean(window.history.state?.directoryBack && (activePenId || activeStandId));
 }
 
 function openStand(id) {
   if (!standById(id)) return;
+  const fromDirectory = directoryBack();
   closeView(); page = 'zoo'; activePenId = null; activeAnimalId = null; activeStandId = id;
-  if (standFromHash() !== id) window.history.pushState({page}, '', '#stand-' + id);
+  if (standFromHash() !== id) window.history.pushState({page, directoryBack: fromDirectory}, '', '#stand-' + id);
   showDetail();
 }
 function openPen(id, replace = false, section = '') {
   if (!penById(id)) return;
+  const fromDirectory = directoryBack();
   closeView();
   page = 'zoo';
   activePenId = id;
@@ -402,7 +406,7 @@ function openPen(id, replace = false, section = '') {
   activeAnimalId = null;
   if (penFromHash() !== id || penSection() !== section) {
     const penSectionEntry = !replace && Boolean(section) && penFromHash() === id && !penSection();
-    window.history[replace ? 'replaceState' : 'pushState']({ page, penSectionEntry }, '', '#gehege-' + id + (section ? '/' + section : ''));
+    window.history[replace ? 'replaceState' : 'pushState']({ page, penSectionEntry, directoryBack: fromDirectory }, '', '#gehege-' + id + (section ? '/' + section : ''));
   }
   showDetail();
 }
@@ -412,11 +416,12 @@ function openAnimal(id) {
   if (view?.key === 'holding') {
     window.history.replaceState({ ...window.history.state, page, restoreHolding: true }, '');
   }
+  const fromDirectory = directoryBack();
   closeView();
   activePenId = null;
   activeStandId = null;
   activeAnimalId = id;
-  window.history.pushState({ page, animalEntry: true }, '', '#tier-' + id);
+  window.history.pushState({ page, animalEntry: true, directoryBack: fromDirectory }, '', '#tier-' + id);
   showDetail();
 }
 
@@ -454,11 +459,12 @@ function renderNavigation(pen) {
   if (activeAnimalId) backAction = 'data-animal-back';
   else if (activeStandId) backAction = 'data-stand-back';
   else if (page === 'zoo' && pen) backAction = penSection() ? 'data-pen-overview' : 'data-pen-back';
+  else if (page === 'office' && officeSection()) backAction = 'data-page="office"';
   else if (page === 'wiki' && wikiState.kind) backAction = 'data-wiki-back';
   nav.classList.toggle('has-back', Boolean(backAction));
   nav.innerHTML = (backAction ? '<button type="button" ' + backAction + '>' + chromeIcon('back') + '<span>Zurück</span></button>' : '') +
     Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' +
-      (page === key ? 'aria-current="page"' : '') + '>' + chromeIcon(key) + '<span>' + label + '</span></button>').join('');
+      (page === key ? 'aria-current="page"' : '') + '>' + chromeIcon(key === 'map' ? 'shop-area' : key) + '<span>' + label + '</span></button>').join('');
 }
 
 function renderPage() {
@@ -481,7 +487,20 @@ function renderPage() {
       '<p class="empty">Dieses Tier ist nicht mehr in deinem Zoo.</p>';
   } else if (page === 'wiki') renderWiki();
   else {
-    app.innerHTML = stand ? standPage(stand) : pen ? penPage(pen) : page === 'zoo' ? zooPage() : officePage();
+    if (stand) app.innerHTML = standPage(stand);
+    else if (pen) app.innerHTML = penPage(pen);
+    else if (page === 'zoo') app.innerHTML = zooPage();
+    else if (page === 'map') app.innerHTML = renderZooMap(zoo);
+    else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo);
+    else if (officeSection() === 'aufbau') {
+      app.innerHTML = renderZooLayout(zoo, zooItemName);
+      bindZooLayout(app, () => zoo, message => {
+        save();
+        renderPage();
+        toast(message);
+      });
+    }
+    else app.innerHTML = officePage();
     const scroll = app.querySelector('.pixel-scroll');
     if (scroll) {
       scroll.scrollLeft = zooScroll;
@@ -660,10 +679,9 @@ function penManagement(pen, kind, animals) {
     repairRow(pen) + '</section>' +
     penCapacityPanel(pen) +
     penWelfarePanel(pen, kind, animals) +
-    '<section class="detail-panel card"><h2>Verwaltung</h2><div class="detail-actions">' +
-    '<button class="secondary" data-open="group" data-id="' + pen.id + '">Bereich ändern</button>' +
-    (animals.length === 0 ? '<button class="quiet enclosure-remove" data-action="demolish" data-id="' +
-      pen.id + '">Gehege abreißen</button>' : '') + '</div></section>';
+    (animals.length === 0 ? '<section class="detail-panel card"><div class="detail-actions">' +
+      '<button class="quiet enclosure-remove" data-action="demolish" data-id="' + pen.id +
+      '">Gehege abreißen</button></div></section>' : '');
 }
 
 function penCapacityPanel(pen) {
@@ -980,11 +998,9 @@ function showView(key, id = null, back = view) {
   const pen = penById(id);
   const animal = animalById(id);
   const stand = standById(id);
-  const item = pen ?? stand;
   const views = {
     'entrance-design': ['Kassendesign auswählen', entranceDesignView],
     'stand-design': [stand && 'Design auswählen', () => standDesignView(stand)],
-    group: [item && 'Bereich ändern', () => groupView(item)],
     build: ['Neues Gehege', buildView],
     'build-config': [canBuildEnclosure(zoo, animal) && species[animal.kind].enclosureName, () => configView(animal)],
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
@@ -1060,17 +1076,6 @@ modal.addEventListener('change', event => {
   if (form) updateConfig(form);
 });
 modal.addEventListener('submit', event => {
-  if (event.target.id === 'group-form') {
-    event.preventDefault();
-    syncTime();
-    const item = penById(view.id) ?? standById(view.id);
-    if (!item) return;
-    item.group = selectedGroup(event.target);
-    save();
-    renderPage();
-    backView();
-    return;
-  }
   if (event.target.id !== 'config') return;
   event.preventDefault();
   syncTime();
@@ -1153,10 +1158,23 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
-  if (data.zooLayout || data.groupOrder || data.collapse) {
+  if (data.zooJump !== undefined) {
+    syncTime();
+    zoo.zooLayout = 'scene';
+    save();
+    goToPage('zoo');
+    const scroll = app.querySelector('.pixel-scroll');
+    const target = data.zooJump === 'entrance' ? scroll?.querySelector('.pixel-entrance') :
+      [...(scroll?.querySelectorAll('[data-visitor-type]') ?? [])].find(panel => panel.dataset.id === data.zooJump);
+    if (target) {
+      scroll.scrollLeft = target.offsetLeft - (scroll.clientWidth - target.offsetWidth) / 2;
+      target.focus({ preventScroll: true });
+    }
+    return;
+  }
+  if (data.zooLayout || data.collapse) {
     syncTime();
     if (data.zooLayout) zoo.zooLayout = data.zooLayout;
-    if (data.groupOrder) reorderGroup(zoo, data.group, Number(data.groupOrder));
     if (data.collapse) {
       if (collapsedGroups.has(data.collapse)) collapsedGroups.delete(data.collapse);
       else collapsedGroups.add(data.collapse);
@@ -1187,7 +1205,9 @@ document.addEventListener('click', event => {
     }
   }
   syncTime();
-  if (data.standBack !== undefined) {
+  if ((data.standBack !== undefined || data.penBack !== undefined) && window.history.state?.directoryBack) {
+    window.history.back();
+  } else if (data.standBack !== undefined) {
     activeStandId = null;
     window.history.replaceState({page:'zoo'}, '', window.location.pathname + window.location.search);
     showDetail();
@@ -1209,17 +1229,9 @@ document.addEventListener('click', event => {
   } else if (data.open === 'pen') {
     openPen(Number(data.id));
   } else if (data.page) {
-    closeView();
-    if (data.page !== page || activePenId || activeAnimalId || activeStandId) {
-      window.history.pushState({ page: data.page }, '', window.location.pathname + window.location.search);
-    }
-    activePenId = null;
-    activeStandId = null;
-    activeAnimalId = null;
-    page = data.page;
-    if (page === 'wiki') wikiState.kind = null;
-    window.scrollTo(0, 0);
-    renderPage();
+    goToPage(data.page);
+  } else if (data.open === 'zoo-management' || data.open === 'zoo-layout') {
+    goToPage('office', data.open === 'zoo-management' ? '#buero/verwaltung' : '#buero/aufbau');
   } else if (data.bookPage && view?.key === 'breeding-book') {
     breedingBookIndex = Math.min(wikiSpecies.length - 1, Math.max(0, breedingBookIndex + Number(data.bookPage)));
     updateView();
@@ -1265,9 +1277,24 @@ document.addEventListener('click', event => {
   }
 });
 
+function goToPage(next, hash = next === 'map' ? '#karte' : '') {
+  if (!Object.hasOwn(pages, next)) return;
+  closeView();
+  if (next !== page || hash !== window.location.hash || activePenId || activeAnimalId || activeStandId) {
+    window.history.pushState({ page: next }, '', window.location.pathname + window.location.search + hash);
+  }
+  activePenId = null;
+  activeStandId = null;
+  activeAnimalId = null;
+  page = next;
+  if (page === 'wiki') wikiState.kind = null;
+  showDetail();
+}
+
 function syncTime() {
   const latest = readSave();
   if (latest?.version === 3 && latest.updated >= zoo.updated) zoo = loadGame(latest);
+  zoo.zooPlacement ??= getZooLayout(zoo);
   const wasPaused = tick(zoo);
   save();
   if (wasPaused) toast('Dein Zoo ist aus der Winterpause zurück.');
@@ -1309,8 +1336,9 @@ function refresh() {
   const after = snapshot();
   updateHeader();
   if (before !== after) {
-    if (page !== 'wiki') {
-      const controls = 'button, select';
+    const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
+    if (page !== 'wiki' && !editingLayout) {
+      const controls = 'button, select, input';
       const previous = document.activeElement;
       const index = [...app.querySelectorAll(controls)].indexOf(previous);
       renderPage();
@@ -1321,7 +1349,7 @@ function refresh() {
         next.focus({ preventScroll: true });
       }
     }
-    if (!['build-config', 'group'].includes(view?.key)) updateView();
+    if (view?.key !== 'build-config') updateView();
     if (zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
   }
   const form = modal.querySelector('#config');
@@ -1399,6 +1427,7 @@ async function checkForUpdate(button) {
   }
 }
 
+bindZooDirectory(app, () => zoo);
 syncTime();
 renderPage();
 setInterval(() => { if (!document.hidden) refresh(); }, 1000);

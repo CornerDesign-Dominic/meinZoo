@@ -76,13 +76,13 @@ nav {
 
 .nav-inner {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   max-width: 560px;
   padding: 3px 0;
 }
 
-.nav-inner.has-back { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nav-inner.has-back { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
 nav button {
   display: flex;
@@ -122,6 +122,18 @@ nav .chrome-icon {
 .nav-inner.has-back .chrome-icon {
   width: 26px;
   height: 26px;
+}
+
+@media (max-width: 480px) {
+  .nav-inner.has-back button {
+    flex-direction: column;
+    gap: 1px;
+    font-size: .72rem;
+  }
+  .nav-inner.has-back .chrome-icon {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 @media (max-width: 350px) {
