@@ -263,6 +263,7 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
 .pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
 .pixel-entrance,.pixel-plot,.pixel-panel[data-open="stand-detail"]{width:min(94vw,54dvh,560px);aspect-ratio:auto}
+.pixel-panel[data-visitor-type="stand"] .pixel-art{scale:.86;transform-origin:center bottom}
 .pixel-path{height:var(--path-height);background:#d7a476 url('./assets/pixel-path.webp') repeat-x 0 0 / auto 100%;image-rendering:pixelated}
 .pixel-build,.pixel-plaque{position:absolute;z-index:1;left:50%;transform:translateX(-50%)}
 .pixel-plaque {
