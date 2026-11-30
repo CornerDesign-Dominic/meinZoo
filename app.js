@@ -677,16 +677,16 @@ function penManagement(pen, animals) {
     '<div class="pen-work-status"><strong>' + condition + ' %</strong>' +
     '<span>' + (condition === 100 ? 'In Ordnung' : 'Reparatur möglich') + '</span></div>' +
     '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + condition + '" max="100"></progress>' +
-    (condition < 100 ? '<div class="repair-action pen-repair-action"><button class="primary wide" data-action="repair" data-id="' +
+    (condition < 100 ? '<div class="repair-action"><button class="primary wide" data-action="repair" data-id="' +
       pen.id + '"' + (zoo.cash < cost ? ' disabled' : '') + '><span>Reparieren</span>' + money(cost, 'coin', true) +
       '</button><small>Zu wenig Zoogeld</small></div>' : '') + '</div></section>' +
-    penCapacityPanel(pen, animals.length) +
+    penCapacityPanel(pen) +
     (animals.length === 0 ? '<section class="detail-panel card"><div class="detail-actions">' +
       '<button class="quiet enclosure-remove" data-action="demolish" data-id="' + pen.id +
       '">Gehege abreißen</button></div></section>' : '');
 }
 
-function penCapacityPanel(pen, occupants) {
+function penCapacityPanel(pen) {
   const { capacity, max } = enclosureInfo(zoo, pen);
   const price = enclosureUpgradePrice(zoo, pen);
   const slots = max <= 12 ? '<div class="capacity-slots" aria-hidden="true">' +
@@ -696,8 +696,7 @@ function penCapacityPanel(pen, occupants) {
   return '<section class="detail-panel card capacity-panel pen-work-card"><h2 class="enclosure-card-heading">' +
     chromeIcon('tiere') + 'Kapazität &amp; Ausbau</h2><div class="pen-work-body">' +
     '<div class="pen-work-status"><strong>' + capacity + ' / ' + max + '</strong><span>Plätze freigeschaltet</span></div>' +
-    slots + '<p>' + occupants + (occupants === 1 ? ' Platz belegt' : ' Plätze belegt') +
-    (occupants > capacity ? ' · Überbelegt' : '') + '</p>' +
+    slots +
     (price === null ? '<p class="capacity-max">Maximal ausgebaut</p>' :
       '<div class="detail-actions"><button class="primary wide" data-action="enclosure-upgrade" data-id="' + pen.id +
       '"' + (zoo.cash < price ? ' disabled' : '') + '><span>+1 Tierplatz</span>' + money(price, 'coin', true) + '</button></div>' +
