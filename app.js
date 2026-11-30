@@ -746,7 +746,7 @@ function penAutomationPanel(pen) {
     '</span><span class="enclosure-automation-state" aria-hidden="true">' +
     (pen[key] ? 'An' : 'Aus') + '<span class="enclosure-switch"></span></span></button>' +
     '<button type="button" class="automation-info" data-open="automation-info" data-id="' + (index + 1) +
-    '" aria-label="Info: ' + label + '">i</button></section>').join('') + '</div>';
+    '" aria-label="Info: ' + label + '">' + chromeIcon('info') + '</button></section>').join('') + '</div>';
 }
 
 function automationInfo(rule) {
