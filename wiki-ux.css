@@ -94,21 +94,6 @@
   gap: 6px;
 }
 
-.wiki-facts section {
-  padding: 0 10px 9px;
-  border: 1px solid #c2a16c;
-  border-radius: 7px;
-  background: #fff5de;
-}
-
-.wiki-facts h2 {
-  margin: 0 -10px 5px;
-  padding: 7px 11px;
-  border-image: var(--wood-oak) 24 fill / 9px stretch;
-  color: #3e2a1e;
-  font-size: 1.08rem;
-}
-
 .wiki-facts p {
   margin-top: 4px;
   font-size: .88rem;

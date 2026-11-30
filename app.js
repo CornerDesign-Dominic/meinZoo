@@ -105,6 +105,11 @@ function rows(entries) {
   return entries.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('');
 }
 
+function woodPanel(title, content, { heading = 'h2', detail = '', bodyClass = '' } = {}) {
+  return '<section class="wood-panel"><div class="wood-panel-heading"><' + heading + '>' + title + '</' + heading + '>' +
+    detail + '</div><div class="wood-panel-body' + (bodyClass ? ' ' + bodyClass : '') + '">' + content + '</div></section>';
+}
+
 function updateHeader() {
   const { reputation, guests } = stats(zoo);
   const calendar = Math.floor(zoo.time / MONTH);
@@ -264,13 +269,13 @@ function wikiGame(kind) {
   });
   const rewardRow = (label, cell) => '<tr><th scope="row">' + label + '</th>' +
     endpoints.map(value => '<td>' + cell(value) + '</td>').join('') + '</tr>';
-  return '<div class="wiki-facts"><section><h2>Gehege &amp; Gruppe</h2><dl>' +
+  return '<div class="wiki-facts">' + woodPanel('Gehege &amp; Gruppe', '<dl>' +
     rows([['Klima', wikiBadge('climate-' + info.climate, climates[info.climate].label)],
       ['Gehegefläche', plan.area + ' m²'], ['Plätze bei Bau / Vollausbau', plan.min + ' / ' + plan.max],
       ['Optimale Gruppengröße', info.optimalGroup.join('–') + ' Tiere'],
       [wikiSexIcon('w') + ' ' + wikiSexIcon('m') + ' Geschlechterverhältnis', info.groupAdvice]]) + '</dl>' +
-    '<p>Jungtiere zählen bei Gruppengröße und Platz mit. Für das Geschlechterverhältnis zählen nur erwachsene Tiere.</p>' +
-    '</section><section><h2>Lebensalter &amp; Zucht</h2><dl>' +
+    '<p>Jungtiere zählen bei Gruppengröße und Platz mit. Für das Geschlechterverhältnis zählen nur erwachsene Tiere.</p>') +
+    woodPanel('Lebensalter &amp; Zucht', '<dl>' +
     rows([['Übliche Lebensdauer', info.lifespan.join('–') + ' Zoo-Jahre'],
       ['Ausgewachsen ab · ' + wikiSexIcon('w') + ' Weibchen', realDuration(info.adult.w * DAY)],
       ['Ausgewachsen ab · ' + wikiSexIcon('m') + ' Männchen', realDuration(info.adult.m * DAY)],
@@ -278,34 +283,34 @@ function wikiGame(kind) {
       ['Beginn der Seniorenphase', seniorAgeFraction * 100 + ' % der individuellen Lebensdauer'],
       ['Tragzeit', realDuration(gestation)], ['Jungtiere je Wurf', litter.join('–')],
       ['Frühester Abstand zwischen Geburten', realDuration(birthInterval)]]) + '</dl>' +
-    '<p>Eine Trächtigkeit kann vor der Seniorenphase beginnen. Hat sie bereits begonnen, kann das Weibchen auch als Seniorin gebären.</p>' +
-    '</section><section><h2>Zucht im Zoo</h2><dl>' +
+    '<p>Eine Trächtigkeit kann vor der Seniorenphase beginnen. Hat sie bereits begonnen, kann das Weibchen auch als Seniorin gebären.</p>') +
+    woodPanel('Zucht im Zoo', '<dl>' +
     rows([['Schwierigkeit im Spiel', difficulty], ['Basis-Zuchtchance je Versuch', base + ' %'],
       ['Versuche je Männchen pro Zoo-Monat', attempts], ['Mindestgruppe', info.group + ' Tiere']]) + '</dl>' +
     '<p>Du brauchst ein geeignetes erwachsenes Paar, mindestens ' + breedingSatisfaction +
-    ' % durchschnittliche Zufriedenheit und freie Plätze oder die automatische Einlagerung der Jungtiere.</p></section>' +
-    '<section><h2>Ansehen &amp; Auswilderung</h2><table class="wiki-values"><caption>Durchschnittliche Genqualität</caption>' +
+    ' % durchschnittliche Zufriedenheit und freie Plätze oder die automatische Einlagerung der Jungtiere.</p>') +
+    woodPanel('Ansehen &amp; Auswilderung', '<table class="wiki-values"><caption>Durchschnittliche Genqualität</caption>' +
     '<thead><tr><td></td><th scope="col">0 %</th><th scope="col">100 %</th></tr></thead><tbody>' +
     rewardRow('Ansehen im Gehege', value => wikiBadge('star', value.appeal + ' Punkte')) +
     rewardRow('Erlös bei Auswilderung', value => wikiBadge('token', value.tokens + ' Tiermünzen')) +
-    '</tbody></table><p>Der Erlös gilt für ausgewachsene eigene Nachzucht. Die Anzahl der Tiermünzen richtet sich nach der Art.</p></section></div>';
+    '</tbody></table><p>Der Erlös gilt für ausgewachsene eigene Nachzucht. Die Anzahl der Tiermünzen richtet sich nach der Art.</p>') + '</div>';
 }
 
 function wikiOrigin(kind) {
   const info = wildlife[kind];
   const { label, statusIcon, year, trend, population } = info.conservation;
-  return '<div class="wiki-facts"><section><h2>Auf einen Blick</h2><dl>' +
+  return '<div class="wiki-facts">' + woodPanel('Auf einen Blick', '<dl>' +
     rows([['IUCN-Status weltweit', wikiBadge(statusIcon, label)], ['Körperlänge ohne Schwanz', info.length],
       ['Gewicht', info.weight], ['Lebenserwartung', info.lifespan], ['Nahrung', info.diet], ['Verhalten', info.behavior]]) +
-    '</dl></section><section><h2>Lebensraum &amp; Verbreitung</h2><dl>' +
+    '</dl>') + woodPanel('Lebensraum &amp; Verbreitung', '<dl>' +
     rows([['Natürliches Vorkommen', info.range], ['Lebensraum', info.habitat]]) + '</dl>' +
     '<figure class="wiki-range"><img class="range-map" src="./assets/' + kind + '-range.webp" alt="Weltkarte mit markierter natürlicher Verbreitung: ' +
-    info.range + '"><figcaption class="map-legend"><span aria-hidden="true"></span> Natürliches Verbreitungsgebiet, vereinfacht</figcaption></figure>' +
-    '</section><section><h2>Fortpflanzung</h2><dl>' + rows(info.reproductionFacts) + '</dl><p>' + info.reproduction +
-    '</p></section><section><h2>Bestand &amp; Artenschutz</h2><dl>' +
+    info.range + '"><figcaption class="map-legend"><span aria-hidden="true"></span> Natürliches Verbreitungsgebiet, vereinfacht</figcaption></figure>') +
+    woodPanel('Fortpflanzung', '<dl>' + rows(info.reproductionFacts) + '</dl><p>' + info.reproduction + '</p>') +
+    woodPanel('Bestand &amp; Artenschutz', '<dl>' +
     rows([['IUCN-Bewertung', year], ['Bestandstrend', trend], ['Geschätzter Wildbestand', population],
       ...(info.invasive ? [['Invasiv', wikiBadge('status-invasive', info.invasive)]] : [])]) +
-    '</dl></section></div>';
+    '</dl>') + '</div>';
 }
 
 function wikiPage() {
@@ -663,23 +668,23 @@ function penAnimalBoard(pen, animals, capacity) {
       animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
       '</span></span></button>';
   }).join('');
-  return '<section class="detail-panel card"><div class="detail-section-head"><h2>Tiere im Gehege</h2>' +
-    '<small>' + animals.length + ' / ' + capacity + ' Plätze' + (animals.length > capacity ? ' · überbelegt' : '') + '</small></div>' +
+  const occupancy = '<small>' + animals.length + ' / ' + capacity + ' Plätze' +
+    (animals.length > capacity ? ' · überbelegt' : '') + '</small>';
+  return woodPanel('Tiere im Gehege',
     (portraits ? '<div class="animal-board-grid">' + portraits + '</div>' : '<p>Hier lebt noch kein Tier.</p>') +
-    (free ? '<div class="detail-actions">' + add + '</div>' : '') + '</section>';
+    (free ? '<div class="detail-actions">' + add + '</div>' : ''), { detail: occupancy });
 }
 
 function penManagement(pen, animals) {
   const condition = Math.round(pen.condition);
   const cost = repairCost(pen);
-  return '<section class="detail-panel card pen-work-card"><h2 class="enclosure-card-heading">' +
-    chromeIcon('verwaltung') + 'Zustand &amp; Reparatur</h2><div class="pen-work-body">' +
+  return woodPanel(chromeIcon('verwaltung') + 'Zustand &amp; Reparatur',
     '<div class="pen-work-status"><strong>' + condition + ' %</strong>' +
     '<span>' + (condition === 100 ? 'In Ordnung' : 'Reparatur möglich') + '</span></div>' +
     '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + condition + '" max="100"></progress>' +
     (condition < 100 ? '<div class="repair-action"><button class="primary wide" data-action="repair" data-id="' +
       pen.id + '"' + (zoo.cash < cost ? ' disabled' : '') + '><span>Reparieren</span>' + money(cost, 'coin', true) +
-      '</button><small>Zu wenig Zoogeld</small></div>' : '') + '</div></section>' +
+      '</button><small>Zu wenig Zoogeld</small></div>' : ''), { bodyClass: 'pen-work-body' }) +
     penCapacityPanel(pen) +
     (animals.length === 0 ? '<section class="detail-panel card"><div class="detail-actions">' +
       '<button class="quiet enclosure-remove" data-action="demolish" data-id="' + pen.id +
@@ -693,15 +698,14 @@ function penCapacityPanel(pen) {
     Array.from({ length: max }, (_, index) =>
       '<span class="' + (index < capacity ? 'slot-open' : index === capacity ? 'slot-next' : '') + '">' +
       (index === capacity ? '+' : '') + '</span>').join('') + '</div>' : '';
-  return '<section class="detail-panel card capacity-panel pen-work-card"><h2 class="enclosure-card-heading">' +
-    chromeIcon('tiere') + 'Kapazität &amp; Ausbau</h2><div class="pen-work-body">' +
+  return woodPanel(chromeIcon('tiere') + 'Kapazität &amp; Ausbau',
     '<div class="pen-work-status"><strong>' + capacity + ' / ' + max + '</strong><span>Plätze freigeschaltet</span></div>' +
     slots +
     (price === null ? '<p class="capacity-max">Maximal ausgebaut</p>' :
       '<div class="detail-actions"><button class="primary wide" data-action="enclosure-upgrade" data-id="' + pen.id +
       '"' + (zoo.cash < price ? ' disabled' : '') + '><span>+1 Tierplatz</span>' + money(price, 'coin', true) + '</button></div>' +
-      (zoo.cash < price ? '<p class="capacity-cost-note">Dir fehlen ' + format.format(Math.ceil(price - zoo.cash)) + ' Zoogeld.</p>' : '')) +
-    '</div></section>';
+      (zoo.cash < price ? '<p class="capacity-cost-note">Dir fehlen ' + format.format(Math.ceil(price - zoo.cash)) + ' Zoogeld.</p>' : '')),
+    { bodyClass: 'pen-work-body' });
 }
 
 const penaltyFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
@@ -710,14 +714,14 @@ const penaltyLabel = value => '−' + penaltyFormat.format(value) + ' Prozentpun
 function penBreedingPanel(pen, kind, animals) {
   const upgrade = breedingUpgrade(zoo, kind);
   const pregnant = animals.filter(animal => animal.pregnancy);
-  return '<section class="detail-panel card research-notes"><h2 class="enclosure-card-heading">' + icon('lab') + 'Zuchtchance</h2>' +
+  return woodPanel(icon('lab') + 'Zuchtchance',
     '<div class="research-chance"><strong>' + upgrade.chance + ' %</strong><span>je Zuchtversuch</span></div>' +
     '<p>' + breeding(zoo, pen).message + '</p><dl>' + rows([
       ['Basis der Tierart', upgrade.base + ' %'],
       ['Forschungsbonus', '+' + upgrade.bonus + ' / ' + upgrade.maxBonus + ' Prozentpunkte'],
-    ]) + '</dl></section>' +
-    '<section class="detail-panel card research-notes"><h2>Zuchtforschung</h2>' + researchProjectPanel(pen, kind) +
-    '</section><section class="detail-panel card"><h2>Nachwuchs</h2><p>Trächtige Weibchen · ' + pregnant.length + '</p></section>';
+    ]) + '</dl>') +
+    woodPanel('Zuchtforschung', researchProjectPanel(pen, kind)) +
+    woodPanel('Nachwuchs', '<p>Trächtige Weibchen · ' + pregnant.length + '</p>');
 }
 
 function researchProjectPanel(pen, kind) {
@@ -1098,11 +1102,11 @@ function returnReportView(report) {
     '<dl>' + rows([['Abwesend', duration(report.elapsed)],
       ...(report.elapsed > report.simulated ? [['Zoo in Betrieb', duration(report.simulated)],
         ['Winterpause', duration(report.elapsed - report.simulated)]] : [])]) + '</dl></section>' +
-    '<section class="return-card"><h3>Einnahmen und Ausgaben</h3><dl>' + rows(earnings) + '</dl></section>' +
-    '<section class="return-card"><h3>Was passiert ist</h3>' + (report.events.length ?
+    woodPanel('Einnahmen und Ausgaben', '<dl>' + rows(earnings) + '</dl>', { heading: 'h3', bodyClass: 'return-finances' }) +
+    woodPanel('Was passiert ist', report.events.length ?
       '<ul class="return-events">' + report.events.map(event => '<li>' + escapeText(event.message) + '</li>').join('') + '</ul>' :
-      '<p>Keine besonderen Ereignisse.</p>') +
-    '</section><button type="button" class="primary" ' + (view?.back ? 'data-back' : 'data-close') + '>Zum Spiel</button></div>';
+      '<p>Keine besonderen Ereignisse.</p>', { heading: 'h3' }) +
+    '<button type="button" class="primary" ' + (view?.back ? 'data-back' : 'data-close') + '>Zum Spiel</button></div>';
 }
 
 function showReturnReport(report) {

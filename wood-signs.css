@@ -3,6 +3,36 @@
   --wood-birch: url('./assets/ui-placement-birch.webp');
 }
 
+.wood-panel-heading {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 8px;
+  padding: 8px 12px;
+  border-image: var(--wood-oak) 24 fill / 9px stretch;
+  color: #3e2a1e;
+}
+
+.wood-panel-heading :is(h2, h3) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+
+.wood-panel-heading small {
+  color: #493524;
+}
+
+.wood-panel-body {
+  margin-top: -5px;
+  padding: 16px 13px 12px;
+  border-image: var(--wood-birch) 24 fill / 0 8px 8px stretch;
+}
+
 .enclosure-plaque,
 .directory-heading,
 .page-title,
