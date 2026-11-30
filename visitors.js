@@ -2,7 +2,7 @@
 export const visitorConfig = Object.freeze({
   visitorsPerFigure: 10, lanes: 4, speedMin: 15, speedMax: 22, referenceHeight: 75,
   pointSpacing: 84, watchMin: 5, watchMax: 15, serviceMin: 3, serviceMax: 5,
-  queueSize: 5, purchase: {drinks:.5, food:.25, merch:.1}
+  queueSize: 5, standDepartureDistance: 58, purchase: {drinks:.5, food:.25, merch:.1}
 });
 const C = visitorConfig;
 // The shared 4×4 atlas contains side, rear three-quarter, front three-quarter and rear idle rows.
@@ -109,10 +109,18 @@ function tick(dt) {
       const index=q?.members.indexOf(v.id)??-1;
       if(!b||index<0){continueWalk(v);continue;}
       v.arrived=move(v,b.queue[index].x,b.queue[index].y,dt);
+    }else if(v.state==='leave-stand'){
+      const step=Math.min(v.departureDistance, v.speed*dt);
+      v.direction='right';
+      v.x+=step*scale;
+      v.departureDistance-=step;
+      if(v.departureDistance<=0)continueWalk(v);
     }else{
       const old=v.x;
-      // Smooth lane changes without snapping; allow overlap rather than creating traffic jams.
-      move(v,v.x+v.speed*scale*dt,laneY(v.lane),dt);
+      const step=v.speed*scale*dt;
+      const dy=laneY(v.lane)-v.y;
+      const laneStep=Math.min(Math.abs(dy), .65*step/pathHeight);
+      move(v,v.x+step,v.y+Math.sign(dy)*laneStep,dt);
       for(const b of buildings){
         if(!v.seen.has(b.id)&&v.x>=b.start && old<=b.end){choose(v,b);if(v.state!=='walk')break;}
       }
@@ -129,7 +137,11 @@ function tick(dt) {
     if(!v||!v.arrived)continue;
     if(!q.remaining)q.remaining=random(C.serviceMin,C.serviceMax);
     q.remaining-=dt;
-    if(q.remaining<=0){q.remaining=0;v.arrived=false;continueWalk(v);}
+    if(q.remaining<=0){
+      release(v);
+      v.state='leave-stand';
+      v.departureDistance=C.standDepartureDistance;
+    }
   }
 }
 function draw() {
@@ -184,7 +196,7 @@ function loop(now) {
   if (document.hidden || motion || !track?.isConnected) return;
   tick(dt);
   for (const v of visitors) {
-    const nextBlend = v.state === 'walk' ? 0 : 1;
+    const nextBlend = v.state === 'walk' || v.state === 'leave-stand' ? 0 : 1;
     const step = Math.min(Math.abs(nextBlend - v.standingBlend), dt * 3);
     v.standingBlend += Math.sign(nextBlend - v.standingBlend) * step;
     if (groupIsStanding(v)) continue;
@@ -218,8 +230,11 @@ export function attachVisitors(root,guestCount){
       const jitter=Math.sin(Number(id)*17+lane*11+i*23)*.23;
       b.points.push({key:id+':'+lane+':'+i,x:start+w*(i+.5+jitter)/n,y:laneY(lane)});
     }
-    // Each row is one group. The slight diagonal leaves room for people standing side by side.
-    for (let i = 0; i < C.queueSize; i++) b.queue.push({ x: start + w * (.76 - i * .14), y: .22 + i * .14 });
+    if (b.type === 'stand') {
+      // One row per group, centered on the counter and stretching back across the path.
+      const spacing = (laneY(C.lanes - 1) - laneY(0)) / (C.queueSize - 1);
+      for (let i = 0; i < C.queueSize; i++) b.queue.push({ x: start + w / 2, y: laneY(0) + i * spacing });
+    }
     nextBuildings.push(b);
   }
   buildings=nextBuildings;
