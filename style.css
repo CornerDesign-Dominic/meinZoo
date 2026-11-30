@@ -76,13 +76,13 @@ nav {
 
 .nav-inner {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
   max-width: 560px;
   padding: 3px 0;
 }
 
-.nav-inner.has-back { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nav-inner.has-back { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 nav button {
   display: flex;
@@ -273,6 +273,24 @@ dialog::backdrop{background:#132d25a8}
 .show-pixel-zoo main{width:100%;height:100%;min-width:0;min-height:0;padding:0}
 .show-pixel-zoo nav{position:relative}
 .pixel-zoo{--path-height:18%;--human-height:clamp(48px,11dvh,120px);position:relative;height:100%;overflow:hidden;background:#83bce0;isolation:isolate}
+.pixel-map-button {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+}
+.pixel-map-button .chrome-icon {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px #36220f85);
+}
 .pixel-backdrop{position:absolute;inset:0 0 var(--path-height);background:#85bce0 url('./assets/pixel-horizon.webp') repeat-x var(--backdrop-shift,0px) bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
 .pixel-midground{position:absolute;inset:auto 0 var(--path-height);height:42%;background:url('./assets/pixel-midground.webp') repeat-x var(--midground-shift,0px) bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
 .pixel-scroll{position:relative;height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pinch-zoom}

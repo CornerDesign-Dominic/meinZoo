@@ -123,6 +123,8 @@ function zooPage() {
   }));
   return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries, stats(zoo).guests) +
     (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
+    '<button type="button" class="pixel-map-button" data-page="map" aria-label="Karte öffnen">' +
+    chromeIcon('shop-area') + '</button>' +
     '</div>';
 }
 
@@ -423,12 +425,13 @@ function renderNavigation(pen) {
   if (activeAnimalId) backAction = 'data-animal-back';
   else if (activeStandId) backAction = 'data-stand-back';
   else if (page === 'zoo' && pen) backAction = penSection() ? 'data-pen-overview' : 'data-pen-back';
+  else if (page === 'map') backAction = 'data-page="zoo"';
   else if (page === 'office' && officeSection()) backAction = 'data-page="office"';
   else if (page === 'wiki' && wikiState.kind) backAction = 'data-wiki-back';
   nav.classList.toggle('has-back', Boolean(backAction));
   nav.innerHTML = (backAction ? '<button type="button" ' + backAction + '>' + chromeIcon('back') + '<span>Zurück</span></button>' : '') +
-    Object.entries(pages).map(([key, label]) => '<button data-page="' + key + '" ' +
-      (page === key ? 'aria-current="page"' : '') + '>' + chromeIcon(key === 'map' ? 'shop-area' : key) + '<span>' + label + '</span></button>').join('');
+    Object.entries(pages).filter(([key]) => key !== 'map').map(([key, label]) => '<button data-page="' + key + '" ' +
+      (page === key ? 'aria-current="page"' : '') + '>' + chromeIcon(key) + '<span>' + label + '</span></button>').join('');
 }
 
 function renderPage() {

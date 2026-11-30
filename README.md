@@ -37,4 +37,4 @@ Tiere können aus dem Gehege oder Übergangslager ausgewildert werden. Nachzucht
 
 ## Zoo-Ansichten
 
-Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Gehege und Stände zu entdecken, und tippe sie für Details an. Über die **Karte** springst du direkt zum gewünschten Ort. Gruppen und Reihenfolge am Weg änderst du unter **Büro → Zoo-Aufbau**. Weitere Plätze schaltest du im Gehegedetail frei.
+Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Gehege und Stände zu entdecken, und tippe sie für Details an. Über das Kartensymbol unten rechts springst du direkt zum gewünschten Ort. Gruppen und Reihenfolge am Weg änderst du unter **Büro → Zoo-Aufbau**. Weitere Plätze schaltest du im Gehegedetail frei.
