@@ -162,19 +162,6 @@
   background: #277657;
 }
 
-.wiki-sources {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-}
-
-.wiki-sources a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--green);
-  font-size: .86rem;
-}
 
 @media (max-width: 345px) {
   .wiki-facts dl > div { display: grid; gap: 2px; }

@@ -231,7 +231,10 @@ export function penSatisfaction(zoo, id) {
   return Math.round(animals.reduce((sum, animal) => sum + animalSatisfaction(zoo, animal, pen, welfare).total, 0) / animals.length);
 }
 
-function log(zoo, message) {
+const returnEvents = new WeakMap();
+
+function log(zoo, message, reportMessage = message) {
+  returnEvents.get(zoo)?.push({ message: reportMessage, time: zoo.time });
   zoo.log.unshift({ message, time: zoo.time });
   zoo.log.length = Math.min(zoo.log.length, 20);
 }
@@ -583,13 +586,16 @@ function deliver(zoo, mother) {
   const { reproduction } = species[mother.kind];
   const count = randomInt(...reproduction.litter);
   const destination = pen && !pen.storeYoung ? pen.id : null;
+  const newborns = [];
   for (let n = 0; n < count; n++) {
     const baby = addAnimal(zoo, mother.kind, destination, Math.random() < 0.5 ? 'w' : 'm', [mother, father]);
     baby.born = due;
+    newborns.push(baby.name);
   }
   delete mother.pregnancy;
   mother.recoveryUntil = due + reproduction.birthInterval - reproduction.gestation;
-  log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + (destination === null ? ' · im Übergangslager.' : '!'));
+  log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + (destination === null ? ' · im Übergangslager.' : '!'),
+    'Geburt bei ' + mother.name + ' · ' + newborns.join(', ') + (destination === null ? ' (im Übergangslager)' : ''));
 }
 
 function advanceBreeding(zoo, pen) {
@@ -618,12 +624,18 @@ function advanceBreeding(zoo, pen) {
   }
 }
 
-function simulate(zoo, delta) {
+function simulate(zoo, delta, report) {
   const hadAnimals = zoo.animals.length > 0;
   const share = delta / MONTH;
   if (share) {
     const economy = stats(zoo);
     zoo.earned += economy.net * share;
+    if (report) {
+      report.tickets += economy.tickets * share;
+      report.donations += economy.donations * share;
+      report.feed += economy.feed * share;
+      for (const [kind, sales] of Object.entries(economy.sales)) report.sales[kind] += sales.revenue * share;
+    }
     for (const pen of zoo.pens) pen.condition = Math.max(0, pen.condition - monthlyWear * share);
     for (const { perStand } of Object.values(economy.sales)) {
       for (const { stand, units } of perStand) {
@@ -656,19 +668,34 @@ function simulate(zoo, delta) {
   for (const pen of zoo.pens) advanceBreeding(zoo, pen);
 }
 
-export function advance(zoo, elapsed) {
+export function advance(zoo, elapsed, report) {
   while (elapsed > 0) {
     const step = Math.min(elapsed, HOUR / 60);
-    simulate(zoo, step);
+    simulate(zoo, step, report);
     elapsed -= step;
   }
   simulate(zoo, 0);
 }
 
-export function tick(zoo, now = Date.now()) {
+export function tick(zoo, now = Date.now(), report) {
   const elapsed = Math.max(0, now - zoo.updated);
   zoo.updated = Math.max(now, zoo.updated);
-  advance(zoo, Math.min(DAY, elapsed));
+  advance(zoo, Math.min(DAY, elapsed), report);
   if (elapsed > DAY) log(zoo, 'Winterpause beendet. Während der Pause stand der Zoo still.');
   return elapsed > DAY;
+}
+
+export function resumeZoo(zoo, now = Date.now()) {
+  const elapsed = Math.max(0, now - zoo.updated);
+  const report = {
+    elapsed, simulated: Math.min(DAY, elapsed), events: [], tickets: 0, donations: 0, feed: 0,
+    sales: Object.fromEntries(Object.keys(concessions).map(kind => [kind, 0])),
+  };
+  returnEvents.set(zoo, report.events);
+  try {
+    tick(zoo, now, report);
+  } finally {
+    returnEvents.delete(zoo);
+  }
+  return report;
 }

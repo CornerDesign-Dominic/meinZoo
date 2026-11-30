@@ -6,7 +6,7 @@ import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-direc
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, releaseReward,
-  tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
+  tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, upgradeBreeding, setBreedingAutomation,
   adulthoodTime, seniorAgeFraction, acclimationTime, enclosureWelfare, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
 
@@ -16,7 +16,8 @@ const nav = document.querySelector('.nav-inner');
 const modal = document.querySelector('#modal');
 const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
-let zoo = loadGame(readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1'));
+const initialSave = readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1');
+let zoo = loadGame(initialSave);
 const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', forschung: 'Forschung' };
 const penRoute = () => window.location.hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|forschung))?$/);
 const penFromHash = () => Number(penRoute()?.[1]) || null;
@@ -105,9 +106,7 @@ function updateHeader() {
     '<div>Jahr ' + format.format(Math.floor(calendar / 12) + 1) + '</div>' +
     '<div>Monat ' + (calendar % 12 + 1) + '</div>' +
     '<div class="hud-month-timer" role="timer" aria-label="Restzeit bis zum nächsten Zoo-Monat" ' +
-    'title="Restzeit bis zum nächsten Zoo-Monat"></div>' +
-    '<progress class="hud-month-progress" aria-label="Fortschritt im aktuellen Zoo-Monat" max="' + MONTH +
-    '" value="0"></progress></div></div>';
+    'title="Restzeit bis zum nächsten Zoo-Monat"></div></div></div>';
   if (balances.dataset.content !== content) {
     balances.innerHTML = content;
     balances.dataset.content = content;
@@ -118,7 +117,6 @@ function updateHeader() {
     .map(part => String(part).padStart(2, '0')).join(':');
   const timer = balances.querySelector('.hud-month-timer');
   if (timer.textContent !== countdown) timer.textContent = countdown;
-  balances.querySelector('.hud-month-progress').value = elapsed;
 }
 
 function zooItemName(item) {
@@ -292,10 +290,7 @@ function wikiOrigin(kind) {
     '</p></section><section><h2>Bestand &amp; Artenschutz</h2><dl>' +
     rows([['IUCN-Bewertung', year], ['Bestandstrend', trend], ['Geschätzter Wildbestand', population],
       ...(info.invasive ? [['Invasiv', wikiBadge('status-invasive', info.invasive)]] : [])]) +
-    '</dl></section><section><h2>Quellen</h2><div class="wiki-sources">' +
-    [...info.sources, ['Karte: Natural Earth', 'https://www.naturalearthdata.com/']].map(([label, url]) =>
-      '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>'
-    ).join('') + '</div></section></div>';
+    '</dl></section></div>';
 }
 
 function wikiPage() {
@@ -974,11 +969,37 @@ function diaryView() {
   }).join('') + '</ul>' : '<div class="empty">Hier erscheinen Einzüge, Geburten und andere Ereignisse.</div>';
 }
 
+function returnReportView(report) {
+  const duration = ms => ms < 60000 ? 'Unter 1 Minute' : realDuration(Math.floor(ms / 60000) * 60000);
+  const gold = value => money(Math.round(value), 'coin', true);
+  const gross = report.tickets + report.donations + Object.values(report.sales).reduce((sum, value) => sum + value, 0);
+  const earnings = [
+    ['Eintritt', gold(report.tickets)],
+    ...Object.entries(report.sales).map(([kind, value]) => [concessions[kind].name, gold(value)]),
+    ['Spenden', gold(report.donations)], ['Einnahmen gesamt', gold(gross)],
+    ['Futterkosten', gold(report.feed)], ['Bilanz', gold(gross - report.feed)],
+  ];
+  return '<div class="return-report enclosure-world"><section class="return-duration">' + chromeIcon('calendar') +
+    '<dl>' + rows([['Abwesend', duration(report.elapsed)],
+      ...(report.elapsed > report.simulated ? [['Zoo in Betrieb', duration(report.simulated)],
+        ['Winterpause', duration(report.elapsed - report.simulated)]] : [])]) + '</dl></section>' +
+    '<section class="return-card"><h3>Einnahmen und Ausgaben</h3><dl>' + rows(earnings) + '</dl></section>' +
+    '<section class="return-card"><h3>Was passiert ist</h3>' + (report.events.length ?
+      '<ul class="diary">' + report.events.map(event => '<li>' + escapeText(event.message) + '</li>').join('') + '</ul>' :
+      '<p>Keine besonderen Ereignisse.</p>') +
+    '</section><button type="button" class="primary" ' + (view?.back ? 'data-back' : 'data-close') + '>Weiter zum Spiel</button></div>';
+}
+
+function showReturnReport(report) {
+  if (report && (report.elapsed >= 1000 || report.events.length)) showView('return-report', report);
+}
+
 function showView(key, id = null, back = view) {
   const pen = penById(id);
   const animal = animalById(id);
   const stand = standById(id);
   const views = {
+    'return-report': ['Willkommen zurück!', () => returnReportView(id)],
     'entrance-design': ['Kassendesign auswählen', entranceDesignView],
     'stand-design': [stand && 'Design auswählen', () => standDesignView(stand)],
     build: ['Neues Gehege', buildView],
@@ -1258,13 +1279,15 @@ function goToPage(next, hash = next === 'map' ? '#karte' : '') {
   showDetail();
 }
 
-function syncTime() {
+function syncTime(returning = false) {
   const latest = readSave();
   if (latest?.version === 3 && latest.updated >= zoo.updated) zoo = loadGame(latest);
   if (!Array.isArray(zoo.zooPlacement?.order)) zoo.zooPlacement = getZooLayout(zoo);
-  const wasPaused = tick(zoo);
+  const report = returning ? resumeZoo(zoo) : null;
+  const wasPaused = !returning && tick(zoo);
   save();
   if (wasPaused) toast('Dein Zoo ist aus der Winterpause zurück.');
+  return report;
 }
 
 function canAffordBreedingUpgrade(id) {
@@ -1280,7 +1303,7 @@ function enclosureUpgradeShortfall(id) {
   return price ? Math.max(0, Math.ceil(price - zoo.cash)) : 0;
 }
 
-function refresh() {
+function refresh(returning = false) {
   const snapshot = () => {
     const selected = animalById(activeAnimalId);
     const section = penSection();
@@ -1299,7 +1322,7 @@ function refresh() {
   };
   const before = snapshot();
   const lastLog = zoo.log[0];
-  syncTime();
+  const report = syncTime(returning);
   const after = snapshot();
   updateHeader();
   if (before !== after) {
@@ -1316,9 +1339,10 @@ function refresh() {
         next.focus({ preventScroll: true });
       }
     }
-    if (view?.key !== 'build-config') updateView();
-    if (zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
+    if (!['build-config', 'return-report'].includes(view?.key)) updateView();
+    if (!report?.events.length && zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
   }
+  showReturnReport(report);
   const form = modal.querySelector('#config');
   if (form) updateConfig(form);
   if (['operations', 'stand-detail'].includes(view?.key)) {
@@ -1395,7 +1419,8 @@ async function checkForUpdate(button) {
 }
 
 bindZooDirectory(app, () => zoo);
-syncTime();
+const initialReport = syncTime(Boolean(initialSave));
 renderPage();
+showReturnReport(initialReport);
 setInterval(() => { if (!document.hidden) refresh(); }, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true); });

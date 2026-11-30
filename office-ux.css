@@ -120,3 +120,33 @@
   font-size: 1.45rem;
   line-height: 1;
 }
+
+.return-report {
+  display: grid;
+  gap: 6px;
+}
+
+.return-duration,
+.return-card {
+  padding: 8px 10px;
+  border: 1px solid #c2a16c;
+  border-radius: 7px;
+  background: #fff3d8;
+}
+
+.return-duration {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  background: none;
+}
+
+.return-duration dl { flex: 1; }
+.return-report dl > div:first-child { border-top: 0; }
+.return-report .currency .chrome-icon { width: 18px; height: 18px; }
+.return-card p { font-size: .86rem; }
+.return-card .diary li { padding: 5px 0; font-size: .86rem; }
+.return-card dl > div:nth-last-child(3),
+.return-card dl > div:last-child { font-weight: 700; }
