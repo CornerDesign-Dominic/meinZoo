@@ -6,7 +6,7 @@ import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, releaseReward,
   tick, advance, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, upgradeBreeding, setBreedingAutomation,
-  adulthoodTime, acclimationTime, enclosureWelfare, breedingSatisfaction } from './game.js';
+  adulthoodTime, acclimationTime, enclosureWelfare, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
 const app = document.querySelector('#app');
@@ -27,6 +27,7 @@ let activeAnimalId = animalFromHash();
 const collapsedGroups = new Set();
 const wikiState = { query: '', climate: '', kind: null, tab: 'game' };
 let view = null;
+let breedingBookIndex = 0;
 let toastTimer;
 let dialogTrigger;
 let zooScroll = 0;
@@ -214,6 +215,7 @@ function officePage() {
     ]],
     ['Betrieb', [
       ['operations', 'coin', 'Zoo verwalten', 'Monatsbilanz ansehen, Stände bauen und Gebäude reparieren.'],
+      ['breeding-book', 'wiki', 'Zuchtbuch', 'Zahlen und Rekorde deiner Tierarten.'],
       ['diary', 'year', 'Zoo-Tagebuch', 'Einzüge, Geburten und andere Ereignisse ansehen.'],
     ]],
     ['Wissen und Einstellungen', [
@@ -271,7 +273,7 @@ function wikiGame(kind) {
       ['Jungtiere je Wurf', info.reproduction.litter.join('–')],
       ['Zuchtversuche je Männchen pro Zoo-Monat', info.reproduction.attempts],
       ['Frühester Abstand zwischen Geburten', realDuration(info.reproduction.birthInterval)],
-      ['Lebensdauer', info.lifespan.join('–') + ' Zoo-Jahre']]) + '</dl>' +
+      ['Übliche Lebensdauer', info.lifespan.join('–') + ' Zoo-Jahre']]) + '</dl>' +
     '<p>Zur Zucht braucht die Gruppe ein geeignetes erwachsenes Paar, mindestens ' + breedingSatisfaction +
     ' % durchschnittliche Zufriedenheit und freie Plätze oder die automatische Einlagerung von Jungtieren.</p></section><section><h2>Kosten und Ansehen</h2><dl>' +
     rows([['Kaufpreis je Tier', money(info.price, 'token') + ' Tiermünzen'], ['Ansehen bei 50 Genpunkten', info.appeal + ' Punkte'],
@@ -737,8 +739,11 @@ function animalBreedingPanel(animal, stage) {
     partner.id + '"><span class="partner-portrait">' + pixelPortrait(zoo, partner) + '</span><span><strong>' + escapeText(partner.name) +
     '</strong><small>' + (partner.sex === 'w' ? femaleBreedingStatus(partner) + ' · ' : '') +
     albinoChance(animal, partner) + ' % Albino-Chance je Jungtier</small></span><span aria-hidden="true">›</span></button>').join('');
+  const genes = animalGenes(animal);
   return '<section class="detail-panel card"><h2>Zucht und Gene</h2><dl>' + rows([
-    ['Genqualität', geneQuality(animal) + ' %'],
+    ['Genqualität', recordNumber.format(geneQuality(animal)) + ' %'],
+    ...Object.entries(geneLabels).map(([key, label]) => [label + ' · Genwert', genes[key] + ' %']),
+    ['Körperlänge', formatBodyLength(animalBodyLength(zoo, animal))],
     ['Ansehen im Zoo', format.format(animalAppeal(animal))],
     ['Albino-Merkmal', animal.albino ? 'Albino · +40 Prozentpunkte' :
       animal.carrier ? 'Träger · +' + albinoContribution(animal) + ' Prozentpunkte' : 'Kein Träger'],
@@ -924,6 +929,39 @@ function researchView() {
     '<p>Direkte Eltern, Kinder und Geschwister können sich nicht paaren. Die Zuchtchance deiner Tierart kannst du im Gehegedetail erhöhen.</p></section></div>';
 }
 
+const recordNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+const formatBodyLength = cm => cm >= 100 ? recordNumber.format(cm / 100) + ' m' : recordNumber.format(cm) + ' cm';
+
+function formatRecordAge(age) {
+  const months = Math.max(0, Math.floor(age / MONTH));
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  if (!months) return 'Unter 1 Monat';
+  return [years ? years + (years === 1 ? ' Jahr' : ' Jahre') : '', rest ? rest + (rest === 1 ? ' Monat' : ' Monate') : '']
+    .filter(Boolean).join(', ');
+}
+
+function breedingBookView() {
+  const [kind, info] = wikiSpecies[breedingBookIndex];
+  const { totals, normal, albino } = breedingBookPage(zoo, kind);
+  const counts = [['Insgesamt gehabt', 'total'], ['Im Zoo geboren', 'born'], ['Freigelassen', 'released']];
+  const comparisons = [
+    ...counts.map(([label, key]) => [label, entry => format.format(entry[key])]),
+    ['Größte Körperlänge', entry => entry.total ? formatBodyLength(entry.length) : '–'],
+    ['Höchstes erreichtes Alter', entry => entry.total ? formatRecordAge(entry.age) : '–'],
+    ['Beste Genqualität', entry => entry.total ? recordNumber.format(entry.genes) + ' %' : '–'],
+  ];
+  return '<div class="breeding-book"><article class="breeding-book-sheet"><h3 tabindex="-1">' + escapeText(info.name) + '</h3>' +
+    '<dl class="breeding-book-totals">' + rows(counts.map(([label, key]) => [label, format.format(totals[key])])) + '</dl>' +
+    '<table class="breeding-book-comparison"><thead><tr><td></td><th scope="col">Normale Tiere</th><th scope="col">Albinos</th></tr></thead><tbody>' +
+    comparisons.map(([label, value]) => '<tr><th scope="row">' + label + '</th><td>' + value(normal) + '</td><td>' + value(albino) + '</td></tr>').join('') +
+    '</tbody></table></article><div class="breeding-book-pages" aria-label="Buchseiten">' +
+    '<button type="button" class="secondary" data-book-page="-1" aria-label="Vorherige Tierart"' +
+    (breedingBookIndex === 0 ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + (breedingBookIndex + 1) + ' / ' + wikiSpecies.length + '</span>' +
+    '<button type="button" class="secondary" data-book-page="1" aria-label="Nächste Tierart"' +
+    (breedingBookIndex === wikiSpecies.length - 1 ? ' disabled' : '') + '>›</button></div></div>';
+}
+
 function diaryView() {
   return zoo.log.length ? '<ul class="diary office-diary card">' + zoo.log.map(entry => {
     const month = Math.floor(entry.time / MONTH);
@@ -949,6 +987,7 @@ function showView(key, id = null, back = view) {
     operations: ['Zoobetrieb', operationsView],
     settings: ['Einstellungen', settingsView],
     research: ['Forschung', researchView],
+    'breeding-book': ['Zuchtbuch', breedingBookView],
     diary: ['Zoo-Tagebuch', diaryView],
   };
   const [title, content] = views[key] ?? [];
@@ -1170,6 +1209,12 @@ document.addEventListener('click', event => {
     if (page === 'wiki') wikiState.kind = null;
     window.scrollTo(0, 0);
     renderPage();
+  } else if (data.bookPage && view?.key === 'breeding-book') {
+    breedingBookIndex = Math.min(wikiSpecies.length - 1, Math.max(0, breedingBookIndex + Number(data.bookPage)));
+    updateView();
+    const heading = modal.querySelector('.breeding-book-sheet h3');
+    heading?.focus({ preventScroll: true });
+    modal.scrollTop = 0;
   } else if (data.open) {
     showView(data.open, data.id === undefined ? null : Number(data.id));
   } else if (data.close !== undefined) {

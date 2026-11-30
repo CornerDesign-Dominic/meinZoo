@@ -26,9 +26,9 @@ export const fences = {
   steel: { label: 'Stahlzaun', cost: 340 },
 };
 export const species = {
-  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, group: 2, optimalGroup: [1, 2], groupAdvice: 'Einzeln oder zu zweit. Ab dem dritten erwachsenen Tier sinkt der Wert für die Zusammensetzung.', price: 24, lifespan: [12, 16], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, release: 25, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
-  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, group: 3, optimalGroup: [4, 6], groupAdvice: 'Zwei erwachsene Männchen und zwei Weibchen passen gut zusammen. Bei drei zu zwei gibt es einen kleinen Abzug, bei vier zu eins einen deutlichen.', price: 18, lifespan: [8, 12], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, release: 19, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
-  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, group: 2, optimalGroup: [3, 5], groupAdvice: 'Eine Weibchengruppe oder ein erwachsenes Männchen mit mehreren Weibchen passt gut. Ab zwei erwachsenen Männchen bekommen alle Tiere einen Abzug, die Männchen den stärksten.', price: 65, lifespan: [25, 35], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, release: 67, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
+  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, group: 2, optimalGroup: [1, 2], groupAdvice: 'Einzeln oder zu zweit. Ab dem dritten erwachsenen Tier sinkt der Wert für die Zusammensetzung.', price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, release: 25, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
+  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, group: 3, optimalGroup: [4, 6], groupAdvice: 'Zwei erwachsene Männchen und zwei Weibchen passen gut zusammen. Bei drei zu zwei gibt es einen kleinen Abzug, bei vier zu eins einen deutlichen.', price: 18, lifespan: [8, 12], bodyLength: [25, 35], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, release: 19, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
+  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, group: 2, optimalGroup: [3, 5], groupAdvice: 'Eine Weibchengruppe oder ein erwachsenes Männchen mit mehreren Weibchen passt gut. Ab zwei erwachsenen Männchen bekommen alle Tiere einen Abzug, die Männchen den stärksten.', price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, release: 67, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
 };
 export const enclosurePlans = {
   fox: { min: 3, max: 8, area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
@@ -43,17 +43,17 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, breedingUpgrades: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
+  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, breedingUpgrades: {}, breedingBook: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
   if (saved?.version === 3) {
     const hasBreeding = Boolean(saved.breedingUpgrades);
     if (hasBreeding && !Object.hasOwn(saved, 'keeper') && saved.pens.every(pen =>
-      pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return saved;
+      pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return loadBreedingBook(saved);
 
     const { keeper, firstBirth, ...state } = saved;
-    return {
+    return loadBreedingBook({
       ...state,
       cash: saved.cash + (keeper ? 450 : 0),
       breedingUpgrades: saved.breedingUpgrades ?? {},
@@ -69,7 +69,7 @@ export function loadGame(saved, now = Date.now()) {
           nextAttempt: Math.max(saved.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts,
         }),
       })),
-    };
+    });
   }
   if (![1, 2].includes(saved?.version)) return newGame(now);
   const { kiosk, ...state } = saved;
@@ -239,13 +239,16 @@ function log(zoo, message) {
 function addAnimal(zoo, kind, pen, sex, parents = null) {
   const info = species[kind];
   const id = zoo.nextId++;
-  const span = info.lifespan[0] + Math.random() * (info.lifespan[1] - info.lifespan[0]);
-  const traits = parents ? inheritTraits(...parents) : { genes: randomInt(35, 75), albino: false, carrier: Math.random() < 0.1 };
+  const traits = parents ? inheritTraits(...parents) : {
+    genes: makeGenes(() => randomInt(20, 40)), albino: false, carrier: Math.random() < 0.1,
+  };
+  const span = rollLifespan(info.lifespan, traits.genes.longevity);
   const born = parents ? zoo.time : zoo.time - info.adult[sex] * DAY;
   const animal = { id, kind, pen, sex, bred: Boolean(parents), born, span, name: info.name + ' ' + id, ...traits,
     ...(parents && { parentNames: parents.map(parent => parent.name) }),
   };
   zoo.animals.push(animal);
+  countAnimalInBook(zoo, animal);
   return animal;
 }
 
@@ -343,6 +346,9 @@ export function release(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
   if (!animal) return false;
   const { tokens, reputation } = releaseReward(zoo, animal);
+  const records = animalBookEntry(zoo, animal);
+  records.released++;
+  updateRecords(zoo, animal, records);
   zoo.animals = zoo.animals.filter(item => item.id !== id);
   zoo.tokens += tokens;
   zoo.releaseReputation += reputation;
@@ -353,6 +359,7 @@ export function release(zoo, id) {
 export function returnAnimal(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
   if (!animal || animal.bred) return false;
+  updateRecords(zoo, animal, animalBookEntry(zoo, animal));
   zoo.animals = zoo.animals.filter(item => item.id !== id);
   zoo.tokens += species[animal.kind].price;
   log(zoo, animal.name + ' wurde an die Tiervermittlung zurückgegeben.');
@@ -381,31 +388,101 @@ export function buildStand(zoo, kind) {
 
 const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 const adultAge = animal => species[animal.kind].adult[animal.sex] * DAY;
-export const geneQuality = animal => animal.genes ?? 50;
+export const geneLabels = { longevity: 'Lebensdauer', size: 'Körpergröße', charisma: 'Ausstrahlung' };
+const geneKeys = Object.keys(geneLabels);
+const makeGenes = getValue => Object.fromEntries(geneKeys.map(key => [key, getValue(key)]));
+export const animalGenes = animal => animal.genes && typeof animal.genes === 'object' ?
+  animal.genes : makeGenes(() => animal.genes ?? 50);
+const geneSum = animal => {
+  const genes = animalGenes(animal);
+  return geneKeys.reduce((sum, key) => sum + genes[key], 0);
+};
+export const geneQuality = animal => geneSum(animal) / geneKeys.length;
 export const albinoContribution = animal => animal.albino ? 40 : animal.carrier ? 5 : 0;
 export const albinoChance = (a, b) => albinoContribution(a) + albinoContribution(b);
 
 export function animalAppeal(animal) {
-  return species[animal.kind].appeal * (geneQuality(animal) / 50) * (animal.albino ? 1.5 : 1);
+  const multiplier = animal.albino ? 3 : 2;
+  return Math.round(species[animal.kind].appeal * multiplier * geneSum(animal) / (100 * geneKeys.length));
 }
 
 export function inheritTraits(mother, father) {
   const chance = albinoChance(mother, father);
   const albino = chance > 0 && Math.random() * 100 < chance;
-  const albinoParents = [mother, father].filter(parent => parent.albino);
-  const lower = Math.min(geneQuality(mother), geneQuality(father));
-  const upper = Math.max(geneQuality(mother), geneQuality(father));
-  let genes;
-  if (albino && albinoParents.length === 0) {
-    genes = Math.round((lower + upper) / 2) - randomInt(10, 20);
-  } else if (albino && albinoParents.length === 1) {
-    genes = geneQuality(albinoParents[0]) + randomInt(-2, 2);
-  } else {
+  const a = animalGenes(mother);
+  const b = animalGenes(father);
+  const genes = makeGenes(key => {
+    if (albino && !mother.albino && !father.albino) {
+      return Math.max(0, Math.round((a[key] + b[key]) / 2) - randomInt(10, 20));
+    }
+    if (albino && mother.albino !== father.albino) {
+      const value = (mother.albino ? a : b)[key];
+      return randomInt(Math.max(0, value - 2), Math.min(100, value + 2));
+    }
     const extension = Math.random() < 0.2 ? 5 : 0;
-    genes = randomInt(Math.max(0, lower - extension), Math.min(100, upper + extension));
+    return randomInt(Math.max(0, Math.min(a[key], b[key]) - extension), Math.min(100, Math.max(a[key], b[key]) + extension));
+  });
+  const carrier = albino || mother.albino || father.albino || (chance > 0 && Math.random() < (chance === 10 ? 0.75 : 0.5));
+  return { genes, albino, carrier, parents: [mother.id, father.id] };
+}
+
+export function rollLifespan([min, max], gene, random = Math.random) {
+  const interpolate = (low, middle, high) => gene <= 50 ?
+    low + (middle - low) * gene / 50 : middle + (high - middle) * (gene - 50) / 50;
+  const recordChance = interpolate(0.001, 0.01, 0.03);
+  const upperChance = interpolate(0.05, 0.30, 0.65);
+  const upperStart = min + (max - min) * 2 / 3;
+  const band = random();
+  const position = random();
+  if (band < recordChance) return max + (0.001 + 0.099 * position) * max;
+  if (band < recordChance + upperChance) return upperStart + position * (max - upperStart);
+  return min + position * (upperStart - min);
+}
+
+export function animalBodyLength(zoo, animal) {
+  const [min, max] = species[animal.kind].bodyLength;
+  const adultLength = min + (max - min) * animalGenes(animal).size / 100;
+  const maturity = Math.max(0, Math.min(1, (zoo.time - animal.born) / adultAge(animal)));
+  return adultLength * (0.25 + 0.75 * maturity);
+}
+
+const emptyRecords = () => ({ total: 0, born: 0, released: 0, length: 0, age: 0, genes: 0 });
+const bookGroup = animal => animal.albino ? 'albino' : 'normal';
+
+function animalBookEntry(zoo, animal) {
+  const kind = zoo.breedingBook[animal.kind] ??= {};
+  return kind[bookGroup(animal)] ??= emptyRecords();
+}
+
+function countAnimalInBook(zoo, animal) {
+  const entry = animalBookEntry(zoo, animal);
+  entry.total++;
+  entry.born += Number(Boolean(animal.bred));
+}
+
+function updateRecords(zoo, animal, entry) {
+  entry.length = Math.max(entry.length, animalBodyLength(zoo, animal));
+  entry.age = Math.max(entry.age, Math.min(animal.span * DAY, zoo.time - animal.born));
+  entry.genes = Math.max(entry.genes, geneQuality(animal));
+}
+
+function loadBreedingBook(saved) {
+  if (saved.breedingBook) return saved;
+  const zoo = { ...saved, breedingBook: {} };
+  // A legacy save has no complete history of animals that already left.
+  for (const animal of zoo.animals) countAnimalInBook(zoo, animal);
+  return zoo;
+}
+
+export function breedingBookPage(zoo, kind) {
+  const saved = zoo.breedingBook[kind];
+  const groups = Object.fromEntries(['normal', 'albino'].map(key => [key, { ...emptyRecords(), ...saved?.[key] }]));
+  for (const animal of zoo.animals) {
+    if (animal.kind === kind) updateRecords(zoo, animal, groups[bookGroup(animal)]);
   }
-  const carrier = albino || albinoParents.length > 0 || (chance > 0 && Math.random() < (chance === 10 ? 0.75 : 0.5));
-  return { genes: Math.max(0, Math.min(100, genes)), albino, carrier, parents: [mother.id, father.id] };
+  const totals = Object.fromEntries(['total', 'born', 'released'].map(key =>
+    [key, groups.normal[key] + groups.albino[key]]));
+  return { totals, ...groups };
 }
 
 export function lifeStage(zoo, animal) {
@@ -532,7 +609,8 @@ function advanceBreeding(zoo, pen) {
     if (!eligible.length) continue;
     const mother = eligible[randomInt(0, eligible.length - 1)];
     if (Math.random() >= rate) continue;
-    const { id, name, genes, albino, carrier } = male;
+    const { id, name, albino, carrier } = male;
+    const genes = { ...animalGenes(male) };
     mother.pregnancy = { due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier } };
     log(zoo, mother.name + ' ist trächtig.');
   }
@@ -559,6 +637,7 @@ function simulate(zoo, delta) {
     if (animal.enteredAt !== undefined && !acclimationTime(zoo, animal)) delete animal.enteredAt;
     if (animal.pen === null) animal.born += Math.max(0, Math.min(delta, zoo.time - animal.born - adultAge(animal)));
     if (zoo.time - animal.born < animal.span * DAY) return true;
+    updateRecords(zoo, animal, animalBookEntry(zoo, animal));
     log(zoo, animal.name + ' ist im hohen Alter gestorben.');
     return false;
   });

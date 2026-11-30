@@ -34,3 +34,87 @@
 .office-checklist li{margin:3px 0}
 .office-diary li{display:grid;gap:3px}
 .office-diary li strong{font-weight:650}
+
+.breeding-book {
+  padding: 7px;
+  border: 2px solid #65452e;
+  border-radius: 6px 10px 10px 6px;
+  background: repeating-linear-gradient(90deg, #f2cc7520 0 1px, transparent 1px 10px), #986536;
+  box-shadow: inset 3px 0 #5b3927;
+}
+
+.breeding-book-sheet {
+  padding: 10px clamp(6px, 2vw, 12px);
+  border: 1px solid #ba985d;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, #e6c692, #fff0d2 8%, #fae4b9);
+  color: #48311e;
+  box-shadow: 0 2px #d6b781, 0 4px #6e462b;
+}
+
+.breeding-book-sheet h3 {
+  margin-bottom: 8px;
+  font: 700 clamp(1.25rem, 5vw, 1.65rem)/1.15 var(--title-font);
+}
+
+.breeding-book-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-block: 1px solid #c6a570;
+  background: #f7dbab;
+}
+
+.breeding-book-totals > div {
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 1px;
+  border: none;
+  text-align: center;
+  font-size: .72rem;
+  line-height: 1.25;
+}
+
+.breeding-book-totals dd {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.breeding-book-comparison {
+  width: 100%;
+  table-layout: fixed;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: clamp(.71rem, 3.15vw, .9rem);
+  line-height: 1.2;
+}
+
+.breeding-book-comparison th,
+.breeding-book-comparison td {
+  padding: 6px 3px;
+  border-bottom: 1px solid #c6a57070;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.breeding-book-comparison th[scope="row"] { width: 45%; text-align: left; font-weight: 400; }
+.breeding-book-comparison thead td { width: 45%; }
+.breeding-book-comparison thead th { color: #435234; }
+
+.breeding-book-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+  color: #fff5de;
+}
+
+.breeding-book-pages button {
+  min-width: 44px;
+  background: #f5dbab;
+  color: #49301c;
+  font-size: 1.45rem;
+  line-height: 1;
+}
