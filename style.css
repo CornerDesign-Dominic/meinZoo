@@ -209,39 +209,58 @@ dialog::backdrop{background:#132d25a8}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .balances {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  max-width: 560px;
-  padding: 5px 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(5px, 2vw, 14px);
+  width: min(100% - 12px, 560px);
+  margin-block: 4px;
+  padding: 8px clamp(11px, 4vw, 24px);
+  font-size: clamp(.75rem, 3.35vw, 1rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
-.hud-column {
+.hud-values {
   display: grid;
-  grid-template-rows: repeat(2, auto);
+  gap: 1px;
   min-width: 0;
-  padding: 3px clamp(4px, 1.65vw, 9px);
-  border: 1px solid #cc986954;
-  border-radius: 7px;
-  background: #a66c382d;
-  box-shadow: inset 0 1px #f5ca8826;
+}
+
+.hud-values:last-child {
+  justify-self: end;
+  max-width: 100%;
 }
 
 .hud-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  min-height: 24px;
-  font-size: clamp(.74rem, 3.3vw, .86rem);
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
+  min-height: 22px;
+}
+
+.hud-row .currency {
+  min-width: 0;
+  gap: clamp(3px, 1.25vw, 7px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.balances .chrome-icon {
+  width: clamp(15px, 5.9vw, 24px);
+  height: clamp(15px, 5.9vw, 24px);
+}
+
+.hud-date {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 1.8vw, 10px);
   white-space: nowrap;
 }
 
-.hud-row + .hud-row { border-top: 1px solid #f6d39b2b; }
-
-.hud-row .chrome-icon { width: 21px; height: 21px; }
-
-.hud-calendar .hud-row + .hud-row { padding-inline-start: 26px; }
+.hud-date .chrome-icon {
+  width: clamp(20px, 7vw, 31px);
+  height: clamp(20px, 7vw, 31px);
+}
 
 .zoo-group-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .zoo-group-heading>div{display:flex;gap:4px}

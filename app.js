@@ -95,17 +95,15 @@ function rows(entries) {
 function updateHeader() {
   const { reputation, guests } = stats(zoo);
   const calendar = Math.floor(zoo.time / MONTH);
-  const columns = [
-    [money(zoo.cash, 'coin', true), money(zoo.tokens, 'token', true)],
-    [chromeIcon('calendar') + '<span>Jahr ' + (Math.floor(calendar / 12) + 1) + '</span>', 'Monat ' + (calendar % 12 + 1)],
-    [money(reputation, 'star', true), money(guests, 'guests', true)],
-  ];
-  const labels = [['Zoogeld', 'Tiermünzen'], ['', ''], ['Zoo-Ansehen', 'Besucher pro Monat']];
+  const indicator = (label, value, motif) => '<div class="hud-row" title="' + label + '">' +
+    '<span class="sr-only">' + label + ' </span>' + money(value, motif, true) + '</div>';
   const balances = document.querySelector('#balances');
-  const content = columns.map((column, index) => '<div class="hud-column' + (index === 1 ? ' hud-calendar' : '') + '">' +
-    column.map((value, row) => '<div class="hud-row" title="' + labels[index][row] + '">' +
-      (labels[index][row] ? '<span class="sr-only">' + labels[index][row] + ' </span>' : '') + value + '</div>').join('') + '</div>'
-  ).join('');
+  const content = '<div class="hud-values">' +
+    indicator('Zoogeld', zoo.cash, 'coin') + indicator('Tiermünzen', zoo.tokens, 'token') +
+    '</div><div class="hud-date">' + chromeIcon('calendar') + '<div>' +
+    '<div>Jahr ' + format.format(Math.floor(calendar / 12) + 1) + '</div>' +
+    '<div>Monat ' + (calendar % 12 + 1) + '</div></div></div><div class="hud-values">' +
+    indicator('Zoo-Ansehen', reputation, 'star') + indicator('Besucher pro Monat', guests, 'guests') + '</div>';
   if (balances.dataset.content !== content) {
     balances.innerHTML = content;
     balances.dataset.content = content;
