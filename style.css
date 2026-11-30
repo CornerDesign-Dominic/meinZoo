@@ -33,7 +33,7 @@ header {
   top: 0;
   z-index: 2;
   padding-top: env(safe-area-inset-top);
-  border-image: url('./assets/ui-hud-sign.webp') 28 fill / 10px 12px stretch;
+  border-image: url('./assets/ui-hud-sign-square.webp') 28 fill / 10px 12px stretch;
   color: #fff2da;
   text-shadow: 0 1px 1px #3f2117;
 }
@@ -209,7 +209,7 @@ dialog::backdrop{background:#132d25a8}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .balances {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(max-content, 1fr);
   align-items: center;
   gap: clamp(5px, 2vw, 14px);
   width: min(100%, 650px);
@@ -226,8 +226,8 @@ dialog::backdrop{background:#132d25a8}
   min-width: 0;
 }
 
-.hud-values:last-child {
-  justify-self: end;
+.hud-values + .hud-values {
+  justify-self: center;
   max-width: 100%;
 }
 
@@ -251,6 +251,7 @@ dialog::backdrop{background:#132d25a8}
 
 .hud-date {
   display: flex;
+  justify-self: end;
   align-items: center;
   gap: clamp(4px, 1.8vw, 10px);
   white-space: nowrap;

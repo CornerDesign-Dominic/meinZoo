@@ -100,10 +100,11 @@ function updateHeader() {
   const balances = document.querySelector('#balances');
   const content = '<div class="hud-values">' +
     indicator('Zoogeld', zoo.cash, 'coin') + indicator('Tiermünzen', zoo.tokens, 'token') +
+    '</div><div class="hud-values">' +
+    indicator('Zoo-Ansehen', reputation, 'star') + indicator('Besucher pro Monat', guests, 'guests') +
     '</div><div class="hud-date">' + chromeIcon('calendar') + '<div>' +
     '<div>Jahr ' + format.format(Math.floor(calendar / 12) + 1) + '</div>' +
-    '<div>Monat ' + (calendar % 12 + 1) + '</div></div></div><div class="hud-values">' +
-    indicator('Zoo-Ansehen', reputation, 'star') + indicator('Besucher pro Monat', guests, 'guests') + '</div>';
+    '<div>Monat ' + (calendar % 12 + 1) + '</div></div></div>';
   if (balances.dataset.content !== content) {
     balances.innerHTML = content;
     balances.dataset.content = content;
