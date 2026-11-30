@@ -101,13 +101,24 @@ function updateHeader() {
     indicator('Zoogeld', zoo.cash, 'coin') + indicator('Tiermünzen', zoo.tokens, 'token') +
     '</div><div class="hud-values">' +
     indicator('Zoo-Ansehen', reputation, 'star') + indicator('Besucher pro Monat', guests, 'guests') +
-    '</div><div class="hud-date">' + chromeIcon('calendar') + '<div>' +
+    '</div><div class="hud-date">' + chromeIcon('calendar') + '<div class="hud-date-values">' +
     '<div>Jahr ' + format.format(Math.floor(calendar / 12) + 1) + '</div>' +
-    '<div>Monat ' + (calendar % 12 + 1) + '</div></div></div>';
+    '<div>Monat ' + (calendar % 12 + 1) + '</div>' +
+    '<div class="hud-month-timer" role="timer" aria-label="Restzeit bis zum nächsten Zoo-Monat" ' +
+    'title="Restzeit bis zum nächsten Zoo-Monat"></div>' +
+    '<progress class="hud-month-progress" aria-label="Fortschritt im aktuellen Zoo-Monat" max="' + MONTH +
+    '" value="0"></progress></div></div>';
   if (balances.dataset.content !== content) {
     balances.innerHTML = content;
     balances.dataset.content = content;
   }
+  const elapsed = zoo.time - calendar * MONTH;
+  const remaining = Math.ceil((MONTH - elapsed) / 1000);
+  const countdown = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
+    .map(part => String(part).padStart(2, '0')).join(':');
+  const timer = balances.querySelector('.hud-month-timer');
+  if (timer.textContent !== countdown) timer.textContent = countdown;
+  balances.querySelector('.hud-month-progress').value = elapsed;
 }
 
 function zooItemName(item) {
