@@ -1015,9 +1015,9 @@ function returnReportView(report) {
         ['Winterpause', duration(report.elapsed - report.simulated)]] : [])]) + '</dl></section>' +
     '<section class="return-card"><h3>Einnahmen und Ausgaben</h3><dl>' + rows(earnings) + '</dl></section>' +
     '<section class="return-card"><h3>Was passiert ist</h3>' + (report.events.length ?
-      '<ul class="diary">' + report.events.map(event => '<li>' + escapeText(event.message) + '</li>').join('') + '</ul>' :
+      '<ul class="return-events">' + report.events.map(event => '<li>' + escapeText(event.message) + '</li>').join('') + '</ul>' :
       '<p>Keine besonderen Ereignisse.</p>') +
-    '</section><button type="button" class="primary" ' + (view?.back ? 'data-back' : 'data-close') + '>Weiter zum Spiel</button></div>';
+    '</section><button type="button" class="primary" ' + (view?.back ? 'data-back' : 'data-close') + '>Zum Spiel</button></div>';
 }
 
 function showReturnReport(report) {
@@ -1060,8 +1060,12 @@ function showView(key, id = null, back = view) {
     view.focusIndex = [...modal.querySelectorAll('button')].indexOf(document.activeElement);
   }
   view = { key, id, back };
-  modal.innerHTML = '<div class="dialog-head">' + (back ? '<button class="close back" data-back aria-label="Zurück">‹</button>' : '') +
-    '<h2 id="dialog-title" tabindex="-1">' + title + '</h2><button class="close" data-close aria-label="Schließen">×</button></div><div class="dialog-notice" role="status"></div>' + content();
+  const showHeaderControls = key !== 'return-report';
+  modal.innerHTML = '<div class="dialog-head">' +
+    (showHeaderControls && back ? '<button class="close back" data-back aria-label="Zurück">‹</button>' : '') +
+    '<h2 id="dialog-title" tabindex="-1">' + title + '</h2>' +
+    (showHeaderControls ? '<button class="close" data-close aria-label="Schließen">×</button>' : '') +
+    '</div><div class="dialog-notice" role="status"></div>' + content();
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   const form = modal.querySelector('#config');
