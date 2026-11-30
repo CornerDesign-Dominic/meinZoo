@@ -8,7 +8,7 @@ import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, upgradeBreeding, setBreedingAutomation,
-  adulthoodTime, seniorAgeFraction, acclimationTime, enclosureWelfare, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
+  adulthoodTime, seniorAgeFraction, acclimationTime, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
 const app = document.querySelector('#app');
@@ -603,7 +603,7 @@ function penPage(pen) {
   const section = penSection();
   const start = '<article class="detail-page enclosure-world ' + (section ? 'enclosure-subpage enclosure-' + section : 'enclosure-overview') + '">';
   if (section) {
-    const content = section === 'verwaltung' ? penManagement(pen, kind, animals) :
+    const content = section === 'verwaltung' ? penManagement(pen, animals) :
       section === 'tiere' ? penAnimalBoard(pen, animals, capacity) : penBreedingPanel(pen, kind, animals);
     return start + enclosurePlaque(penSections[section], name) +
       '<div class="detail-sections">' + content + '</div></article>';
@@ -651,50 +651,40 @@ function penAnimalBoard(pen, animals, capacity) {
     (free ? '<div class="detail-actions">' + add + '</div>' : '') + '</section>';
 }
 
-function penManagement(pen, kind, animals) {
-  return '<section class="detail-panel card"><h2 class="enclosure-card-heading">' + icon('tools') + 'Zustand und Reparatur</h2>' +
-    '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + Math.round(pen.condition) + '" max="100"></progress>' +
-    repairRow(pen) + '</section>' +
-    penCapacityPanel(pen) +
-    penWelfarePanel(pen, kind, animals) +
+function penManagement(pen, animals) {
+  const condition = Math.round(pen.condition);
+  const cost = repairCost(pen);
+  return '<section class="detail-panel card pen-work-card"><h2 class="enclosure-card-heading">' +
+    chromeIcon('verwaltung') + 'Zustand &amp; Reparatur</h2><div class="pen-work-body">' +
+    '<div class="pen-work-status"><strong>' + condition + ' %</strong>' +
+    '<span>' + (condition === 100 ? 'In Ordnung' : 'Reparatur möglich') + '</span></div>' +
+    '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + condition + '" max="100"></progress>' +
+    (condition < 100 ? '<div class="repair-action pen-repair-action"><button class="primary wide" data-action="repair" data-id="' +
+      pen.id + '"' + (zoo.cash < cost ? ' disabled' : '') + '><span>Reparieren</span>' + money(cost, 'coin', true) +
+      '</button><small>Zu wenig Zoogeld</small></div>' : '') + '</div></section>' +
+    penCapacityPanel(pen, animals.length) +
     (animals.length === 0 ? '<section class="detail-panel card"><div class="detail-actions">' +
       '<button class="quiet enclosure-remove" data-action="demolish" data-id="' + pen.id +
       '">Gehege abreißen</button></div></section>' : '');
 }
 
-function penCapacityPanel(pen) {
+function penCapacityPanel(pen, occupants) {
   const { capacity, max } = enclosureInfo(zoo, pen);
   const price = enclosureUpgradePrice(zoo, pen);
   const slots = max <= 12 ? '<div class="capacity-slots" aria-hidden="true">' +
     Array.from({ length: max }, (_, index) =>
       '<span class="' + (index < capacity ? 'slot-open' : index === capacity ? 'slot-next' : '') + '">' +
       (index === capacity ? '+' : '') + '</span>').join('') + '</div>' : '';
-  return '<section class="detail-panel card capacity-panel"><div class="detail-section-head"><h2>Kapazität</h2>' +
-    '<span class="capacity-count"><strong>' + capacity + '</strong> / ' + max + ' Plätze</span></div>' +
-    slots + (price === null ? '<p>Maximal ausgebaut</p>' :
+  return '<section class="detail-panel card capacity-panel pen-work-card"><h2 class="enclosure-card-heading">' +
+    chromeIcon('tiere') + 'Kapazität &amp; Ausbau</h2><div class="pen-work-body">' +
+    '<div class="pen-work-status"><strong>' + capacity + ' / ' + max + '</strong><span>Plätze freigeschaltet</span></div>' +
+    slots + '<p>' + occupants + (occupants === 1 ? ' Platz belegt' : ' Plätze belegt') +
+    (occupants > capacity ? ' · Überbelegt' : '') + '</p>' +
+    (price === null ? '<p class="capacity-max">Maximal ausgebaut</p>' :
       '<div class="detail-actions"><button class="primary wide" data-action="enclosure-upgrade" data-id="' + pen.id +
-      '"' + (zoo.cash < price ? ' disabled' : '') + '><span>+1 Tierplatz</span>' + money(price) + '</button></div>' +
+      '"' + (zoo.cash < price ? ' disabled' : '') + '><span>+1 Tierplatz</span>' + money(price, 'coin', true) + '</button></div>' +
       (zoo.cash < price ? '<p class="capacity-cost-note">Dir fehlen ' + format.format(Math.ceil(price - zoo.cash)) + ' Zoogeld.</p>' : '')) +
-    '</section>';
-}
-
-function penWelfarePanel(pen, kind, animals) {
-  const { min, max, males, females, crowding, compositionIssue, lionConflict } = enclosureWelfare(zoo, pen, animals);
-  let upcomingConflict = '';
-  if (kind === 'lion' && !lionConflict) {
-    const youngMales = animals.filter(animal => animal.sex === 'm' && lifeStage(zoo, animal) === 'Jungtier')
-      .sort((a, b) => adulthoodTime(a) - adulthoodTime(b));
-    const next = youngMales[1 - males];
-    if (next) {
-      upcomingConflict = escapeText(next.name) + ' wird in ' + realDuration(adulthoodTime(next) - zoo.time) +
-        ' erwachsen. Dann leben hier zwei erwachsene Männchen.';
-    }
-  }
-  return '<section class="detail-panel card"><h2>Haltung</h2><dl>' + rows([
-    ['Gruppengröße', animals.length + ' Tiere · optimal ' + min + '–' + max],
-    ['Erwachsene Tiere', males + ' Männchen · ' + females + ' Weibchen'],
-    ...(crowding ? [['Überbelegung', penaltyLabel(crowding)]] : []),
-  ]) + '</dl>' + (compositionIssue || upcomingConflict ? '<p>' + (compositionIssue || upcomingConflict) + '</p>' : '') + '</section>';
+    '</div></section>';
 }
 
 const penaltyFormat = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
@@ -1392,7 +1382,7 @@ function refresh(returning = false) {
     if (repairButton && pen) {
       const cost = repairCost(pen);
       repairButton.disabled = Math.round(pen.condition) === 100 || zoo.cash < cost;
-      repairButton.innerHTML = 'Reparieren ' + money(cost);
+      repairButton.innerHTML = '<span>Reparieren</span>' + money(cost, 'coin', true);
     }
   }
 }

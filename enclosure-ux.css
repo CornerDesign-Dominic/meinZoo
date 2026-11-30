@@ -162,14 +162,6 @@
 
 .enclosure-config-note:empty { margin: 0; }
 
-.capacity-count {
-  padding: 3px 8px;
-  border-radius: 5px;
-  background: #e9d6ad;
-  color: #573921;
-  font-size: .88rem;
-}
-
 .capacity-slots {
   display: flex;
   gap: 2px;
@@ -688,4 +680,57 @@
   width: 82%;
   height: 96%;
   object-fit: contain;
+}
+
+
+.enclosure-world .pen-work-card {
+  padding: 0;
+  background: #fff3da;
+}
+
+.pen-work-card > h2 {
+  padding: 6px 10px;
+  border-image: var(--wood-oak) 24 fill / 9px stretch;
+  font-size: 1.1rem;
+}
+
+.pen-work-card .chrome-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.pen-work-body {
+  padding: 8px 10px 10px;
+}
+
+.pen-work-status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.pen-work-status strong {
+  font-size: 1.4rem;
+  line-height: 1.15;
+}
+
+.pen-work-status span,
+.pen-work-body p {
+  color: #536247;
+  font-size: .88rem;
+}
+
+.pen-work-card .enclosure-condition {
+  display: block;
+  margin-top: 6px;
+  accent-color: #687e4c;
+}
+
+.pen-repair-action {
+  margin-top: 8px;
+}
+
+.pen-work-body .capacity-max {
+  font-weight: 700;
 }
