@@ -12,7 +12,6 @@ const icon = name => '<img class="directory-icon" alt="" aria-hidden="true" src=
 const plannedRepairCost = item => Math.round(item.condition) < 100 ? repairCost(item) : 0;
 const artwork = name => '<img class="directory-art" alt="" loading="lazy" decoding="async" src="./assets/pixel-' + name + '.webp" width="48" height="38">';
 const managementTabs = { pens: 'Gehege', stands: 'Buden', animals: 'Tiere' };
-const mapTabs = { areas: 'Bereiche', pens: 'Alle Gehege' };
 const sortFields = {
   pens: { name: ['Name'], location: ['Bereich'], satisfaction: ['Zufriedenheit'], condition: ['Zustand'],
     repair: ['Reparaturkosten', true], occupancy: ['Auslastung', true], appeal: ['Ansehen', true] },
@@ -21,7 +20,7 @@ const sortFields = {
   animals: { name: ['Name'], kindName: ['Tierart'], age: ['Alter', true], location: ['Aufenthaltsort'],
     appeal: ['Ansehen', true] },
 };
-const mapState = { view: 'areas', query: '', expanded: new Set() };
+const mapState = { query: '', expanded: new Set() };
 const managementState = { view: 'pens', queries: {}, sorts: {}, storage: false };
 
 function heading(title, motif) {
@@ -29,9 +28,9 @@ function heading(title, motif) {
     '<h1 tabindex="-1">' + title + '</h1></div>';
 }
 
-function tabs(type, choices, current) {
-  return '<div class="directory-tabs" role="group" aria-label="' + (type === 'map' ? 'Kartenansicht' : 'Verwaltungslisten') + '">' +
-    Object.entries(choices).map(([key, label]) =>
+function managementTabBar(current) {
+  return '<div class="directory-tabs" role="group" aria-label="Verwaltungslisten">' +
+    Object.entries(managementTabs).map(([key, label]) =>
       '<button type="button" data-directory-tab="' + key + '" aria-pressed="' + (current === key) + '">' + label + '</button>'
     ).join('') + '</div>';
 }
@@ -61,11 +60,10 @@ function mapItem(zoo, item, location) {
     art: 'stand-european-' + key, open: 'stand-detail' };
 }
 
-function targets(zoo) {
-  const groups = zooLayoutSections(zoo).map(({ id, name, items }) => ({
+function mapGroups(zoo) {
+  return zooLayoutSections(zoo).map(({ id, name, items }) => ({
     id, name, items: items.map(item => mapItem(zoo, item, name || 'Ohne Gruppe')),
   }));
-  return { groups, pens: groups.flatMap(({ items }) => items.filter(item => item.open === 'pen')) };
 }
 
 function detailButton(entry, secondaryText) {
@@ -79,12 +77,12 @@ function jumpButton(id, label) {
     esc(label + ' im Zoo zeigen') + '">' + icon('shop-area') + '</button>';
 }
 
-function mapList(items, location) {
+function mapList(items) {
   if (!items.length) return '';
   return '<ul class="directory-list">' + items.map(item => {
     const detailIcon = item.open === 'pen' ? 'tiere' : 'verwaltung';
     return '<li class="directory-map-row"><div class="directory-map-label">' + artwork(item.art) +
-      '<span><strong>' + esc(item.name) + '</strong><small>' + esc(location ? item.location : item.kindName) + '</small></span></div>' +
+      '<span><strong>' + esc(item.name) + '</strong><small>' + esc(item.kindName) + '</small></span></div>' +
       '<button type="button" class="directory-map-action" data-open="' + item.open + '" data-id="' + item.id +
       '" aria-label="' + esc(item.name + ' öffnen') + '">' + icon(detailIcon) + '</button>' +
       jumpButton(item.id, item.name) + '</li>';
@@ -92,7 +90,7 @@ function mapList(items, location) {
 }
 
 function groupContent(group, filtered, query) {
-  const list = mapList(filtered, false);
+  const list = mapList(filtered);
   if (!group.name) return list;
   const penCount = filtered.filter(({ open }) => open === 'pen').length;
   const standCount = filtered.length - penCount;
@@ -109,16 +107,10 @@ function groupContent(group, filtered, query) {
 
 function mapResults(zoo) {
   const query = terms(mapState.query);
-  const { groups, pens } = targets(zoo);
   const match = item => matches(query, [item.name, item.kindName, item.location]);
-  if (mapState.view === 'pens') {
-    const entries = pens.filter(match).sort((a, b) => alphabetical.compare(a.name, b.name));
-    return mapList(entries, true) || '<p class="directory-empty">' + (query.length ? 'Keine Gehege gefunden.' : 'Es gibt noch keine Gehege.') + '</p>';
-  }
-
   const entrance = matches(query, ['Eingang', 'Eingangsbereich', 'Kasse']) ?
     '<div class="directory-entrance"><span>' + icon('zoo') + '<strong>Eingang</strong></span>' + jumpButton('entrance', 'Eingang') + '</div>' : '';
-  const areas = groups.map(group => {
+  const areas = mapGroups(zoo).map(group => {
     const filtered = group.items.filter(match);
     return filtered.length || (!query.length && group.name) || (group.name && matches(query, [group.name]))
       ? groupContent(group, filtered, query) : '';
@@ -126,15 +118,12 @@ function mapResults(zoo) {
   return entrance + areas || '<p class="directory-empty">Keine Bereiche oder Einträge gefunden.</p>';
 }
 
-function mapBody(zoo) {
-  return tabs('map', mapTabs, mapState.view) +
-    search(mapState.query, mapState.view === 'pens' ? 'Tierart oder Bereich' : 'Bereich, Gehege oder Bude') +
-    '<div class="directory-results" data-directory-results>' + mapResults(zoo) + '</div>';
-}
-
 export function renderZooMap(zoo) {
   return '<section class="zoo-directory" data-zoo-directory="map">' + heading('Karte', 'shop-area') +
-    '<div class="directory-body" data-directory-body>' + mapBody(zoo) + '</div></section>';
+    '<div class="directory-body"><label class="map-search"><span class="map-search-icon" aria-hidden="true"></span>' +
+    '<span class="sr-only">Karte durchsuchen</span><input type="search" data-directory-search autocomplete="off" ' +
+    'placeholder="Gehege, Bude oder Gruppe suchen" value="' + esc(mapState.query) + '"></label>' +
+    '<div class="directory-results" data-directory-results>' + mapResults(zoo) + '</div></div></section>';
 }
 
 function managementEntries(zoo, view) {
@@ -217,7 +206,7 @@ function sortControls(view) {
 
 function managementBody(zoo) {
   const view = managementState.view;
-  return tabs('management', managementTabs, view) + '<div class="directory-filters">' +
+  return managementTabBar(view) + '<div class="directory-filters">' +
     search(managementState.queries[view] ?? '', view === 'animals' ? 'Name, Tierart oder Gehege' : 'Name oder Bereich') +
     sortControls(view) + '</div>' + (view === 'animals'
       ? '<label class="directory-storage"><input type="checkbox" data-directory-storage' +
@@ -266,8 +255,8 @@ export function bindZooDirectory(root, getZoo) {
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-directory-tab], [data-directory-direction]');
     if (!button) return;
-    const section = button.closest('[data-zoo-directory]');
-    const map = section.dataset.zooDirectory === 'map';
+    const section = button.closest('[data-zoo-directory="management"]');
+    if (!section) return;
     if (button.matches('[data-directory-direction]')) {
       const { key, descending } = currentSort(managementState.view);
       managementState.sorts[managementState.view] = { key, descending: !descending };
@@ -277,15 +266,10 @@ export function bindZooDirectory(root, getZoo) {
       return;
     }
     const view = button.dataset.directoryTab;
-    if (map) {
-      if (!Object.hasOwn(mapTabs, view) || view === mapState.view) return;
-      mapState.view = view;
-    } else {
-      if (!Object.hasOwn(managementTabs, view) || view === managementState.view) return;
-      managementState.view = view;
-    }
+    if (!Object.hasOwn(managementTabs, view) || view === managementState.view) return;
+    managementState.view = view;
     const body = section.querySelector('[data-directory-body]');
-    body.innerHTML = map ? mapBody(getZoo()) : managementBody(getZoo());
+    body.innerHTML = managementBody(getZoo());
     body.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
   });
 
