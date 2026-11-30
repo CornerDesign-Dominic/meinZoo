@@ -485,9 +485,11 @@ export function breedingBookPage(zoo, kind) {
   return { totals, ...groups };
 }
 
+export const seniorAgeFraction = 0.8;
+
 export function lifeStage(zoo, animal) {
   const age = zoo.time - animal.born;
-  return age < adultAge(animal) ? 'Jungtier' : age >= animal.span * DAY * 0.8 ? 'Senior' : 'Erwachsen';
+  return age < adultAge(animal) ? 'Jungtier' : age >= animal.span * DAY * seniorAgeFraction ? 'Senior' : 'Erwachsen';
 }
 
 export function closeFamily(a, b) {

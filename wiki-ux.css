@@ -180,3 +180,47 @@
   .wiki-facts dl > div { display: grid; gap: 2px; }
   .wiki-facts dd { max-width: none; text-align: start; }
 }
+
+.wiki-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wiki-badge .chrome-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.wiki-sex {
+  font: bold 1.15rem/1 system-ui, sans-serif;
+  vertical-align: -.05em;
+}
+
+.wiki-sex-w { color: #a52a67; }
+.wiki-sex-m { color: #285c9c; }
+
+.wiki-values {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .85rem;
+}
+
+.wiki-values caption {
+  padding-block: 4px;
+  color: #57422e;
+  text-align: left;
+}
+
+.wiki-values th,
+.wiki-values td {
+  padding: 5px 3px;
+  border-bottom: 1px solid #ccac7869;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.wiki-values th[scope="row"] { text-align: left; }
+.wiki-values thead td { width: 41%; }
+.wiki-values .wiki-badge .chrome-icon { width: 18px; height: 18px; }
