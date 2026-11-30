@@ -5,7 +5,7 @@ import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutLocation, zooLay
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
-  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, release, returnAnimal, releaseReward,
+  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, upgradeBreeding, setBreedingAutomation,
   adulthoodTime, seniorAgeFraction, acclimationTime, enclosureWelfare, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
@@ -61,7 +61,8 @@ const realDuration = ms => {
   const hours = Math.floor(minutes / 60);
   return [hours && hours + ' Std.', minutes % 60 && minutes % 60 + ' Min.'].filter(Boolean).join(' ');
 };
-const holding = () => zoo.animals.filter(animal => animal.pen === null);
+const holding = () => zoo.animals.filter(isInHolding);
+const nurseryAnimals = () => zoo.animals.filter(animal => animal.nursery);
 const penById = id => zoo.pens.find(pen => pen.id === id);
 const animalById = id => zoo.animals.find(animal => animal.id === id);
 
@@ -188,6 +189,7 @@ function officePage() {
     ['Gehege und Tiere', [
       ['build', 'zoo', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['market', 'token', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
+      ['nursery', 'tiere', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
       ['holding', 'office', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
     ]],
@@ -207,7 +209,7 @@ function officePage() {
       '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
       actions.map(([key, symbol, label, description]) =>
         '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
-        (key.startsWith('zoo-') ? chromeIcon(symbol) : icon(symbol)) +
+        (key.startsWith('zoo-') || key === 'nursery' ? chromeIcon(symbol) : icon(symbol)) +
         '</span><span><strong>' + label + '</strong><small>' + description +
         '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
       ).join('') + '</div></section>'
@@ -387,8 +389,8 @@ function openPen(id, replace = false, section = '') {
 
 function openAnimal(id) {
   if (!animalById(id) || activeAnimalId === id) return;
-  if (view?.key === 'holding') {
-    window.history.replaceState({ ...window.history.state, page, restoreHolding: true }, '');
+  if (view?.key === 'holding' || view?.key === 'nursery') {
+    window.history.replaceState({ ...window.history.state, page, restoreAnimalList: view.key }, '');
   }
   const fromDirectory = directoryBack();
   closeView();
@@ -409,7 +411,7 @@ function leaveAnimal(animal) {
     page = animal?.pen === null ? 'office' : page;
     window.history.replaceState({ page }, '', window.location.pathname + window.location.search);
     showDetail();
-    if (animal?.pen === null) showView('holding');
+    if (animal?.pen === null) showView(animal.nursery ? 'nursery' : 'holding');
   }
 }
 
@@ -425,7 +427,8 @@ window.addEventListener('popstate', () => {
   activeAnimalId = animalFromHash();
   page = pageFromHistory();
   showDetail();
-  if (window.history.state?.restoreHolding) showView('holding');
+  const list = window.history.state?.restoreAnimalList;
+  if (list === 'holding' || list === 'nursery') showView(list);
 });
 
 function renderNavigation(pen) {
@@ -731,7 +734,7 @@ function femaleBreedingStatus(animal) {
 function animalBreedingPanel(animal, stage) {
   const { familyOnly, partners } = breedingPartners(zoo, animal);
   const status = stage !== 'Erwachsen' ? (stage === 'Jungtier' ? 'Noch nicht erwachsen' : 'Senior') :
-    animal.pen === null ? 'Im Übergangslager' :
+    isInHolding(animal) ? 'Im Übergangslager' :
       animal.sex === 'w' ? femaleBreedingStatus(animal) :
         animal.nextAttempt > zoo.time ? 'Nächster Versuch in ' + realDuration(animal.nextAttempt - zoo.time) : 'Zuchtbereit';
   const partnerList = partners.map(partner => '<button class="animal animal-link" data-open="animal" data-id="' +
@@ -761,7 +764,7 @@ function animalPage(animal) {
   const stage = lifeStage(zoo, animal);
   const reward = releaseReward(zoo, animal);
   const place = canBuildEnclosure(zoo, animal) ? 'build-config' : 'place';
-  const locationAction = pen ?
+  const locationAction = animal.nursery ? '<button class="secondary" data-open="nursery">Aufzuchtstation öffnen</button>' : pen ?
     '<button class="secondary" data-open="pen" data-id="' + pen.id + '">Gehege öffnen</button>' :
     '<button class="primary" data-open="' + place + '" data-id="' + animal.id + '">' +
     (place === 'build-config' ? 'Gehege bauen' : 'Gehege auswählen') + '</button>';
@@ -781,12 +784,13 @@ function animalPage(animal) {
     ]) + '</dl><div class="detail-sections">' +
     '<section class="detail-panel card"><h2>Haltung</h2><dl>' + rows([
       ['Aufenthalt', pen ? escapeText(penName(zoo, pen)) :
-        'Übergangslager' + (stage === 'Jungtier' ? ' · wächst weiter' : ' · Alter pausiert')],
+        animal.nursery ? 'Aufzuchtstation · wächst weiter' : 'Übergangslager · Alter pausiert'],
       ['Lebensphase', stage],
       ...(score ? [['Spenden pro Zoo-Monat', money(Math.round(stats(zoo).donationsByAnimal[animal.id] ?? 0))]] : []),
     ]) + '</dl><div class="detail-actions">' + locationAction + '</div></section>' + welfare + animalBreedingPanel(animal, stage) +
     '<section class="detail-panel card"><h2>Tier verwalten</h2><div class="detail-actions">' +
-    (pen ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +
+    (!isInHolding(animal) ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +
+    (canRaise(zoo, animal) ? '<button class="secondary" data-action="raise" data-id="' + animal.id + '">In die Aufzuchtstation</button>' : '') +
     '<button class="secondary" data-action="release" data-id="' + animal.id + '">Auswildern' +
     (reward.tokens ? ' ' + money(reward.tokens, 'token') : '') + '</button>' +
     (!animal.bred ? '<button class="quiet enclosure-remove" data-action="return" data-id="' + animal.id +
@@ -832,6 +836,25 @@ function holdingView() {
       '<button class="secondary" data-open="' + (needsEnclosure ? 'build-config' : 'place') +
       '" data-id="' + animal.id + '">' + (needsEnclosure ? 'Gehege bauen' : 'Gehege auswählen') + '</button></article>';
   }).join('') + '</div>';
+}
+
+function nurseryView() {
+  const growing = nurseryAnimals();
+  const candidates = zoo.animals.filter(animal => !animal.nursery && lifeStage(zoo, animal) === 'Jungtier');
+  return '<div class="nursery-view enclosure-world"><section class="enclosure-plaque"><strong>' +
+    growing.length + ' / ' + nurseryCapacity + ' Plätze belegt</strong>' +
+    '<p>Jungtiere wachsen hier heran. Ausgewachsene Tiere kommen automatisch ins Übergangslager und bleiben dort für dich verfügbar.</p></section>' +
+    '<h3>In Aufzucht</h3>' + (growing.length ? '<div class="animal-list">' + growing.map(animal =>
+      '<article class="card holding-card">' + animalRow(animal, 'animal') +
+      '<small>Ausgewachsen in ' + realDuration(adulthoodTime(animal) - zoo.time) + '</small>' +
+      '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button></article>'
+    ).join('') + '</div>' : '<p class="empty">Die Aufzuchtstation ist leer.</p>') +
+    '<h3>Jungtiere aufnehmen</h3>' + (candidates.length ? '<div class="animal-list">' + candidates.map(animal =>
+      '<article class="card holding-card">' + animalRow(animal, 'animal') +
+      '<small>' + (isInHolding(animal) ? 'Übergangslager' : escapeText(penName(zoo, penById(animal.pen)))) + '</small>' +
+      '<button class="secondary" data-action="raise" data-id="' + animal.id + '"' +
+      (canRaise(zoo, animal) ? '' : ' disabled') + '>Aufnehmen</button></article>'
+    ).join('') + '</div>' : '<p class="empty">Aktuell gibt es keine weiteren Jungtiere.</p>') + '</div>';
 }
 
 function placeView(animal) {
@@ -1007,7 +1030,8 @@ function showView(key, id = null, back = view) {
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
     market: ['Tiere kaufen', () => marketView(pen)],
     holding: ['Übergangslager', holdingView],
-    place: [animal?.pen === null && 'Gehege auswählen', () => placeView(animal)],
+    nursery: ['Aufzuchtstation', nurseryView],
+    place: [isInHolding(animal) && 'Gehege auswählen', () => placeView(animal)],
     operations: ['Zoobetrieb', operationsView],
     settings: ['Einstellungen', settingsView],
     research: ['Forschung', researchView],
@@ -1130,6 +1154,7 @@ function runAction(data) {
     case 'buy': return buy(zoo, data.kind, data.sex) && 'Tier wartet im Übergangslager.';
     case 'assign':
     case 'place': return assign(zoo, id, data.action === 'assign' ? view?.id : Number(data.penId)) && 'Das Tier ist eingezogen.';
+    case 'raise': return moveToNursery(zoo, id) && 'Tier ist in der Aufzuchtstation.';
     case 'move': return moveToHolding(zoo, id) && 'Tier ist im Übergangslager.';
     case 'release': {
       if (!animal) return false;
@@ -1309,7 +1334,8 @@ function refresh(returning = false) {
     const section = penSection();
     const showResidentTimes = section === 'tiere' || section === 'verwaltung';
     return JSON.stringify([zoo.log[0], zoo.pens.map(pen => Math.round(pen.condition)),
-      zoo.stands.map(stand => Math.round(stand.condition)), zoo.animals.map(animal => [animal.id, animal.pen, lifeStage(zoo, animal), animal.pregnancy?.due,
+      zoo.stands.map(stand => Math.round(stand.condition)), zoo.animals.map(animal => [animal.id, animal.pen, animal.nursery, lifeStage(zoo, animal), animal.pregnancy?.due,
+        view?.key === 'nursery' && animal.nursery && realDuration(adulthoodTime(animal) - zoo.time),
         animal.recoveryUntil > zoo.time,
         (activeAnimalId || showResidentTimes && animal.pen === activePenId) && animal.pregnancy && realDuration(animal.pregnancy.due - zoo.time),
         showResidentTimes && animal.pen === activePenId && lifeStage(zoo, animal) === 'Jungtier' && realDuration(adulthoodTime(animal) - zoo.time),

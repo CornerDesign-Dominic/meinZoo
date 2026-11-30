@@ -1,6 +1,7 @@
 export const HOUR = 3600000;
 export const DAY = HOUR * 24;
 export const MONTH = HOUR * 2;
+export const nurseryCapacity = 5;
 const visitorsPerStand = 1000;
 const monthlyWear = 3;
 const realDays = days => Math.round(days * DAY / 365);
@@ -115,7 +116,7 @@ export function hasEnclosure(zoo, kind) {
 }
 
 export function canBuildEnclosure(zoo, animal) {
-  return animal?.pen === null && Object.hasOwn(enclosurePlans, animal.kind) && !hasEnclosure(zoo, animal.kind);
+  return isInHolding(animal) && Object.hasOwn(enclosurePlans, animal.kind) && !hasEnclosure(zoo, animal.kind);
 }
 
 export function enclosurePrice(kind, capacity) {
@@ -306,7 +307,7 @@ export function buy(zoo, kind, sex) {
 }
 
 export function canAssign(zoo, animal, pen) {
-  if (!animal || !pen || animal.pen !== null) return false;
+  if (!pen || !isInHolding(animal)) return false;
   if (penKind(zoo, pen) !== animal.kind) return false;
   const animals = residents(zoo, pen.id);
   const housedElsewhere = zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
@@ -319,16 +320,36 @@ export function assign(zoo, id, penId) {
   const pen = zoo.pens.find(item => item.id === penId);
   if (!canAssign(zoo, animal, pen)) return false;
   animal.pen = pen.id;
+  delete animal.nurseryGraduate;
   animal.enteredAt = zoo.time;
   if (animal.sex === 'm') animal.nextAttempt = Math.max(zoo.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts;
   log(zoo, animal.name + ' ist ins Gehege eingezogen.');
   return true;
 }
 
+export const isInHolding = animal => animal?.pen === null && !animal.nursery;
+
+export function canRaise(zoo, animal) {
+  return Boolean(animal && !animal.nursery && lifeStage(zoo, animal) === 'Jungtier' &&
+    zoo.animals.filter(item => item.nursery).length < nurseryCapacity);
+}
+
+export function moveToNursery(zoo, id) {
+  const animal = zoo.animals.find(item => item.id === id);
+  if (!canRaise(zoo, animal)) return false;
+  animal.pen = null;
+  animal.nursery = true;
+  delete animal.nextAttempt;
+  delete animal.enteredAt;
+  log(zoo, animal.name + ' ist in die Aufzuchtstation eingezogen.');
+  return true;
+}
+
 export function moveToHolding(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
-  if (!animal || animal.pen === null) return false;
+  if (!animal || isInHolding(animal)) return false;
   animal.pen = null;
+  delete animal.nursery;
   delete animal.nextAttempt;
   delete animal.enteredAt;
   log(zoo, animal.name + ' wurde ins Übergangslager gebracht.');
@@ -560,7 +581,7 @@ export function breeding(zoo, pen) {
 function refillBreeders(zoo, pen, kind) {
   const animals = residents(zoo, pen.id);
   const adults = animals.filter(animal => lifeStage(zoo, animal) === 'Erwachsen');
-  const available = zoo.animals.filter(animal => animal.kind === kind && animal.pen === null &&
+  const available = zoo.animals.filter(animal => animal.kind === kind && isInHolding(animal) && !animal.nurseryGraduate &&
     lifeStage(zoo, animal) === 'Erwachsen').sort((a, b) => geneQuality(b) - geneQuality(a));
   const pool = [...adults, ...available];
   const missing = Math.max(0, species[kind].group - adults.length);
@@ -649,7 +670,14 @@ function simulate(zoo, delta, report) {
   zoo.time += delta;
   zoo.animals = zoo.animals.filter(animal => {
     if (animal.enteredAt !== undefined && !acclimationTime(zoo, animal)) delete animal.enteredAt;
-    if (animal.pen === null) animal.born += Math.max(0, Math.min(delta, zoo.time - animal.born - adultAge(animal)));
+    if (animal.nursery && zoo.time >= adulthoodTime(animal)) {
+      animal.born += Math.min(delta, zoo.time - adulthoodTime(animal));
+      delete animal.nursery;
+      animal.nurseryGraduate = true;
+      log(zoo, animal.name + ' ist ausgewachsen und zurück im Übergangslager.');
+    } else if (isInHolding(animal)) {
+      animal.born += delta;
+    }
     if (zoo.time - animal.born < animal.span * DAY) return true;
     updateRecords(zoo, animal, animalBookEntry(zoo, animal));
     log(zoo, animal.name + ' ist im hohen Alter gestorben.');

@@ -1,4 +1,4 @@
-import { DAY, animalAppeal, concessions, enclosureInfo, penName, penSatisfaction, repairCost, species, stats } from './game.js';
+import { DAY, isInHolding, animalAppeal, concessions, enclosureInfo, penName, penSatisfaction, repairCost, species, stats } from './game.js';
 import { activeStandDesign, standDesigns } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
 import { escapeText as esc } from './zoo-view.js';
@@ -131,9 +131,9 @@ function managementEntries(zoo, view) {
   for (const animal of zoo.animals) byPen.get(animal.pen)?.push(animal);
   if (view === 'animals') {
     const pens = new Map(zoo.pens.map(pen => [pen.id, penName(zoo, pen)]));
-    return zoo.animals.filter(animal => !managementState.storage || animal.pen === null).map(animal => ({
+    return zoo.animals.filter(animal => !managementState.storage || isInHolding(animal)).map(animal => ({
       id: animal.id, name: animal.name, kindName: species[animal.kind].name,
-      location: pens.get(animal.pen) ?? 'Übergangslager',
+      location: animal.nursery ? 'Aufzuchtstation' : pens.get(animal.pen) ?? 'Übergangslager',
       art: animal.kind + '-pose-0', open: 'animal', age: (zoo.time - animal.born) / DAY, appeal: animalAppeal(animal),
     }));
   }

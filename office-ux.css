@@ -150,3 +150,7 @@
 .return-card .diary li { padding: 5px 0; font-size: .86rem; }
 .return-card dl > div:nth-last-child(3),
 .return-card dl > div:last-child { font-weight: 700; }
+
+.nursery-view .holding-card > small {
+  padding-inline: 8px;
+}
