@@ -72,11 +72,40 @@ export function entranceScene(design) {
     sprite('cashier', 3, entranceDesigns[key].cashier, 'pixel-cashier') + '</span>';
 }
 
-// Alternate stalls retain the exact silhouette, ground alignment and dimensions of the original artwork.
+export const standDesigns = {
+  merch: {
+    plush: { label: 'Plüschtierbude', menu: 'Kuscheltiere aus dem Zoo', hatch: [28, 51, 44, 24], vendor: 'woman' },
+    balloons: { label: 'Ballonbude', menu: 'Bunte Luftballons und Tierballons', hatch: [27, 45, 45, 27], vendor: 'man' },
+  },
+  drinks: {
+    lemonade: { label: 'Limonadenstand', menu: 'Zitronenlimonade und Zitronenwasser', hatch: [24, 39, 50, 29], vendor: 'woman' },
+    coffee: { label: 'Kaffee & Kakao', menu: 'Kaffee, Espresso und heißer Kakao', hatch: [33, 50, 37, 21], vendor: 'man' },
+  },
+  food: {
+    bakery: { label: 'Brezelbude', menu: 'Brezeln und frische Brötchen', hatch: [33, 51, 34, 21], vendor: 'woman' },
+    grill: { label: 'Bratwurst & Pommes', menu: 'Bratwurst vom Grill und Pommes', hatch: [28, 49, 39, 24], vendor: 'man' },
+  },
+};
+
+const previousAlternatives = { drinks: 'coffee', food: 'grill' };
+
+export function activeStandDesign(stand) {
+  const designs = standDesigns[stand.kind];
+  if (Object.hasOwn(designs, stand.design)) return stand.design;
+  return (stand.design === 'alternative' && previousAlternatives[stand.kind]) || Object.keys(designs)[0];
+}
+
 export function standScene(stand) {
-  if (stand.design !== 'alternative' || !['drinks','food'].includes(stand.kind)) return pixelScene('stand');
-  const label = stand.kind === 'drinks' ? 'GETRÄNKE' : 'WALDKÜCHE';
-  return '<span class="pixel-art stand-alt stand-alt-' + stand.kind + '"><img class="pixel-painting" src="' + asset('stand') + '" alt="" draggable="false"><span class="stand-alt-sign">' + label + '</span></span>';
+  const key = activeStandDesign(stand);
+  const { hatch, vendor } = standDesigns[stand.kind][key];
+  const [x, y, width, height] = hatch;
+  const phase = -((Date.now() / 1000 + stand.id * 3.7) % 24);
+  const worker = vendor === 'woman' ? asset('cashier-0') : asset('stand-vendor');
+  return '<span class="pixel-art"><img class="pixel-painting" src="' + asset('stand-european-' + key) +
+    '" alt="" draggable="false"><span class="stand-window" aria-hidden="true" style="--window-x:' + x +
+    '%;--window-y:' + y + '%;--window-width:' + width + '%;--window-height:' + height +
+    '%;--vendor-phase:' + phase.toFixed(1) + 's"><img class="stand-vendor" src="' + worker +
+    '" alt="" draggable="false"></span></span>';
 }
 
 const walkwaySign = name => '<span class="pixel-plaque" aria-hidden="true">' + escapeText(name) + '</span>';

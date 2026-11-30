@@ -1,5 +1,5 @@
 import { attachVisitors } from './visitors.js';
-import { pixelScene, pixelPortrait, pixelWalkway, standScene, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
+import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
@@ -176,24 +176,24 @@ function groupView(item) {
 
 function standPage(stand) {
   const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
-  const design = stand.design === 'alternative' ? 'alternative' : 'classic';
-  const alternative = stand.kind === 'drinks' ? 'Erfrischung' : 'Waldküche';
+  const design = standDesigns[stand.kind][activeStandDesign(stand)];
   return '<article class="detail-page">' + detailHero(concessions[stand.kind].name,
     '<div class="pixel-preview">' + standScene(stand) + '</div>', groupFor(stand)) +
     '<dl class="detail-metrics">' + rows([['Verkäufe / Monat', format.format(Math.round(units))],
       ['Einnahmen / Monat', money(Math.round(units * concessions[stand.kind].price))],
       ['Zustand', Math.round(stand.condition) + ' %']]) + '</dl><div class="detail-sections">' +
-    '<section class="detail-panel card"><h2>Verwaltung</h2>' + repairRow(stand) +
+    '<section class="detail-panel card"><h2>Verwaltung</h2><dl>' + rows([['Angebot', escapeText(design.menu)]]) + '</dl>' + repairRow(stand) +
     '<div class="detail-actions"><button class="secondary" data-open="group" data-id="' + stand.id + '">Bereich ändern</button>' +
-    (['drinks','food'].includes(stand.kind) ? '<button class="secondary" data-open="stand-design" data-id="' + stand.id + '">Design</button>' : '') +
+    '<button class="secondary" data-open="stand-design" data-id="' + stand.id + '">Design</button>' +
     '</div></section></div></article>';
 }
 function standDesignView(stand) {
-  return '<div class="stand-design-grid">' + ['classic', 'alternative'].map(design => {
-    const active = (stand.design || 'classic') === design;
-    const label = design === 'classic' ? 'Klassisch' : stand.kind === 'drinks' ? 'Erfrischung' : 'Waldküche';
+  const current = activeStandDesign(stand);
+  return '<div class="stand-design-grid">' + Object.entries(standDesigns[stand.kind]).map(([design, { label, menu }]) => {
+    const active = current === design;
     return '<button class="secondary stand-design-choice" aria-pressed="' + active + '" data-action="stand-design" data-id="' + stand.id + '" data-design="' + design + '">' +
-      standScene({...stand, design}) + '<strong>' + label + '</strong><small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
+      standScene({ ...stand, design }) + '<strong>' + escapeText(label) + '</strong><small>' + escapeText(menu) + '</small>' +
+      '<small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
   }).join('') + '</div>';
 }
 function entranceDesignView() {
@@ -207,7 +207,7 @@ function entranceDesignView() {
 
 function standView(stand) {
   const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
-  return '<div class="pixel-preview">' + pixelScene('stand') + '</div><section class="card card-body stand-summary">' +
+  return '<div class="pixel-preview">' + standScene(stand) + '</div><section class="card card-body stand-summary">' +
     '<h3>Prognose pro Zoo-Monat</h3><dl>' + rows([['Verkäufe', format.format(Math.round(units))],
       ['Einnahmen', money(Math.round(units * concessions[stand.kind].price))]]) + '</dl></section>' +
     repairRow(stand) + '<button class="secondary" data-open="group" data-id="' + stand.id + '">Bereich ändern</button>';
@@ -987,7 +987,7 @@ function showView(key, id = null, back = view) {
   const item = pen ?? stand;
   const views = {
     'entrance-design': ['Kassendesign auswählen', entranceDesignView],
-    'stand-design': [stand && ['drinks','food'].includes(stand.kind) && 'Design auswählen', () => standDesignView(stand)],
+    'stand-design': [stand && 'Design auswählen', () => standDesignView(stand)],
     group: [item && 'Bereich ändern', () => groupView(item)],
     build: ['Neues Gehege', buildView],
     'build-config': [canBuildEnclosure(zoo, animal) && species[animal.kind].enclosureName, () => configView(animal)],
@@ -1119,7 +1119,7 @@ function runAction(data) {
       return 'Kassendesign übernommen.';
     case 'stand-design': {
       const stand = standById(id);
-      if (!stand || !['drinks','food'].includes(stand.kind) || !['classic','alternative'].includes(data.design)) return false;
+      if (!stand || !Object.hasOwn(standDesigns[stand.kind], data.design)) return false;
       stand.design = data.design;
       return 'Design übernommen.';
     }
