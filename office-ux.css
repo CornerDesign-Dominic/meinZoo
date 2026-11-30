@@ -121,6 +121,14 @@
   line-height: 1;
 }
 
+.dialog-head.return-report-heading {
+  margin-bottom: 16px;
+}
+
+.return-report-heading h2:focus {
+  outline: none;
+}
+
 .return-report {
   display: grid;
   gap: 6px;

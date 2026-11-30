@@ -1061,7 +1061,7 @@ function showView(key, id = null, back = view) {
   }
   view = { key, id, back };
   const showHeaderControls = key !== 'return-report';
-  modal.innerHTML = '<div class="dialog-head">' +
+  modal.innerHTML = '<div class="dialog-head' + (showHeaderControls ? '' : ' return-report-heading') + '">' +
     (showHeaderControls && back ? '<button class="close back" data-back aria-label="Zurück">‹</button>' : '') +
     '<h2 id="dialog-title" tabindex="-1">' + title + '</h2>' +
     (showHeaderControls ? '<button class="close" data-close aria-label="Schließen">×</button>' : '') +
