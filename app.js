@@ -28,7 +28,7 @@ let activeStandId = standFromHash();
 let activePenId = penFromHash();
 let activeAnimalId = animalFromHash();
 const openPlacementGroups = new Set();
-const wikiState = { query: '', climate: '', kind: null, tab: 'game' };
+const wikiState = { query: '', kind: null, tab: 'game' };
 let view = null;
 let breedingBookIndex = 0;
 let toastTimer;
@@ -212,24 +212,13 @@ const normalizeName = text => text.toLocaleLowerCase('de').normalize('NFD').repl
 function wikiResults() {
   const query = normalizeName(wikiState.query.trim());
   const matches = wikiSpecies.filter(([, info]) =>
-    (!wikiState.climate || info.climate === wikiState.climate) &&
-    [info.name, info.latin].some(name => normalizeName(name).includes(query))
-  );
+    [info.name, info.latin].some(name => normalizeName(name).includes(query)));
   const entries = matches.map(([kind, info]) =>
     '<button type="button" class="wiki-entry" data-wiki-kind="' + kind + '">' +
     '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="66" height="48">' +
-    '<span><strong>' + info.name + '</strong><small><i>' + info.latin + '</i></small></span>' +
-    '<small class="wiki-climate">' + climates[info.climate].label + '</small></button>'
+    '<span><strong>' + info.name + '</strong><small><i>' + info.latin + '</i></small></span></button>'
   ).join('');
-  return { count: matches.length, entries: entries || '<div class="empty wiki-empty"><strong>Keine passende Tierart</strong>' +
-    '<p>Versuche einen kürzeren Namen oder wähle alle Klimazonen.</p></div>' };
-}
-
-function updateWikiResults() {
-  const { count, entries } = wikiResults();
-  app.querySelector('#wiki-status').textContent = count + (count === 1 ? ' Tierart' : ' Tierarten');
-  app.querySelector('#wiki-results').innerHTML = entries;
-  app.querySelector('[data-wiki-reset]').hidden = !wikiState.query.trim() && !wikiState.climate;
+  return entries || '<p class="empty" role="status">Keine passende Tierart gefunden.</p>';
 }
 
 function wikiGame(kind) {
@@ -285,21 +274,12 @@ function wikiPage() {
   return '<div class="wiki-world"><div class="directory-heading wiki-heading">' + chromeIcon('wiki') +
     '<h1 tabindex="-1">Tier-Wiki</h1></div><div class="wiki-filters" role="search" aria-label="Tierarten finden">' +
     '<label class="wood-search"><span class="wood-search-icon" aria-hidden="true"></span><span class="sr-only">Tiername</span>' +
-    '<input type="search" id="wiki-search" placeholder="Tierart suchen" autocomplete="off"></label>' +
-    '<label class="wiki-climate-field"><span class="sr-only">Klima</span><select name="wiki-climate" id="wiki-climate">' +
-    '<option value="">Alle Klimazonen</option>' + Object.entries(climates).map(([key, item]) => '<option value="' + key + '"' +
-      (wikiState.climate === key ? ' selected' : '') + '>' + item.label + '</option>').join('') + '</select></div>' +
-    '</div><div class="wiki-result-bar"><p id="wiki-status" role="status"></p>' +
-    '<button type="button" class="quiet" data-wiki-reset hidden>Filter zurücksetzen</button></div><div id="wiki-results" class="wiki-list"></div>';
+    '<input type="search" id="wiki-search" placeholder="Tierart suchen" autocomplete="off" value="' +
+    escapeText(wikiState.query) + '"></label></div><div id="wiki-results" class="wiki-list">' + wikiResults() + '</div></div>';
 }
 
 function renderWiki() {
   app.innerHTML = wikiPage();
-  const search = app.querySelector('#wiki-search');
-  if (search) {
-    search.value = wikiState.query;
-    updateWikiResults();
-  }
 }
 
 function setWikiTab(tab) {
@@ -318,23 +298,7 @@ function setWikiTab(tab) {
 app.addEventListener('input', event => {
   if (event.target.id !== 'wiki-search') return;
   wikiState.query = event.target.value;
-  updateWikiResults();
-});
-app.addEventListener('change', event => {
-  if (event.target.name !== 'wiki-climate') return;
-  wikiState.climate = event.target.value;
-  updateWikiResults();
-});
-app.addEventListener('click', event => {
-  if (!event.target.closest('[data-wiki-reset]')) return;
-  event.stopPropagation();
-  wikiState.query = '';
-  wikiState.climate = '';
-  const search = app.querySelector('#wiki-search');
-  search.value = '';
-  app.querySelector('[name="wiki-climate"]').value = '';
-  updateWikiResults();
-  search.focus({ preventScroll: true });
+  app.querySelector('#wiki-results').innerHTML = wikiResults();
 });
 app.addEventListener('keydown', event => {
   if (!event.target.dataset.wikiTab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
