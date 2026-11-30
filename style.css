@@ -141,9 +141,8 @@ nav .chrome-icon {
   .nav-inner.has-back .chrome-icon { width: 23px; height: 23px; }
 }
 
-dialog{width:min(calc(100% - 10px),540px);max-height:calc(100dvh - 24px);padding:12px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--card)}
+dialog{--dialog-inset:12px;--dialog-surface:var(--card);width:min(calc(100% - 10px),540px);max-height:calc(100dvh - 24px);padding:var(--dialog-inset);border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--dialog-surface)}
 dialog::backdrop{background:#132d25a8}
-.dialog-head{display:flex;align-items:start;justify-content:space-between}
 .close{font-size:1.6rem;line-height:1;min-width:44px}
 .care{background:#e9eddf;padding:9px 10px;margin:5px 0;border-radius:9px;font-size:.86rem}
 .animal-list{display:grid;gap:4px;margin:5px 0 8px}
@@ -155,7 +154,7 @@ dialog::backdrop{background:#132d25a8}
 
 .office-card{display:flex;flex-direction:column;align-items:stretch}
 .office-card button{margin-top:auto}
-.dialog-head{display:flex;align-items:center;gap:2.5px;margin-bottom:5px}
+.dialog-head{display:flex;align-items:center;gap:2.5px}
 .dialog-head h2{flex:1}
 .dialog-head .close{flex:none}
 .dialog-head .back{font-size:2rem}
@@ -346,7 +345,6 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-verge img{width:clamp(128px,36vw,292px);align-self:end;image-rendering:pixelated;transform-origin:50% 100%}
 .pixel-verge img+img{margin-right:-146px;scale:-1 1}
 
-.dialog-head{position:sticky;z-index:2;top:-12px;margin:-12px -12px 6px;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line)}
 .dialog-head h2{overflow-wrap:anywhere}
 .dialog-head .back{padding-inline:9px}
 .flow-intro{font-size:.88rem;margin:2px 0 6px}

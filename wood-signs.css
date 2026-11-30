@@ -10,7 +10,8 @@
 .directory-area > summary,
 .placement-group-head,
 .pixel-plaque,
-.dialog-head {
+.dialog-head,
+.placement-dialog > h2 {
   border: 0;
   border-image: var(--wood-oak) 24 fill / 9px stretch;
   background: none;
@@ -91,9 +92,16 @@ button.wiki-entry:hover,
   color: #3e2a1e;
 }
 
-.dialog-head {
-  padding: 10px 13px;
-  background-color: var(--card);
+.dialog-head,
+.placement-dialog > h2 {
+  position: sticky;
+  z-index: 2;
+  top: var(--dialog-inset);
+  margin: 0 0 6px;
+  padding: 7px 12px;
+  background-color: var(--dialog-surface);
+  box-shadow: 0 calc(-1 * var(--dialog-inset)) 0 var(--dialog-surface);
+  overflow-wrap: anywhere;
 }
 
 .enclosure-automation {
