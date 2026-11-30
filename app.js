@@ -113,8 +113,8 @@ function updateHeader() {
     balances.dataset.content = content;
   }
   const elapsed = zoo.time - calendar * MONTH;
-  const remaining = Math.ceil((MONTH - elapsed) / 1000);
-  const countdown = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
+  const remainingMinutes = Math.ceil((MONTH - elapsed) / 60000);
+  const countdown = [Math.floor(remainingMinutes / 60), remainingMinutes % 60]
     .map(part => String(part).padStart(2, '0')).join(':');
   const timer = balances.querySelector('.hud-month-timer');
   if (timer.textContent !== countdown) timer.textContent = countdown;
