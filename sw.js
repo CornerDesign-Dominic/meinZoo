@@ -1,6 +1,8 @@
-const cacheName = 'meinzoo-v68';
+const cacheName = 'meinzoo-v69';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
+  ...['woman-red', 'woman-green', 'man-green', 'man-blue', 'man-rust', 'child-berry', 'child-mint', 'child-blue', 'child-gold']
+    .map(look => './assets/pixel-visitor-' + look + '.webp'),
   './assets/fonts/bree-serif.woff2', './assets/fonts/pixelify-sans.woff2',
   './assets/icon.png', './assets/icon-512.png', './assets/ui-walkway-sign.webp',
   ...['zoo', 'wiki', 'office', 'back', 'coin', 'token', 'star', 'guests', 'calendar', 'verwaltung', 'tiere', 'forschung'].map(name => './assets/ui-' + name + '.webp'),

@@ -343,14 +343,27 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 
 /* Visitors move in world coordinates independent of the scrolling viewport. */
 .visitor-layer{position:absolute;inset:auto 0 0;height:var(--path-height);font-size:var(--human-height);pointer-events:none;z-index:1;}
+.sim-visitor-group,
 .sim-visitor {
   position: absolute;
   top: 0;
   left: 0;
+}
+
+.sim-visitor {
   width: calc(var(--human-height) * .7);
   height: var(--human-height);
-  background: url('./assets/pixel-visitor-atlas.webp') no-repeat 0 0 / 400% 400%;
+  background: var(--visitor-atlas, url('./assets/pixel-visitor-atlas.webp')) no-repeat 0 0 / 400% 400%;
   image-rendering: pixelated;
   pointer-events: none;
 }
+.sim-visitor[data-look="woman-red"] { --visitor-atlas: url('./assets/pixel-visitor-woman-red.webp'); }
+.sim-visitor[data-look="woman-green"] { --visitor-atlas: url('./assets/pixel-visitor-woman-green.webp'); }
+.sim-visitor[data-look="man-green"] { --visitor-atlas: url('./assets/pixel-visitor-man-green.webp'); }
+.sim-visitor[data-look="man-blue"] { --visitor-atlas: url('./assets/pixel-visitor-man-blue.webp'); }
+.sim-visitor[data-look="man-rust"] { --visitor-atlas: url('./assets/pixel-visitor-man-rust.webp'); }
+.sim-visitor[data-look="child-berry"] { --visitor-atlas: url('./assets/pixel-visitor-child-berry.webp'); }
+.sim-visitor[data-look="child-mint"] { --visitor-atlas: url('./assets/pixel-visitor-child-mint.webp'); }
+.sim-visitor[data-look="child-blue"] { --visitor-atlas: url('./assets/pixel-visitor-child-blue.webp'); }
+.sim-visitor[data-look="child-gold"] { --visitor-atlas: url('./assets/pixel-visitor-child-gold.webp'); }
 @media(prefers-reduced-motion:reduce){.visitor-layer{display:none}}
