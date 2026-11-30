@@ -7,7 +7,8 @@ import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, breeding, enclosurePlans, enclosurePrice, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
-  geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, upgradeBreeding, setBreedingAutomation,
+  geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
+  researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   adulthoodTime, seniorAgeFraction, acclimationTime, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
@@ -196,6 +197,7 @@ function officePage() {
     ['Betrieb', [
       ['operations', 'coin', 'Finanzen und Bau', 'Monatsbilanz ansehen, Stände bauen und Gebäude reparieren.'],
       ['entrance-design', 'zoo', 'Kassendesign', entranceDesigns[activeEntranceDesign(zoo.entranceDesign)].label],
+      ['research-station', 'forschung', 'Forschungsstation', zoo.research.unlocked ? 'Zuchtprojekte nach Tierart ansehen.' : 'Zuchtforschung für ' + format.format(researchStationCost) + ' Zoogeld freischalten.'],
       ['breeding-book', 'wiki', 'Zuchtbuch', 'Zahlen und Rekorde deiner Tierarten.'],
       ['diary', 'year', 'Zoo-Tagebuch', 'Einzüge, Geburten und andere Ereignisse ansehen.'],
     ]],
@@ -699,11 +701,33 @@ function penBreedingPanel(pen, kind, animals) {
     '<p>' + breeding(zoo, pen).message + '</p><dl>' + rows([
       ['Basis der Tierart', upgrade.base + ' %'],
       ['Forschungsbonus', '+' + upgrade.bonus + ' / ' + upgrade.maxBonus + ' Prozentpunkte'],
-    ]) + '</dl><progress aria-label="Fortschritt der Zuchtforschung" value="' + upgrade.bonus + '" max="' + upgrade.maxBonus + '"></progress>' +
-    (upgrade.cost === null ? '<p>Zuchtforschung vollständig ausgebaut.</p>' :
-      '<div class="detail-actions"><button class="primary" data-action="breeding-upgrade" data-id="' + pen.id + '"' +
-      (zoo.cash < upgrade.cost ? ' disabled' : '') + '>Zuchtchance +1 Prozentpunkt ' + money(upgrade.cost) + '</button></div>') +
+    ]) + '</dl></section>' +
+    '<section class="detail-panel card research-notes"><h2>Zuchtforschung</h2>' + researchProjectPanel(pen, kind) +
     '</section><section class="detail-panel card"><h2>Nachwuchs</h2><p>Trächtige Weibchen · ' + pregnant.length + '</p></section>';
+}
+
+function researchProjectPanel(pen, kind) {
+  if (!zoo.research.unlocked) {
+    return '<p>Schalte zuerst die Forschungsstation frei.</p><div class="detail-actions">' +
+      '<button class="secondary" data-open="research-station">Zur Forschungsstation</button></div>';
+  }
+  const project = breedingResearch(zoo, kind);
+  if (project.complete) return '<p>Alle Forschungsstufen abgeschlossen.</p>';
+  if (project.remaining !== null) {
+    const status = project.observable ? 'Forschungsprojekt läuft.' :
+      pen ? 'Pausiert · Im Gehege fehlt ein ausgewachsenes Tier.' : 'Pausiert · Das Gehege dieser Art fehlt.';
+    return '<p>' + status + '</p>' +
+      '<progress aria-label="Projektfortschritt" value="' + (project.duration - project.remaining) + '" max="' + project.duration + '"></progress>' +
+      '<p>Verbleibende Forschungszeit · ' + realDuration(project.remaining) + '</p>';
+  }
+  if (!pen) return '<p>Baue ein Gehege, um diese Art zu erforschen.</p>';
+  const { chance } = breedingUpgrade(zoo, kind);
+  return '<dl>' + rows([['Nächste Zuchtchance', chance + ' % → ' + (chance + 1) + ' %'],
+    ['Forschungszeit', realDuration(project.duration)], ['Einmalige Projektkosten', money(project.cost, 'coin', true)]]) + '</dl>' +
+    '<div class="detail-actions"><button class="primary" data-action="start-breeding-research" data-id="' + pen.id + '"' +
+    (!project.observable || zoo.cash < project.cost ? ' disabled' : '') + '>Forschungsprojekt starten</button></div>' +
+    (!project.observable ? '<p>Im Gehege muss mindestens ein ausgewachsenes Tier leben.</p>' : '') +
+    (zoo.cash < project.cost ? '<p>Dir fehlen ' + format.format(Math.ceil(project.cost - zoo.cash)) + ' Zoogeld.</p>' : '');
 }
 
 const automationRules = [
@@ -957,6 +981,23 @@ function researchView() {
     '<p>Direkte Eltern, Kinder und Geschwister können sich nicht paaren. Die Zuchtchance deiner Tierart kannst du im Gehegedetail erhöhen.</p></section></div>';
 }
 
+function researchStationView() {
+  if (!zoo.research.unlocked) {
+    return '<div class="office-view"><section class="card card-body"><h3>Zuchtforschung freischalten</h3>' +
+      '<p>Erforsche deine Tierarten, um ihre Zuchtchance dauerhaft zu erhöhen. Jede Stufe ist ein eigenes Projekt mit einmaligen Kosten.</p>' +
+      '<button class="primary wide" data-action="unlock-research"' + (zoo.cash < researchStationCost ? ' disabled' : '') +
+      '>Freischalten ' + money(researchStationCost, 'coin', true) + '</button>' +
+      (zoo.cash < researchStationCost ? '<p>Dir fehlen ' + format.format(Math.ceil(researchStationCost - zoo.cash)) + ' Zoogeld.</p>' : '') +
+      '</section></div>';
+  }
+  return '<div class="office-view"><p>Projekte laufen parallel, mit einer Stufe je Tierart. In der Winterpause ruht die Forschung.</p>' +
+    wikiSpecies.map(([kind, info]) => {
+      const pen = zoo.pens.find(pen => enclosureInfo(zoo, pen).kind === kind);
+      return '<section class="card card-body research-notes"><h3>' + info.name + '</h3>' +
+        researchProjectPanel(pen, kind) + '</section>';
+    }).join('') + '</div>';
+}
+
 const recordNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const formatBodyLength = cm => cm >= 100 ? recordNumber.format(cm / 100) + ' m' : recordNumber.format(cm) + ' cm';
 
@@ -1042,6 +1083,7 @@ function showView(key, id = null, back = view) {
     place: [isInHolding(animal) && 'Gehege auswählen', () => placeView(animal)],
     operations: ['Zoobetrieb', operationsView],
     settings: ['Einstellungen', settingsView],
+    'research-station': ['Forschungsstation', researchStationView],
     research: ['Forschung', researchView],
     'breeding-book': ['Zuchtbuch', breedingBookView],
     diary: ['Zoo-Tagebuch', diaryView],
@@ -1186,7 +1228,8 @@ function runAction(data) {
       return 'Automatik angepasst.';
     }
     case 'enclosure-upgrade': return upgradeEnclosure(zoo, id) && 'Ein Tierplatz freigeschaltet.';
-    case 'breeding-upgrade': return upgradeBreeding(zoo, penById(id)) && 'Zuchtchance verbessert.';
+    case 'unlock-research': return unlockResearch(zoo) && 'Forschungsstation freigeschaltet.';
+    case 'start-breeding-research': return startBreedingResearch(zoo, penById(id)) && 'Forschungsprojekt gestartet.';
     default: return false;
   }
 }
@@ -1326,11 +1369,10 @@ function syncTime(returning = false) {
   return report;
 }
 
-function canAffordBreedingUpgrade(id) {
-  const pen = penById(id);
-  if (!pen) return false;
-  const { cost } = breedingUpgrade(zoo, enclosureInfo(zoo, pen).kind);
-  return cost !== null && zoo.cash >= cost;
+function researchDisplayState(kind) {
+  const project = breedingResearch(zoo, kind);
+  return [project.observable, project.complete, project.remaining === null ? null : realDuration(project.remaining),
+    project.remaining === null && !project.complete && Math.max(0, Math.ceil(project.cost - zoo.cash))];
 }
 
 function enclosureUpgradeShortfall(id) {
@@ -1343,6 +1385,7 @@ function refresh(returning = false) {
   const snapshot = () => {
     const selected = animalById(activeAnimalId);
     const section = penSection();
+    const researchPen = section === 'forschung' && penById(activePenId);
     const showResidentTimes = section === 'tiere' || section === 'verwaltung';
     return JSON.stringify([zoo.log[0], zoo.pens.map(pen => Math.round(pen.condition)),
       zoo.stands.map(stand => Math.round(stand.condition)), zoo.animals.map(animal => [animal.id, animal.pen, animal.nursery, lifeStage(zoo, animal), animal.pregnancy?.due,
@@ -1354,7 +1397,11 @@ function refresh(returning = false) {
       selected && [Math.round((zoo.time - selected.born) / DAY * 10), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
       selected && Math.ceil(acclimationTime(zoo, selected) / 60000),
       selected && satisfaction(zoo, selected)?.total,
-      activePenId && [canAffordBreedingUpgrade(activePenId), penSatisfaction(zoo, activePenId),
+      zoo.research.unlocked,
+      view?.key === 'research-station' && (zoo.research.unlocked ? wikiSpecies.map(([kind]) => researchDisplayState(kind)) :
+        Math.max(0, Math.ceil(researchStationCost - zoo.cash))),
+      zoo.research.unlocked && researchPen && researchDisplayState(enclosureInfo(zoo, researchPen).kind),
+      activePenId && [penSatisfaction(zoo, activePenId),
         penSection() === 'verwaltung' && enclosureUpgradeShortfall(activePenId)], zoo.cash > 0]);
   };
   const before = snapshot();

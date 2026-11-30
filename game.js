@@ -5,8 +5,12 @@ export const nurseryCapacity = 5;
 const visitorsPerStand = 1000;
 const monthlyWear = 3;
 const realDays = days => Math.round(days * DAY / 365);
-const breedingResearchBaseCost = 500;
-const breedingResearchCostPerPoint = 50;
+export const researchStationCost = 25000;
+const researchProjects = {
+  fox: { cost: 3000, duration: 12 * HOUR },
+  meerkat: { cost: 1500, duration: 6 * HOUR },
+  lion: { cost: 8000, duration: 36 * HOUR },
+};
 const acclimationPenalty = 10;
 const youngReleaseMultiplier = 0.5;
 export const breedingSatisfaction = 55;
@@ -44,20 +48,22 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0, breedingUpgrades: {}, breedingBook: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
+  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0,
+    research: { unlocked: false, projects: {} }, breedingBook: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
   if (saved?.version === 3) {
-    const hasBreeding = Boolean(saved.breedingUpgrades);
+    const { research = { unlocked: false, projects: {} }, breedingUpgrades, ...game } = saved;
+    const hasBreeding = Boolean(saved.research || breedingUpgrades);
     if (hasBreeding && !Object.hasOwn(saved, 'keeper') && saved.pens.every(pen =>
-      pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return loadBreedingBook(saved);
+      pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return loadBreedingBook({ ...game, research });
 
-    const { keeper, firstBirth, ...state } = saved;
+    const { keeper, firstBirth, ...state } = game;
     return loadBreedingBook({
       ...state,
       cash: saved.cash + (keeper ? 450 : 0),
-      breedingUpgrades: saved.breedingUpgrades ?? {},
+      research,
       pens: saved.pens.map(({ progress, target, clean, cleaned, plants, water, ...pen }) => {
         const kind = penKind(saved, pen);
         // Keep the usable capacity of pre-upgrade saves, even if it was inferred from resident count.
@@ -537,19 +543,53 @@ const readyToConceive = (zoo, animal) => !animal.pregnancy && (animal.recoveryUn
 
 export function breedingUpgrade(zoo, kind) {
   const { base, maxBonus } = species[kind].reproduction;
-  const bonus = zoo.breedingUpgrades[kind] ?? 0;
-  return { base, bonus, maxBonus, chance: base + bonus,
-    cost: bonus < maxBonus ? breedingResearchBaseCost + bonus * breedingResearchCostPerPoint : null };
+  const bonus = zoo.research.projects[kind]?.bonus ?? 0;
+  return { base, bonus, maxBonus, chance: base + bonus };
 }
 
-export function upgradeBreeding(zoo, pen) {
-  if (!pen) return false;
-  const kind = penKind(zoo, pen);
-  const { cost, bonus } = breedingUpgrade(zoo, kind);
-  if (cost === null || zoo.cash < cost) return false;
-  zoo.cash -= cost;
-  zoo.breedingUpgrades[kind] = bonus + 1;
+function researchResidents(zoo, kind) {
+  const pen = zoo.pens.find(pen => penKind(zoo, pen) === kind);
+  return pen ? residents(zoo, pen.id).filter(animal => animal.kind === kind &&
+    zoo.time >= adulthoodTime(animal) && zoo.time < animal.born + animal.span * DAY) : [];
+}
+
+export function breedingResearch(zoo, kind) {
+  const { bonus, maxBonus } = breedingUpgrade(zoo, kind);
+  const { cost, duration } = researchProjects[kind];
+  const remaining = zoo.research.projects[kind]?.remaining ?? null;
+  const observable = researchResidents(zoo, kind).length > 0;
+  return { cost, duration, remaining, observable, complete: bonus >= maxBonus };
+}
+
+export function unlockResearch(zoo) {
+  if (zoo.research.unlocked || zoo.cash < researchStationCost) return false;
+  zoo.cash -= researchStationCost;
+  zoo.research.unlocked = true;
   return true;
+}
+
+export function startBreedingResearch(zoo, pen) {
+  if (!zoo.research.unlocked || !pen) return false;
+  const kind = penKind(zoo, pen);
+  const { cost, duration, remaining, observable, complete } = breedingResearch(zoo, kind);
+  if (complete || remaining !== null || !observable || zoo.cash < cost) return false;
+  zoo.cash -= cost;
+  const project = zoo.research.projects[kind] ??= { bonus: 0 };
+  project.remaining = duration;
+  return true;
+}
+
+function advanceResearch(zoo, delta) {
+  if (delta <= 0) return;
+  for (const [kind, project] of Object.entries(zoo.research.projects)) {
+    if (project.remaining == null) continue;
+    const observableTime = Math.max(0, ...researchResidents(zoo, kind).map(animal => animal.born + animal.span * DAY - zoo.time));
+    project.remaining -= Math.min(delta, observableTime);
+    if (project.remaining > 0) continue;
+    delete project.remaining;
+    project.bonus++;
+    log(zoo, 'Zuchtforschung abgeschlossen · ' + species[kind].name + ' · Zuchtchance jetzt ' + breedingUpgrade(zoo, kind).chance + ' %.');
+  }
 }
 
 export function setBreedingAutomation(pen, setting) {
@@ -674,6 +714,7 @@ function simulate(zoo, delta, report) {
   const value = Math.trunc(zoo.earned);
   zoo.earned -= value;
   zoo.cash = Math.max(0, zoo.cash + value);
+  advanceResearch(zoo, delta);
   zoo.time += delta;
   const deceased = [];
   const matureTransfers = [];
