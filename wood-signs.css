@@ -3,7 +3,6 @@
   --wood-birch: url('./assets/ui-placement-birch.webp');
 }
 
-.balances,
 .enclosure-plaque,
 .directory-heading,
 .page-title,
@@ -33,10 +32,6 @@ button.wiki-entry,
   border-image: var(--wood-birch) 24 fill / 9px stretch;
   background: none;
   color: #3e3525;
-}
-
-header {
-  background: linear-gradient(#422317d9, #382219e6), var(--wood-oak) center / 100% auto;
 }
 
 nav {
