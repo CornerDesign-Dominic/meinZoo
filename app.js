@@ -27,7 +27,6 @@ const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
 let activeAnimalId = animalFromHash();
-const collapsedGroups = new Set();
 const openPlacementGroups = new Set();
 const wikiState = { query: '', climate: '', kind: null, tab: 'game' };
 let view = null;
@@ -111,55 +110,20 @@ function updateHeader() {
   }
 }
 
-function zooEntry(item) {
-  const isPen = Boolean(item.area);
-  const animals = isPen ? residents(zoo, item.id) : [];
-  const score = isPen ? penSatisfaction(zoo, item.id) : null;
-  const name = isPen ? penName(zoo, item) : concessions[item.kind].name;
-  const summary = isPen ? [animals.length + ' / ' + enclosureInfo(zoo, item).capacity + ' Plätze', score === null ? 'Leer' : score + ' % zufrieden'].join(' · ') :
-    Math.round(item.condition) + ' % Zustand';
-  return '<article class="card zoo-entry"><button class="zoo-entry-main" data-open="' + (isPen ? 'pen' : 'stand-detail') +
-    '" data-id="' + item.id + '"><span class="zoo-entry-caption"><span><strong>' + name +
-    '</strong><small>' + summary + '</small></span><span aria-hidden="true">›</span></span></button></article>';
-}
-
 function zooItemName(item) {
   return item.area ? penName(zoo, item) : concessions[item.kind].name;
 }
 
 function zooPage() {
-  const groups = zooLayoutSections(zoo);
-  const visual = zoo.zooLayout !== 'compact';
-  const toolbar = '<div class="zoo-layout" aria-label="Zoo-Ansicht">' +
-    ['scene', 'compact'].map((key, index) => '<button data-zoo-layout="' + key + '" aria-pressed="' +
-      (visual === (index === 0)) + '">' + ['Szene', 'Kompakt'][index] + '</button>').join('') + '</div>';
-  if (visual) {
-    const entries = groups.flatMap(group => group.items).map(item => ({
-      item,
-      kind: item.area ? enclosureInfo(zoo, item).kind : 'stand',
-      name: zooItemName(item),
-      residents: item.area ? residents(zoo, item.id) : [],
-    }));
-    return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries, stats(zoo).guests) +
-      (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
-      toolbar + '</div>';
-  }
-
-  return toolbar + '<div class="compact-heading"><h1 class="page-title">Gehege und Stände</h1>' +
-    '<button class="primary" data-open="build">+ Gehege</button></div>' +
-    '<article class="card zoo-entry"><button class="zoo-entry-main" data-zoo-jump="entrance">' +
-    '<span class="zoo-entry-caption"><span><strong>Eingang</strong></span><span aria-hidden="true">›</span></span></button></article>' +
-    (!groups.some(group => group.items.length) ? '<p class="empty">Hier erscheinen deine Gehege und Verkaufsstände.</p>' : '') +
-    '<div class="zoo-groups">' + groups.map(({ name, items }) => {
-    if (!items.length) return '';
-    const entries = '<div class="zoo-entries">' + items.map(zooEntry).join('') + '</div>';
-    if (!name) return entries;
-    const collapsed = collapsedGroups.has(name);
-    return '<section class="zoo-group"><div class="zoo-group-heading"><h2>' + escapeText(name) + '</h2>' +
-      '<button class="quiet" data-collapse="' + escapeText(name) + '" aria-label="' + (collapsed ? 'Gruppe aufklappen' : 'Gruppe einklappen') +
-      '" aria-expanded="' + !collapsed + '">' + (collapsed ? '›' : '⌄') + '</button></div>' +
-      (collapsed ? '' : entries) + '</section>';
-  }).join('') + '</div>';
+  const entries = zooLayoutSections(zoo).flatMap(group => group.items).map(item => ({
+    item,
+    kind: item.area ? enclosureInfo(zoo, item).kind : 'stand',
+    name: zooItemName(item),
+    residents: item.area ? residents(zoo, item.id) : [],
+  }));
+  return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries, stats(zoo).guests) +
+    (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
+    '</div>';
 }
 
 function standById(id) {
@@ -475,9 +439,7 @@ function renderPage() {
   const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
   if (!editingLayout) openPlacementGroups.clear();
   const zooOverview = page === 'zoo' && !pen && !activeAnimalId && !stand;
-  const scene = zooOverview && zoo.zooLayout !== 'compact';
-  document.body.classList.toggle('show-pixel-zoo', scene);
-  document.body.classList.toggle('show-compact-zoo', zooOverview && !scene);
+  document.body.classList.toggle('show-pixel-zoo', zooOverview);
   const atFence = Boolean(pen && !penSection() && !activeAnimalId && !activeStandId && page === 'zoo');
   document.body.classList.toggle('show-enclosure-fence', atFence);
   document.body.classList.toggle('show-shop-detail', Boolean(stand));
@@ -1162,8 +1124,6 @@ document.addEventListener('click', event => {
   const data = button.dataset;
   if (data.zooJump !== undefined) {
     syncTime();
-    zoo.zooLayout = 'scene';
-    save();
     goToPage('zoo');
     const scroll = app.querySelector('.pixel-scroll');
     const target = data.zooJump === 'entrance' ? scroll?.querySelector('.pixel-entrance') :
@@ -1172,17 +1132,6 @@ document.addEventListener('click', event => {
       scroll.scrollLeft = target.offsetLeft - (scroll.clientWidth - target.offsetWidth) / 2;
       target.focus({ preventScroll: true });
     }
-    return;
-  }
-  if (data.zooLayout || data.collapse) {
-    syncTime();
-    if (data.zooLayout) zoo.zooLayout = data.zooLayout;
-    if (data.collapse) {
-      if (collapsedGroups.has(data.collapse)) collapsedGroups.delete(data.collapse);
-      else collapsedGroups.add(data.collapse);
-    }
-    save();
-    renderPage();
     return;
   }
   if (page === 'wiki') {

@@ -7,7 +7,6 @@
 .directory-heading,
 .page-title,
 .office-section > h2,
-.zoo-group-heading,
 .directory-area > summary,
 .placement-group-head,
 .pixel-plaque,
@@ -25,7 +24,6 @@
 .placement-row,
 .office-action,
 button.wiki-entry,
-.zoo-entry,
 .enclosure-fence-sign,
 .enclosure-section-button {
   border: 0;
@@ -43,8 +41,7 @@ nav {
   padding: 12px 15px;
 }
 
-.office-section > h2,
-.zoo-group-heading {
+.office-section > h2 {
   padding: 7px 12px;
 }
 
@@ -83,7 +80,6 @@ button.wiki-entry:hover,
   padding-inline: 5px;
 }
 
-.zoo-group-heading .quiet,
 .dialog-head .close {
   color: #3e2a1e;
 }

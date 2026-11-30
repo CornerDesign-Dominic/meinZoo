@@ -37,4 +37,4 @@ Tiere können aus dem Gehege oder Übergangslager ausgewildert werden. Nachzucht
 
 ## Zoo-Ansichten
 
-Unter **Zoo** wechselst du mit dem Schalter über der Navigation zwischen **Szene** und **Kompakt**. Die Pixelszene beginnt an der Kasse. Wische seitlich, um den durchgehenden Weg entlangzugehen, und tippe ein Gehege oder einen Stand an. In der Kompaktansicht kannst du die Gruppen sortieren und einklappen. Über **Bereich ändern** lässt sich ein Gebäude einer anderen Gruppe zuordnen. Weitere Plätze schaltest du im Gehegedetail frei.
+Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Gehege und Stände zu entdecken, und tippe sie für Details an. Über die **Karte** springst du direkt zum gewünschten Ort. Gruppen und Reihenfolge am Weg änderst du unter **Büro → Zoo-Aufbau**. Weitere Plätze schaltest du im Gehegedetail frei.
