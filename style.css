@@ -49,7 +49,12 @@ main{padding-top:8px}
 .card-body p{margin:2.5px 0 6px;font-size:.9rem}
 button.card{padding:0;text-align:left}
 .primary,.secondary,.quiet,.close{border:0;border-radius:10px;padding:9px 12px;font-weight:750}
-.primary{background:var(--green);color:white}
+.primary {
+  border-image: url('./assets/ui-action-button.webp') 28 27 30 fill / 8px 10px 10px stretch;
+  background: #39451d;
+  color: #fff3d4;
+}
+.primary:enabled:active { filter: brightness(.9); }
 .primary .currency svg{color:var(--gold)}
 .secondary{background:#e5ede0}
 .quiet,.close{background:transparent}
