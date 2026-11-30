@@ -177,14 +177,22 @@ function groupView(item) {
 function standPage(stand) {
   const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
   const design = standDesigns[stand.kind][activeStandDesign(stand)];
-  return '<article class="detail-page">' + detailHero(concessions[stand.kind].name,
-    '<div class="pixel-preview">' + standScene(stand) + '</div>', groupFor(stand)) +
-    '<dl class="detail-metrics">' + rows([['Verkäufe / Monat', format.format(Math.round(units))],
-      ['Einnahmen / Monat', money(Math.round(units * concessions[stand.kind].price))],
-      ['Zustand', Math.round(stand.condition) + ' %']]) + '</dl><div class="detail-sections">' +
-    '<section class="detail-panel card"><h2>Verwaltung</h2><dl>' + rows([['Angebot', escapeText(design.menu)]]) + '</dl>' + repairRow(stand) +
-    '<div class="detail-actions"><button class="secondary" data-open="group" data-id="' + stand.id + '">Bereich ändern</button>' +
-    '<button class="secondary" data-open="stand-design" data-id="' + stand.id + '">Design</button>' +
+  const info = concessions[stand.kind];
+  return '<article class="detail-page enclosure-world shop-detail">' +
+    '<div class="shop-scene" aria-hidden="true">' + standScene(stand) + '</div>' +
+    '<div class="enclosure-fence-controls"><section class="enclosure-plaque shop-sign">' +
+    '<p class="shop-location">' + escapeText(info.name) + ' · ' + escapeText(groupFor(stand)) + '</p>' +
+    '<h1 tabindex="-1">' + escapeText(design.label) + '</h1><p>' + escapeText(design.menu) + '</p></section>' +
+    '<section class="detail-panel card shop-ledger"><h2>Prognose pro Zoo-Monat</h2><dl>' +
+    rows([['Verkäufe', format.format(Math.round(units))], ['Einnahmen', money(Math.round(units * info.price), 'coin', true)]]) +
+    '</dl></section><section class="detail-panel card shop-management"><h2>Verwaltung</h2>' +
+    '<progress class="enclosure-condition" aria-label="Zustand des Verkaufsstands" value="' +
+    Math.round(stand.condition) + '" max="100"></progress>' + repairRow(stand) +
+    '<div class="enclosure-choices shop-actions">' +
+    '<button class="enclosure-section-button" data-open="stand-design" data-id="' + stand.id + '">' +
+    chromeIcon('shop-design') + '<strong>Design</strong></button>' +
+    '<button class="enclosure-section-button" data-open="group" data-id="' + stand.id + '">' +
+    chromeIcon('shop-area') + '<strong>Bereich ändern</strong></button>' +
     '</div></section></div></article>';
 }
 function standDesignView(stand) {
@@ -203,14 +211,6 @@ function entranceDesignView() {
     return '<button class="secondary stand-design-choice" aria-pressed="' + active + '" data-action="entrance-design" data-design="' + design + '">' +
       entranceScene(design) + '<strong>' + label + '</strong><small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
   }).join('') + '</div>';
-}
-
-function standView(stand) {
-  const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
-  return '<div class="pixel-preview">' + standScene(stand) + '</div><section class="card card-body stand-summary">' +
-    '<h3>Prognose pro Zoo-Monat</h3><dl>' + rows([['Verkäufe', format.format(Math.round(units))],
-      ['Einnahmen', money(Math.round(units * concessions[stand.kind].price))]]) + '</dl></section>' +
-    repairRow(stand) + '<button class="secondary" data-open="group" data-id="' + stand.id + '">Bereich ändern</button>';
 }
 
 function officePage() {
@@ -374,12 +374,6 @@ app.addEventListener('keydown', event => {
   setWikiTab(tab);
 });
 
-function detailHero(title, motif, subtitle = '') {
-  return '<div class="detail-hero">' + motif + '</div>' +
-    '<div class="detail-heading"><h1 tabindex="-1">' + escapeText(title) + '</h1>' +
-    (subtitle ? '<p>' + escapeText(subtitle) + '</p>' : '') + '</div>';
-}
-
 function pageFromHistory() {
   if (penFromHash() || standFromHash()) return 'zoo';
   const previous = window.history.state?.page;
@@ -390,7 +384,7 @@ function pageFromHistory() {
 function showDetail() {
   renderPage();
   window.scrollTo(0, 0);
-  app.querySelector('.detail-heading h1')?.focus({ preventScroll: true });
+  app.querySelector('.detail-heading h1, .shop-sign h1')?.focus({ preventScroll: true });
 }
 
 function openStand(id) {
@@ -471,12 +465,14 @@ function renderPage() {
   const previous = app.querySelector('.pixel-scroll');
   if (previous) zooScroll = previous.scrollLeft;
   const pen = penById(activePenId);
-  const zooOverview = page === 'zoo' && !pen && !activeAnimalId && !standById(activeStandId);
+  const stand = standById(activeStandId);
+  const zooOverview = page === 'zoo' && !pen && !activeAnimalId && !stand;
   const scene = zooOverview && zoo.zooLayout !== 'compact';
   document.body.classList.toggle('show-pixel-zoo', scene);
   document.body.classList.toggle('show-compact-zoo', zooOverview && !scene);
   const atFence = Boolean(pen && !penSection() && !activeAnimalId && !activeStandId && page === 'zoo');
   document.body.classList.toggle('show-enclosure-fence', atFence);
+  document.body.classList.toggle('show-shop-detail', Boolean(stand));
   updateHeader();
   renderNavigation(pen);
   if (activeAnimalId) {
@@ -485,7 +481,7 @@ function renderPage() {
       '<p class="empty">Dieses Tier ist nicht mehr in deinem Zoo.</p>';
   } else if (page === 'wiki') renderWiki();
   else {
-    app.innerHTML = standById(activeStandId) ? standPage(standById(activeStandId)) : pen ? penPage(pen) : page === 'zoo' ? zooPage() : officePage();
+    app.innerHTML = stand ? standPage(stand) : pen ? penPage(pen) : page === 'zoo' ? zooPage() : officePage();
     const scroll = app.querySelector('.pixel-scroll');
     if (scroll) {
       scroll.scrollLeft = zooScroll;

@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v73';
+const cacheName = 'meinzoo-v74';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
   ...['woman-red', 'woman-green', 'man-green', 'man-blue', 'man-rust', 'child-berry', 'child-mint', 'child-blue', 'child-gold']
@@ -6,6 +6,7 @@ const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', '
   './assets/fonts/bree-serif.woff2', './assets/fonts/pixelify-sans.woff2',
   './assets/icon.png', './assets/icon-512.png', './assets/ui-walkway-sign.webp',
   ...['zoo', 'wiki', 'office', 'back', 'coin', 'token', 'star', 'guests', 'calendar', 'verwaltung', 'tiere', 'forschung'].map(name => './assets/ui-' + name + '.webp'),
+  './assets/ui-shop-design.webp', './assets/ui-shop-area.webp',
   ...['entrance-lion', 'entrance-fox', 'entrance-meerkat', 'empty', 'lion', 'fox', 'meerkat', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
   './assets/pixel-stand-vendor.webp',
   ...['plush', 'balloons', 'lemonade', 'coffee', 'bakery', 'grill']

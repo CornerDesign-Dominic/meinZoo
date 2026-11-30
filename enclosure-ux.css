@@ -5,13 +5,6 @@
   padding-bottom: 24px;
 }
 
-.detail-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #85bce0;
-}
-
 .detail-portrait {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -312,13 +305,85 @@
   font-weight: 650;
 }
 
-.show-enclosure-fence main {
+.show-enclosure-fence main,
+.show-shop-detail main {
   width: 100%;
   padding-top: 0;
 }
 
-.enclosure-overview {
+.enclosure-overview,
+.shop-detail {
   max-width: none;
+}
+
+.shop-scene {
+  --scene-height: clamp(220px, 73vw, 56dvh);
+  --path-height: clamp(15px, 5vw, 34px);
+  position: relative;
+  height: var(--scene-height);
+  overflow: hidden;
+  background: url('./assets/pixel-midground.webp') center bottom / auto 48% repeat-x,
+    url('./assets/pixel-horizon.webp') center bottom / cover no-repeat #85bce0;
+  image-rendering: pixelated;
+}
+
+.shop-scene::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--path-height);
+  background: #d7a476 url('./assets/pixel-path.webp') center top / auto 100% repeat-x;
+  content: "";
+}
+
+.shop-scene .pixel-art {
+  inset: auto auto var(--path-height) 50%;
+  width: min(100%, calc((var(--scene-height) - var(--path-height)) * 1.5));
+  transform: translateX(-50%);
+}
+
+.shop-detail .enclosure-fence-controls {
+  display: grid;
+  gap: 11px;
+}
+
+.shop-sign {
+  margin-bottom: 2px;
+}
+
+.shop-sign .shop-location {
+  margin: 0 0 3px;
+}
+
+.shop-ledger dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.shop-ledger dl > div {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.shop-ledger dd {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.shop-ledger .chrome-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.shop-management .repair-row {
+  margin-bottom: 0;
+  background: #f5ead0;
+}
+
+.shop-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: 3px;
 }
 
 .enclosure-scene .pixel-preview {

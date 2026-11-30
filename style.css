@@ -337,8 +337,6 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 
 .compact-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:14px}
 .compact-heading .page-title{font-size:clamp(1.4rem,5vw,2rem);margin:0}
-.stand-summary{margin-top:12px}
-.stand-summary h3{margin-bottom:6px}
 .repair-action{display:grid;justify-items:end;gap:4px}
 .repair-action button:not(:disabled)+small{display:none}
 
