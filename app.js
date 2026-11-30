@@ -18,8 +18,8 @@ const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
 const initialSave = readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1');
 let zoo = loadGame(initialSave);
-const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', forschung: 'Forschung' };
-const penRoute = () => window.location.hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|forschung))?$/);
+const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', forschung: 'Forschung', automatik: 'Automatik' };
+const penRoute = () => window.location.hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|forschung|automatik))?$/);
 const penFromHash = () => Number(penRoute()?.[1]) || null;
 const penSection = () => penRoute()?.[2] ?? '';
 const animalFromHash = () => Number(window.location.hash.match(/^#tier-(\d+)$/)?.[1]) || null;
@@ -44,6 +44,7 @@ const icons = {
   token: '<path d="m12 3 8 5v8l-8 5-8-5V8zM12 9v6m-3-3h6"/>',
   star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
   guests: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m3 10v-2a6 6 0 0 0-2-4"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.4 2 .9 2.3-1.1 2.8 2.8-1.1 2.3.9 2 2.4.7v4l-2.4.7-.9 2 1.1 2.3-2.8 2.8-2.3-1.1-2 .9-.7 2.4h-4l-.7-2.4-2-.9-2.3 1.1-2.8-2.8 1.1-2.3-.9-2-2.4-.7v-4l2.4-.7.9-2-1.1-2.3L5 5.2l2.3 1.1 2-.9z" transform="translate(2 1) scale(.83)"/>' ,
   tools: '<path d="m14 6 4 4m-7-2 5-5 5 5-5 5m-3-3-8 9a2 2 0 0 1-3-3l8-8"/>',
   lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
   year: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
@@ -592,7 +593,7 @@ function enclosurePlaque(title, subtitle) {
 }
 
 function enclosureSectionButton(section, label) {
-  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + chromeIcon(section) +
+  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + (section === 'automatik' ? icon('gear') : chromeIcon(section)) +
     '<strong>' + label + '</strong></button>';
 }
 
@@ -604,7 +605,8 @@ function penPage(pen) {
   const start = '<article class="detail-page enclosure-world ' + (section ? 'enclosure-subpage enclosure-' + section : 'enclosure-overview') + '">';
   if (section) {
     const content = section === 'verwaltung' ? penManagement(pen, animals) :
-      section === 'tiere' ? penAnimalBoard(pen, animals, capacity) : penBreedingPanel(pen, kind, animals);
+      section === 'tiere' ? penAnimalBoard(pen, animals, capacity) :
+        section === 'automatik' ? penAutomationPanel(pen) : penBreedingPanel(pen, kind, animals);
     return start + enclosurePlaque(penSections[section], name) +
       '<div class="detail-sections">' + content + '</div></article>';
   }
@@ -625,8 +627,8 @@ function penPage(pen) {
     '<div class="enclosure-choices" role="group" aria-label="Gehege erkunden">' +
     enclosureSectionButton('verwaltung', 'Verwaltung') +
     enclosureSectionButton('tiere', 'Tiertafel') +
-    enclosureSectionButton('forschung', 'Forschung') +
-    '</div>' + penAutomationPanel(pen) + '</div></article>';
+    enclosureSectionButton('forschung', 'Forschung') + enclosureSectionButton('automatik', 'Automatik') +
+    '</div></div></article>';
 }
 
 function penAnimalBoard(pen, animals, capacity) {
@@ -705,14 +707,29 @@ function penBreedingPanel(pen, kind, animals) {
     '</section><section class="detail-panel card"><h2>Nachwuchs</h2><p>Trächtige Weibchen · ' + pregnant.length + '</p></section>';
 }
 
+const automationRules = [
+  { key: 'storeYoung', label: 'Jungtiere einlagern, wenn das Gehege voll ist',
+    description: 'Bei einer Geburt bleiben so viele Jungtiere im Gehege, wie freie Plätze da sind. Nur die übrigen kommen ins Übergangslager. Jungtiere im Gehege wachsen weiter.' },
+  { key: 'storeMatured', label: 'Erwachsen gewordene Jungtiere einlagern',
+    description: 'Sobald ein Jungtier im Gehege erwachsen wird, zieht es automatisch ins Übergangslager. Bereits erwachsene Tiere bleiben beim Einschalten im Gehege.' },
+  { key: 'refillBreeders', label: 'Zuchtbestand aus dem Lager auffüllen',
+    description: 'Nach einem Todesfall kann ein erwachsenes Tier derselben Art und desselben Geschlechts aus dem Übergangslager nachrücken. Es braucht einen freien Platz und darf mit keinem Tier im Gehege nach den bekannten Abstammungsdaten verwandt sein. Gibt es keinen passenden Ersatz, bleibt der Platz frei.' },
+];
+
 function penAutomationPanel(pen) {
-  const toggle = (setting, label) => '<button type="button" class="enclosure-automation-toggle" data-action="breeding-automation" data-id="' +
-    pen.id + '" data-setting="' + setting + '" aria-pressed="' + Boolean(pen[setting]) + '">' +
-    '<span>' + label + '</span><span class="enclosure-automation-state" aria-hidden="true">' +
-    (pen[setting] ? 'An' : 'Aus') + '<span class="enclosure-switch"></span></span></button>';
-  return '<section class="enclosure-automation" aria-labelledby="enclosure-automation-title">' +
-    '<h2 id="enclosure-automation-title">Automatik</h2>' + toggle('storeYoung', 'Jungtiere einlagern') +
-    toggle('refillBreeders', 'Zuchtbestand auffüllen') + '</section>';
+  return '<div class="automation-rules">' + automationRules.map(({ key, label }, index) =>
+    '<section class="detail-panel card automation-rule"><button type="button" class="enclosure-automation-toggle" data-action="breeding-automation" data-id="' +
+    pen.id + '" data-setting="' + key + '" aria-pressed="' + Boolean(pen[key]) + '"><span>' + label +
+    '</span><span class="enclosure-automation-state" aria-hidden="true">' +
+    (pen[key] ? 'An' : 'Aus') + '<span class="enclosure-switch"></span></span></button>' +
+    '<button type="button" class="automation-info" data-open="automation-info" data-id="' + (index + 1) +
+    '" aria-label="Info: ' + label + '">i</button></section>').join('') + '</div>';
+}
+
+function automationInfo(rule) {
+  const pen = penById(activePenId);
+  return '<div class="card card-body"><p><strong>Status: ' + (pen[rule.key] ? 'An' : 'Aus') +
+    '</strong></p><p>' + rule.description + '</p></div>';
 }
 
 function femaleBreedingStatus(animal) {
@@ -1013,6 +1030,8 @@ function showView(key, id = null, back = view) {
   const stand = standById(id);
   const views = {
     'return-report': ['Willkommen zurück!', () => returnReportView(id)],
+    'automation-info': [penById(activePenId) && penSection() === 'automatik' && automationRules[id - 1]?.label,
+      () => automationInfo(automationRules[id - 1])],
     'entrance-design': ['Kassendesign auswählen', entranceDesignView],
     'stand-design': [stand && 'Design auswählen', () => standDesignView(stand)],
     build: ['Neues Gehege', buildView],
@@ -1161,7 +1180,6 @@ function runAction(data) {
     case 'breeding-automation': {
       const pen = penById(id);
       if (!setBreedingAutomation(pen, data.setting)) return false;
-      advance(zoo, 0);
       return 'Automatik angepasst.';
     }
     case 'enclosure-upgrade': return upgradeEnclosure(zoo, id) && 'Ein Tierplatz freigeschaltet.';

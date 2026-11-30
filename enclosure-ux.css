@@ -469,17 +469,6 @@
   font-size: clamp(.78rem, 3.4vw, 1rem);
 }
 
-.enclosure-automation {
-  margin-top: 6px;
-  padding: 5px 8px 8px;
-  border-radius: 7px;
-}
-
-.enclosure-automation h2 {
-  padding: 0 4px 3px;
-  font-size: .95rem;
-}
-
 .enclosure-automation-toggle {
   display: flex;
   align-items: center;
@@ -493,8 +482,6 @@
   font-size: clamp(.79rem, 3.3vw, .94rem);
 }
 
-.enclosure-automation-toggle:first-of-type { border-radius: 5px 5px 0 0; }
-.enclosure-automation-toggle:last-of-type { border-radius: 0 0 5px 5px; border-top: 0; }
 .enclosure-automation-toggle:focus-visible { position: relative; z-index: 1; }
 
 .enclosure-automation-state {
@@ -732,5 +719,44 @@
 }
 
 .pen-work-body .capacity-max {
+  font-weight: 700;
+}
+
+.enclosure-overview .enclosure-choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.enclosure-section-button svg {
+  width: clamp(30px, 9vw, 42px);
+  height: clamp(30px, 9vw, 42px);
+  color: #675331;
+}
+
+.automation-rules {
+  display: grid;
+  gap: 6px;
+}
+
+.enclosure-world .automation-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  overflow: visible;
+}
+
+.automation-rule .enclosure-automation-toggle {
+  min-height: 52px;
+  border: 0;
+  border-radius: 6px;
+  background: #f8e6bf;
+}
+
+.automation-info {
+  border: 1px solid #947951;
+  border-radius: 6px;
+  background: #e8dfb9;
+  color: #443c24;
   font-weight: 700;
 }

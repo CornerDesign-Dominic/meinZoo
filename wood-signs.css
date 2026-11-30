@@ -104,12 +104,6 @@ button.wiki-entry:hover,
   overflow-wrap: anywhere;
 }
 
-.enclosure-automation {
-  border: 0;
-  border-image: var(--wood-birch) 24 fill / 9px stretch;
-  background: none;
-}
-
 .shop-ledger.detail-panel {
   border: 0;
   border-image: var(--wood-birch) 24 fill / 9px stretch;

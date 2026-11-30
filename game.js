@@ -249,7 +249,10 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
   const span = rollLifespan(info.lifespan, traits.genes.longevity);
   const born = parents ? zoo.time : zoo.time - info.adult[sex] * DAY;
   const animal = { id, kind, pen, sex, bred: Boolean(parents), born, span, name: info.name + ' ' + id, ...traits,
-    ...(parents && { parentNames: parents.map(parent => parent.name) }),
+    ...(parents && {
+      parentNames: parents.map(parent => parent.name),
+      ancestors: [...new Set(parents.flatMap(parent => [...pedigree(zoo, parent)]))],
+    }),
   };
   zoo.animals.push(animal);
   countAnimalInBook(zoo, animal);
@@ -550,7 +553,7 @@ export function upgradeBreeding(zoo, pen) {
 }
 
 export function setBreedingAutomation(pen, setting) {
-  if (!pen || !['storeYoung', 'refillBreeders'].includes(setting)) return false;
+  if (!pen || !['storeYoung', 'storeMatured', 'refillBreeders'].includes(setting)) return false;
   pen[setting] = !pen[setting];
   return true;
 }
@@ -578,26 +581,31 @@ export function breeding(zoo, pen) {
   return { rate: breedingUpgrade(zoo, kind).chance / 100, message: 'Zuchtversuche laufen automatisch.' };
 }
 
-function refillBreeders(zoo, pen, kind) {
-  const animals = residents(zoo, pen.id);
-  const adults = animals.filter(animal => lifeStage(zoo, animal) === 'Erwachsen');
-  const available = zoo.animals.filter(animal => animal.kind === kind && isInHolding(animal) && !animal.nurseryGraduate &&
-    lifeStage(zoo, animal) === 'Erwachsen').sort((a, b) => geneQuality(b) - geneQuality(a));
-  const pool = [...adults, ...available];
-  const missing = Math.max(0, species[kind].group - adults.length);
-  const open = pen.capacity - animals.length;
-  let best = null;
-  for (const male of pool.filter(animal => animal.sex === 'm')) {
-    for (const female of pool.filter(animal => animal.sex === 'w')) {
-      if (closeFamily(male, female)) continue;
-      const additions = [male, female].filter(animal => animal.pen === null);
-      if (additions.length > open || (best && best.length <= additions.length)) continue;
-      best = additions;
+function pedigree(zoo, animal) {
+  const ancestors = new Set([animal.id]);
+  const known = zoo.animals.find(item => item.id === animal.id);
+  const pending = known && known !== animal ? [known, animal] : [animal];
+  while (pending.length) {
+    const current = pending.pop();
+    for (const id of [...(current.parents ?? []), ...(current.ancestors ?? [])]) {
+      if (ancestors.has(id)) continue;
+      ancestors.add(id);
+      const ancestor = zoo.animals.find(item => item.id === id);
+      if (ancestor) pending.push(ancestor);
     }
   }
-  if (!best || missing > open || missing > available.length) return;
-  const remaining = available.filter(animal => !best.includes(animal));
-  for (const animal of [...best, ...remaining.slice(0, Math.max(0, missing - best.length))]) assign(zoo, animal.id, pen.id);
+  return ancestors;
+}
+
+function replaceDeceasedBreeder(zoo, animal) {
+  const pen = zoo.pens.find(item => item.id === animal.pen);
+  if (!pen?.refillBreeders) return;
+  const groupPedigree = new Set(residents(zoo, pen.id).flatMap(member => [...pedigree(zoo, member)]));
+  const candidates = zoo.animals.filter(candidate => candidate.sex === animal.sex &&
+    lifeStage(zoo, candidate) === 'Erwachsen' && canAssign(zoo, candidate, pen))
+    .sort((a, b) => geneQuality(b) - geneQuality(a));
+  const replacement = candidates.find(candidate => ![...pedigree(zoo, candidate)].some(id => groupPedigree.has(id)));
+  if (replacement) assign(zoo, replacement.id, pen.id);
 }
 
 function deliver(zoo, mother) {
@@ -606,28 +614,27 @@ function deliver(zoo, mother) {
   const pen = zoo.pens.find(item => item.id === mother.pen);
   const { reproduction } = species[mother.kind];
   const count = randomInt(...reproduction.litter);
-  const destination = pen && !pen.storeYoung ? pen.id : null;
+  const free = pen ? Math.max(0, pen.capacity - residents(zoo, pen.id).length) : 0;
+  let stored = 0;
   const newborns = [];
   for (let n = 0; n < count; n++) {
+    const destination = pen && (!pen.storeYoung || n < free) ? pen.id : null;
+    if (destination === null) stored++;
     const baby = addAnimal(zoo, mother.kind, destination, Math.random() < 0.5 ? 'w' : 'm', [mother, father]);
     baby.born = due;
     newborns.push(baby.name);
   }
   delete mother.pregnancy;
   mother.recoveryUntil = due + reproduction.birthInterval - reproduction.gestation;
-  log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + (destination === null ? ' · im Übergangslager.' : '!'),
-    'Geburt bei ' + mother.name + ' · ' + newborns.join(', ') + (destination === null ? ' (im Übergangslager)' : ''));
+  const placement = stored ? ' · ' + stored + ' im Übergangslager' : '';
+  log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + placement + '.',
+    'Geburt bei ' + mother.name + ' · ' + newborns.join(', ') + placement);
 }
 
 function advanceBreeding(zoo, pen) {
   const kind = penKind(zoo, pen);
   const { reproduction } = species[kind];
   const interval = MONTH / reproduction.attempts;
-  const animals = residents(zoo, pen.id);
-  if (pen.storeYoung) {
-    for (const animal of animals.filter(animal => lifeStage(zoo, animal) === 'Jungtier')) moveToHolding(zoo, animal.id);
-  }
-  if (pen.refillBreeders) refillBreeders(zoo, pen, kind);
   for (const male of residents(zoo, pen.id).filter(animal => animal.sex === 'm' && lifeStage(zoo, animal) === 'Erwachsen')) {
     male.nextAttempt ??= zoo.time + interval;
     if (male.nextAttempt > zoo.time) continue;
@@ -640,7 +647,7 @@ function advanceBreeding(zoo, pen) {
     if (Math.random() >= rate) continue;
     const { id, name, albino, carrier } = male;
     const genes = { ...animalGenes(male) };
-    mother.pregnancy = { due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier } };
+    mother.pregnancy = { due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier, ancestors: [...pedigree(zoo, male)] } };
     log(zoo, mother.name + ' ist trächtig.');
   }
 }
@@ -668,6 +675,8 @@ function simulate(zoo, delta, report) {
   zoo.earned -= value;
   zoo.cash = Math.max(0, zoo.cash + value);
   zoo.time += delta;
+  const deceased = [];
+  const matureTransfers = [];
   zoo.animals = zoo.animals.filter(animal => {
     if (animal.enteredAt !== undefined && !acclimationTime(zoo, animal)) delete animal.enteredAt;
     if (animal.nursery && zoo.time >= adulthoodTime(animal)) {
@@ -678,11 +687,22 @@ function simulate(zoo, delta, report) {
     } else if (isInHolding(animal)) {
       animal.born += delta;
     }
-    if (zoo.time - animal.born < animal.span * DAY) return true;
+    if (zoo.time - animal.born < animal.span * DAY) {
+      const adultAt = adulthoodTime(animal);
+      if (animal.pen !== null && zoo.time - delta < adultAt && zoo.time >= adultAt &&
+          zoo.pens.some(pen => pen.id === animal.pen && pen.storeMatured)) {
+        animal.born += zoo.time - adultAt;
+        matureTransfers.push(animal.id);
+      }
+      return true;
+    }
+    if (animal.pen !== null) deceased.push(animal);
     updateRecords(zoo, animal, animalBookEntry(zoo, animal));
     log(zoo, animal.name + ' ist im hohen Alter gestorben.');
     return false;
   });
+  for (const id of matureTransfers) moveToHolding(zoo, id);
+  for (const animal of deceased) replaceDeceasedBreeder(zoo, animal);
   if (hadAnimals && !zoo.animals.length) {
     const support = Math.max(0, species.fox.price * 2 - zoo.tokens);
     const construction = Math.max(0, enclosurePrice('fox', enclosurePlans.fox.min) - zoo.cash);
