@@ -284,7 +284,6 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
   filter: drop-shadow(0 2px 1px #33201270);
 }
 .pixel-build{bottom:17%}
-.pixel-ticket-sign{position:absolute;left:50%;top:47.8%;transform:translate(-50%,-50%);color:#462d1c;font:700 clamp(.82rem,2.5dvh,1.35rem)/1 var(--title-font);letter-spacing:.035em}
 .pixel-preview{position:relative;aspect-ratio:3 / 2;overflow:hidden;background:#85bce0 url('./assets/pixel-horizon.webp') center bottom / auto 100%}
 .pixel-preview .zoo-entry-main{position:absolute;inset:0}
 .pixel-sprite{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);transform:translate(-50%,-100%);pointer-events:none}

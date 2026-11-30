@@ -7,7 +7,13 @@ const habitats = {
   meerkat: { scale: .45, spots: [[53, 80], [66, 82], [43, 85], [57, 87], [25, 84], [75, 86], [34, 78], [85, 82]] },
 };
 const poseCycle = 54;
-const cashier = { x: 53, y: 77.5, size: 19 };
+export const entranceDesigns = {
+  lion: { label: 'Holzkasse mit Löwenstatue', cashier: { x: 53.5, y: 70.7, size: 19 } },
+  fox: { label: 'Grüne Kasse mit Fuchsrelief', cashier: { x: 44.1, y: 70.5, size: 19 } },
+  meerkat: { label: 'Sandsteinkasse mit Erdmännchen', cashier: { x: 51.3, y: 71.4, size: 19 } },
+};
+
+export const activeEntranceDesign = design => Object.hasOwn(entranceDesigns, design) ? design : 'lion';
 
 const asset = name => './assets/pixel-' + name + '.webp';
 
@@ -57,8 +63,13 @@ function habitatAnimals(kind, residents, zoo, interactive) {
 
 export function pixelScene(kind, residents = [], zoo = null, interactive = false) {
   return '<span class="pixel-art"><img class="pixel-painting" src="' + asset(kind) + '" alt="" draggable="false">' +
-    (kind === 'entrance' ? sprite('cashier', 3, cashier, 'pixel-cashier') + '<span class="pixel-ticket-sign">Kasse</span>' : '') +
     habitatAnimals(kind, residents, zoo, interactive) + '</span>';
+}
+
+export function entranceScene(design) {
+  const key = activeEntranceDesign(design);
+  return '<span class="pixel-art"><img class="pixel-painting" src="' + asset('entrance-' + key) + '" alt="" draggable="false">' +
+    sprite('cashier', 3, entranceDesigns[key].cashier, 'pixel-cashier') + '</span>';
 }
 
 // Alternate stalls retain the exact silhouette, ground alignment and dimensions of the original artwork.
@@ -79,7 +90,7 @@ export function pixelWalkway(zoo, entries, guests) {
   }).join('');
   return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
     '<div class="pixel-track"><div class="pixel-panels">' +
-    '<button type="button" class="pixel-panel pixel-entrance" data-page="office" aria-label="Kasse – Büro öffnen">' + pixelScene('entrance') + walkwaySign('Kasse') + '</button>' + panels +
+    '<button type="button" class="pixel-panel pixel-entrance" data-page="office" aria-label="Kasse – Büro öffnen">' + entranceScene(zoo.entranceDesign) + walkwaySign('Kasse') + '</button>' + panels +
     '<div class="pixel-panel pixel-plot">' + pixelScene('empty') +
     '<button class="primary pixel-build" data-open="build">+ Gehege</button></div></div>' +
     '<div class="pixel-path" aria-hidden="true"></div>' +

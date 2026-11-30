@@ -1,5 +1,5 @@
 import { attachVisitors } from './visitors.js';
-import { pixelScene, pixelPortrait, pixelWalkway, standScene } from './pixel-zoo.js';
+import { pixelScene, pixelPortrait, pixelWalkway, standScene, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
 import { climateGroups, escapeText, groupFor, zooGroups, reorderGroup } from './zoo-view.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
@@ -196,6 +196,15 @@ function standDesignView(stand) {
       standScene({...stand, design}) + '<strong>' + label + '</strong><small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
   }).join('') + '</div>';
 }
+function entranceDesignView() {
+  const current = activeEntranceDesign(zoo.entranceDesign);
+  return '<div class="stand-design-grid">' + Object.entries(entranceDesigns).map(([design, { label }]) => {
+    const active = design === current;
+    return '<button class="secondary stand-design-choice" aria-pressed="' + active + '" data-action="entrance-design" data-design="' + design + '">' +
+      entranceScene(design) + '<strong>' + label + '</strong><small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
+  }).join('') + '</div>';
+}
+
 function standView(stand) {
   const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
   return '<div class="pixel-preview">' + pixelScene('stand') + '</div><section class="card card-body stand-summary">' +
@@ -215,6 +224,7 @@ function officePage() {
     ]],
     ['Betrieb', [
       ['operations', 'coin', 'Zoo verwalten', 'Monatsbilanz ansehen, Stände bauen und Gebäude reparieren.'],
+      ['entrance-design', 'zoo', 'Kassendesign', entranceDesigns[activeEntranceDesign(zoo.entranceDesign)].label],
       ['breeding-book', 'wiki', 'Zuchtbuch', 'Zahlen und Rekorde deiner Tierarten.'],
       ['diary', 'year', 'Zoo-Tagebuch', 'Einzüge, Geburten und andere Ereignisse ansehen.'],
     ]],
@@ -976,6 +986,7 @@ function showView(key, id = null, back = view) {
   const stand = standById(id);
   const item = pen ?? stand;
   const views = {
+    'entrance-design': ['Kassendesign auswählen', entranceDesignView],
     'stand-design': [stand && ['drinks','food'].includes(stand.kind) && 'Design auswählen', () => standDesignView(stand)],
     group: [item && 'Bereich ändern', () => groupView(item)],
     build: ['Neues Gehege', buildView],
@@ -1102,6 +1113,10 @@ function runAction(data) {
     case 'skip-year':
       advance(zoo, DAY);
       return 'Ein Zoo-Jahr ist vergangen.';
+    case 'entrance-design':
+      if (!Object.hasOwn(entranceDesigns, data.design)) return false;
+      zoo.entranceDesign = data.design;
+      return 'Kassendesign übernommen.';
     case 'stand-design': {
       const stand = standById(id);
       if (!stand || !['drinks','food'].includes(stand.kind) || !['classic','alternative'].includes(data.design)) return false;
@@ -1243,7 +1258,7 @@ document.addEventListener('click', event => {
     }
     if (activeAnimalId === Number(data.id) && ['release', 'return'].includes(data.action)) {
       leaveAnimal(null);
-    } else if (data.action === 'stand-design') {
+    } else if (data.action === 'stand-design' || data.action === 'entrance-design') {
       closeView();
     } else if (data.action === 'place') {
       backView();
