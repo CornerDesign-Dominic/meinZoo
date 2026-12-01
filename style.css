@@ -367,10 +367,8 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .flow-summary{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 12px;margin-bottom:5px;border-radius:9px;background:#eaf0e5;font-size:.86rem}
 .flow-summary strong{min-width:0}
 .flow-summary+ .empty{margin-bottom:5px}
-.holding-card{display:grid;gap:2.5px;padding:8px}
-.holding-card .animal{background:none}
-.holding-card>.secondary{justify-self:start}
 .flow-destination{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.flow-destination small{display:block}
 .pixel-first-build{position:absolute;z-index:3;left:50%;bottom:66px;transform:translateX(-50%);white-space:nowrap}
 
 .repair-action{display:grid;justify-items:end;gap:2px}

@@ -59,6 +59,8 @@ let activeStandId = standFromHash();
 let activePenId = penFromHash();
 let activeAnimalId = animalFromHash();
 const openPlacementGroups = new Set();
+const holdingSelection = new Set();
+const holdingPreferences = { filter: 'all', sort: 'default' };
 const wikiState = { query: '', kind: null, tab: 'game' };
 let marketSearch = null;
 let view = null;
@@ -383,6 +385,20 @@ function setWikiTab(tab) {
 }
 
 app.addEventListener('input', event => {
+  const holdingOption = event.target.dataset.holdingOption;
+  if (holdingOption) {
+    holdingPreferences[holdingOption] = event.target.value;
+    const animals = holding().filter(animal => animal.kind === holdingKind());
+    app.querySelector('.holding-results').innerHTML = holdingAnimalResults(animals);
+    return;
+  }
+  if (event.target.hasAttribute('data-holding-select')) {
+    const id = Number(event.target.dataset.id);
+    if (event.target.checked) holdingSelection.add(id);
+    else holdingSelection.delete(id);
+    updateHoldingRelease();
+    return;
+  }
   if (event.target.id === 'market-search') {
     marketSearch = event.target.value;
     updateMarket(true);
@@ -501,6 +517,9 @@ function renderNavigation(pen) {
 }
 
 function renderPage() {
+  for (const id of holdingSelection) {
+    if (!isInHolding(animalById(id))) holdingSelection.delete(id);
+  }
   const previous = app.querySelector('.pixel-scroll');
   if (previous) zooScroll = previous.scrollLeft;
   const pen = penById(activePenId);
@@ -527,7 +546,12 @@ function renderPage() {
     else if (page === 'map') app.innerHTML = renderZooMap(zoo);
     else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo, managementPage());
     else if (officeSection() === 'forschung') app.innerHTML = researchStationPage();
-    else if (officeSection() === 'uebergangslager') app.innerHTML = holdingPage(holdingKind());
+    else if (officeSection() === 'uebergangslager') {
+      app.innerHTML = holdingPage(holdingKind()) + '<div class="holding-release" hidden>' +
+        '<div class="holding-release-bar"><button type="button" class="primary" data-action="release-holding" ' +
+        'aria-describedby="holding-release-cost"></button><small id="holding-release-cost" role="status"></small></div></div>';
+      updateHoldingRelease();
+    }
     else if (officeSection() === 'aufzuchtstation') app.innerHTML = nurseryPage();
     else if (officeSection() === 'gastronomie-bauen') app.innerHTML = gastronomyBuildPage();
     else if (officeSection() === 'faq') app.innerHTML = faqPage();
@@ -996,11 +1020,39 @@ function updateMarket(refreshResults = false) {
   }
 }
 
-function matchingPens(animal) {
-  return zoo.pens.filter(pen => enclosureInfo(zoo, pen).kind === animal.kind);
+function matchingPens(kind) {
+  return zoo.pens.filter(pen => enclosureInfo(zoo, pen).kind === kind);
 }
 
 const holdingCount = count => format.format(count) + (count === 1 ? ' Tier' : ' Tiere');
+
+function holdingReleaseQuote() {
+  const animals = holding().filter(animal => holdingSelection.has(animal.id));
+  let cost = 0;
+  let tokens = 0;
+  for (const animal of animals) {
+    const reward = releaseReward(zoo, animal);
+    cost += reward.cost;
+    tokens += reward.tokens;
+  }
+  return { animals, cost, tokens };
+}
+
+function updateHoldingRelease() {
+  const footer = app.querySelector('.holding-release');
+  if (!footer) return;
+  const { animals, cost, tokens } = holdingReleaseQuote();
+  footer.hidden = !animals.length;
+  if (footer.hidden) return;
+  const button = footer.querySelector('button');
+  const note = footer.querySelector('small');
+  const label = 'Auswahl für ' + format.format(tokens) + ' Tiermünzen auswildern';
+  const costs = holdingCount(animals.length) + ' ausgewählt · Kosten ' + format.format(cost) + ' Zoogeld' +
+    (zoo.cash < cost ? ' · Zu wenig Zoogeld' : '');
+  button.disabled = zoo.cash < cost;
+  if (button.textContent !== label) button.textContent = label;
+  if (note.textContent !== costs) note.textContent = costs;
+}
 
 function holdingSexCounts(animals) {
   const males = animals.filter(animal => animal.sex === 'm').length;
@@ -1008,26 +1060,76 @@ function holdingSexCounts(animals) {
     .map(([sex, count, label]) => '<span>' + sexIcon(sex) + ' ' + format.format(count) + ' ' + label + '</span>').join('');
 }
 
-function holdingSpeciesPage(kind, animals) {
-  const cards = animals.map(animal => {
+function holdingSpaceLabel(kind, animal) {
+  const pens = matchingPens(kind);
+  if (!pens.length) return 'Noch kein Gehege';
+  const free = Math.max(0, ...pens.filter(pen => !animal || canAssign(zoo, animal, pen))
+    .map(pen => enclosureInfo(zoo, pen).capacity - residents(zoo, pen.id).length));
+  return free === 0 ? 'Gehege voll' : format.format(free) + (free === 1 ? ' Platz frei' : ' Plätze frei');
+}
+
+const holdingFilterOptions = [
+  ['all', 'Alle Tiere'], ['m', 'Männchen'], ['w', 'Weibchen'], ['Jungtier', 'Jungtiere'],
+  ['Erwachsen', 'Erwachsene'], ['Senior', 'Senioren'], ['carrier', 'Albino-Träger'], ['albino', 'Albinos'],
+];
+const holdingSortOptions = [
+  ['default', 'Standard'], ['genes', 'Beste Gene'], ['appeal', 'Höchstes Ansehen'],
+  ['youngest', 'Jüngste zuerst'], ['oldest', 'Älteste zuerst'],
+];
+
+function holdingControls() {
+  const select = (key, label, options) => '<label><span>' + label + '</span><select data-holding-option="' + key + '">' +
+    options.map(([value, name]) => '<option value="' + value + '"' +
+      (holdingPreferences[key] === value ? ' selected' : '') + '>' + name + '</option>').join('') + '</select></label>';
+  return '<div class="holding-controls">' + select('filter', 'Filter', holdingFilterOptions) +
+    select('sort', 'Sortieren', holdingSortOptions) + '</div>';
+}
+
+function holdingAnimalResults(animals) {
+  if (!animals.length) return '<p class="empty">Von dieser Art ist gerade kein Tier eingelagert.</p>';
+  const { filter, sort } = holdingPreferences;
+  const visible = animals.filter(animal => {
+    if (filter === 'all') return true;
+    if (filter === 'carrier' || filter === 'albino') return Boolean(animal[filter]);
+    if (filter === 'm' || filter === 'w') return animal.sex === filter;
+    return lifeStage(zoo, animal) === filter;
+  });
+  if (!visible.length) return '<p class="empty" role="status">Keine Tiere passen zum Filter.</p>';
+  const compare = {
+    genes: (a, b) => geneQuality(b) - geneQuality(a),
+    appeal: (a, b) => animalAppeal(b) - animalAppeal(a),
+    youngest: (a, b) => b.born - a.born,
+    oldest: (a, b) => a.born - b.born,
+  }[sort];
+  if (compare) visible.sort(compare);
+  const cards = visible.map(animal => {
     const needsEnclosure = canBuildEnclosure(zoo, animal);
     const stage = lifeStage(zoo, animal);
     const coat = animal.albino ? 'Albino' : animal.carrier ? 'Albino-Träger' : '';
+    const placeLabel = needsEnclosure ? 'Gehege bauen' : 'Ins Gehege setzen';
     return '<article class="holding-card"><button type="button" class="holding-animal-link" data-open="animal" data-id="' + animal.id + '">' +
-      img(animal.kind, 'wiki', true) + '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
+      '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
       '<span class="holding-animal-traits">' + animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) +
       animalBadge(lifePhaseIcons[stage], stage, animalAgeLabel(animal)) +
       (coat ? '<span>' + coat + '</span>' : '') + '</span><span class="holding-animal-traits">' +
       animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
       animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
       '</span></span>' + chromeIcon('map-chevron') + '</button>' +
-      '<button class="secondary" data-open="' + (needsEnclosure ? 'build-config' : 'place') +
-      '" data-id="' + animal.id + '">' + (needsEnclosure ? 'Gehege bauen' : 'Gehege auswählen') + '</button></article>';
+      '<div class="holding-card-actions"><button type="button" class="holding-place-button" data-open="' +
+      (needsEnclosure ? 'build-config' : 'place') + '" data-id="' + animal.id + '" aria-label="' + placeLabel +
+      '" title="' + placeLabel + '">' + chromeIcon(needsEnclosure ? 'build-enclosure' : 'animal-place') + '</button>' +
+      '<input type="checkbox" data-holding-select data-id="' + animal.id + '" aria-label="' +
+      escapeText(animal.name) + ' zum Auswildern auswählen"' + (holdingSelection.has(animal.id) ? ' checked' : '') +
+      '></div></article>';
   }).join('');
+  return '<div class="holding-animal-list">' + cards + '</div>';
+}
+
+function holdingSpeciesPage(kind, animals) {
   const content = '<section class="holding-stock" aria-label="Tiere im Übergangslager">' +
-    '<div class="wood-panel-heading holding-group-sexes">' + holdingSexCounts(animals) + '</div>' +
-    (cards ? '<div class="holding-animal-list">' + cards + '</div>' :
-      '<p class="empty">Von dieser Art ist gerade kein Tier eingelagert.</p>') + '</section>';
+    '<div class="wood-panel-heading holding-summary"><div class="holding-group-sexes">' + holdingSexCounts(animals) +
+    '</div><span class="holding-space">' + holdingSpaceLabel(kind, animals[0]) + '</span></div>' +
+    (animals.length ? holdingControls() : '') + '<div class="holding-results">' + holdingAnimalResults(animals) + '</div></section>';
   return '<article class="office-home holding-page">' + enclosurePlaque(species[kind].name, 'Übergangslager') +
     '<div class="detail-sections">' + content + '</div></article>';
 }
@@ -1046,7 +1148,8 @@ function holdingPage(selectedKind) {
     return '<button type="button" class="wiki-entry holding-species" data-holding-kind="' + kind + '">' +
       '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="56" height="44">' +
       '<span><strong>' + escapeText(info.name) + ' <small>' + holdingCount(group.length) + '</small></strong>' +
-      '<span class="holding-group-sexes">' + holdingSexCounts(group) + '</span></span>' +
+      '<span class="holding-group-sexes">' + holdingSexCounts(group) + '</span>' +
+      '<small class="holding-space">' + holdingSpaceLabel(kind, group[0]) + '</small></span>' +
       '<span class="office-chevron" aria-hidden="true">›</span></button>';
   }).join('');
   const content = entries ? '<div class="wiki-list">' + entries + '</div>' :
@@ -1111,19 +1214,22 @@ function nurseryPicker(slot, selectedKind) {
 }
 
 function placeView(animal) {
-  const pens = matchingPens(animal);
+  const pens = matchingPens(animal.kind);
   if (!pens.length) return '<p class="empty">Für ' + escapeText(animal.name) + ' gibt es noch kein passendes Gehege.</p>' +
     (canBuildEnclosure(zoo, animal) ?
       '<button class="primary" data-open="build-config" data-id="' + animal.id + '">Passendes Gehege bauen</button>' : '');
-  return '<p class="flow-intro">Wähle das Gehege, in das ' + escapeText(animal.name) + ' einziehen soll.</p><div class="animal-list">' +
+  const name = '<strong>' + escapeText(animal.name) + '</strong>';
+  const prompt = pens.length === 1 ? name + ' in dieses Gehege setzen?' : 'Wähle ein Gehege für ' + name + '.';
+  return '<p class="flow-intro">' + prompt + '</p><div class="animal-list">' +
     pens.map(pen => {
       const used = residents(zoo, pen.id).length;
       const { capacity } = enclosureInfo(zoo, pen);
       const allowed = canAssign(zoo, animal, pen);
       return '<article class="card card-body flow-destination"><div><h3>' + escapeText(penName(zoo, pen)) +
-        '</h3><small>' + used + ' von ' + capacity + ' Plätzen belegt</small></div>' +
+        '</h3><small>' + used + ' von ' + capacity + ' Plätzen belegt</small>' +
+        (allowed ? '' : '<small>' + (used >= capacity ? 'Das Gehege ist voll.' : 'Das Tier kann hier derzeit nicht einziehen.') + '</small>') + '</div>' +
         (allowed ? '<button class="primary" data-action="place" data-id="' + animal.id +
-          '" data-pen-id="' + pen.id + '">Einziehen lassen</button>' :
+          '" data-pen-id="' + pen.id + '">Ja, ins Gehege setzen</button>' :
           '<button class="secondary" data-open="pen" data-id="' + pen.id + '">Gehege öffnen</button>') + '</article>';
     }).join('') + '</div>';
 }
@@ -1394,7 +1500,7 @@ function showView(key, id = null, back = view) {
       id < nurseryCapacity && 'Jungtier aufnehmen', () => nurseryPicker(id)],
     'nursery-animals': [officeSection() === 'aufzuchtstation' && species[id?.kind]?.name,
       () => nurseryPicker(id.slot, id.kind)],
-    place: [isInHolding(animal) && 'Gehege auswählen', () => placeView(animal)],
+    place: [isInHolding(animal) && 'Tier ins Gehege setzen', () => placeView(animal)],
     operations: ['Finanzen', operationsView],
     settings: ['Einstellungen', settingsView],
     'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
@@ -1521,11 +1627,29 @@ function runAction(data) {
     case 'stand': return buildStand(zoo, data.kind) && 'Stand eröffnet.';
     case 'repair': return repair(zoo, penById(id) ?? zoo.stands.find(stand => stand.id === id)) && 'Reparatur abgeschlossen.';
     case 'buy': return buy(zoo, data.kind, data.sex) && 'Tier wartet im Übergangslager.';
-    case 'assign':
-    case 'place': return assign(zoo, id, data.action === 'assign' ? view?.id : Number(data.penId)) && 'Das Tier ist eingezogen.';
+    case 'assign': return assign(zoo, id, view?.id) && 'Das Tier ist eingezogen.';
+    case 'place':
+      syncTime();
+      return assign(zoo, id, Number(data.penId)) && 'Das Tier ist eingezogen.';
     case 'raise': return moveToNursery(zoo, id, data.nurserySlot === undefined ? undefined : Number(data.nurserySlot)) &&
       'Tier ist in der Aufzuchtstation.';
     case 'move': return moveToHolding(zoo, id) && 'Tier ist im Übergangslager.';
+    case 'release-holding': {
+      const { animals, cost, tokens } = holdingReleaseQuote();
+      if (!animals.length || zoo.cash < cost) return false;
+      if (!window.confirm(holdingCount(animals.length) + ' dauerhaft auswildern?\n\nKosten · ' + format.format(cost) +
+        ' Zoogeld\nBelohnung · ' + format.format(tokens) + ' Tiermünzen')) return null;
+      syncTime();
+      const current = holdingReleaseQuote();
+      if (current.animals.length !== animals.length || current.animals.some((animal, index) => animal.id !== animals[index].id) ||
+        current.cost !== cost || current.tokens !== tokens || zoo.cash < cost) {
+        renderPage();
+        return false;
+      }
+      for (const selected of current.animals) release(zoo, selected.id);
+      holdingSelection.clear();
+      return holdingCount(animals.length) + ' ausgewildert.';
+    }
     case 'release': {
       if (!animal) return false;
       const { cost, tokens, reputation } = releaseReward(zoo, animal);
@@ -1677,6 +1801,7 @@ document.addEventListener('click', event => {
         if (!remainingPurchases(zoo, data.kind)) toast('Das Tageslimit für diese Art ist erreicht.');
         return;
       }
+      if (data.action === 'place') updateView();
       toast(data.action === 'assign' || data.action === 'place' ?
         'Dieses Tier kann aktuell nicht einziehen. Prüfe Tierart und freie Plätze.' :
         'Die Aktion ist gerade nicht möglich. Prüfe, ob die Voraussetzungen noch erfüllt sind.');
@@ -1793,7 +1918,7 @@ function refresh(returning = false) {
       if (next && next.tagName === previous.tagName && next.id === previous.id &&
         next.dataset.open === previous.dataset.open && next.dataset.action === previous.dataset.action &&
         next.dataset.id === previous.dataset.id && next.dataset.penSection === previous.dataset.penSection &&
-        next.dataset.holdingKind === previous.dataset.holdingKind) {
+        next.dataset.holdingKind === previous.dataset.holdingKind && next.dataset.holdingOption === previous.dataset.holdingOption) {
         next.focus({ preventScroll: true });
       }
     }
@@ -1801,6 +1926,7 @@ function refresh(returning = false) {
     if (!report?.events.length && zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
   }
   showReturnReport(report);
+  updateHoldingRelease();
   const form = modal.querySelector('#config');
   if (form) updateConfig(form);
   if (['operations', 'stand-detail'].includes(view?.key)) {

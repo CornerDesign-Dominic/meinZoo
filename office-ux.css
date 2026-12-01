@@ -190,24 +190,58 @@
   gap: 5px;
 }
 
-.holding-stock > .holding-group-sexes {
-  justify-content: flex-start;
-  column-gap: 14px;
+.holding-stock > .holding-summary {
+  display: grid;
+  gap: 2px;
   font-weight: 700;
+}
+
+.holding-space {
+  display: block;
+  color: #57422e;
+  font-size: .82rem;
+}
+
+.holding-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 5px 9px;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+}
+
+.holding-controls label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: #493524;
+  font-size: .76rem;
+}
+
+.holding-controls select {
+  width: 100%;
+  min-height: 36px;
+  padding-inline: 5px;
+  border: 1px solid #aa8559;
+  border-radius: 5px;
+  background-color: #fff3d6;
+  color: #3e3525;
+  font: .88rem var(--text-font);
 }
 
 .holding-card {
   display: grid;
-  justify-items: start;
-  gap: 5px;
-  padding: 8px 10px 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 8px 7px 11px;
   border-image: var(--wood-birch) 24 fill / 9px stretch;
   color: #3e3525;
 }
 
 .holding-animal-link {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr) 22px;
+  grid-template-columns: minmax(0, 1fr) 22px;
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -215,13 +249,6 @@
   border: 0;
   background: transparent;
   text-align: left;
-}
-
-.holding-animal-link > img:first-child {
-  width: 58px;
-  height: 58px;
-  border-radius: 8px;
-  object-fit: cover;
 }
 
 .holding-animal-link > .chrome-icon {
@@ -248,6 +275,49 @@
 
 .holding-animal-traits .animal-badge {
   white-space: nowrap;
+}
+
+.holding-card-actions {
+  display: flex;
+  align-items: center;
+}
+
+.holding-place-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.holding-place-button .chrome-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.holding-release {
+  min-height: 120px;
+}
+
+.holding-release-bar {
+  position: fixed;
+  z-index: 3;
+  bottom: calc(var(--navigation-height) + env(safe-area-inset-bottom) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, 100% - 24px);
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  filter: drop-shadow(0 3px 4px #40241255);
+  text-align: center;
+}
+
+.holding-release-bar small {
+  color: #493524;
 }
 
 .market-reset {
