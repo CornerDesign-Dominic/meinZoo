@@ -206,7 +206,7 @@ function officePage() {
   const sections = [
     ['Zoo-Übersicht', [
       ['zoo-management', 'verwaltung', 'Verwaltung', 'Gehege, Buden und Tiere durchsuchen und sortieren.'],
-      ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gruppen und Reihenfolge am Zoo-Weg festlegen.'],
+      ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
     ]],
     ['Gehege und Tiere', [
       ['build', 'zoo', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
