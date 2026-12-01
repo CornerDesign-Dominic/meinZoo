@@ -945,55 +945,45 @@ function marketPage() {
     '<input type="search" id="market-search" placeholder="Tierart suchen" autocomplete="off" value="' +
     escapeText(marketQuery(marketPen())) + '"></label>' +
     '<div class="market-reset">' + chromeIcon('calendar') + '<div><strong>Neue Käufe um 00:00 Uhr</strong>' +
-    '<small>' + dailyPurchaseLimit + ' Tiere pro Art und Tag</small></div>' +
-    '<time id="market-timer" role="timer" aria-label="Zeit bis zum Zurücksetzen des Kauflimits"></time></div>' +
+    '<small>' + dailyPurchaseLimit + ' Tiere pro Art und Tag</small></div></div>' +
     '<div id="market-results"></div></article>';
 }
 
 function marketResults(pen, now) {
   const query = normalizeName(marketQuery(pen).trim());
-  const waiting = holding();
-  const readyForPen = pen && waiting.some(animal => canAssign(zoo, animal, pen));
+  const readyForPen = pen && holding().some(animal => canAssign(zoo, animal, pen));
   const options = wikiSpecies.filter(([, info]) =>
     [info.name, info.latin].some(name => normalizeName(name).includes(query)));
   const cards = options.map(([kind, info]) => {
     const slots = remainingPurchases(zoo, kind, now);
     const available = zoo.tokens >= info.price && slots > 0;
-    const count = waiting.filter(animal => animal.kind === kind).length;
-    const detail = '<small>' + money(info.price, 'token', true) + ' je Tier</small>';
+    const detail = '<small class="market-price">' + money(info.price, 'token', true) + '<span>je Tier</span></small>';
     const actions = Object.entries(sexes).map(([sex, label]) =>
       '<button class="primary" data-action="buy" data-kind="' + kind + '" data-sex="' + sex + '"' +
       (available ? '' : ' disabled') + '>' + sexIcon(sex) + ' ' + label + '</button>').join('');
     return woodPanel(escapeText(info.name), '<div class="market-card">' + img(kind, 'wiki', true) +
-      '<div class="market-card-info"><p>' + (slots ? 'Heute noch ' + slots + ' / ' + dailyPurchaseLimit :
-        'Tageslimit erreicht') + '</p>' + (count ? '<small>' + count + ' im Übergangslager</small>' : '') +
-      (slots && zoo.tokens < info.price ? '<small>Dir fehlen ' + format.format(info.price - zoo.tokens) +
-        ' Tiermünzen.</small>' : '') + '</div></div><div class="market-buy-actions">' + actions + '</div>', { detail });
+      '<p>' + (slots ? 'Heute noch ' + slots + ' / ' + dailyPurchaseLimit : 'Tageslimit erreicht') +
+      '</p></div><div class="market-buy-actions">' + actions + '</div>', { detail });
   }).join('');
   return '<div class="market-groups">' + (cards || '<p class="empty" role="status">Keine passende Tierart gefunden.</p>') +
     '</div>' + (readyForPen ? '<button class="primary wide market-holding-link" data-open="assign" data-id="' + pen.id +
-      '">Tiere für dieses Gehege auswählen <span aria-hidden="true">›</span></button>' :
-      waiting.length ? '<button class="primary wide market-holding-link" data-open="holding">Zum Übergangslager <span aria-hidden="true">›</span></button>' : '');
+      '">Tiere für dieses Gehege auswählen <span aria-hidden="true">›</span></button>' : '');
 }
 
 function updateMarket(refreshResults = false) {
-  const timer = app.querySelector('#market-timer');
-  if (!timer) return;
+  const results = app.querySelector('#market-results');
+  if (!results) return;
   const now = Date.now();
   const reset = nextPurchaseReset(now);
-  if (refreshResults || timer.dataset.reset !== String(reset)) {
+  if (refreshResults || results.dataset.reset !== String(reset)) {
     const active = document.activeElement?.dataset;
-    const results = app.querySelector('#market-results');
     results.innerHTML = marketResults(marketPen(), now);
     if (active?.action === 'buy') {
       [...results.querySelectorAll('button:enabled')].find(button =>
         button.dataset.kind === active.kind && button.dataset.sex === active.sex)?.focus({ preventScroll: true });
     }
-    timer.dataset.reset = String(reset);
+    results.dataset.reset = String(reset);
   }
-  const seconds = Math.ceil((reset - now) / 1000);
-  timer.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-    .map(value => String(value).padStart(2, '0')).join(':');
 }
 
 function matchingPens(animal) {
@@ -1612,7 +1602,7 @@ document.addEventListener('click', event => {
       }
       if (data.action === 'buy') {
         updateMarket(true);
-        toast(!remainingPurchases(zoo, data.kind) ? 'Das Tageslimit für diese Art ist erreicht.' : 'Dir fehlen Tiermünzen.');
+        if (!remainingPurchases(zoo, data.kind)) toast('Das Tageslimit für diese Art ist erreicht.');
         return;
       }
       toast(data.action === 'assign' || data.action === 'place' ?

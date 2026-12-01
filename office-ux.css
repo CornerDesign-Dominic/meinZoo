@@ -201,7 +201,7 @@
 
 .market-reset {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 7px;
   margin: 6px 0 9px;
@@ -216,14 +216,8 @@
   height: 25px;
 }
 
-.market-reset small,
-.market-card-info small {
+.market-reset small {
   display: block;
-}
-
-.market-reset time {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .market-groups {
@@ -235,7 +229,15 @@
   padding: 12px 10px 9px;
 }
 
-.market-page .wood-panel-heading .chrome-icon {
+.market-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.market-price .chrome-icon {
   width: 18px;
   height: 18px;
 }
@@ -255,7 +257,7 @@
   object-fit: cover;
 }
 
-.market-card-info p {
+.market-card p {
   color: #482e20;
   font-size: .9rem;
 }
