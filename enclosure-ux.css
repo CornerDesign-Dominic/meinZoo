@@ -504,7 +504,7 @@
 .animal-board-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4.5px;
+  gap: 7px;
 }
 
 .animal-board-ticket {
@@ -512,10 +512,10 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  padding: 4px 4px 0;
-  border: 1px solid #b69963;
-  border-radius: 6px;
-  background: #f9e7be;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
   text-align: left;
 }
 
@@ -542,9 +542,27 @@
 
 .animal-board-caption {
   display: grid;
-  gap: 3px;
-  padding: 7px 8px 9px;
+  flex: 1;
+  align-content: start;
+  gap: 5px;
+  padding: 7px 8px 10px;
+  border-image: var(--wood-birch) 24 fill / 0 6px 6px stretch;
   overflow-wrap: anywhere;
+}
+
+.animal-board-name {
+  padding-bottom: 4px;
+  border-bottom: 1px solid #a87b4e88;
+  color: #482e20;
+  line-height: 1.15;
+}
+
+.animal-board-profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 6px;
 }
 
 .animal-board-caption small {
@@ -563,6 +581,31 @@
 .animal-board-traits {
   font-size: .79rem;
   font-variant-numeric: tabular-nums;
+}
+
+.animal-board-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 4px;
+  font-size: .75rem;
+}
+
+.animal-board-values > .animal-badge {
+  justify-content: center;
+  padding: 3px 2px;
+  border: 1px solid #b88e5a80;
+  border-radius: 4px;
+  background: #fff3d6b3;
+}
+
+.animal-board-values .animal-badge .chrome-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.animal-board-breeding {
+  padding: 2px 3px;
+  border-top: 1px solid #a87b4e66;
 }
 
 .animal-badge,
@@ -648,8 +691,7 @@
   line-height: 1.25;
 }
 
-.research-notes progress,
-.enclosure-forschung progress {
+:is(.enclosure-forschung, .research-station) progress {
   width: 100%;
   accent-color: #546a43;
 }
@@ -791,24 +833,25 @@
 
 
 .enclosure-verwaltung .detail-sections,
-.enclosure-forschung .detail-sections {
+.enclosure-forschung .detail-sections,
+.research-station .detail-sections {
   gap: 9px;
 }
 
-.enclosure-forschung .wood-panel-body > * + :is(p, dl) {
+:is(.enclosure-forschung, .research-station) .wood-panel-body > * + :is(p, dl) {
   margin-top: 4px;
 }
 
-.enclosure-forschung dl > div {
+:is(.enclosure-forschung, .research-station) dl > div {
   gap: 8px;
   border-color: #aa855969;
 }
 
-.enclosure-forschung dl > div:first-child {
+:is(.enclosure-forschung, .research-station) dl > div:first-child {
   border-top: 0;
 }
 
-.enclosure-forschung .currency .chrome-icon {
+:is(.enclosure-forschung, .research-station) .currency .chrome-icon {
   width: 23px;
   height: 23px;
 }

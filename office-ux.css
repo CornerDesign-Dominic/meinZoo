@@ -153,6 +153,9 @@
   font-size: .86rem;
 }
 .return-events li + li { margin-top: 5px; }
+.return-event-group + .return-event-group { margin-top: 5px; }
+.return-event-group summary { padding-block: 4px; cursor: pointer; }
+.return-event-group .return-events { margin-block: 4px 8px; }
 .return-finances dl > div:nth-last-child(3),
 .return-finances dl > div:last-child {
   border-top: 2px solid #8a5a32;
