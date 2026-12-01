@@ -286,9 +286,14 @@ function wikiGame(kind) {
     woodPanel('Ansehen &amp; Auswilderung', '<table class="wiki-values"><caption>Durchschnittliche Genqualität</caption>' +
     '<thead><tr><td></td><th scope="col">0 %</th><th scope="col">100 %</th></tr></thead><tbody>' +
     '<tr><th scope="row">Ansehen im Gehege</th>' + appeal + '</tr></tbody></table>' +
+    '<dl>' + rows([
+      ['Kaufpreis', format.format(info.price) + ' Tiermünzen'],
+      ['Zuschlag für Gefährdung', '+' + info.releaseBonus.conservation + ' %'],
+      ['Zuschlag für Zuchtschwierigkeit', '+' + info.releaseBonus.breeding + ' %'],
+    ]) + '</dl>' +
     '<table class="wiki-values"><caption>Auswilderung nach Lebensphase</caption>' +
     '<thead><tr><th scope="col">Lebensphase</th><th scope="col">Zoogeld</th><th scope="col">Tiermünzen</th></tr></thead><tbody>' +
-    releaseRows + '</tbody></table><p>Tiermünzen gibt es für eigene Nachzucht. Der Grundwert hängt von der Tierart ab. Die Auszahlung wird auf ganze Tiermünzen abgerundet.</p>') + '</div>';
+    releaseRows + '</tbody></table><p>Die Zuschläge werden auf den Kaufpreis gerechnet. Danach zählt der Altersfaktor, und die Auszahlung wird auf ganze Tiermünzen abgerundet. Tiermünzen gibt es für eigene Nachzucht.</p>') + '</div>';
 }
 
 function wikiOrigin(kind) {
