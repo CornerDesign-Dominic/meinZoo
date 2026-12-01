@@ -35,6 +35,7 @@ const holdingKind = () => {
 };
 const nurseryRoute = '#buero/aufzuchtstation';
 const gastronomyBuildRoute = '#buero/gastronomie-bauen';
+const faqRoute = '#buero/faq';
 const marketRoute = '#buero/tierkauf';
 const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
 const managementRoute = '#buero/verwaltung';
@@ -52,7 +53,7 @@ const managementPage = () => {
 const officeSection = () => marketRouteMatch() ? 'tierkauf' :
   holdingRouteMatch() ? 'uebergangslager' :
   managementPage() ? 'verwaltung' :
-    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen)$/)?.[1];
+    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen|faq)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
@@ -247,7 +248,7 @@ function officePage() {
       ['diary', 'year', 'Zoo-Tagebuch', 'Einzüge, Geburten und andere Ereignisse ansehen.'],
     ]],
     ['Wissen und Einstellungen', [
-      ['research', 'wiki', 'Tierhaltung und Nachwuchs', 'Nachschlagen, was deine Tiere brauchen.'],
+      ['faq', 'wiki', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
       ['settings', 'office', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
     ]],
   ];
@@ -530,6 +531,7 @@ function renderPage() {
     else if (officeSection() === 'uebergangslager') app.innerHTML = holdingPage(holdingKind());
     else if (officeSection() === 'aufzuchtstation') app.innerHTML = nurseryPage();
     else if (officeSection() === 'gastronomie-bauen') app.innerHTML = gastronomyBuildPage();
+    else if (officeSection() === 'faq') app.innerHTML = faqPage();
     else if (officeSection() === 'tierkauf') {
       app.innerHTML = marketPage();
       updateMarket();
@@ -1194,13 +1196,48 @@ function settingsView() {
     '<button class="secondary" data-action="test-tokens">+100 Tiermünzen</button></div></section></div>';
 }
 
-function researchView() {
-  return '<div class="office-view"><section><h3>Was brauchen meine Tiere?</h3><p>Im Tier-Wiki findest du Platzbedarf, Futter und die passende Gruppenzusammensetzung für jede Art.</p>' +
-    '<button class="secondary wide" data-page="wiki">Zum Tier-Wiki <span aria-hidden="true">›</span></button></section>' +
-    '<section><h3>Wie bekomme ich Nachwuchs?</h3><ul class="office-checklist">' +
-    '<li>Ein erwachsenes Weibchen und ein erwachsenes Männchen</li><li>Die Mindestanzahl ausgewachsener Tiere</li>' +
-    '<li>Platz im Gehege oder automatische Einlagerung</li><li>Mindestens ' + breedingSatisfaction + ' % Zufriedenheit im Gehege</li></ul>' +
-    '<p>Direkte Eltern, Kinder und Geschwister können sich nicht paaren. Die Zuchtchance deiner Tierart kannst du im Gehegedetail erhöhen.</p></section></div>';
+function faqPage() {
+  const sections = [
+    ['Zucht und Nachwuchs', [
+      ['Wie bekomme ich Nachwuchs?', '<ul>' +
+        '<li>Ein erwachsenes Männchen und ein zuchtbereites erwachsenes Weibchen im selben Gehege</li>' +
+        '<li>Ausreichend ausgewachsene Tiere für die jeweilige Art</li>' +
+        '<li>Mindestens ' + breedingSatisfaction + ' % durchschnittliche Gehegezufriedenheit</li>' +
+        '<li>Freie Plätze oder die automatische Einlagerung von Jungtieren</li></ul>' +
+        '<p>Eltern und ihre Nachkommen sowie Geschwister und Halbgeschwister können sich nicht paaren.</p>'],
+      ['Warum wird mein Weibchen nicht trächtig?', '<p>Zuchtversuche laufen automatisch in Abständen, die von der Tierart abhängen. ' +
+        'Jeder Versuch hat eine Erfolgswahrscheinlichkeit. Nach einer Geburt legt das Weibchen eine artspezifische Zuchtpause ein.</p>' +
+        '<p>In den Tierdetails siehst du den aktuellen Status und bei Trächtigkeit oder Zuchtpause die verbleibende Zeit.</p>'],
+      ['Was passiert bei einer Geburt im vollen Gehege?', '<p>Aktiviere im Gehege unter <strong>Automatik</strong> „Jungtiere einlagern, wenn das Gehege voll ist“. ' +
+        'Jungtiere besetzen zuerst freie Plätze. Der Rest zieht direkt ins Übergangslager.</p>' +
+        '<p>Schaltest du diese Automatik aus, kann ein Wurf das Gehege überbelegen. Das senkt die Zufriedenheit.</p>'],
+      ['Wie erhöhe ich die Zuchtchance?', '<p>Schalte im Büro die Forschungsstation für einmalig ' +
+        format.format(researchStationCost) + ' Zoogeld frei. Jedes abgeschlossene Projekt erhöht die Chance der Art dauerhaft um einen Prozentpunkt bis zu ihrem Höchstwert.</p>' +
+        '<p>Für die Forschung muss mindestens ein ausgewachsenes Tier der Art im Gehege leben.</p>' +
+        '<button type="button" class="primary" data-open="research-station">Zur Forschungsstation</button>'],
+    ]],
+    ['Tierhaltung und Aufzucht', [
+      ['Wie bleiben meine Tiere zufrieden?', '<p>Achte auf passende Gruppen ausgewachsener Tiere und einen guten Gehegezustand. ' +
+        'Jungtiere belegen Plätze. Für die empfohlene Geschlechterverteilung zählen ausgewachsene Tiere einschließlich Senioren.</p>' +
+        '<p>Die Eingewöhnung nach dem Einzug dauert bis zu einem Zoo-Monat. Passende Gruppengrößen und Lebensphasen findest du im Tier-Wiki.</p>' +
+        '<button type="button" class="primary" data-page="wiki">Zum Tier-Wiki</button>'],
+      ['Was ist der Unterschied zwischen Übergangslager und Aufzuchtstation?', '<p>Im Übergangslager pausiert das Alter. ' +
+        'In der Aufzuchtstation können bis zu ' + nurseryCapacity + ' Jungtiere weiter heranwachsen. Sobald sie erwachsen sind, kehren sie automatisch ins Übergangslager zurück.</p>' +
+        '<button type="button" class="primary" data-open="nursery">Zur Aufzuchtstation</button>'],
+    ]],
+    ['Spielalltag', [
+      ['Wie viele Tiere kann ich pro Tag kaufen?', '<p>Du kannst insgesamt ' + dailyPurchaseLimit +
+        ' Tiere pro Art und Tag kaufen. Männchen und Weibchen teilen sich das Limit. Um 00:00 Uhr wird es aufgefüllt.</p>'],
+      ['Was passiert, wenn ich länger nicht spiele?', '<p>Dein Zoo läuft bis zu 24 Stunden weiter. Danach beginnt die Winterpause, bis du wieder spielst.</p>' +
+        '<p>Welche Todesfälle, Geburten und Trächtigkeiten du bei der Rückkehr im Bericht siehst, stellst du je Gehege unter <strong>Automatik</strong> ein.</p>'],
+    ]],
+  ];
+  const panels = sections.map(([title, questions]) => woodPanel(title, '<div class="faq-questions">' +
+    questions.map(([question, answer]) => '<details class="faq-question"><summary><span>' + question +
+      '</span>' + chromeIcon('map-chevron') + '</summary><div class="faq-answer">' + answer + '</div></details>').join('') +
+    '</div>')).join('');
+  return '<article class="office-home faq-page"><h1 class="page-title" tabindex="-1">FAQ</h1>' +
+    '<div class="detail-sections">' + panels + '</div></article>';
 }
 
 function researchUnlockPanel() {
@@ -1347,7 +1384,6 @@ function showView(key, id = null, back = view) {
     operations: ['Finanzen', operationsView],
     settings: ['Einstellungen', settingsView],
     'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
-    research: ['Forschung', researchView],
     'breeding-book': ['Zuchtbuch', breedingBookView],
     diary: ['Zoo-Tagebuch', diaryView],
   };
@@ -1574,6 +1610,8 @@ document.addEventListener('click', event => {
     goToPage('office', '#buero/aufbau');
   } else if (data.open === 'zoo-gastronomy-build') {
     goToPage('office', gastronomyBuildRoute);
+  } else if (data.open === 'faq') {
+    goToPage('office', faqRoute);
   } else if (data.open === 'research-station') {
     goToPage('office', '#buero/forschung');
   } else if (data.open === 'holding') {
@@ -1732,7 +1770,7 @@ function refresh(returning = false) {
   if (shopping) updateMarket(before !== after);
   if (before !== after) {
     const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
-    if (page !== 'wiki' && !editingLayout && !shopping) {
+    if (page !== 'wiki' && officeSection() !== 'faq' && !editingLayout && !shopping) {
       const controls = 'button, select, input';
       const previous = document.activeElement;
       const index = [...app.querySelectorAll(controls)].indexOf(previous);

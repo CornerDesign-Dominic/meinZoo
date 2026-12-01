@@ -29,8 +29,6 @@
 .office-ledgers dl>div{padding:4px 0}
 .office-business-list{display:grid;gap:4px}
 .office-settings-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:4px}
-.office-checklist{margin:0;padding-left:20px;font-size:.875rem}
-.office-checklist li{margin:3px 0}
 .office-diary li{display:grid;gap:3px}
 .office-diary li strong{font-weight:650}
 
@@ -324,4 +322,67 @@
 
 .gastronomy-build-action:not(:disabled) + .gastronomy-build-note {
   display: none;
+}
+
+.faq-page .detail-sections {
+  gap: 8px;
+}
+
+.faq-page .wood-panel-body {
+  padding: 10px 12px 6px;
+}
+
+.faq-question + .faq-question {
+  border-top: 1px solid #aa855969;
+}
+
+.faq-question > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 2px;
+  color: #482e20;
+  font-weight: 700;
+  line-height: 1.25;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-question > summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question > summary:focus-visible {
+  outline: 2px solid #80541f;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.faq-question > summary .chrome-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.faq-question[open] > summary .chrome-icon {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  display: grid;
+  gap: 6px;
+  padding: 0 2px 9px;
+  color: #4a3729;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.faq-answer p {
+  color: inherit;
+}
+
+.faq-answer .primary {
+  justify-self: start;
+  min-height: 44px;
 }
