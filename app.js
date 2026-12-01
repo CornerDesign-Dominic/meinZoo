@@ -5,7 +5,7 @@ import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutLocation, zooLay
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
-  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, canRaise, moveToNursery, release, returnAnimal, releaseReward,
+  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, canRaise, moveToNursery, release, returnAnimal, releaseReward, releaseByStage, releaseTokens,
   tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
@@ -260,12 +260,10 @@ function wikiGame(kind) {
   const plan = enclosurePlans[kind];
   const { base, attempts, gestation, litter, birthInterval } = info.reproduction;
   const difficulty = base >= 40 ? 'Leicht' : base >= 20 ? 'Mittel' : 'Schwierig';
-  const endpoints = [0, 100].map(genes => {
-    const animal = { kind, genes, sex: 'w', born: 0, span: info.lifespan[1], bred: true };
-    return { appeal: animalAppeal(animal), tokens: releaseReward({ time: adulthoodTime(animal) }, animal).tokens };
-  });
-  const rewardRow = (label, cell) => '<tr><th scope="row">' + label + '</th>' +
-    endpoints.map(value => '<td>' + cell(value) + '</td>').join('') + '</tr>';
+  const appeal = [0, 100].map(genes => '<td>' + wikiBadge('star', animalAppeal({ kind, genes }) + ' Punkte') + '</td>').join('');
+  const releaseRows = Object.entries(releaseByStage).map(([stage, { cost, percent }]) =>
+    '<tr><th scope="row">' + stage + '</th><td>' + format.format(cost) + '</td><td>' +
+    releaseTokens(kind, stage) + ' (' + percent + ' %)</td></tr>').join('');
   return '<div class="wiki-facts">' + woodPanel('Gehege &amp; Gruppe', '<dl>' +
     rows([['Klima', wikiBadge('climate-' + info.climate, climates[info.climate].label)],
       ['Gehegefläche', plan.area + ' m²'], ['Plätze bei Bau / Vollausbau', plan.min + ' / ' + plan.max],
@@ -287,9 +285,10 @@ function wikiGame(kind) {
     ' % durchschnittliche Zufriedenheit und freie Plätze oder die automatische Einlagerung der Jungtiere.</p>') +
     woodPanel('Ansehen &amp; Auswilderung', '<table class="wiki-values"><caption>Durchschnittliche Genqualität</caption>' +
     '<thead><tr><td></td><th scope="col">0 %</th><th scope="col">100 %</th></tr></thead><tbody>' +
-    rewardRow('Ansehen im Gehege', value => wikiBadge('star', value.appeal + ' Punkte')) +
-    rewardRow('Erlös bei Auswilderung', value => wikiBadge('token', value.tokens + ' Tiermünzen')) +
-    '</tbody></table><p>Der Erlös gilt für ausgewachsene eigene Nachzucht. Die Anzahl der Tiermünzen richtet sich nach der Art.</p>') + '</div>';
+    '<tr><th scope="row">Ansehen im Gehege</th>' + appeal + '</tr></tbody></table>' +
+    '<table class="wiki-values"><caption>Auswilderung nach Lebensphase</caption>' +
+    '<thead><tr><th scope="col">Lebensphase</th><th scope="col">Zoogeld</th><th scope="col">Tiermünzen</th></tr></thead><tbody>' +
+    releaseRows + '</tbody></table><p>Tiermünzen gibt es für eigene Nachzucht. Der Grundwert hängt von der Tierart ab. Die Auszahlung wird auf ganze Tiermünzen abgerundet.</p>') + '</div>';
 }
 
 function wikiOrigin(kind) {
@@ -876,12 +875,13 @@ function animalPage(animal) {
     woodPanel('Tier verwalten', '<div class="detail-actions">' +
     (!isInHolding(animal) ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +
     (canRaise(zoo, animal) ? '<button class="secondary" data-action="raise" data-id="' + animal.id + '">In die Aufzuchtstation</button>' : '') +
-    '<button class="secondary" data-action="release" data-id="' + animal.id + '">Auswildern' +
-    (reward.tokens ? ' ' + money(reward.tokens, 'token') : '') + '</button>' +
+    '<button class="secondary" data-action="release" data-id="' + animal.id + '"' +
+    (zoo.cash < reward.cost ? ' disabled' : '') + '>Auswildern ' + money(reward.cost) + '</button>' +
     (!animal.bred ? '<button class="quiet enclosure-remove" data-action="return" data-id="' + animal.id +
       '">Zurückgeben ' + money(info.price, 'token') + '</button>' : '') + '</div>' +
-    (animal.bred ? (stage === 'Jungtier' ? '<p>Jungtiere bringen beim Auswildern eine geringere Belohnung.</p>' : '') :
-      '<p>Für gekaufte Tiere gibt es beim Auswildern keine Belohnung.</p>')) + '</div></article>';
+    '<p>' + (animal.bred ? 'Erlös beim Auswildern · ' + money(reward.tokens, 'token') + ' Tiermünzen' :
+      'Für gekaufte Tiere gibt es beim Auswildern keine Belohnung.') + '</p>' +
+    (zoo.cash < reward.cost ? '<p>Zum Auswildern fehlt dir Zoogeld.</p>' : '')) + '</div></article>';
 }
 
 function marketView(pen) {
@@ -1290,10 +1290,11 @@ function runAction(data) {
     case 'move': return moveToHolding(zoo, id) && 'Tier ist im Übergangslager.';
     case 'release': {
       if (!animal) return false;
-      const { tokens, reputation } = releaseReward(zoo, animal);
-      const reward = animal.bred ? '\n\nBelohnung · ' + tokens + ' Tiermünzen und ' + reputation + ' Ansehen' :
-        '\n\nGekaufte Tiere bringen beim Auswildern keine Belohnung.';
-      if (!window.confirm(animal.name + ' dauerhaft auswildern?' + reward)) return null;
+      const { cost, tokens, reputation } = releaseReward(zoo, animal);
+      if (zoo.cash < cost) return false;
+      const reward = animal.bred ? '\nBelohnung · ' + format.format(tokens) + ' Tiermünzen und ' + format.format(reputation) + ' Ansehen' :
+        '\nGekaufte Tiere bringen beim Auswildern keine Belohnung.';
+      if (!window.confirm(animal.name + ' dauerhaft auswildern?\n\nKosten · ' + format.format(cost) + ' Zoogeld' + reward)) return null;
       return release(zoo, id) && 'Tier ausgewildert.';
     }
     case 'return':
@@ -1481,6 +1482,7 @@ function refresh(returning = false) {
       selected && [animalAgeLabel(selected), lifePosition(selected), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
       selected && Math.ceil(acclimationTime(zoo, selected) / 60000),
       selected && satisfaction(zoo, selected)?.total,
+      selected && zoo.cash >= releaseReward(zoo, selected).cost,
       zoo.research.unlocked,
       page === 'office' && officeSection() === 'forschung' && zoo.research.unlocked &&
         wikiSpecies.map(([kind]) => researchDisplayState(kind)),

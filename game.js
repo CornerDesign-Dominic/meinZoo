@@ -12,7 +12,11 @@ const researchProjects = {
   lion: { cost: 8000, duration: 36 * HOUR },
 };
 const acclimationPenalty = 10;
-const youngReleaseMultiplier = 0.5;
+export const releaseByStage = {
+  Jungtier: { cost: 500, percent: 50 },
+  Erwachsen: { cost: 1000, percent: 100 },
+  Senior: { cost: 200, percent: 20 },
+};
 export const breedingSatisfaction = 55;
 export const concessions = {
   drinks: { name: 'Getränkestand', label: 'Getränke', demand: 0.5, price: 2, cost: 450 },
@@ -371,24 +375,32 @@ export function moveToHolding(zoo, id) {
   return true;
 }
 
+export function releaseTokens(kind, stage) {
+  return Math.floor(species[kind].release * releaseByStage[stage].percent / 100);
+}
+
 export function releaseReward(zoo, animal) {
+  const stage = lifeStage(zoo, animal);
+  const { cost } = releaseByStage[stage];
   // Otherwise purchased animals could be cycled through release for profit and reputation.
-  if (!animal.bred) return { tokens: 0, reputation: 0 };
-  const multiplier = lifeStage(zoo, animal) === 'Jungtier' ? youngReleaseMultiplier : 1;
+  if (!animal.bred) return { cost, tokens: 0, reputation: 0 };
   return {
-    tokens: Math.floor(species[animal.kind].release * multiplier),
-    reputation: Math.floor(Math.ceil(animalAppeal(animal) / 3) * multiplier),
+    cost,
+    tokens: releaseTokens(animal.kind, stage),
+    reputation: Math.floor(Math.ceil(animalAppeal(animal) / 3) * (stage === 'Jungtier' ? 0.5 : 1)),
   };
 }
 
 export function release(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
   if (!animal) return false;
-  const { tokens, reputation } = releaseReward(zoo, animal);
+  const { cost, tokens, reputation } = releaseReward(zoo, animal);
+  if (zoo.cash < cost) return false;
   const records = animalBookEntry(zoo, animal);
   records.released++;
   updateRecords(zoo, animal, records);
   zoo.animals = zoo.animals.filter(item => item.id !== id);
+  zoo.cash -= cost;
   zoo.tokens += tokens;
   zoo.releaseReputation += reputation;
   log(zoo, animal.name + ' wurde ausgewildert.');
