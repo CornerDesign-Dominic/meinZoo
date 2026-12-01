@@ -34,6 +34,7 @@ const holdingKind = () => {
   return Object.hasOwn(species, kind) ? kind : null;
 };
 const nurseryRoute = '#buero/aufzuchtstation';
+const gastronomyBuildRoute = '#buero/gastronomie-bauen';
 const marketRoute = '#buero/tierkauf';
 const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
 const managementRoute = '#buero/verwaltung';
@@ -51,7 +52,7 @@ const managementPage = () => {
 const officeSection = () => marketRouteMatch() ? 'tierkauf' :
   holdingRouteMatch() ? 'uebergangslager' :
   managementPage() ? 'verwaltung' :
-    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation)$/)?.[1];
+    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
@@ -225,20 +226,21 @@ function entranceDesignView() {
 function officePage() {
   const waiting = holding().length;
   const sections = [
-    ['Zoo-Übersicht', [
+    ['Bauarbeiten', [
+      ['build', 'zoo', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
+      ['zoo-gastronomy-build', 'shop-design', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
     ]],
     ['Verwaltung', Object.entries(managementPages).map(([slug, { title, motif, description }]) =>
       ['zoo-management-' + slug, motif, title + ' verwalten', description])],
     ['Gehege und Tiere', [
-      ['build', 'zoo', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['market', 'token', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
       ['nursery', 'tiere', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
       ['holding', 'office', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
     ]],
     ['Betrieb', [
-      ['operations', 'coin', 'Finanzen und Bau', 'Monatsbilanz ansehen, Stände bauen und Gebäude reparieren.'],
+      ['operations', 'coin', 'Finanzen', 'Monatsbilanz ansehen und Gebäude reparieren.'],
       ['entrance-design', 'zoo', 'Kassendesign', entranceDesigns[activeEntranceDesign(zoo.entranceDesign)].label],
       ['research-station', 'forschung', 'Forschungsstation', zoo.research.unlocked ? 'Zuchtprojekte nach Tierart ansehen.' : 'Zuchtforschung für ' + format.format(researchStationCost) + ' Zoogeld freischalten.'],
       ['breeding-book', 'wiki', 'Zuchtbuch', 'Zahlen und Rekorde deiner Tierarten.'],
@@ -527,6 +529,7 @@ function renderPage() {
     else if (officeSection() === 'forschung') app.innerHTML = researchStationPage();
     else if (officeSection() === 'uebergangslager') app.innerHTML = holdingPage(holdingKind());
     else if (officeSection() === 'aufzuchtstation') app.innerHTML = nurseryPage();
+    else if (officeSection() === 'gastronomie-bauen') app.innerHTML = gastronomyBuildPage();
     else if (officeSection() === 'tierkauf') {
       app.innerHTML = marketPage();
       updateMarket();
@@ -1131,6 +1134,26 @@ function repairRow(item) {
   return '<div class="repair-row"><span>Zustand <strong>' + condition + ' %</strong></span>' + repairAction + '</div>';
 }
 
+function gastronomyBuildPage() {
+  const { sales, guests } = stats(zoo);
+  const cards = Object.entries(concessions).map(([kind, info]) => {
+    const { coverage, units, perStand } = sales[kind];
+    const design = activeStandDesign({ kind });
+    const status = perStand.length ? format.format(perStand.length) + ' gebaut · ' + format.format(Math.round(units)) +
+      ' Verkäufe im Monat' : 'Noch kein Stand gebaut.';
+    const summary = '<div class="gastronomy-build-summary"><img src="./assets/pixel-stand-european-' + design +
+      '.webp" alt="" width="68" height="52"><div><p>' + status + '</p>' +
+      (perStand.length && guests ? '<small>' + Math.round(coverage * 100) + ' % der Nachfrage gedeckt</small>' : '') +
+      '</div></div>';
+    const action = '<button type="button" class="primary wide gastronomy-build-action" data-action="stand" data-kind="' + kind +
+      '"' + (zoo.cash < info.cost ? ' disabled' : '') + '><span>' + info.name + ' bauen</span>' +
+      money(info.cost, 'coin', true) + '</button><p class="gastronomy-build-note">Zu wenig Zoogeld.</p>';
+    return woodPanel(info.name, summary + action);
+  }).join('');
+  return '<article class="office-home gastronomy-build-page"><h1 class="page-title" tabindex="-1">Gastronomie bauen</h1>' +
+    '<div class="detail-sections">' + cards + '</div></article>';
+}
+
 function operationsView() {
   const economy = stats(zoo);
   const sales = Object.entries(concessions).map(([key, info]) => [info.label, money(Math.round(economy.sales[key].revenue))]);
@@ -1142,21 +1165,16 @@ function operationsView() {
   const expenses = [['Futter', money(economy.feed)]];
   const repairable = zoo.pens.filter(pen => Math.round(pen.condition) < 100);
   const stands = Object.entries(concessions).map(([key, info]) => {
-    const { coverage, units, perStand } = economy.sales[key];
-    return '<article class="card card-body office-business-card"><h4>' + info.name + '</h4><p>' +
-      (perStand.length ? format.format(perStand.length) + ' gebaut · ' + format.format(Math.round(units)) +
-        ' Verkäufe im Monat' : 'Noch kein Stand gebaut.') + '</p>' +
-      (perStand.length && economy.guests ? '<p>' + Math.round(coverage * 100) + ' % der Nachfrage gedeckt</p>' : '') +
-      perStand.map(({ stand }) => repairRow(stand)).join('') +
-      '<button class="secondary wide" data-action="stand" data-kind="' + key + '"' +
-      (zoo.cash < info.cost ? ' disabled' : '') + '><span>' + info.name + ' bauen</span>' + money(info.cost) + '</button>' +
-      '<p class="office-action-note">Zu wenig Zoogeld.</p></article>';
+    const { perStand } = economy.sales[key];
+    return perStand.length ? '<article class="card card-body office-business-card"><h4>' + info.name + '</h4>' +
+      perStand.map(({ stand }) => repairRow(stand)).join('') + '</article>' : '';
   }).join('');
   return '<div class="office-view"><section class="office-finances"><div class="office-balance"><div><h3>Monatsbilanz</h3>' +
     '<p>Prognose pro Zoo-Monat</p></div><strong class="' + (economy.net < 0 ? 'office-loss' : '') + '">' +
     money(Math.round(economy.net)) + '</strong></div><div class="office-ledgers"><div><h4>Einnahmen</h4><dl>' +
     rows(earnings) + '</dl></div><div><h4>Laufende Kosten</h4><dl>' + rows(expenses) + '</dl></div></div></section>' +
-    '<section><h3>Verkaufsstände</h3><div class="office-business-list">' + stands + '</div></section>' +
+    '<section><h3>Verkaufsstände reparieren</h3>' + (stands ? '<div class="office-business-list">' + stands + '</div>' :
+      '<p class="empty">Du hast noch keinen Verkaufsstand gebaut.</p>') + '</section>' +
     '<section><h3>Gehege reparieren</h3>' +
     (repairable.length ? '<div class="office-business-list">' + repairable.map(pen =>
       '<article class="card card-body office-business-card"><h4>' + escapeText(penName(zoo, pen)) + '</h4>' +
@@ -1326,7 +1344,7 @@ function showView(key, id = null, back = view) {
     'nursery-animals': [officeSection() === 'aufzuchtstation' && species[id?.kind]?.name,
       () => nurseryPicker(id.slot, id.kind)],
     place: [isInHolding(animal) && 'Gehege auswählen', () => placeView(animal)],
-    operations: ['Zoobetrieb', operationsView],
+    operations: ['Finanzen', operationsView],
     settings: ['Einstellungen', settingsView],
     'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
     research: ['Forschung', researchView],
@@ -1554,6 +1572,8 @@ document.addEventListener('click', event => {
     if (Object.hasOwn(managementPages, slug)) goToPage('office', managementRoute + '/' + slug);
   } else if (data.open === 'zoo-layout') {
     goToPage('office', '#buero/aufbau');
+  } else if (data.open === 'zoo-gastronomy-build') {
+    goToPage('office', gastronomyBuildRoute);
   } else if (data.open === 'research-station') {
     goToPage('office', '#buero/forschung');
   } else if (data.open === 'holding') {
@@ -1741,8 +1761,8 @@ function refresh(returning = false) {
       button.innerHTML = 'Reparieren ' + money(cost);
     }
   }
-  if (view?.key === 'operations') {
-    for (const button of modal.querySelectorAll('[data-action="stand"]')) {
+  if (page === 'office' && officeSection() === 'gastronomie-bauen') {
+    for (const button of app.querySelectorAll('.gastronomy-build-action')) {
       button.disabled = zoo.cash < concessions[button.dataset.kind].cost;
     }
   }
