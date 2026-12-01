@@ -166,12 +166,27 @@
   gap: 9px;
 }
 
+.holding-page .holding-species {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+}
+
+.holding-species strong small {
+  display: inline-block;
+  margin-inline-start: 4px;
+  font-weight: normal;
+}
+
 .holding-group-sexes {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
   color: #57422e;
   font-size: .88rem;
+}
+
+.holding-species .holding-group-sexes {
+  gap: 1px 9px;
+  margin-top: 3px;
 }
 
 .holding-page .animal-list {

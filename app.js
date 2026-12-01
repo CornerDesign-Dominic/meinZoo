@@ -27,6 +27,12 @@ const penFromHash = () => Number(penRoute()?.[1]) || null;
 const penSection = () => penRoute()?.[2] ?? '';
 const animalFromHash = () => Number(window.location.hash.match(/^#tier-(\d+)$/)?.[1]) || null;
 const holdingRoute = '#buero/uebergangslager';
+const holdingSpeciesRoute = kind => holdingRoute + '/' + kind;
+const holdingRouteMatch = () => window.location.hash.match(/^#buero\/uebergangslager(?:\/([a-z]+))?$/);
+const holdingKind = () => {
+  const kind = holdingRouteMatch()?.[1];
+  return Object.hasOwn(species, kind) ? kind : null;
+};
 const nurseryRoute = '#buero/aufzuchtstation';
 const marketRoute = '#buero/tierkauf';
 const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
@@ -43,8 +49,9 @@ const managementPage = () => {
   return Object.hasOwn(managementPages, slug) ? managementPages[slug] : null;
 };
 const officeSection = () => marketRouteMatch() ? 'tierkauf' :
+  holdingRouteMatch() ? 'uebergangslager' :
   managementPage() ? 'verwaltung' :
-    window.location.hash.match(/^#buero\/(aufbau|forschung|uebergangslager|aufzuchtstation)$/)?.[1];
+    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
@@ -407,7 +414,7 @@ function showDetail() {
 }
 
 function directoryBack() {
-  if (page === 'map' || page === 'office' && officeSection() === 'verwaltung') return true;
+  if (page === 'map' || page === 'office' && (officeSection() === 'verwaltung' || holdingKind())) return true;
   return Boolean(window.history.state?.directoryBack && (activePenId || activeStandId));
 }
 
@@ -452,7 +459,7 @@ function leaveAnimal(animal) {
   } else if (isInHolding(animal) || animal?.nursery) {
     page = 'office';
     activeAnimalId = null;
-    window.history.replaceState({ page }, '', animal.nursery ? nurseryRoute : holdingRoute);
+    window.history.replaceState({ page }, '', animal.nursery ? nurseryRoute : holdingSpeciesRoute(animal.kind));
     showDetail();
   } else {
     activeAnimalId = null;
@@ -483,6 +490,7 @@ function renderNavigation(pen) {
   else if (activeStandId) backAction = 'data-stand-back';
   else if (page === 'zoo' && pen) backAction = penSection() ? 'data-pen-overview' : 'data-pen-back';
   else if (page === 'map') backAction = 'data-page="zoo"';
+  else if (page === 'office' && holdingKind()) backAction = 'data-holding-back';
   else if (page === 'office' && officeSection()) backAction = 'data-page="office"';
   else if (page === 'wiki' && wikiState.kind) backAction = 'data-wiki-back';
   nav.classList.toggle('has-back', Boolean(backAction));
@@ -517,7 +525,7 @@ function renderPage() {
     else if (page === 'map') app.innerHTML = renderZooMap(zoo);
     else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo, managementPage());
     else if (officeSection() === 'forschung') app.innerHTML = researchStationPage();
-    else if (officeSection() === 'uebergangslager') app.innerHTML = holdingPage();
+    else if (officeSection() === 'uebergangslager') app.innerHTML = holdingPage(holdingKind());
     else if (officeSection() === 'aufzuchtstation') app.innerHTML = nurseryPage();
     else if (officeSection() === 'tierkauf') {
       app.innerHTML = marketPage();
@@ -992,29 +1000,47 @@ function matchingPens(animal) {
   return zoo.pens.filter(pen => enclosureInfo(zoo, pen).kind === animal.kind);
 }
 
-function holdingGroup(info, animals) {
+const holdingCount = count => format.format(count) + (count === 1 ? ' Tier' : ' Tiere');
+
+function holdingSexCounts(animals) {
   const males = animals.filter(animal => animal.sex === 'm').length;
-  const sexCounts = [['m', males, 'Männchen'], ['w', animals.length - males, 'Weibchen']]
+  return [['m', males, 'Männchen'], ['w', animals.length - males, 'Weibchen']]
     .map(([sex, count, label]) => '<span>' + sexIcon(sex) + ' ' + format.format(count) + ' ' + label + '</span>').join('');
+}
+
+function holdingSpeciesPage(kind, animals) {
   const cards = animals.map(animal => {
     const needsEnclosure = canBuildEnclosure(zoo, animal);
     return '<article class="card holding-card">' + animalRow(animal, 'animal') +
       '<button class="secondary" data-open="' + (needsEnclosure ? 'build-config' : 'place') +
       '" data-id="' + animal.id + '">' + (needsEnclosure ? 'Gehege bauen' : 'Gehege auswählen') + '</button></article>';
   }).join('');
-  const total = format.format(animals.length) + (animals.length === 1 ? ' Tier' : ' Tiere');
-  return woodPanel(escapeText(info.name), '<p class="holding-group-sexes">' + sexCounts + '</p>' +
-    '<div class="animal-list">' + cards + '</div>', { detail: '<small>' + total + '</small>' });
+  const content = cards ? woodPanel('Tiere im Übergangslager',
+    '<p class="holding-group-sexes">' + holdingSexCounts(animals) + '</p><div class="animal-list">' + cards + '</div>',
+    { detail: '<small>' + holdingCount(animals.length) + '</small>' }) :
+    woodPanel('Keine Tiere im Lager', '<p>Von dieser Art ist gerade kein Tier eingelagert.</p>');
+  return '<article class="office-home holding-page">' + enclosurePlaque(species[kind].name, 'Übergangslager') +
+    '<div class="detail-sections">' + content + '</div></article>';
 }
 
-function holdingPage() {
+function holdingPage(selectedKind) {
+  const animals = holding();
+  if (selectedKind) return holdingSpeciesPage(selectedKind, animals.filter(animal => animal.kind === selectedKind));
+
   const groups = new Map();
-  for (const animal of holding()) {
+  for (const animal of animals) {
     if (!groups.has(animal.kind)) groups.set(animal.kind, []);
     groups.get(animal.kind).push(animal);
   }
-  const content = groups.size ? wikiSpecies.filter(([kind]) => groups.has(kind))
-    .map(([kind, info]) => holdingGroup(info, groups.get(kind))).join('') :
+  const entries = wikiSpecies.filter(([kind]) => groups.has(kind)).map(([kind, info]) => {
+    const group = groups.get(kind);
+    return '<button type="button" class="wiki-entry holding-species" data-holding-kind="' + kind + '">' +
+      '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="56" height="44">' +
+      '<span><strong>' + escapeText(info.name) + ' <small>' + holdingCount(group.length) + '</small></strong>' +
+      '<span class="holding-group-sexes">' + holdingSexCounts(group) + '</span></span>' +
+      '<span class="office-chevron" aria-hidden="true">›</span></button>';
+  }).join('');
+  const content = entries ? '<div class="wiki-list">' + entries + '</div>' :
     woodPanel('Lager ist leer', '<p>Hier warten Tiere auf ein Gehege.</p>' +
       '<div class="detail-actions"><button class="primary" data-open="market">Tiere kaufen</button></div>');
   return '<article class="office-home holding-page"><h1 class="page-title" tabindex="-1">Übergangslager</h1>' +
@@ -1542,6 +1568,11 @@ document.addEventListener('click', event => {
     goToPage('office', '#buero/forschung');
   } else if (data.open === 'holding') {
     goToPage('office', holdingRoute);
+  } else if (data.holdingBack !== undefined && holdingKind()) {
+    if (window.history.state?.holdingEntry) window.history.back();
+    else goToPage('office', holdingRoute);
+  } else if (Object.hasOwn(species, data.holdingKind)) {
+    goToPage('office', holdingSpeciesRoute(data.holdingKind), { holdingEntry: window.location.hash === holdingRoute });
   } else if (data.open === 'nursery') {
     goToPage('office', nurseryRoute);
   } else if (data.nurseryKind && view?.key === 'nursery-species') {
@@ -1620,11 +1651,11 @@ document.addEventListener('click', event => {
   }
 });
 
-function goToPage(next, hash = next === 'map' ? '#karte' : '') {
+function goToPage(next, hash = next === 'map' ? '#karte' : '', historyState = {}) {
   if (!Object.hasOwn(pages, next)) return;
   closeView();
   if (next !== page || hash !== window.location.hash || activePenId || activeAnimalId || activeStandId) {
-    window.history.pushState({ page: next }, '', window.location.pathname + window.location.search + hash);
+    window.history.pushState({ ...historyState, page: next }, '', window.location.pathname + window.location.search + hash);
   }
   activePenId = null;
   activeStandId = null;
@@ -1699,7 +1730,8 @@ function refresh(returning = false) {
       const next = app.querySelectorAll(controls)[index];
       if (next && next.tagName === previous.tagName && next.id === previous.id &&
         next.dataset.open === previous.dataset.open && next.dataset.action === previous.dataset.action &&
-        next.dataset.id === previous.dataset.id && next.dataset.penSection === previous.dataset.penSection) {
+        next.dataset.id === previous.dataset.id && next.dataset.penSection === previous.dataset.penSection &&
+        next.dataset.holdingKind === previous.dataset.holdingKind) {
         next.focus({ preventScroll: true });
       }
     }
