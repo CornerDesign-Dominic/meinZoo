@@ -36,87 +36,130 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--directory-border);
-  border-radius: 7px;
-  background: #e5c69a;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #58341e;
+  border-radius: 6px;
+  background: #6d442a url('./assets/ui-hud-sign-square.webp') center / 100% auto;
 }
 
 .directory-tabs button {
-  padding: 5px 3px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  background: transparent;
+  padding: 8px 4px;
+  color: #fff3da;
+  font-weight: 700;
   line-height: 1.15;
 }
 
-.directory-tabs button[aria-pressed="true"] {
-  border-color: #41592f;
-  background: #50643d;
-  color: #fff6df;
+.directory-tabs button:not(.primary) {
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  text-shadow: 0 1px 2px #29180f;
 }
 
 .directory-filters {
   display: grid;
-  gap: 4px 6px;
-}
-
-.directory-field {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-  color: var(--directory-muted);
-  font-size: .84rem;
-}
-
-.directory-field input,
-.directory-field select {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  margin: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--directory-border);
-  border-radius: 6px;
-  background: #fffaf0;
-  color: var(--directory-ink);
-  font: 1rem var(--text-font);
+  gap: 5px;
 }
 
 .directory-sort {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
-  align-items: end;
-  gap: 3px;
+  align-items: start;
+  gap: 4px;
+}
+
+.directory-sort-picker > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-size: .86rem;
+}
+
+.directory-sort-picker > summary::-webkit-details-marker { display: none; }
+
+.directory-sort-picker > summary strong {
+  display: inline-block;
+  margin-inline-start: 4px;
+  font-size: 1rem;
+}
+
+.directory-sort-picker .directory-icon,
+.directory-direction .directory-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.directory-sort-picker[open] > summary .directory-icon,
+.directory-direction[aria-pressed="false"] .directory-icon {
+  transform: rotate(180deg);
 }
 
 .directory-direction {
-  min-width: 44px;
-  padding: 4px 8px;
-  border: 1px solid #a69d71;
-  border-radius: 6px;
-  background: #ebedcf;
-  color: #36492a;
-  font-size: 1.24rem;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+}
+
+.directory-sort-options {
+  display: grid;
+  gap: 2px;
+  margin-top: 3px;
+  padding: 5px;
+  border-image: var(--wood-birch) 24 fill / 8px stretch;
+}
+
+.directory-sort-options button {
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+}
+
+.directory-sort-options button[aria-pressed="true"] {
+  background: #536441;
+  color: #fff6df;
 }
 
 .directory-storage {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-inline: 8px;
+  border-image: var(--wood-birch) 24 fill / 8px stretch;
+}
+
+.directory-storage label {
+  display: flex;
   align-items: center;
-  align-self: start;
-  gap: 4px;
-  min-height: 38px;
+  gap: 6px;
+  min-height: 44px;
   color: var(--directory-muted);
   font-size: .92rem;
+  cursor: pointer;
 }
 
 .directory-storage input {
+  appearance: none;
   flex: none;
-  width: 19px;
-  height: 19px;
+  width: 24px;
+  height: 24px;
   margin: 0;
-  accent-color: #50643d;
+  background: url('./assets/ui-checkbox-off.webp') center / contain no-repeat;
+  cursor: pointer;
+}
+
+.directory-storage input:checked { background-image: url('./assets/ui-checkbox-on.webp'); }
+
+.directory-storage input:focus-visible,
+.directory-sort-picker > summary:focus-visible {
+  outline: 2px solid #536641;
+  outline-offset: 2px;
 }
 
 .directory-list {
@@ -319,7 +362,6 @@
 }
 
 @media (min-width: 480px) {
-  .directory-filters { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
   .directory-entry { grid-template-columns: 48px minmax(0, 1fr) 14px; gap: 4.5px; }
   .directory-art { width: 48px; }
   .directory-register dl { gap: 4px 9.5px; padding-inline: 7px; }

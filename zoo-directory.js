@@ -21,7 +21,7 @@ const sortFields = {
     appeal: ['Ansehen', true] },
 };
 const mapState = { query: '', expanded: new Set() };
-const managementState = { view: 'pens', queries: {}, sorts: {}, storage: false };
+const managementState = { view: 'pens', queries: {}, sorts: {}, sortOpen: false, animalLocation: '' };
 
 function heading(title, motif) {
   return '<div class="directory-heading">' + icon(motif) +
@@ -31,12 +31,14 @@ function heading(title, motif) {
 function managementTabBar(current) {
   return '<div class="directory-tabs" role="group" aria-label="Verwaltungslisten">' +
     Object.entries(managementTabs).map(([key, label]) =>
-      '<button type="button" data-directory-tab="' + key + '" aria-pressed="' + (current === key) + '">' + label + '</button>'
+      '<button type="button"' + (current === key ? ' class="primary"' : '') + ' data-directory-tab="' + key +
+      '" aria-pressed="' + (current === key) + '">' + label + '</button>'
     ).join('') + '</div>';
 }
 
 function search(value, label) {
-  return '<label class="directory-field"><span>Suchen</span><input type="search" data-directory-search autocomplete="off" placeholder="' +
+  return '<label class="wood-search"><span class="wood-search-icon" aria-hidden="true"></span>' +
+    '<span class="sr-only">Suchen</span><input type="search" data-directory-search autocomplete="off" placeholder="' +
     label + '" value="' + esc(value) + '"></label>';
 }
 
@@ -131,7 +133,8 @@ function managementEntries(zoo, view) {
   for (const animal of zoo.animals) byPen.get(animal.pen)?.push(animal);
   if (view === 'animals') {
     const pens = new Map(zoo.pens.map(pen => [pen.id, penName(zoo, pen)]));
-    return zoo.animals.filter(animal => !managementState.storage || isInHolding(animal)).map(animal => ({
+    const filter = managementState.animalLocation;
+    return zoo.animals.filter(animal => !filter || (filter === 'storage' ? isInHolding(animal) : pens.has(animal.pen))).map(animal => ({
       id: animal.id, name: animal.name, kindName: species[animal.kind].name,
       location: animal.nursery ? 'Aufzuchtstation' : pens.get(animal.pen) ?? 'Übergangslager',
       art: animal.kind + '-pose-0', open: 'animal', age: (zoo.time - animal.born) / DAY, appeal: animalAppeal(animal),
@@ -183,7 +186,7 @@ function managementResults(zoo) {
   const query = terms(managementState.queries[view] ?? '');
   const entries = managementEntries(zoo, view).filter(entry => matches(query, [entry.name, entry.kindName, entry.location]))
     .sort((a, b) => compareEntries(a, b, currentSort(view)));
-  if (!entries.length) return '<p class="directory-empty">' + (query.length || (view === 'animals' && managementState.storage)
+  if (!entries.length) return '<p class="directory-empty">' + (query.length || (view === 'animals' && managementState.animalLocation)
     ? 'Keine passenden Einträge gefunden.'
     : { pens: 'Es gibt noch keine Gehege.', stands: 'Es gibt noch keine Buden.', animals: 'Es gibt noch keine Tiere.' }[view]) + '</p>';
 
@@ -196,21 +199,29 @@ function managementResults(zoo) {
 
 function sortControls(view) {
   const sort = currentSort(view);
-  const options = Object.entries(sortFields[view]).map(([key, [label]]) => '<option value="' +
-    key + '"' + (key === sort.key ? ' selected' : '') + '>' + label + '</option>').join('');
-  return '<div class="directory-sort"><label class="directory-field"><span>Sortieren nach</span>' +
-    '<select data-directory-sort>' + options + '</select></label>' +
-    '<button type="button" class="directory-direction" data-directory-direction aria-label="Absteigend sortieren" ' +
-    'aria-pressed="' + sort.descending + '"><span aria-hidden="true">' + (sort.descending ? '↓' : '↑') + '</span></button></div>';
+  const options = Object.entries(sortFields[view]).map(([key, [label]]) =>
+    '<button type="button" data-directory-sort-option="' + key + '" aria-pressed="' +
+    (key === sort.key) + '">' + label + '</button>').join('');
+  return '<div class="directory-sort"><details class="directory-sort-picker" data-directory-sort' +
+    (managementState.sortOpen ? ' open' : '') + '><summary class="primary"><span>Sortieren nach <strong data-directory-sort-label>' +
+    sortFields[view][sort.key][0] + '</strong></span>' + icon('map-chevron') + '</summary>' +
+    '<div class="directory-sort-options" role="group" aria-label="Sortierkriterium">' + options + '</div></details>' +
+    '<button type="button" class="primary directory-direction" data-directory-direction aria-label="Absteigend sortieren" ' +
+    'aria-pressed="' + sort.descending + '">' + icon('map-chevron') + '</button></div>';
+}
+
+function animalLocationFilters() {
+  const options = [['storage', 'Nur im Lager'], ['pen', 'Nur im Gehege']];
+  return '<div class="directory-storage" role="group" aria-label="Aufenthaltsort">' + options.map(([key, label]) =>
+    '<label><input type="checkbox" data-directory-location="' + key + '"' +
+    (managementState.animalLocation === key ? ' checked' : '') + '> ' + label + '</label>').join('') + '</div>';
 }
 
 function managementBody(zoo) {
   const view = managementState.view;
   return managementTabBar(view) + '<div class="directory-filters">' +
     search(managementState.queries[view] ?? '', view === 'animals' ? 'Name, Tierart oder Gehege' : 'Name oder Bereich') +
-    sortControls(view) + '</div>' + (view === 'animals'
-      ? '<label class="directory-storage"><input type="checkbox" data-directory-storage' +
-        (managementState.storage ? ' checked' : '') + '> Nur im Lager</label>' : '') +
+    sortControls(view) + '</div>' + (view === 'animals' ? animalLocationFilters() : '') +
     '<div class="directory-results" data-directory-results>' + managementResults(zoo) + '</div>';
 }
 
@@ -235,46 +246,60 @@ export function bindZooDirectory(root, getZoo) {
   });
 
   root.addEventListener('change', event => {
-    const section = event.target.closest('[data-zoo-directory="management"]');
-    if (!section) return;
-    const view = managementState.view;
-    if (event.target.matches('[data-directory-sort]')) {
-      const key = event.target.value;
-      if (!Object.hasOwn(sortFields[view], key)) return;
-      const descending = Boolean(sortFields[view][key][1]);
-      managementState.sorts[view] = { key, descending };
-      const button = section.querySelector('[data-directory-direction]');
-      button.setAttribute('aria-pressed', descending);
-      button.firstElementChild.textContent = descending ? '↓' : '↑';
-    } else if (event.target.matches('[data-directory-storage]')) {
-      managementState.storage = event.target.checked;
-    } else return;
+    const input = event.target.closest('[data-directory-location]');
+    if (!input) return;
+    const section = input.closest('[data-zoo-directory="management"]');
+    managementState.animalLocation = input.checked ? input.dataset.directoryLocation : '';
+    for (const option of section.querySelectorAll('[data-directory-location]')) {
+      option.checked = option.dataset.directoryLocation === managementState.animalLocation;
+    }
     refresh(section);
   });
 
   root.addEventListener('click', event => {
-    const button = event.target.closest('[data-directory-tab], [data-directory-direction]');
+    const button = event.target.closest('[data-directory-tab], [data-directory-direction], [data-directory-sort-option]');
     if (!button) return;
     const section = button.closest('[data-zoo-directory="management"]');
     if (!section) return;
+    if (button.matches('[data-directory-sort-option]')) {
+      const view = managementState.view;
+      const key = button.dataset.directorySortOption;
+      const [label, descending = false] = sortFields[view][key];
+      managementState.sorts[view] = { key, descending };
+      section.querySelector('[data-directory-sort-label]').textContent = label;
+      section.querySelector('[data-directory-direction]').setAttribute('aria-pressed', descending);
+      const picker = button.closest('[data-directory-sort]');
+      for (const option of picker.querySelectorAll('[data-directory-sort-option]')) {
+        option.setAttribute('aria-pressed', option === button);
+      }
+      picker.open = false;
+      managementState.sortOpen = false;
+      picker.querySelector('summary').focus();
+      refresh(section);
+      return;
+    }
     if (button.matches('[data-directory-direction]')) {
       const { key, descending } = currentSort(managementState.view);
       managementState.sorts[managementState.view] = { key, descending: !descending };
       button.setAttribute('aria-pressed', !descending);
-      button.firstElementChild.textContent = descending ? '↑' : '↓';
       refresh(section);
       return;
     }
     const view = button.dataset.directoryTab;
     if (!Object.hasOwn(managementTabs, view) || view === managementState.view) return;
     managementState.view = view;
+    managementState.sortOpen = false;
     const body = section.querySelector('[data-directory-body]');
     body.innerHTML = managementBody(getZoo());
-    body.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    body.querySelector('[data-directory-tab][aria-pressed="true"]').focus({ preventScroll: true });
   });
 
   root.addEventListener('toggle', event => {
     const detail = event.target;
+    if (detail.matches('[data-directory-sort]') && detail.isConnected) {
+      managementState.sortOpen = detail.open;
+      return;
+    }
     if (!detail.matches('[data-directory-area]') || !detail.isConnected || terms(mapState.query).length) return;
     if (detail.open) mapState.expanded.add(detail.dataset.directoryArea);
     else mapState.expanded.delete(detail.dataset.directoryArea);
