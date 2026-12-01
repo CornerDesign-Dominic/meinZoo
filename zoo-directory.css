@@ -32,31 +32,6 @@
   gap: 4.5px;
 }
 
-.directory-tabs {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 4px;
-  padding: 6px;
-  border: 1px solid #58341e;
-  border-radius: 6px;
-  background: #6d442a url('./assets/ui-hud-sign-square.webp') center / 100% auto;
-}
-
-.directory-tabs button {
-  padding: 8px 4px;
-  color: #fff3da;
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.directory-tabs button:not(.primary) {
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  text-shadow: 0 1px 2px #29180f;
-}
-
 .directory-filters {
   display: grid;
   gap: 5px;

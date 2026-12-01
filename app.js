@@ -29,8 +29,21 @@ const animalFromHash = () => Number(window.location.hash.match(/^#tier-(\d+)$/)?
 const holdingRoute = '#buero/uebergangslager';
 const marketRoute = '#buero/tierkauf';
 const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
+const managementRoute = '#buero/verwaltung';
+const managementPages = {
+  gehege: { view: 'pens', title: 'Gehege', motif: 'verwaltung', description: 'Zufriedenheit, Zustand und freie Plätze prüfen.' },
+  tiere: { view: 'animals', title: 'Tiere', motif: 'tiere', description: 'Tiere finden und ihren Aufenthaltsort prüfen.' },
+  gastronomie: { view: 'stands', title: 'Gastronomie', motif: 'shop-design', description: 'Essensstände, Getränkestände und Souvenirshops verwalten.' },
+};
+const managementPage = () => {
+  const hash = window.location.hash;
+  if (hash === managementRoute) return managementPages.gehege;
+  const slug = hash.match(/^#buero\/verwaltung\/([a-z]+)$/)?.[1];
+  return Object.hasOwn(managementPages, slug) ? managementPages[slug] : null;
+};
 const officeSection = () => marketRouteMatch() ? 'tierkauf' :
-  window.location.hash.match(/^#buero\/(verwaltung|aufbau|forschung|uebergangslager)$/)?.[1];
+  managementPage() ? 'verwaltung' :
+    window.location.hash.match(/^#buero\/(aufbau|forschung|uebergangslager)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
@@ -205,9 +218,10 @@ function officePage() {
   const waiting = holding().length;
   const sections = [
     ['Zoo-Übersicht', [
-      ['zoo-management', 'verwaltung', 'Verwaltung', 'Gehege, Buden und Tiere durchsuchen und sortieren.'],
       ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
     ]],
+    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, motif, description }]) =>
+      ['zoo-management-' + slug, motif, title + ' verwalten', description])],
     ['Gehege und Tiere', [
       ['build', 'zoo', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['market', 'token', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
@@ -506,7 +520,7 @@ function renderPage() {
     else if (pen) app.innerHTML = penPage(pen);
     else if (page === 'zoo') app.innerHTML = zooPage();
     else if (page === 'map') app.innerHTML = renderZooMap(zoo);
-    else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo);
+    else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo, managementPage());
     else if (officeSection() === 'forschung') app.innerHTML = researchStationPage();
     else if (officeSection() === 'uebergangslager') app.innerHTML = holdingPage();
     else if (officeSection() === 'tierkauf') {
@@ -1465,8 +1479,11 @@ document.addEventListener('click', event => {
     openPen(Number(data.id));
   } else if (data.page) {
     goToPage(data.page);
-  } else if (data.open === 'zoo-management' || data.open === 'zoo-layout') {
-    goToPage('office', data.open === 'zoo-management' ? '#buero/verwaltung' : '#buero/aufbau');
+  } else if (data.open?.startsWith('zoo-management-')) {
+    const slug = data.open.slice('zoo-management-'.length);
+    if (Object.hasOwn(managementPages, slug)) goToPage('office', managementRoute + '/' + slug);
+  } else if (data.open === 'zoo-layout') {
+    goToPage('office', '#buero/aufbau');
   } else if (data.open === 'research-station') {
     goToPage('office', '#buero/forschung');
   } else if (data.open === 'holding') {
