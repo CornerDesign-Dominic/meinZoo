@@ -153,6 +153,8 @@ function zooPage() {
   }));
   return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries, stats(zoo).guests) +
     (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
+    '<button type="button" class="primary pixel-entrance-button" data-zoo-jump="entrance" aria-label="Zum Zoo-Eingang springen" title="Zum Zoo-Eingang springen">' +
+    chromeIcon('jump-start') + '</button>' +
     '<button type="button" class="pixel-map-button" data-page="map" aria-label="Karte öffnen">' +
     chromeIcon('shop-area') + '</button>' +
     '</div>';
@@ -1403,8 +1405,10 @@ document.addEventListener('click', event => {
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
   if (data.zooJump !== undefined) {
-    syncTime();
-    goToPage('zoo');
+    if (!button.closest('.pixel-zoo')) {
+      syncTime();
+      goToPage('zoo');
+    }
     const scroll = app.querySelector('.pixel-scroll');
     const target = data.zooJump === 'entrance' ? scroll?.querySelector('.pixel-entrance') :
       [...(scroll?.querySelectorAll('[data-visitor-type]') ?? [])].find(panel => panel.dataset.id === data.zooJump);
