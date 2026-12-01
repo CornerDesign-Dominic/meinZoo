@@ -228,7 +228,7 @@ function officePage() {
   const waiting = holding().length;
   const sections = [
     ['Bauarbeiten', [
-      ['build', 'zoo', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
+      ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
       ['zoo-gastronomy-build', 'shop-design', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
     ]],
@@ -257,7 +257,7 @@ function officePage() {
       '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
       actions.map(([key, symbol, label, description]) =>
         '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
-        (key.startsWith('zoo-') || key === 'nursery' || key === 'research-station' ? chromeIcon(symbol) : icon(symbol)) +
+        (key.startsWith('zoo-') || ['build', 'nursery', 'research-station'].includes(key) ? chromeIcon(symbol) : icon(symbol)) +
         '</span><span><strong>' + label + '</strong><small>' + description +
         '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
       ).join('') + '</div></section>'
