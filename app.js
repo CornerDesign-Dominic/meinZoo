@@ -10,6 +10,7 @@ import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   returnNotificationEnabled, toggleReturnNotification, collectReturnReport,
+  dailyPurchaseLimit, nextPurchaseReset, remainingPurchases,
   adulthoodTime, seniorAgeFraction, acclimationTime, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
@@ -26,13 +27,17 @@ const penFromHash = () => Number(penRoute()?.[1]) || null;
 const penSection = () => penRoute()?.[2] ?? '';
 const animalFromHash = () => Number(window.location.hash.match(/^#tier-(\d+)$/)?.[1]) || null;
 const holdingRoute = '#buero/uebergangslager';
-const officeSection = () => window.location.hash.match(/^#buero\/(verwaltung|aufbau|forschung|uebergangslager)$/)?.[1];
+const marketRoute = '#buero/tierkauf';
+const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
+const officeSection = () => marketRouteMatch() ? 'tierkauf' :
+  window.location.hash.match(/^#buero\/(verwaltung|aufbau|forschung|uebergangslager)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
 let activeAnimalId = animalFromHash();
 const openPlacementGroups = new Set();
 const wikiState = { query: '', kind: null, tab: 'game' };
+let marketSearch = null;
 let view = null;
 let breedingBookIndex = 0;
 let toastTimer;
@@ -353,6 +358,11 @@ function setWikiTab(tab) {
 }
 
 app.addEventListener('input', event => {
+  if (event.target.id === 'market-search') {
+    marketSearch = event.target.value;
+    updateMarket(true);
+    return;
+  }
   if (event.target.id !== 'wiki-search') return;
   wikiState.query = event.target.value;
   app.querySelector('#wiki-results').innerHTML = wikiResults();
@@ -446,6 +456,7 @@ function clearPenRoute() {
 
 window.addEventListener('popstate', () => {
   closeView();
+  marketSearch = null;
   activePenId = penFromHash();
   activeStandId = standFromHash();
   activeAnimalId = animalFromHash();
@@ -496,6 +507,10 @@ function renderPage() {
     else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo);
     else if (officeSection() === 'forschung') app.innerHTML = researchStationPage();
     else if (officeSection() === 'uebergangslager') app.innerHTML = holdingPage();
+    else if (officeSection() === 'tierkauf') {
+      app.innerHTML = marketPage();
+      updateMarket();
+    }
     else if (editingLayout) {
       app.innerHTML = renderZooLayout(zoo, zooItemName, openPlacementGroups);
       bindZooLayout(app, () => zoo, openPlacementGroups, message => {
@@ -896,27 +911,69 @@ function animalPage(animal) {
     (zoo.cash < reward.cost ? '<p>Zum Auswildern fehlt dir Zoogeld.</p>' : '')) + '</div></article>';
 }
 
-function marketView(pen) {
-  const wanted = pen && enclosureInfo(zoo, pen).kind;
-  const options = Object.entries(species).filter(([kind]) => !wanted || kind === wanted);
+function marketPen() {
+  return penById(Number(marketRouteMatch()?.[1]));
+}
+
+function marketQuery(pen) {
+  return marketSearch ?? (pen ? species[enclosureInfo(zoo, pen).kind].name : '');
+}
+
+function marketPage() {
+  return '<article class="office-home market-page"><h1 class="page-title" tabindex="-1">Tiere kaufen</h1>' +
+    '<label class="wood-search"><span class="wood-search-icon" aria-hidden="true"></span><span class="sr-only">Tierart suchen</span>' +
+    '<input type="search" id="market-search" placeholder="Tierart suchen" autocomplete="off" value="' +
+    escapeText(marketQuery(marketPen())) + '"></label>' +
+    '<div class="market-reset">' + chromeIcon('calendar') + '<div><strong>Neue Käufe um 00:00 Uhr</strong>' +
+    '<small>' + dailyPurchaseLimit + ' Tiere pro Art und Tag</small></div>' +
+    '<time id="market-timer" role="timer" aria-label="Zeit bis zum Zurücksetzen des Kauflimits"></time></div>' +
+    '<div id="market-results"></div></article>';
+}
+
+function marketResults(pen, now) {
+  const query = normalizeName(marketQuery(pen).trim());
   const waiting = holding();
   const readyForPen = pen && waiting.some(animal => canAssign(zoo, animal, pen));
-  return '<p class="flow-intro">Kaufe Tiere mit Tiermünzen. Danach kannst du sie aus dem Übergangslager in ein passendes Gehege setzen.</p>' +
-    '<div class="flow-summary"><span>Deine Tiermünzen</span>' + money(zoo.tokens, 'token') +
-    '</div><div class="animal-list">' + options.map(([kind, info]) => {
-      const available = zoo.tokens >= info.price;
-      const count = waiting.filter(animal => animal.kind === kind).length;
-      return '<article class="market-card card card-body"><div class="animal">' + img(kind, 'wiki', true) +
-        '<span><strong>' + info.name + '</strong><small>Je Tier ' + money(info.price, 'token') + '</small></span></div>' +
-        '<div class="pen-actions">' + Object.entries(sexes).map(([sex, label]) =>
-          '<button class="secondary" data-action="buy" data-kind="' + kind + '" data-sex="' + sex + '"' +
-          (!available ? ' disabled' : '') + '>' + label + ' kaufen</button>').join('') + '</div>' +
-        (!available ? '<small>Es fehlen ' + money(info.price - zoo.tokens, 'token') + ' je Tier.</small>' : '') +
-        (count ? '<small>' + count + ' im Übergangslager</small>' : '') + '</article>';
-    }).join('') + '</div>' +
-    (readyForPen ? '<button class="primary wide" data-open="assign" data-id="' + pen.id +
+  const options = wikiSpecies.filter(([, info]) =>
+    [info.name, info.latin].some(name => normalizeName(name).includes(query)));
+  const cards = options.map(([kind, info]) => {
+    const slots = remainingPurchases(zoo, kind, now);
+    const available = zoo.tokens >= info.price && slots > 0;
+    const count = waiting.filter(animal => animal.kind === kind).length;
+    const detail = '<small>' + money(info.price, 'token', true) + ' je Tier</small>';
+    const actions = Object.entries(sexes).map(([sex, label]) =>
+      '<button class="primary" data-action="buy" data-kind="' + kind + '" data-sex="' + sex + '"' +
+      (available ? '' : ' disabled') + '>' + sexIcon(sex) + ' ' + label + '</button>').join('');
+    return woodPanel(escapeText(info.name), '<div class="market-card">' + img(kind, 'wiki', true) +
+      '<div class="market-card-info"><p>' + (slots ? 'Heute noch ' + slots + ' / ' + dailyPurchaseLimit :
+        'Tageslimit erreicht') + '</p>' + (count ? '<small>' + count + ' im Übergangslager</small>' : '') +
+      (slots && zoo.tokens < info.price ? '<small>Dir fehlen ' + format.format(info.price - zoo.tokens) +
+        ' Tiermünzen.</small>' : '') + '</div></div><div class="market-buy-actions">' + actions + '</div>', { detail });
+  }).join('');
+  return '<div class="market-groups">' + (cards || '<p class="empty" role="status">Keine passende Tierart gefunden.</p>') +
+    '</div>' + (readyForPen ? '<button class="primary wide market-holding-link" data-open="assign" data-id="' + pen.id +
       '">Tiere für dieses Gehege auswählen <span aria-hidden="true">›</span></button>' :
-      waiting.length ? '<button class="primary wide" data-open="holding">Zum Übergangslager <span aria-hidden="true">›</span></button>' : '');
+      waiting.length ? '<button class="primary wide market-holding-link" data-open="holding">Zum Übergangslager <span aria-hidden="true">›</span></button>' : '');
+}
+
+function updateMarket(refreshResults = false) {
+  const timer = app.querySelector('#market-timer');
+  if (!timer) return;
+  const now = Date.now();
+  const reset = nextPurchaseReset(now);
+  if (refreshResults || timer.dataset.reset !== String(reset)) {
+    const active = document.activeElement?.dataset;
+    const results = app.querySelector('#market-results');
+    results.innerHTML = marketResults(marketPen(), now);
+    if (active?.action === 'buy') {
+      [...results.querySelectorAll('button:enabled')].find(button =>
+        button.dataset.kind === active.kind && button.dataset.sex === active.sex)?.focus({ preventScroll: true });
+    }
+    timer.dataset.reset = String(reset);
+  }
+  const seconds = Math.ceil((reset - now) / 1000);
+  timer.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(value => String(value).padStart(2, '0')).join(':');
 }
 
 function matchingPens(animal) {
@@ -1184,7 +1241,6 @@ function showView(key, id = null, back = view) {
     build: ['Neues Gehege', buildView],
     'build-config': [canBuildEnclosure(zoo, animal) && species[animal.kind].enclosureName, () => configView(animal)],
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
-    market: ['Tiere kaufen', () => marketView(pen)],
     nursery: ['Aufzuchtstation', nurseryView],
     place: [isInHolding(animal) && 'Gehege auswählen', () => placeView(animal)],
     operations: ['Zoobetrieb', operationsView],
@@ -1411,6 +1467,10 @@ document.addEventListener('click', event => {
     goToPage('office', '#buero/forschung');
   } else if (data.open === 'holding') {
     goToPage('office', holdingRoute);
+  } else if (data.open === 'market') {
+    marketSearch = null;
+    const pen = penById(Number(data.id));
+    goToPage('office', marketRoute + (pen ? '/' + pen.id : ''));
   } else if (data.bookPage && view?.key === 'breeding-book') {
     breedingBookIndex = Math.min(wikiSpecies.length - 1, Math.max(0, breedingBookIndex + Number(data.bookPage)));
     updateView();
@@ -1434,6 +1494,11 @@ document.addEventListener('click', event => {
     const message = runAction(data);
     if (message === null) return;
     if (!message) {
+      if (data.action === 'buy') {
+        updateMarket(true);
+        toast(!remainingPurchases(zoo, data.kind) ? 'Das Tageslimit für diese Art ist erreicht.' : 'Dir fehlen Tiermünzen.');
+        return;
+      }
       toast(data.action === 'assign' || data.action === 'place' ?
         'Dieses Tier kann aktuell nicht einziehen. Prüfe Tierart und freie Plätze.' :
         'Die Aktion ist gerade nicht möglich. Prüfe, ob die Voraussetzungen noch erfüllt sind.');
@@ -1441,7 +1506,12 @@ document.addEventListener('click', event => {
     }
     if (data.action === 'demolish') clearPenRoute();
     save();
-    renderPage();
+    if (data.action === 'buy' && officeSection() === 'tierkauf') {
+      updateHeader();
+      updateMarket(true);
+    } else {
+      renderPage();
+    }
     if (data.action === 'demolish') window.scrollTo(0, 0);
     if (data.action === 'breeding-automation' || data.action === 'return-notification') {
       app.querySelector('[data-action="' + data.action + '"][data-setting="' + data.setting + '"]')?.focus({ preventScroll: true });
@@ -1500,6 +1570,7 @@ function enclosureUpgradeShortfall(id) {
 }
 
 function refresh(returning = false) {
+  const shopping = page === 'office' && officeSection() === 'tierkauf';
   const snapshot = () => {
     const selected = animalById(activeAnimalId);
     const section = penSection();
@@ -1515,6 +1586,7 @@ function refresh(returning = false) {
       selected && satisfaction(zoo, selected)?.total,
       selected && zoo.cash >= releaseReward(zoo, selected).cost,
       zoo.research.unlocked,
+      shopping && [zoo.tokens, zoo.shopPurchases],
       page === 'office' && officeSection() === 'forschung' && zoo.research.unlocked &&
         wikiSpecies.map(([kind]) => researchDisplayState(kind)),
       view?.key === 'research-unlock' && Math.max(0, Math.ceil(researchStationCost - zoo.cash)),
@@ -1527,9 +1599,10 @@ function refresh(returning = false) {
   const report = syncTime(returning);
   const after = snapshot();
   updateHeader();
+  if (shopping) updateMarket(before !== after);
   if (before !== after) {
     const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
-    if (page !== 'wiki' && !editingLayout) {
+    if (page !== 'wiki' && !editingLayout && !shopping) {
       const controls = 'button, select, input';
       const previous = document.activeElement;
       const index = [...app.querySelectorAll(controls)].indexOf(previous);

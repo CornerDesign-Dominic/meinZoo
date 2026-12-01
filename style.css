@@ -180,8 +180,6 @@ dialog::backdrop{background:#132d25a8}
 .need{padding:7px 9px;border-radius:8px;background:var(--paper)}
 .need>div{display:flex;justify-content:space-between;font-size:.87rem}
 .need progress{display:block;width:100%;height:8px;margin:2.5px 0;accent-color:var(--green)}
-.market-card .animal{padding:0;background:transparent}
-.market-card .pen-actions{margin-bottom:0}
 #modal .empty+.primary{margin-top:5px}
 #notice:not(:empty){pointer-events:none}
 
@@ -356,7 +354,6 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .flow-summary{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 12px;margin-bottom:5px;border-radius:9px;background:#eaf0e5;font-size:.86rem}
 .flow-summary strong{min-width:0}
 .flow-summary+ .empty{margin-bottom:5px}
-.market-card>small{display:block;margin-top:2.5px}
 .holding-card{display:grid;gap:2.5px;padding:8px}
 .holding-card .animal{background:none}
 .holding-card>.secondary{justify-self:start}

@@ -187,3 +187,84 @@
   border-radius: 6px;
   background: #fff3d699;
 }
+
+.market-reset {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0 9px;
+  padding: 8px 11px;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  color: #482e20;
+  font-size: .88rem;
+}
+
+.market-reset .chrome-icon {
+  width: 25px;
+  height: 25px;
+}
+
+.market-reset small,
+.market-card-info small {
+  display: block;
+}
+
+.market-reset time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.market-groups {
+  display: grid;
+  gap: 8px;
+}
+
+.market-page .wood-panel-body {
+  padding: 12px 10px 9px;
+}
+
+.market-page .wood-panel-heading .chrome-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.market-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  line-height: 1.25;
+}
+
+.market-card > img {
+  width: 44px;
+  height: 40px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.market-card-info p {
+  color: #482e20;
+  font-size: .9rem;
+}
+
+.market-buy-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.market-buy-actions button {
+  padding: 5px 4px;
+  font-size: .85rem;
+}
+
+.market-buy-actions .wiki-sex {
+  color: inherit;
+}
+
+.market-holding-link {
+  margin-top: 8px;
+}

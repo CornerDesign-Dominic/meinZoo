@@ -316,11 +316,32 @@ export function demolish(zoo, id) {
   return true;
 }
 
-export function buy(zoo, kind, sex) {
+export const dailyPurchaseLimit = 4;
+
+function purchaseDay(now) {
+  return new Date(now).setHours(0, 0, 0, 0);
+}
+
+export function nextPurchaseReset(now = Date.now()) {
+  return new Date(now).setHours(24, 0, 0, 0);
+}
+
+export function remainingPurchases(zoo, kind, now = Date.now()) {
+  const purchases = zoo.shopPurchases;
+  const count = purchases?.day === purchaseDay(now) ? (purchases.bySpecies[kind] ?? 0) : 0;
+  return Math.max(0, dailyPurchaseLimit - count);
+}
+
+export function buy(zoo, kind, sex, now = Date.now()) {
   const info = species[kind];
   if (!Object.hasOwn(species, kind) || !['w', 'm'].includes(sex) || zoo.tokens < info.price) return false;
+  const remaining = remainingPurchases(zoo, kind, now);
+  if (!remaining) return false;
+  const day = purchaseDay(now);
+  if (zoo.shopPurchases?.day !== day) zoo.shopPurchases = { day, bySpecies: {} };
   zoo.tokens -= info.price;
   const animal = addAnimal(zoo, kind, null, sex);
+  zoo.shopPurchases.bySpecies[kind] = dailyPurchaseLimit - remaining + 1;
   log(zoo, animal.name + ' wartet im Übergangslager.');
   return true;
 }
