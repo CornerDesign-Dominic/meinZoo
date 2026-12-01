@@ -165,3 +165,25 @@
 .nursery-view .holding-card > small {
   padding-inline: 8px;
 }
+
+.holding-page .detail-sections {
+  gap: 9px;
+}
+
+.holding-group-sexes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: #57422e;
+  font-size: .88rem;
+}
+
+.holding-page .animal-list {
+  margin-bottom: 0;
+}
+
+.holding-page .holding-card {
+  border-color: #b39261;
+  border-radius: 6px;
+  background: #fff3d699;
+}
