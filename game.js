@@ -65,7 +65,7 @@ export function newGame(now = Date.now()) {
 
 export function loadGame(saved, now = Date.now()) {
   if (saved?.version === 3) {
-    const { research = { unlocked: false, projects: {} }, breedingUpgrades, ...game } = saved;
+    const { research = { unlocked: false, projects: {} }, breedingUpgrades, ...game } = loadNurserySlots(saved);
     const hasBreeding = Boolean(saved.research || breedingUpgrades);
     if (hasBreeding && !Object.hasOwn(saved, 'keeper') && saved.pens.every(pen =>
       pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return loadBreedingBook({ ...game, research });
@@ -81,7 +81,7 @@ export function loadGame(saved, now = Date.now()) {
         const capacity = pen.capacity ?? Math.max(1, residents(saved, pen.id).length, Math.floor(pen.area / species[kind].area));
         return { ...pen, kind, capacity };
       }),
-      animals: hasBreeding ? saved.animals : saved.animals.map(animal => ({
+      animals: hasBreeding ? game.animals : game.animals.map(animal => ({
         ...animal, genes: geneQuality(animal), carrier: animal.carrier ?? (animal.id % 10 === 1),
         ...(animal.sex === 'm' && animal.pen !== null && {
           nextAttempt: Math.max(saved.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts,
@@ -369,16 +369,46 @@ export function assign(zoo, id, penId) {
 
 export const isInHolding = animal => animal?.pen === null && !animal.nursery;
 
-export function canRaise(zoo, animal) {
-  return Boolean(animal && !animal.nursery && lifeStage(zoo, animal) === 'Jungtier' &&
-    zoo.animals.filter(item => item.nursery).length < nurseryCapacity);
+export function nurserySlots(zoo) {
+  const slots = Array(nurseryCapacity).fill(null);
+  const unassigned = [];
+  for (const animal of zoo.animals) {
+    if (!animal.nursery) continue;
+    if (slots[animal.nurserySlot] === null) slots[animal.nurserySlot] = animal;
+    else unassigned.push(animal);
+  }
+  // Keep the positions of animals already assigned a slot in a previous session.
+  return slots.map(animal => animal ?? unassigned.shift() ?? null);
 }
 
-export function moveToNursery(zoo, id) {
+function loadNurserySlots(zoo) {
+  const changes = new Map();
+  nurserySlots(zoo).forEach((animal, slot) => {
+    if (animal && animal.nurserySlot !== slot) changes.set(animal.id, slot);
+  });
+  if (!changes.size) return zoo;
+  return { ...zoo, animals: zoo.animals.map(animal => changes.has(animal.id)
+    ? { ...animal, nurserySlot: changes.get(animal.id) } : animal) };
+}
+
+function availableNurserySlot(zoo, animal, slot) {
+  if (!animal || animal.nursery || lifeStage(zoo, animal) !== 'Jungtier') return -1;
+  const slots = nurserySlots(zoo);
+  if (slot === undefined) return slots.indexOf(null);
+  return Number.isInteger(slot) && slots[slot] === null ? slot : -1;
+}
+
+export function canRaise(zoo, animal, slot) {
+  return availableNurserySlot(zoo, animal, slot) !== -1;
+}
+
+export function moveToNursery(zoo, id, slot) {
   const animal = zoo.animals.find(item => item.id === id);
-  if (!canRaise(zoo, animal)) return false;
+  const targetSlot = availableNurserySlot(zoo, animal, slot);
+  if (targetSlot === -1) return false;
   animal.pen = null;
   animal.nursery = true;
+  animal.nurserySlot = targetSlot;
   delete animal.nextAttempt;
   delete animal.enteredAt;
   log(zoo, animal.name + ' ist in die Aufzuchtstation eingezogen.');
@@ -390,6 +420,7 @@ export function moveToHolding(zoo, id) {
   if (!animal || isInHolding(animal)) return false;
   animal.pen = null;
   delete animal.nursery;
+  delete animal.nurserySlot;
   delete animal.nextAttempt;
   delete animal.enteredAt;
   log(zoo, animal.name + ' wurde ins Übergangslager gebracht.');
@@ -764,6 +795,7 @@ function simulate(zoo, delta, report) {
     if (animal.nursery && zoo.time >= adulthoodTime(animal)) {
       animal.born += Math.min(delta, zoo.time - adulthoodTime(animal));
       delete animal.nursery;
+      delete animal.nurserySlot;
       animal.nurseryGraduate = true;
       log(zoo, animal.name + ' ist ausgewachsen und zurück im Übergangslager.');
     } else if (isInHolding(animal)) {

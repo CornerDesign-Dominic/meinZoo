@@ -162,10 +162,6 @@
   font-weight: 700;
 }
 
-.nursery-view .holding-card > small {
-  padding-inline: 8px;
-}
-
 .holding-page .detail-sections {
   gap: 9px;
 }

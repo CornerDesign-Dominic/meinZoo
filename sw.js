@@ -1,7 +1,7 @@
-const cacheName = 'meinzoo-v125';
+const cacheName = 'meinzoo-v126';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
-  './zoo-directory.js', './zoo-directory.css', './zoo-layout.js', './zoo-layout.css',
+  './zoo-directory.js', './zoo-directory.css', './zoo-layout.js', './zoo-layout.css', './nursery.css',
   './assets/ui-map-chevron.webp', './assets/ui-checkbox-off.webp', './assets/ui-checkbox-on.webp', './assets/ui-jump-start.webp',
   ...['climate-forest', 'climate-dry', 'climate-savanna', 'status-lc', 'status-vu', 'status-invasive']
     .map(name => './assets/ui-' + name + '.webp'),
