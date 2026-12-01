@@ -127,11 +127,11 @@ button.wiki-entry:hover,
 .placement-dialog > h2 {
   position: sticky;
   z-index: 2;
-  top: var(--dialog-inset);
+  top: 0;
   margin: 0 0 6px;
   padding: 7px 12px;
   background-color: var(--dialog-surface);
-  box-shadow: 0 calc(-1 * var(--dialog-inset)) 0 var(--dialog-surface);
+  box-shadow: 0 calc(-1 * var(--dialog-top-inset)) 0 var(--dialog-surface);
   overflow-wrap: anywhere;
 }
 

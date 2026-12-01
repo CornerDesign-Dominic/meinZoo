@@ -146,7 +146,7 @@ nav .chrome-icon {
   .nav-inner.has-back .chrome-icon { width: 23px; height: 23px; }
 }
 
-dialog{--dialog-inset:12px;--dialog-surface:var(--card);width:min(calc(100% - 10px),540px);max-height:calc(100dvh - 24px);padding:var(--dialog-inset);border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--dialog-surface)}
+dialog{--dialog-inset:12px;--dialog-top-inset:4px;--dialog-surface:var(--card);width:min(calc(100% - 10px),540px);max-height:calc(100dvh - 24px);padding:var(--dialog-top-inset) var(--dialog-inset) var(--dialog-inset);border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--dialog-surface)}
 dialog::backdrop{background:#132d25a8}
 .close{font-size:1.6rem;line-height:1;min-width:44px}
 .care{background:#e9eddf;padding:9px 10px;margin:5px 0;border-radius:9px;font-size:.86rem}

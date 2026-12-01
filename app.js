@@ -1,7 +1,7 @@
 import { attachVisitors } from './visitors.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
 import { escapeText } from './zoo-view.js';
-import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutLocation, zooLayoutSections } from './zoo-layout.js';
+import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from './zoo-layout.js';
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
@@ -192,19 +192,14 @@ function standPage(stand) {
   const design = standDesigns[stand.kind][activeStandDesign(stand)];
   const info = concessions[stand.kind];
   return '<article class="detail-page enclosure-world shop-detail">' +
-    '<div class="shop-scene" aria-hidden="true">' + standScene(stand) + '</div>' +
+    '<div class="shop-scene">' + standScene(stand) +
+    '<button type="button" class="shop-design-button" data-open="stand-design" data-id="' + stand.id +
+    '" aria-label="Design ändern">' + chromeIcon('shop-design') + '</button></div>' +
     '<div class="enclosure-fence-controls"><section class="enclosure-plaque shop-sign">' +
-    '<p class="shop-location">' + [info.name, zooLayoutLocation(zoo, stand)].filter(Boolean).map(escapeText).join(' · ') + '</p>' +
-    '<h1 tabindex="-1">' + escapeText(design.label) + '</h1><p>' + escapeText(design.menu) + '</p></section>' +
+    '<h1 tabindex="-1">' + escapeText(design.label) + '</h1><p>' + escapeText(info.name) + '</p></section>' +
     '<section class="detail-panel card shop-ledger"><h2>Prognose pro Zoo-Monat</h2><dl>' +
     rows([['Verkäufe', format.format(Math.round(units))], ['Einnahmen', money(Math.round(units * info.price), 'coin', true)]]) +
-    '</dl></section><section class="detail-panel card shop-management"><h2>Verwaltung</h2>' +
-    '<progress class="enclosure-condition" aria-label="Zustand des Verkaufsstands" value="' +
-    Math.round(stand.condition) + '" max="100"></progress>' + repairRow(stand) +
-    '<div class="enclosure-choices shop-actions">' +
-    '<button class="enclosure-section-button" data-open="stand-design" data-id="' + stand.id + '">' +
-    chromeIcon('shop-design') + '<strong>Design</strong></button>' +
-    '</div></section></div></article>';
+    '</dl></section>' + conditionPanel(stand, 'Verwaltung', 'Zustand des Verkaufsstands') + '</div></article>';
 }
 function standDesignView(stand) {
   const current = activeStandDesign(stand);
@@ -227,23 +222,22 @@ function entranceDesignView() {
 function officePage() {
   const waiting = holding().length;
   const sections = [
+    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, motif, description }]) =>
+      ['zoo-management-' + slug, motif, title + ' verwalten', description])],
+    ['Tiere', [
+      ['market', 'animal-market', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
+      ['nursery', 'tiere', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
+      ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
+        waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
+      ['research-station', 'forschung', 'Forschungsstation', zoo.research.unlocked ? 'Zuchtprojekte nach Tierart ansehen.' : 'Zuchtforschung für ' + format.format(researchStationCost) + ' Zoogeld freischalten.'],
+    ]],
     ['Bauarbeiten', [
       ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
       ['zoo-gastronomy-build', 'shop-design', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
     ]],
-    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, motif, description }]) =>
-      ['zoo-management-' + slug, motif, title + ' verwalten', description])],
-    ['Gehege und Tiere', [
-      ['market', 'token', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
-      ['nursery', 'tiere', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
-      ['holding', 'office', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
-        waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
-    ]],
     ['Betrieb', [
       ['operations', 'coin', 'Finanzen', 'Monatsbilanz ansehen und Gebäude reparieren.'],
-      ['entrance-design', 'zoo', 'Kassendesign', entranceDesigns[activeEntranceDesign(zoo.entranceDesign)].label],
-      ['research-station', 'forschung', 'Forschungsstation', zoo.research.unlocked ? 'Zuchtprojekte nach Tierart ansehen.' : 'Zuchtforschung für ' + format.format(researchStationCost) + ' Zoogeld freischalten.'],
       ['breeding-book', 'wiki', 'Zuchtbuch', 'Zahlen und Rekorde deiner Tierarten.'],
       ['diary', 'year', 'Zoo-Tagebuch', 'Einzüge, Geburten und andere Ereignisse ansehen.'],
     ]],
@@ -252,12 +246,16 @@ function officePage() {
       ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
     ]],
   ];
-  return '<div class="office-home"><h1 class="page-title">Büro</h1><div class="office-sections">' +
+  return '<div class="shop-scene">' + entranceScene(zoo.entranceDesign) +
+    '<button type="button" class="shop-design-button" data-open="entrance-design" aria-label="Kassendesign ändern">' +
+    chromeIcon('shop-design') + '</button></div>' +
+    '<div class="office-home office-overview"><h1 class="page-title" tabindex="-1">Büro</h1><div class="office-sections">' +
     sections.map(([heading, actions]) =>
       '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
       actions.map(([key, symbol, label, description]) =>
         '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
-        (key.startsWith('zoo-') || ['build', 'nursery', 'research-station', 'settings'].includes(key) ? chromeIcon(symbol) : icon(symbol)) +
+        (key.startsWith('zoo-') || ['build', 'market', 'nursery', 'holding', 'research-station', 'settings'].includes(key) ?
+          chromeIcon(symbol) : icon(symbol)) +
         '</span><span><strong>' + label + '</strong><small>' + description +
         '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
       ).join('') + '</div></section>'
@@ -514,6 +512,7 @@ function renderPage() {
   const atFence = Boolean(pen && !penSection() && !activeAnimalId && !activeStandId && page === 'zoo');
   document.body.classList.toggle('show-enclosure-fence', atFence);
   document.body.classList.toggle('show-shop-detail', Boolean(stand));
+  document.body.classList.toggle('show-office-home', page === 'office' && !officeSection() && !activeAnimalId);
   updateHeader();
   renderNavigation(pen);
   if (activeAnimalId) {
@@ -713,16 +712,22 @@ function penAnimalBoard(pen, animals, capacity) {
     (free ? '<div class="detail-actions">' + add + '</div>' : ''), { detail: occupancy });
 }
 
-function penManagement(pen, animals) {
-  const condition = Math.round(pen.condition);
-  const cost = repairCost(pen);
-  return woodPanel(chromeIcon('verwaltung') + 'Zustand &amp; Reparatur',
+const repairButtonContent = cost => '<span>Reparieren</span>' + money(cost, 'coin', true);
+
+function conditionPanel(item, title, conditionLabel) {
+  const condition = Math.round(item.condition);
+  const cost = repairCost(item);
+  return woodPanel(chromeIcon('verwaltung') + title,
     '<div class="pen-work-status"><strong>' + condition + ' %</strong>' +
     '<span>' + (condition === 100 ? 'In Ordnung' : 'Reparatur möglich') + '</span></div>' +
-    '<progress class="enclosure-condition" aria-label="Gehegezustand" value="' + condition + '" max="100"></progress>' +
+    '<progress class="enclosure-condition" aria-label="' + conditionLabel + '" value="' + condition + '" max="100"></progress>' +
     (condition < 100 ? '<div class="repair-action"><button class="primary wide" data-action="repair" data-id="' +
-      pen.id + '"' + (zoo.cash < cost ? ' disabled' : '') + '><span>Reparieren</span>' + money(cost, 'coin', true) +
-      '</button><small>Zu wenig Zoogeld</small></div>' : ''), { bodyClass: 'pen-work-body' }) +
+      item.id + '"' + (zoo.cash < cost ? ' disabled' : '') + '>' + repairButtonContent(cost) +
+      '</button><small>Zu wenig Zoogeld</small></div>' : ''), { bodyClass: 'pen-work-body' });
+}
+
+function penManagement(pen, animals) {
+  return conditionPanel(pen, 'Zustand &amp; Reparatur', 'Gehegezustand') +
     penCapacityPanel(pen) +
     (animals.length === 0 ? '<section class="detail-panel card"><div class="detail-actions">' +
       '<button class="quiet enclosure-remove" data-action="demolish" data-id="' + pen.id +
@@ -1006,14 +1011,23 @@ function holdingSexCounts(animals) {
 function holdingSpeciesPage(kind, animals) {
   const cards = animals.map(animal => {
     const needsEnclosure = canBuildEnclosure(zoo, animal);
-    return '<article class="card holding-card">' + animalRow(animal, 'animal') +
+    const stage = lifeStage(zoo, animal);
+    const coat = animal.albino ? 'Albino' : animal.carrier ? 'Albino-Träger' : '';
+    return '<article class="holding-card"><button type="button" class="holding-animal-link" data-open="animal" data-id="' + animal.id + '">' +
+      img(animal.kind, 'wiki', true) + '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
+      '<span class="holding-animal-traits">' + animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) +
+      animalBadge(lifePhaseIcons[stage], stage, animalAgeLabel(animal)) +
+      (coat ? '<span>' + coat + '</span>' : '') + '</span><span class="holding-animal-traits">' +
+      animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
+      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
+      '</span></span>' + chromeIcon('map-chevron') + '</button>' +
       '<button class="secondary" data-open="' + (needsEnclosure ? 'build-config' : 'place') +
       '" data-id="' + animal.id + '">' + (needsEnclosure ? 'Gehege bauen' : 'Gehege auswählen') + '</button></article>';
   }).join('');
-  const content = cards ? woodPanel('Tiere im Übergangslager',
-    '<p class="holding-group-sexes">' + holdingSexCounts(animals) + '</p><div class="animal-list">' + cards + '</div>',
-    { detail: '<small>' + holdingCount(animals.length) + '</small>' }) :
-    woodPanel('Keine Tiere im Lager', '<p>Von dieser Art ist gerade kein Tier eingelagert.</p>');
+  const content = '<section class="holding-stock" aria-label="Tiere im Übergangslager">' +
+    '<div class="wood-panel-heading holding-group-sexes">' + holdingSexCounts(animals) + '</div>' +
+    (cards ? '<div class="holding-animal-list">' + cards + '</div>' :
+      '<p class="empty">Von dieser Art ist gerade kein Tier eingelagert.</p>') + '</section>';
   return '<article class="office-home holding-page">' + enclosurePlaque(species[kind].name, 'Übergangslager') +
     '<div class="detail-sections">' + content + '</div></article>';
 }
@@ -1804,13 +1818,13 @@ function refresh(returning = false) {
       button.disabled = zoo.cash < concessions[button.dataset.kind].cost;
     }
   }
-  if (page === 'zoo' && activePenId) {
-    const pen = penById(activePenId);
+  if (page === 'zoo' && (activePenId || activeStandId)) {
+    const item = penById(activePenId) ?? standById(activeStandId);
     const repairButton = app.querySelector('[data-action="repair"]');
-    if (repairButton && pen) {
-      const cost = repairCost(pen);
-      repairButton.disabled = Math.round(pen.condition) === 100 || zoo.cash < cost;
-      repairButton.innerHTML = '<span>Reparieren</span>' + money(cost, 'coin', true);
+    if (repairButton && item) {
+      const cost = repairCost(item);
+      repairButton.disabled = Math.round(item.condition) === 100 || zoo.cash < cost;
+      repairButton.innerHTML = repairButtonContent(cost);
     }
   }
 }

@@ -1,4 +1,5 @@
 .office-home{max-width:680px;margin-inline:auto;padding-bottom:10px}
+.office-overview{width:min(100% - 2 * var(--page-gutter),680px)}
 .office-sections{display:grid;gap:11px}
 .office-section>h2{margin:0 0 4px;font-size:1rem;letter-spacing:normal}
 .office-actions{display:grid;gap:1px;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--line)}
@@ -183,14 +184,70 @@
   margin-top: 3px;
 }
 
-.holding-page .animal-list {
-  margin-bottom: 0;
+.holding-stock,
+.holding-animal-list {
+  display: grid;
+  gap: 5px;
 }
 
-.holding-page .holding-card {
-  border-color: #b39261;
-  border-radius: 6px;
-  background: #fff3d699;
+.holding-stock > .holding-group-sexes {
+  justify-content: flex-start;
+  column-gap: 14px;
+  font-weight: 700;
+}
+
+.holding-card {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 8px 10px 10px;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  color: #3e3525;
+}
+
+.holding-animal-link {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.holding-animal-link > img:first-child {
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.holding-animal-link > .chrome-icon {
+  width: 22px;
+  height: 22px;
+  transform: rotate(-90deg);
+}
+
+.holding-animal-info {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.holding-animal-traits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.holding-animal-traits .animal-badge {
+  white-space: nowrap;
 }
 
 .market-reset {

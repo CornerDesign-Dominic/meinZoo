@@ -265,7 +265,8 @@
 }
 
 .show-enclosure-fence main,
-.show-shop-detail main {
+.show-shop-detail main,
+.show-office-home main {
   width: 100%;
   padding-top: 0;
 }
@@ -309,8 +310,23 @@
   margin-bottom: 2px;
 }
 
-.shop-sign .shop-location {
-  margin: 0 0 3px;
+.shop-design-button {
+  position: absolute;
+  inset: 8px max(8px, env(safe-area-inset-right)) auto auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+}
+
+.shop-design-button .chrome-icon {
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 2px 2px #36220f85);
 }
 
 .shop-ledger dl {
@@ -333,16 +349,6 @@
 .shop-ledger .chrome-icon {
   width: 22px;
   height: 22px;
-}
-
-.shop-management .repair-row {
-  margin-bottom: 0;
-  background: #f5ead0;
-}
-
-.shop-actions {
-  grid-template-columns: minmax(0, 1fr);
-  padding-bottom: 3px;
 }
 
 .enclosure-scene .pixel-preview {
@@ -856,7 +862,7 @@
   height: 23px;
 }
 
-.enclosure-verwaltung .wood-panel .chrome-icon {
+:is(.enclosure-verwaltung, .shop-detail) .wood-panel .chrome-icon {
   width: 26px;
   height: 26px;
 }
