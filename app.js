@@ -249,7 +249,7 @@ function officePage() {
     ]],
     ['Wissen und Einstellungen', [
       ['faq', 'wiki', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
-      ['settings', 'office', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
+      ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
     ]],
   ];
   return '<div class="office-home"><h1 class="page-title">Büro</h1><div class="office-sections">' +
@@ -257,7 +257,7 @@ function officePage() {
       '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
       actions.map(([key, symbol, label, description]) =>
         '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
-        (key.startsWith('zoo-') || ['build', 'nursery', 'research-station'].includes(key) ? chromeIcon(symbol) : icon(symbol)) +
+        (key.startsWith('zoo-') || ['build', 'nursery', 'research-station', 'settings'].includes(key) ? chromeIcon(symbol) : icon(symbol)) +
         '</span><span><strong>' + label + '</strong><small>' + description +
         '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
       ).join('') + '</div></section>'
