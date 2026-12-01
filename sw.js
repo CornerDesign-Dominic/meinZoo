@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v124';
+const cacheName = 'meinzoo-v125';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
   './zoo-directory.js', './zoo-directory.css', './zoo-layout.js', './zoo-layout.css',

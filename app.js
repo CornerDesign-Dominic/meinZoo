@@ -166,7 +166,7 @@ function zooPage() {
   }));
   return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries, stats(zoo).guests) +
     (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
-    '<button type="button" class="primary pixel-entrance-button" data-zoo-jump="entrance" aria-label="Zum Zoo-Eingang springen" title="Zum Zoo-Eingang springen">' +
+    '<button type="button" class="pixel-entrance-button" data-zoo-jump="entrance" aria-label="Zum Zoo-Eingang springen" title="Zum Zoo-Eingang springen">' +
     chromeIcon('jump-start') + '</button>' +
     '<button type="button" class="pixel-map-button" data-page="map" aria-label="Karte öffnen">' +
     chromeIcon('shop-area') + '</button>' +
