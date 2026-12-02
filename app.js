@@ -508,6 +508,7 @@ function renderNavigation(pen) {
   else if (activeStandId) backAction = 'data-stand-back';
   else if (page === 'zoo' && pen) backAction = penSection() ? 'data-pen-overview' : 'data-pen-back';
   else if (page === 'map') backAction = 'data-page="zoo"';
+  else if (page === 'office' && window.history.state?.animalBoardEntry) backAction = 'data-animal-board-back';
   else if (page === 'office' && holdingKind()) backAction = 'data-holding-back';
   else if (page === 'office' && officeSection()) backAction = 'data-page="office"';
   else if (page === 'wiki' && wikiState.kind) backAction = 'data-wiki-back';
@@ -712,11 +713,9 @@ function penPage(pen) {
 }
 
 function penAnimalBoard(pen, animals, capacity) {
-  const free = Math.max(0, capacity - animals.length);
-  const ready = holding().filter(animal => canAssign(zoo, animal, pen)).length;
-  const add = ready ?
-    '<button class="primary" data-open="assign" data-id="' + pen.id + '">Tiere einziehen lassen (' + ready + ')</button>' :
-    '<button class="primary" data-open="market" data-id="' + pen.id + '">Passende Tiere kaufen</button>';
+  const add = animals.length < capacity ? '<button type="button" class="animal-board-ticket animal-board-add" ' +
+    'data-open="animal-add" data-id="' + pen.id + '" aria-label="Tier hinzufügen">' +
+    '<span class="detail-portrait" aria-hidden="true">+</span></button>' : '';
   const portraits = animals.map(animal => {
     const stage = lifeStage(zoo, animal);
     const breedingState = femaleBreedingIcon(animal, stage);
@@ -737,8 +736,18 @@ function penAnimalBoard(pen, animals, capacity) {
   const occupancy = '<small>' + animals.length + ' / ' + capacity + ' Plätze' +
     (animals.length > capacity ? ' · überbelegt' : '') + '</small>';
   return woodPanel('Tiere im Gehege',
-    (portraits ? '<div class="animal-board-grid">' + portraits + '</div>' : '<p>Hier lebt noch kein Tier.</p>') +
-    (free ? '<div class="detail-actions">' + add + '</div>' : ''), { detail: occupancy });
+    '<div class="animal-board-grid">' + portraits + add + '</div>', { detail: occupancy });
+}
+
+function animalAddView(pen) {
+  const { kind, capacity } = enclosureInfo(zoo, pen);
+  if (residents(zoo, pen.id).length >= capacity) return '<p class="empty">In diesem Gehege ist kein Platz frei.</p>';
+  const available = holding().some(animal => canAssign(zoo, animal, pen));
+  return '<div class="enclosure-choices animal-add-options">' +
+    '<button type="button" class="enclosure-section-button" data-open="market" data-id="' + pen.id + '">' +
+    chromeIcon('animal-market') + '<strong>Tier kaufen</strong></button>' +
+    '<button type="button" class="enclosure-section-button" data-holding-kind="' + kind + '"' +
+    (available ? '' : ' disabled') + '>' + chromeIcon('animal-holding') + '<strong>Aus dem Lager</strong></button></div>';
 }
 
 const repairButtonContent = cost => '<span>Reparieren</span>' + money(cost, 'coin', true);
@@ -1508,6 +1517,7 @@ function showView(key, id = null, back = view) {
     'stand-design': [stand && 'Design auswählen', () => standDesignView(stand)],
     build: ['Neues Gehege', buildView],
     'build-config': [canBuildEnclosure(zoo, animal) && species[animal.kind].enclosureName, () => configView(animal)],
+    'animal-add': [pen && 'Tier hinzufügen', () => animalAddView(pen)],
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
     'nursery-species': [officeSection() === 'aufzuchtstation' && Number.isInteger(id) && id >= 0 &&
       id < nurseryCapacity && 'Jungtier aufnehmen', () => nurseryPicker(id)],
@@ -1757,6 +1767,8 @@ document.addEventListener('click', event => {
   } else if (data.penOverview !== undefined && activePenId) {
     if (window.history.state?.penSectionEntry) window.history.back();
     else openPen(activePenId, true);
+  } else if (data.animalBoardBack !== undefined) {
+    window.history.back();
   } else if (data.animalBack !== undefined) {
     leaveAnimal(animalById(activeAnimalId));
   } else if (data.open === 'animal') {
@@ -1782,7 +1794,9 @@ document.addEventListener('click', event => {
     if (window.history.state?.holdingEntry) window.history.back();
     else goToPage('office', holdingRoute);
   } else if (Object.hasOwn(species, data.holdingKind)) {
-    goToPage('office', holdingSpeciesRoute(data.holdingKind), { holdingEntry: window.location.hash === holdingRoute });
+    goToPage('office', holdingSpeciesRoute(data.holdingKind), {
+      holdingEntry: window.location.hash === holdingRoute, animalBoardEntry: view?.key === 'animal-add',
+    });
   } else if (data.open === 'nursery') {
     goToPage('office', nurseryRoute);
   } else if (data.nurseryKind && view?.key === 'nursery-species') {
@@ -1790,7 +1804,7 @@ document.addEventListener('click', event => {
   } else if (data.open === 'market') {
     marketSearch = null;
     const pen = penById(Number(data.id));
-    goToPage('office', marketRoute + (pen ? '/' + pen.id : ''));
+    goToPage('office', marketRoute + (pen ? '/' + pen.id : ''), { animalBoardEntry: view?.key === 'animal-add' });
   } else if (data.bookPage && view?.key === 'breeding-book') {
     breedingBookIndex = Math.min(wikiSpecies.length - 1, Math.max(0, breedingBookIndex + Number(data.bookPage)));
     updateView();

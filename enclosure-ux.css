@@ -530,6 +530,22 @@
   background: radial-gradient(ellipse at 50% 40%, #fff1d2 10%, #ddc08c 100%);
 }
 
+.animal-board-add {
+  align-self: start;
+}
+
+.animal-board-add .detail-portrait {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: #536641;
+  font: 700 clamp(2.4rem, 10vw, 4rem)/1 var(--title-font);
+}
+
+.animal-add-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .animal-board-ticket .detail-portrait::after,
 .animal-file-portrait .detail-portrait::after {
   position: absolute;
