@@ -141,6 +141,44 @@
   margin-top: 6px;
 }
 
+.wiki-facts .wiki-age-chart > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+}
+
+.wiki-facts .wiki-age-chart dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 74px;
+  align-items: center;
+  gap: 7px;
+  max-width: none;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.wiki-age-track {
+  position: relative;
+  height: 9px;
+  border-radius: 5px;
+  background: #d3b88a;
+}
+
+.wiki-age-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--age-start);
+  width: var(--age-width);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #684a2c;
+}
+
+.wiki-age-juvenile { background: #a6b764; }
+.wiki-age-adult { background: #7c9259; }
+.wiki-age-senior { background: #d8a65a; }
+
 .wiki-group-counts {
   display: inline-flex;
   flex-wrap: wrap;
@@ -150,8 +188,7 @@
 .wiki-group-counts > span { white-space: nowrap; }
 
 .wiki-facts dl + h3 { margin-top: 8px; }
-.wiki-facts h3 + .wiki-sources,
-.wiki-facts p + .wiki-values { margin-top: 5px; }
+.wiki-facts h3 + .wiki-sources { margin-top: 5px; }
 
 .wiki-faq-link {
   justify-self: start;
@@ -231,23 +268,3 @@
 
 .wiki-sex-w { color: #a52a67; }
 .wiki-sex-m { color: #285c9c; }
-
-.wiki-values {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  font-size: .85rem;
-}
-
-.wiki-values th,
-.wiki-values td {
-  padding: 5px 3px;
-  border-bottom: 1px solid #ccac7869;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.wiki-values :is(th, td):first-child {
-  width: 36%;
-  text-align: start;
-}

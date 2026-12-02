@@ -6,7 +6,7 @@ import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from 
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
-  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward, releaseByStage, releaseTokens,
+  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
@@ -288,6 +288,22 @@ function wikiBadge(iconName, text) {
   return '<span class="wiki-badge">' + chromeIcon(iconName) + '<span>' + escapeText(text) + '</span></span>';
 }
 
+function wikiAgeChart(info) {
+  const [minLifespan, maxLifespan] = info.lifespan;
+  const [firstAdult, lastAdult] = Object.values(info.adult).sort((a, b) => a - b);
+  const age = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+  const phases = [
+    ['Jungtier', 0, lastAdult],
+    ['Erwachsen', firstAdult, maxLifespan * seniorAgeFraction],
+    ['Senior', minLifespan * seniorAgeFraction, maxLifespan],
+  ];
+  return '<dl class="wiki-age-chart">' + rows(phases.map(([label, start, end]) =>
+    [label, '<span class="wiki-age-track" aria-hidden="true"><span class="wiki-age-bar wiki-age-' +
+      lifePhaseIcons[label] + '" style="--age-start:' + start / maxLifespan * 100 +
+      '%;--age-width:' + (end - start) / maxLifespan * 100 + '%"></span></span>' +
+      '<span>' + age.format(start) + '–' + age.format(end) + '</span>'])) + '</dl>';
+}
+
 function wikiCare(kind) {
   const info = species[kind];
   const plan = enclosurePlans[kind];
@@ -295,12 +311,6 @@ function wikiCare(kind) {
   const group = [['m', 'Männchen'], ['w', 'Weibchen']].map(([sex, label]) =>
     '<span>' + range(info.adultGroup[sex]) + ' ' + sexIcon(sex) +
     '<span class="sr-only"> ' + label + '</span></span>').join(' ');
-  const adultAge = sex => realDuration(info.adult[sex] * DAY);
-  const maturity = info.adult.w === info.adult.m ? adultAge('w') :
-    adultAge('w') + ' (Weibchen)<br>' + adultAge('m') + ' (Männchen)';
-  const releaseRows = Object.entries(releaseByStage).map(([stage, { cost }]) =>
-    '<tr><th scope="row">' + stage + '</th><td>' + format.format(cost) + '</td><td>' +
-    format.format(releaseTokens(kind, stage)) + '</td></tr>').join('');
   return '<div class="wiki-facts">' +
     woodPanel('Gehege &amp; Gruppe', '<dl>' + rows([
       ['Klima', wikiBadge('climate-' + info.climate, climates[info.climate].label)],
@@ -308,17 +318,9 @@ function wikiCare(kind) {
       ['Tieranzahl', range([plan.min, plan.max])],
       ['Empfohlene Gruppe', '<span class="wiki-group-counts">' + group + '</span>'],
     ]) + '</dl>') +
-    woodPanel('Alter und Aufzucht', '<dl>' + rows([
-      ['Erwachsen nach', maturity],
-      ['Lebenserwartung', info.lifespan.join('–') + ' Zoo-Jahre'],
-      ['Seniorenphase ab', seniorAgeFraction * 100 + ' % der individuellen Lebensdauer'],
-    ]) + '</dl><p>Ein Zoo-Jahr entspricht 24 Stunden, in denen der Zoo läuft. In der Aufzuchtstation wachsen Jungtiere bis zum Erwachsenenalter heran und wechseln dann ins Übergangslager. Dort pausiert das Alter.</p>') +
-    woodPanel('Kauf und Auswilderung', '<dl>' + rows([
-      ['Kaufpreis pro Tier', format.format(info.price) + ' Tiermünzen'],
-    ]) + '</dl><p>Genqualität und Albino-Fell beeinflussen das Ansehen eines Tiers. Den aktuellen Wert findest du in der Tierakte.</p>' +
-      '<table class="wiki-values"><caption class="sr-only">Auswilderung nach Lebensphase</caption>' +
-      '<thead><tr><th scope="col">Lebensphase</th><th scope="col">Kosten<br>Zoogeld</th><th scope="col">Belohnung<br>Tiermünzen</th></tr></thead>' +
-      '<tbody>' + releaseRows + '</tbody></table><p>Die Kosten gelten für jedes Tier. Die angezeigte Belohnung in Tiermünzen gilt für eigene Nachzucht.</p>') + '</div>';
+    woodPanel('Alter und Aufzucht', wikiAgeChart(info) +
+      '<p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>',
+      { detail: '<small>Typische Spanne in Jahren</small>' }) + '</div>';
 }
 
 function wikiBreeding(kind) {
