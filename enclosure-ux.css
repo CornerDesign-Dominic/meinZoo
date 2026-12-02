@@ -365,6 +365,26 @@
   max-height: none;
 }
 
+.enclosure-scene .meerkat-habitat {
+  width: min(100%, calc(1.5 * clamp(235px, 75vw, 56dvh)));
+  margin-inline: auto;
+}
+
+.enclosure-scene .meerkat-habitat button.pixel-resident {
+  min-width: 0;
+  min-height: 0;
+}
+
+.enclosure-scene .meerkat-habitat button.pixel-resident::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translateX(-50%);
+}
+
 .enclosure-scene button.pixel-resident {
   min-height: 44px;
   min-width: 44px;

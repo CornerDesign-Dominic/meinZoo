@@ -1,10 +1,10 @@
 import { lifeStage, animalAppeal, species } from './game.js';
 import { escapeText } from './zoo-view.js';
+import { meerkatPlace } from './meerkat-habitat.js';
 
 const habitats = {
   lion: { scale: 1.23, spots: [[52, 73], [68, 79], [30, 79], [80, 73], [21, 82], [45, 82]] },
   fox: { scale: .67, spots: [[52, 81], [65, 78], [41, 81], [58, 85], [27, 82], [74, 85], [34, 86], [82, 80]] },
-  meerkat: { scale: .45, spots: [[53, 80], [66, 82], [43, 85], [57, 87], [25, 84], [75, 86], [34, 78], [85, 82]] },
 };
 const poseCycle = 54;
 export const entranceDesigns = {
@@ -39,32 +39,47 @@ export function pixelPortrait(zoo, animal, { showHabitat = true } = {}) {
 
 function habitatAnimals(kind, residents, zoo, interactive) {
   const habitat = habitats[kind];
-  if (!residents.length || !habitat) return '';
+  const meerkats = kind === 'meerkat';
+  if (!residents.length || (!habitat && !meerkats)) return '';
   const elapsed = Date.now() / 1000;
-  return residents.map((animal, index) => {
+  const positions = residents.map((animal, index) => {
+    if (meerkats) return { animal, ...meerkatPlace(index, residents.length) };
     // The first places are near the clearings. Older large saves can use the rest of the ground.
     const [x, y] = habitat.spots[index] ?? [
       18 + ((index * 17) % 65), 76 + Math.floor((index - habitat.spots.length) / 5) % 9,
     ];
     return { animal, x, y };
-  }).sort((a, b) => a.y - b.y).map(({ animal, x, y }) => {
+  });
+  if (!meerkats) positions.sort((a, b) => a.y - b.y);
+  return positions.map(({ animal, x, y, facing, pose }) => {
     const young = lifeStage(zoo, animal) === 'Jungtier';
     const appearance = animalAppearance(animal, young);
     const depth = .8 + (y - 70) * .012;
-    const scale = habitats[animal.kind].scale * depth * (young ? .64 : 1);
+    const ageScale = young ? .64 : 1;
+    const scale = meerkats ? '--age-scale:' + ageScale + ';--depth-scale:' + (.8 + (y - 32) * .005) +
+      ';--facing:' + facing + ';z-index:' + Math.round(y * 10) : '--animal-scale:' + (habitat.scale * depth * ageScale).toFixed(3);
     const offset = -((elapsed + animal.id * 7.1) % poseCycle);
     const tag = interactive ? 'button' : 'span';
     const action = interactive ? ' type="button" data-open="animal" data-id="' + animal.id +
       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
-    return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action + ' style="--x:' + x + '%;--y:' + y +
-      '%;--animal-scale:' + scale.toFixed(3) + ';--pose-cycle:' + poseCycle + 's;--pose-offset:' + offset.toFixed(1) + 's">' +
+    const poseAttribute = meerkats ? ' data-pose="' + pose + '"' : '';
+    return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action + poseAttribute +
+      ' style="--x:' + x + '%;--y:' + y + '%;' + scale + ';--pose-cycle:' + poseCycle +
+      's;--pose-offset:' + offset.toFixed(1) + 's">' +
       sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal' + (animal.albino ? ' animal-albino' : '')) + '</' + tag + '>';
   }).join('');
 }
 
 export function pixelScene(kind, residents = [], zoo = null, interactive = false) {
+  const animals = habitatAnimals(kind, residents, zoo, interactive);
+  if (kind === 'meerkat') {
+    const painting = asset('meerkat-habitat');
+    return '<span class="pixel-art meerkat-habitat" data-meerkat-count="' + residents.length + '">' +
+      '<img class="pixel-painting meerkat-background" src="' + painting + '" alt="" draggable="false">' + animals +
+      '<img class="pixel-painting meerkat-glass" src="' + painting + '" alt="" draggable="false"></span>';
+  }
   return '<span class="pixel-art"><img class="pixel-painting" src="' + asset(kind) + '" alt="" draggable="false">' +
-    habitatAnimals(kind, residents, zoo, interactive) + '</span>';
+    animals + '</span>';
 }
 
 export function entranceScene(design) {
