@@ -141,26 +141,17 @@
   margin-top: 6px;
 }
 
-.wiki-disclosure {
-  padding: 0 9px;
-  border: 1px solid #baa070;
-  border-radius: 5px;
-  background: #fff8e83b;
+.wiki-group-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
 }
 
-.wiki-disclosure + .wiki-disclosure,
-.wiki-disclosure .wiki-sources {
-  margin-top: 6px;
-}
+.wiki-group-counts > span { white-space: nowrap; }
 
-.wiki-disclosure > summary {
-  padding-block: 9px;
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.wiki-disclosure[open] { padding-bottom: 9px; }
-.wiki-facts dl + .wiki-disclosure { margin-top: 8px; }
+.wiki-facts dl + h3 { margin-top: 8px; }
+.wiki-facts h3 + .wiki-sources,
+.wiki-facts p + .wiki-values { margin-top: 5px; }
 
 .wiki-faq-link {
   justify-self: start;
@@ -189,7 +180,7 @@
   text-align: start;
 }
 
-.wiki-range { margin: 0; }
+.wiki-range { margin: 8px 0 0; }
 
 .wiki-range img {
   display: block;

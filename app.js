@@ -288,13 +288,13 @@ function wikiBadge(iconName, text) {
   return '<span class="wiki-badge">' + chromeIcon(iconName) + '<span>' + escapeText(text) + '</span></span>';
 }
 
-function wikiDisclosure(title, content) {
-  return '<details class="wiki-disclosure"><summary>' + title + '</summary>' + content + '</details>';
-}
-
 function wikiCare(kind) {
   const info = species[kind];
   const plan = enclosurePlans[kind];
+  const range = ([min, max]) => min === max ? String(min) : min + '–' + max;
+  const group = [['m', 'Männchen'], ['w', 'Weibchen']].map(([sex, label]) =>
+    '<span>' + range(info.adultGroup[sex]) + ' ' + sexIcon(sex) +
+    '<span class="sr-only"> ' + label + '</span></span>').join(' ');
   const adultAge = sex => realDuration(info.adult[sex] * DAY);
   const maturity = info.adult.w === info.adult.m ? adultAge('w') :
     adultAge('w') + ' (Weibchen)<br>' + adultAge('m') + ' (Männchen)';
@@ -302,13 +302,12 @@ function wikiCare(kind) {
     '<tr><th scope="row">' + stage + '</th><td>' + format.format(cost) + '</td><td>' +
     format.format(releaseTokens(kind, stage)) + '</td></tr>').join('');
   return '<div class="wiki-facts">' +
-    woodPanel('Gehege und Gruppe', '<dl>' + rows([
+    woodPanel('Gehege &amp; Gruppe', '<dl>' + rows([
       ['Klima', wikiBadge('climate-' + info.climate, climates[info.climate].label)],
       ['Gehegefläche', format.format(plan.area) + ' m²'],
-      ['Plätze beim Bau / maximal', plan.min + ' / ' + plan.max],
-      ['Empfohlene Gruppe', adultGroupLabel(info.adultGroup)],
-    ]) + '</dl><p>Für die Gruppenzusammensetzung zählen erwachsene Tiere und Senioren. Jungtiere zählen bei der Belegung mit.</p>' +
-    '<p>Eine passende Gruppe, ausreichend Platz und ein gut erhaltenes Gehege fördern die Zufriedenheit. Die Eingewöhnung nach dem Einzug dauert bis zu einem Zoo-Monat.</p>') +
+      ['Tieranzahl', range([plan.min, plan.max])],
+      ['Empfohlene Gruppe', '<span class="wiki-group-counts">' + group + '</span>'],
+    ]) + '</dl>') +
     woodPanel('Alter und Aufzucht', '<dl>' + rows([
       ['Erwachsen nach', maturity],
       ['Lebenserwartung', info.lifespan.join('–') + ' Zoo-Jahre'],
@@ -317,10 +316,9 @@ function wikiCare(kind) {
     woodPanel('Kauf und Auswilderung', '<dl>' + rows([
       ['Kaufpreis pro Tier', format.format(info.price) + ' Tiermünzen'],
     ]) + '</dl><p>Genqualität und Albino-Fell beeinflussen das Ansehen eines Tiers. Den aktuellen Wert findest du in der Tierakte.</p>' +
-    wikiDisclosure('Kosten und Belohnungen beim Auswildern',
       '<table class="wiki-values"><caption class="sr-only">Auswilderung nach Lebensphase</caption>' +
       '<thead><tr><th scope="col">Lebensphase</th><th scope="col">Kosten<br>Zoogeld</th><th scope="col">Belohnung<br>Tiermünzen</th></tr></thead>' +
-      '<tbody>' + releaseRows + '</tbody></table><p>Die Kosten gelten für jedes Tier. Die angezeigte Belohnung in Tiermünzen gilt für eigene Nachzucht.</p>')) + '</div>';
+      '<tbody>' + releaseRows + '</tbody></table><p>Die Kosten gelten für jedes Tier. Die angezeigte Belohnung in Tiermünzen gilt für eigene Nachzucht.</p>') + '</div>';
 }
 
 function wikiBreeding(kind) {
@@ -352,22 +350,20 @@ function wikiOrigin(kind) {
   return '<div class="wiki-facts">' +
     woodPanel('Lebensraum und Verhalten', '<dl class="wiki-long-facts">' + rows([
       ['Verbreitung', info.range], ['Lebensraum', info.habitat], ['Nahrung', info.diet], ['Verhalten', info.behavior],
-    ]) + '</dl>' + wikiDisclosure('Verbreitungskarte anzeigen',
+    ]) + '</dl>' +
       '<figure class="wiki-range"><img src="./assets/' + kind + '-range.webp" alt="' +
       escapeText('Ergänzende Karte zur natürlichen Verbreitung von ' + species[kind].name) +
-      '" loading="lazy"><figcaption class="map-legend"><span aria-hidden="true"></span> Natürliches Verbreitungsgebiet, vereinfacht</figcaption></figure>')) +
+      '" loading="lazy"><figcaption class="map-legend"><span aria-hidden="true"></span> Natürliches Verbreitungsgebiet, vereinfacht</figcaption></figure>') +
     woodPanel('Artenschutz', '<dl>' + rows([
       ['IUCN-Status', wikiBadge(statusIcon, label)], ['Bestandstrend', trend],
       ...(info.invasive ? [['Invasiv', wikiBadge('status-invasive', info.invasive)]] : []),
-    ]) + '</dl>' + wikiDisclosure('Bewertung und Quellen', '<dl>' + rows([
       ['Letzte Bewertung', year], ...(population ? [['Geschätzter Wildbestand', population]] : []),
-    ]) + '</dl><ul class="wiki-sources">' + info.sources.map(([name, url]) =>
-      '<li><a href="' + escapeText(url) + '" target="_blank" rel="noopener">' + escapeText(name) + '</a></li>').join('') + '</ul>')) +
-    woodPanel('Körpermerkmale und Fortpflanzung',
-      wikiDisclosure('Größe, Gewicht und Lebenserwartung', '<dl>' + rows([
-        ['Körperlänge ohne Schwanz', info.length], ['Gewicht', info.weight], ['Lebenserwartung im Freiland', info.lifespan],
-      ]) + '</dl>') +
-      wikiDisclosure('Fortpflanzung im Freiland', '<dl>' + rows(info.reproductionFacts) + '</dl><p>' + info.reproduction + '</p>')) + '</div>';
+    ]) + '</dl><h3>Quellen</h3><ul class="wiki-sources">' + info.sources.map(([name, url]) =>
+      '<li><a href="' + escapeText(url) + '" target="_blank" rel="noopener">' + escapeText(name) + '</a></li>').join('') + '</ul>') +
+    woodPanel('Körpermerkmale', '<dl>' + rows([
+      ['Körperlänge ohne Schwanz', info.length], ['Gewicht', info.weight], ['Lebenserwartung im Freiland', info.lifespan],
+    ]) + '</dl>') +
+    woodPanel('Fortpflanzung im Freiland', '<dl>' + rows(info.reproductionFacts) + '</dl><p>' + info.reproduction + '</p>') + '</div>';
 }
 
 function wikiPage() {
