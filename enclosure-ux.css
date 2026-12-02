@@ -978,14 +978,13 @@
   gap: 4px;
 }
 
-:is(.automation-rule, .automation-notifications) .enclosure-automation-toggle {
+.automation-rule .enclosure-automation-toggle {
   min-height: 48px;
   border: 0;
   background: transparent;
 }
 
-.automation-rule + .automation-rule,
-.automation-notifications .enclosure-automation-toggle + .enclosure-automation-toggle {
+.automation-rule + .automation-rule {
   border-top: 1px solid #aa855969;
 }
 

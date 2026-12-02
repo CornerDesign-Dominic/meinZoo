@@ -10,9 +10,9 @@ import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
-  returnNotificationEnabled, toggleReturnNotification, collectReturnReport,
+  collectReturnReport,
   dailyPurchaseLimit, nextPurchaseReset, remainingPurchases,
-  adulthoodTime, seniorAgeFraction, acclimationTime, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength, breedingBookPage } from './game.js';
+  adulthoodTime, seniorAgeFraction, acclimationTime, breedingSatisfaction, animalGenes, geneLabels, animalBodyLength } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
 const app = document.querySelector('#app');
@@ -37,6 +37,7 @@ const holdingKind = () => {
 const nurseryRoute = '#buero/aufzuchtstation';
 const gastronomyBuildRoute = '#buero/gastronomie-bauen';
 const faqRoute = '#buero/faq';
+const diaryRoute = '#buero/tagebuch';
 const marketRoute = '#buero/tierkauf';
 const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
 const managementRoute = '#buero/verwaltung';
@@ -54,7 +55,7 @@ const managementPage = () => {
 const officeSection = () => marketRouteMatch() ? 'tierkauf' :
   holdingRouteMatch() ? 'uebergangslager' :
   managementPage() ? 'verwaltung' :
-    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen|faq)$/)?.[1];
+    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen|faq|finanzen|tagebuch)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
@@ -65,7 +66,6 @@ const holdingPreferences = { filter: 'all', sort: 'default' };
 const wikiState = { query: '', kind: null, tab: 'care' };
 let marketSearch = null;
 let view = null;
-let breedingBookIndex = 0;
 let toastTimer;
 let dialogTrigger;
 let zooScroll = 0;
@@ -80,7 +80,6 @@ const icons = {
   guests: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m3 10v-2a6 6 0 0 0-2-4"/>',
   tools: '<path d="m14 6 4 4m-7-2 5-5 5 5-5 5m-3-3-8 9a2 2 0 0 1-3-3l8-8"/>',
   lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
-  year: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
 const money = (value, type = 'coin', illustrated = false) => '<span class="currency ' + type + '">' +
@@ -237,9 +236,8 @@ function officePage() {
       ['zoo-gastronomy-build', 'office-stand-build', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
     ]],
     ['Betrieb', [
-      ['operations', 'coin', 'Finanzen', 'Monatsbilanz ansehen und Gebäude reparieren.'],
-      ['breeding-book', 'wiki', 'Zuchtbuch', 'Zahlen und Rekorde deiner Tierarten.'],
-      ['diary', 'year', 'Zoo-Tagebuch', 'Einzüge, Geburten und andere Ereignisse ansehen.'],
+      ['finances', 'coin', 'Finanzen', 'Monatsbilanz, Einnahmen und laufende Kosten ansehen.'],
+      ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten und Todesfälle nach Zoo-Jahr ansehen.'],
     ]],
     ['Wissen und Einstellungen', [
       ['faq', 'wiki', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
@@ -254,7 +252,7 @@ function officePage() {
       '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
       actions.map(([key, symbol, label, description]) =>
         '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
-        (key.startsWith('zoo-') || ['build', 'market', 'nursery', 'holding', 'research-station', 'settings'].includes(key) ?
+        (key.startsWith('zoo-') || ['build', 'market', 'nursery', 'holding', 'research-station', 'settings', 'diary'].includes(key) ?
           chromeIcon(symbol) : icon(symbol)) +
         '</span><span><strong>' + label + '</strong><small>' + description +
         '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
@@ -574,6 +572,8 @@ function renderPage() {
     else if (page === 'map') app.innerHTML = renderZooMap(zoo);
     else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo, managementPage());
     else if (officeSection() === 'forschung') app.innerHTML = researchStationPage();
+    else if (officeSection() === 'finanzen') app.innerHTML = financesPage();
+    else if (officeSection() === 'tagebuch') app.innerHTML = diaryPage();
     else if (officeSection() === 'uebergangslager') {
       app.innerHTML = holdingPage(holdingKind()) + '<div class="holding-release" hidden>' +
         '<div class="holding-release-bar"><button type="button" class="primary" data-action="release-holding" ' +
@@ -629,9 +629,9 @@ function buildView() {
     const hasEveryEnclosure = Object.keys(enclosurePlans).every(kind => hasEnclosure(zoo, kind));
     const message = waiting.length || hasEveryEnclosure ? 'Du hast bereits für jede Tierart ein Gehege' :
       'Dein Übergangslager ist leer. Kaufe zuerst ein Tier.';
-    return '<div class="wood-dialog-panel"><p>' + message + '</p>' + (waiting.length ?
+    return '<p>' + message + '</p>' + (waiting.length ?
       '<button class="primary" data-open="holding">Zum Übergangslager</button>' :
-      '<button class="primary" data-open="market">Tiere kaufen</button>') + '</div>';
+      '<button class="primary" data-open="market">Tiere kaufen</button>');
   }
   return '<p class="flow-intro">Wähle ein Tier aus dem Übergangslager.</p><div class="animal-list">' +
     eligible.map(animal => animalRow(animal, 'build-config')).join('') + '</div>';
@@ -869,10 +869,8 @@ const automationRules = [
     description: 'Nach einem Todesfall kann ein erwachsenes Tier derselben Art und desselben Geschlechts aus dem Übergangslager nachrücken. Es braucht einen freien Platz und darf mit keinem Tier im Gehege nach den bekannten Abstammungsdaten verwandt sein. Gibt es keinen passenden Ersatz, bleibt der Platz frei.' },
 ];
 
-const returnNotificationLabels = { death: 'Todesfälle', birth: 'Geburten', pregnancy: 'Trächtigkeiten' };
-
-function automationToggle(pen, action, key, label, enabled) {
-  return '<button type="button" class="enclosure-automation-toggle" data-action="' + action + '" data-id="' +
+function automationToggle(pen, key, label, enabled) {
+  return '<button type="button" class="enclosure-automation-toggle" data-action="breeding-automation" data-id="' +
     pen.id + '" data-setting="' + key + '" aria-pressed="' + enabled + '"><span>' + label +
     '</span><span class="enclosure-automation-state" aria-hidden="true">' +
     (enabled ? 'An' : 'Aus') + '<span class="enclosure-switch"></span></span></button>';
@@ -880,18 +878,15 @@ function automationToggle(pen, action, key, label, enabled) {
 
 function penAutomationPanel(pen) {
   const rules = automationRules.map(({ key, label }, index) =>
-    '<section class="automation-rule">' + automationToggle(pen, 'breeding-automation', key, label, Boolean(pen[key])) +
+    '<section class="automation-rule">' + automationToggle(pen, key, label, Boolean(pen[key])) +
     '<button type="button" class="automation-info" data-open="automation-info" data-id="' + (index + 1) +
     '" aria-label="Info: ' + label + '">' + chromeIcon('info') + '</button></section>').join('');
-  const notifications = Object.entries(returnNotificationLabels).map(([key, label]) =>
-    automationToggle(pen, 'return-notification', key, label, returnNotificationEnabled(pen, key))).join('');
-  return woodPanel('Gehege-Regeln', rules) +
-    woodPanel('Mitteilungen bei Rückkehr', notifications, { bodyClass: 'automation-notifications' });
+  return woodPanel('Gehege-Regeln', rules);
 }
 
 function automationInfo(rule) {
   const pen = penById(activePenId);
-  return '<div class="card card-body"><p><strong>Status: ' + (pen[rule.key] ? 'An' : 'Aus') +
+  return '<div class="wood-dialog-panel"><p><strong>Status: ' + (pen[rule.key] ? 'An' : 'Aus') +
     '</strong></p><p>' + rule.description + '</p></div>';
 }
 
@@ -1273,24 +1268,27 @@ function nurseryPicker(slot, selectedKind) {
 
 function placeView(animal) {
   const pens = matchingPens(animal.kind);
-  const identification = message => '<div class="flow-animal">' + pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + message + '</div>';
-  if (!pens.length) return identification('<p class="empty">Für ' + escapeText(animal.name) + ' gibt es noch kein passendes Gehege.</p>') +
+  const identification = message => '<div class="flow-animal">' +
+    pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + '<p>' + message + '</p></div>';
+  if (!pens.length) return '<div class="wood-dialog-panel">' +
+    identification('Für ' + escapeText(animal.name) + ' gibt es noch kein passendes Gehege.') +
     (canBuildEnclosure(zoo, animal) ?
-      '<button class="primary" data-open="build-config" data-id="' + animal.id + '">Passendes Gehege bauen</button>' : '');
+      '<button class="primary" data-open="build-config" data-id="' + animal.id + '">Passendes Gehege bauen</button>' : '') +
+    '<button type="button" class="quiet" data-dialog-cancel>Abbrechen</button></div>';
   const name = '<strong>' + escapeText(animal.name) + '</strong>';
   const prompt = pens.length === 1 ? name + ' in dieses Gehege setzen?' : 'Wähle ein Gehege für ' + name + '.';
-  return identification('<p class="flow-intro">' + prompt + '</p>') + '<div class="animal-list">' +
+  return '<div class="wood-dialog-panel">' + identification(prompt) + '<div class="dialog-destinations">' +
     pens.map(pen => {
       const used = residents(zoo, pen.id).length;
       const { capacity } = enclosureInfo(zoo, pen);
       const allowed = canAssign(zoo, animal, pen);
-      return '<article class="card card-body flow-destination"><div><h3>' + escapeText(penName(zoo, pen)) +
-        '</h3><small>' + used + ' von ' + capacity + ' Plätzen belegt</small>' +
+      return '<section class="dialog-destination"><div class="dialog-destination-heading">' + chromeIcon('animal-place') +
+        '<div><h3>' + escapeText(penName(zoo, pen)) + '</h3><small>' + used + ' von ' + capacity + ' Plätzen belegt</small>' +
         (allowed ? '' : '<small>' + (used >= capacity ? 'Das Gehege ist voll.' : 'Das Tier kann hier derzeit nicht einziehen.') + '</small>') + '</div>' +
-        (allowed ? '<button class="primary" data-action="place" data-id="' + animal.id +
+        '</div>' + (allowed ? '<button type="button" class="primary" data-action="place" data-id="' + animal.id +
           '" data-pen-id="' + pen.id + '">Ja, ins Gehege setzen</button>' :
-          '<button class="secondary" data-open="pen" data-id="' + pen.id + '">Gehege öffnen</button>') + '</article>';
-    }).join('') + '</div>';
+          '<button type="button" class="secondary" data-open="pen" data-id="' + pen.id + '">Gehege öffnen</button>') + '</section>';
+    }).join('') + '</div><button type="button" class="quiet" data-dialog-cancel>Abbrechen</button></div>';
 }
 
 function assignView(pen) {
@@ -1304,15 +1302,6 @@ function assignView(pen) {
     '<button class="primary" data-open="market" data-id="' + pen.id + '">' + species[kind].name + ' kaufen</button>';
   return summary + '<p class="flow-intro">Wähle ein Tier aus dem Übergangslager.</p><div class="animal-list">' +
     compatible.map(animal => animalRow(animal, 'assign', 'Einziehen lassen', animal.id)).join('') + '</div>';
-}
-
-function repairRow(item) {
-  const condition = Math.round(item.condition);
-  const cost = repairCost(item);
-  const repairAction = condition < 100 ? '<div class="repair-action"><button class="secondary" data-action="repair" data-id="' +
-    item.id + '"' + (zoo.cash < cost ? ' disabled' : '') + '>Reparieren ' + money(cost) +
-    '</button><small>Zu wenig Zoogeld</small></div>' : '<small>In Ordnung</small>';
-  return '<div class="repair-row"><span>Zustand <strong>' + condition + ' %</strong></span>' + repairAction + '</div>';
 }
 
 function gastronomyBuildPage() {
@@ -1335,34 +1324,21 @@ function gastronomyBuildPage() {
     '<div class="detail-sections">' + cards + '</div></article>';
 }
 
-function operationsView() {
+function financesPage() {
   const economy = stats(zoo);
-  const sales = Object.entries(concessions).map(([key, info]) => [info.label, money(Math.round(economy.sales[key].revenue))]);
+  const gold = value => money(Math.round(value), 'coin', true);
+  const sales = Object.entries(concessions).map(([key, info]) => [info.label, gold(economy.sales[key].revenue)]);
   const earnings = [
-    ['Eintritt', money(economy.tickets)],
+    ['Eintritt', gold(economy.tickets)],
     ...sales,
-    ['Spenden', money(Math.round(economy.donations))],
+    ['Spenden', gold(economy.donations)],
   ];
-  const expenses = [['Futter', money(economy.feed)]];
-  const repairable = zoo.pens.filter(pen => Math.round(pen.condition) < 100);
-  const stands = Object.entries(concessions).map(([key, info]) => {
-    const { perStand } = economy.sales[key];
-    return perStand.length ? '<article class="card card-body office-business-card"><h4>' + info.name + '</h4>' +
-      perStand.map(({ stand }) => repairRow(stand)).join('') + '</article>' : '';
-  }).join('');
-  return '<div class="office-view"><section class="office-finances"><div class="office-balance"><div><h3>Monatsbilanz</h3>' +
-    '<p>Prognose pro Zoo-Monat</p></div><strong class="' + (economy.net < 0 ? 'office-loss' : '') + '">' +
-    money(Math.round(economy.net)) + '</strong></div><div class="office-ledgers"><div><h4>Einnahmen</h4><dl>' +
-    rows(earnings) + '</dl></div><div><h4>Laufende Kosten</h4><dl>' + rows(expenses) + '</dl></div></div></section>' +
-    '<section><h3>Verkaufsstände reparieren</h3>' + (stands ? '<div class="office-business-list">' + stands + '</div>' :
-      '<p class="empty">Du hast noch keinen Verkaufsstand gebaut.</p>') + '</section>' +
-    '<section><h3>Gehege reparieren</h3>' +
-    (repairable.length ? '<div class="office-business-list">' + repairable.map(pen =>
-      '<article class="card card-body office-business-card"><h4>' + escapeText(penName(zoo, pen)) + '</h4>' +
-      repairRow(pen) + '</article>'
-    ).join('') + '</div>' : '<p class="empty">' +
-      (zoo.pens.length ? 'Deine Gehege sind in gutem Zustand.' : 'Du hast noch kein Gehege gebaut.') + '</p>') +
-    '</section></div>';
+  const balance = '<div class="office-balance"><p>Prognose pro Zoo-Monat</p><strong class="' +
+    (economy.net < 0 ? 'office-loss' : '') + '">' + gold(economy.net) + '</strong></div>';
+  const ledgers = '<div class="office-ledgers"><section><h3>Einnahmen</h3><dl>' + rows(earnings) +
+    '</dl></section><section><h3>Laufende Kosten</h3><dl>' + rows([['Futter', gold(economy.feed)]]) + '</dl></section></div>';
+  return '<article class="office-home"><h1 class="page-title" tabindex="-1">Finanzen</h1>' +
+    woodPanel('Monatsbilanz', balance + ledgers, { bodyClass: 'office-finance-body' }) + '</article>';
 }
 
 function settingsView() {
@@ -1442,57 +1418,87 @@ function researchStationPage() {
 const recordNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const formatBodyLength = cm => cm >= 100 ? recordNumber.format(cm / 100) + ' m' : recordNumber.format(cm) + ' cm';
 
-function formatRecordAge(age) {
-  const months = Math.max(0, Math.floor(age / MONTH));
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  if (!months) return 'Unter 1 Monat';
-  return [years ? years + (years === 1 ? ' Jahr' : ' Jahre') : '', rest ? rest + (rest === 1 ? ' Monat' : ' Monate') : '']
-    .filter(Boolean).join(', ');
+const diaryYear = () => Math.floor(zoo.time / MONTH / 12);
+
+function diaryYearCard(year) {
+  return '<details class="diary-year wood-panel" data-diary-year="' + year + '">' +
+    '<summary class="wood-panel-heading">Jahr ' + format.format(year + 1) + '</summary>' +
+    '<div class="wood-panel-body diary-months"></div></details>';
 }
 
-function breedingBookView() {
-  const [kind, info] = wikiSpecies[breedingBookIndex];
-  const { totals, normal, albino } = breedingBookPage(zoo, kind);
-  const counts = [['Insgesamt gehabt', 'total'], ['Im Zoo geboren', 'born'], ['Freigelassen', 'released']];
-  const comparisons = [
-    ...counts.map(([label, key]) => [label, entry => format.format(entry[key])]),
-    ['Größte Körperlänge', entry => entry.total ? formatBodyLength(entry.length) : '–'],
-    ['Höchstes erreichtes Alter', entry => entry.total ? formatRecordAge(entry.age) : '–'],
-    ['Beste Genqualität', entry => entry.total ? recordNumber.format(entry.genes) + ' %' : '–'],
+function diaryPage() {
+  const year = diaryYear();
+  return '<article class="office-home diary-page"><h1 class="page-title" tabindex="-1">Zoo-Tagebuch</h1>' +
+    '<div class="diary-years">' +
+    Array.from({ length: year + 1 }, (_, index) => diaryYearCard(year - index)).join('') + '</div></article>';
+}
+
+function updateDiaryYear(card) {
+  const body = card.querySelector('.diary-months');
+  const firstMonth = Number(card.dataset.diaryYear) * 12;
+  const months = Array.from({ length: 12 }, (_, index) => zoo.diary[firstMonth + index] ?? []);
+  const content = JSON.stringify(months);
+  if (body.dataset.content === content) return;
+  body.dataset.content = content;
+  body.innerHTML = months.map((entries, index) => '<section><h2>Monat ' + (index + 1) + '</h2>' +
+    (entries.length ? '<ul>' + [...entries].sort((a, b) => a.time - b.time).map(({ message }) =>
+      '<li>' + escapeText(message) + '</li>').join('') + '</ul>' :
+      '<p>Keine Einträge</p>') + '</section>').join('');
+}
+
+function updateDiary() {
+  const years = app.querySelector('.diary-years');
+  const year = diaryYear();
+  for (let next = Number(years.firstElementChild.dataset.diaryYear) + 1; next <= year; next++) {
+    years.insertAdjacentHTML('afterbegin', diaryYearCard(next));
+  }
+  for (const card of years.querySelectorAll('details[open]')) updateDiaryYear(card);
+}
+
+app.addEventListener('toggle', event => {
+  const card = event.target;
+  if (card.matches('.diary-year[open]')) updateDiaryYear(card);
+}, true);
+
+
+const confirmedActions = new Set(['demolish', 'release-holding', 'release', 'return']);
+
+function actionConfirmation(action, id) {
+  const animal = animalById(id);
+  if (action === 'demolish') {
+    const pen = penById(id);
+    if (!pen || residents(zoo, id).length) return null;
+    return { action, id, label: 'Gehege abreißen', prompt: penName(zoo, pen) + ' abreißen?',
+      note: 'Der Baupreis wird nicht erstattet.' };
+  }
+  if (action === 'release-holding') {
+    const { animals, cost, tokens } = holdingReleaseQuote();
+    if (!animals.length || zoo.cash < cost) return null;
+    return { action, id, label: 'Auswahl auswildern', prompt: holdingCount(animals.length) + ' dauerhaft auswildern?',
+      ids: animals.map(item => item.id), cost, tokens };
+  }
+  if (!animal) return null;
+  if (action === 'return') {
+    return animal.bred ? null : { action, id, label: 'Tier zurückgeben',
+      prompt: animal.name + ' an die Tiervermittlung zurückgeben?', tokens: species[animal.kind].price };
+  }
+  const { cost, tokens, reputation } = releaseReward(zoo, animal);
+  if (zoo.cash < cost) return null;
+  return { action, id, label: 'Tier auswildern', prompt: animal.name + ' dauerhaft auswildern?', cost,
+    ...(animal.bred ? { tokens, reputation } : { note: 'Gekaufte Tiere bringen beim Auswildern keine Belohnung.' }) };
+}
+
+function confirmationView({ action, id, label, prompt, note, cost, tokens, reputation }) {
+  const values = [
+    ...(cost === undefined ? [] : [['Kosten', money(cost, 'coin', true) + ' Zoogeld']]),
+    ...(tokens === undefined ? [] : [[action === 'return' ? 'Erstattung' : 'Belohnung', money(tokens, 'token', true) + ' Tiermünzen']]),
+    ...(reputation === undefined ? [] : [['Ansehen', money(reputation, 'star', true)]]),
   ];
-  return '<div class="breeding-book"><article class="breeding-book-sheet"><h3 tabindex="-1">' + escapeText(info.name) + '</h3>' +
-    '<dl class="breeding-book-totals">' + rows(counts.map(([label, key]) => [label, format.format(totals[key])])) + '</dl>' +
-    '<table class="breeding-book-comparison"><thead><tr><td></td><th scope="col">Normale Tiere</th><th scope="col">Albinos</th></tr></thead><tbody>' +
-    comparisons.map(([label, value]) => '<tr><th scope="row">' + label + '</th><td>' + value(normal) + '</td><td>' + value(albino) + '</td></tr>').join('') +
-    '</tbody></table></article><div class="breeding-book-pages" aria-label="Buchseiten">' +
-    '<button type="button" class="secondary" data-book-page="-1" aria-label="Vorherige Tierart"' +
-    (breedingBookIndex === 0 ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + (breedingBookIndex + 1) + ' / ' + wikiSpecies.length + '</span>' +
-    '<button type="button" class="secondary" data-book-page="1" aria-label="Nächste Tierart"' +
-    (breedingBookIndex === wikiSpecies.length - 1 ? ' disabled' : '') + '>›</button></div></div>';
-}
-
-function diaryView() {
-  return zoo.log.length ? '<ul class="diary office-diary card">' + zoo.log.map(entry => {
-    const month = Math.floor(entry.time / MONTH);
-    return '<li><strong>' + escapeText(entry.message) + '</strong><small>Jahr ' + (1 + Math.floor(month / 12)) +
-      ' · Monat ' + (1 + month % 12) + '</small></li>';
-  }).join('') + '</ul>' : '<div class="empty">Hier erscheinen Einzüge, Geburten und andere Ereignisse.</div>';
-}
-
-function returnEventSummary(events) {
-  if (!events.length) return '<p>Keine besonderen Ereignisse.</p>';
-  return [...Object.keys(returnNotificationLabels), undefined].map(type => {
-    const items = events.filter(event => event.type === type);
-    if (!items.length) return '';
-    const label = returnNotificationLabels[type] ?? 'Weitere Ereignisse';
-    const stored = type === 'birth' ? items.reduce((sum, item) => sum + item.stored, 0) : 0;
-    const summary = type === 'birth' ? format.format(items.reduce((sum, item) => sum + item.count, 0)) +
-      ' Jungtiere geboren' + (stored ? ' · ' + format.format(stored) + ' ins Übergangslager' : '') :
-      label + ' · ' + format.format(items.length);
-    return '<details class="return-event-group"><summary>' + summary + '</summary><ul class="return-events">' +
-      items.map(event => '<li>' + escapeText(event.message) + '</li>').join('') + '</ul></details>';
-  }).join('');
+  return '<div class="wood-dialog-panel"><p><strong>' + escapeText(prompt) + '</strong></p>' +
+    (note ? '<p>' + escapeText(note) + '</p>' : '') + (values.length ? '<dl>' + rows(values) + '</dl>' : '') +
+    '<button type="button" class="primary" data-confirm data-action="' + action + '"' +
+    (id === null ? '' : ' data-id="' + id + '"') + '>' + label + '</button>' +
+    '<button type="button" class="quiet" data-dialog-cancel>Abbrechen</button></div>';
 }
 
 function returnReportView(report) {
@@ -1510,7 +1516,7 @@ function returnReportView(report) {
       ...(report.elapsed > report.simulated ? [['Zoo in Betrieb', duration(report.simulated)],
         ['Winterpause', duration(report.elapsed - report.simulated)]] : [])]) + '</dl></section>' +
     woodPanel('Einnahmen und Ausgaben', '<dl>' + rows(earnings) + '</dl>', { heading: 'h3', bodyClass: 'return-finances' }) +
-    woodPanel('Was passiert ist', returnEventSummary(report.events), { heading: 'h3' }) +
+    '<a class="return-diary-link" href="' + diaryRoute + '">' + chromeIcon('diary') + 'Zum Zoo-Tagebuch</a>' +
     '<button type="button" class="primary" data-acknowledge-return>Zum Spiel</button></div>';
 }
 
@@ -1542,12 +1548,17 @@ function restoreDialogButton(focus) {
   target?.focus({ preventScroll: true });
 }
 
+const dialogViewsWithOwnLayout = new Set([
+  'return-report', 'entrance-design', 'stand-design', 'place', 'research-unlock', 'automation-info', 'confirm-action',
+]);
+
 function showView(key, id = null, back = view) {
   const pen = penById(id);
   const animal = animalById(id);
   const stand = standById(id);
   const views = {
     'return-report': ['Willkommen zurück!', () => returnReportView(id)],
+    'confirm-action': [id?.label, () => confirmationView(id)],
     'automation-info': [penById(activePenId) && penSection() === 'automatik' && automationRules[id - 1]?.label,
       () => automationInfo(automationRules[id - 1])],
     'entrance-design': ['Kassendesign auswählen', entranceDesignView],
@@ -1561,11 +1572,8 @@ function showView(key, id = null, back = view) {
     'nursery-animals': [officeSection() === 'aufzuchtstation' && species[id?.kind]?.name,
       () => nurseryPicker(id.slot, id.kind)],
     place: [isInHolding(animal) && 'Tier ins Gehege setzen', () => placeView(animal)],
-    operations: ['Finanzen', operationsView],
     settings: ['Einstellungen', settingsView],
     'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
-    'breeding-book': ['Zuchtbuch', breedingBookView],
-    diary: ['Zoo-Tagebuch', diaryView],
   };
   const [title, content] = views[key] ?? [];
   if (!title && key === 'build-config' && view) {
@@ -1581,11 +1589,13 @@ function showView(key, id = null, back = view) {
   }
   view = { key, id, back };
   const showHeaderControls = key !== 'return-report';
+  const body = content();
   modal.innerHTML = '<div class="dialog-head' + (showHeaderControls ? '' : ' return-report-heading') + '">' +
     (showHeaderControls && back ? '<button class="close back" data-back aria-label="Zurück">‹</button>' : '') +
     '<h2 id="dialog-title" tabindex="-1">' + title + '</h2>' +
     (showHeaderControls ? '<button class="close" data-close aria-label="Schließen">×</button>' : '') +
-    '</div><div class="dialog-notice" role="status"></div>' + content();
+    '</div><div class="dialog-notice" role="status"></div>' +
+    (dialogViewsWithOwnLayout.has(key) ? body : '<div class="wood-dialog-panel">' + body + '</div>');
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   const form = modal.querySelector('#config');
@@ -1626,6 +1636,12 @@ modal.addEventListener('close', () => {
     slot === undefined ? null : app.querySelector('[data-nursery-slot="' + slot + '"]');
   target?.focus({ preventScroll: true });
 });
+modal.addEventListener('click', event => {
+  if (!event.target.closest('.return-diary-link') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  acknowledgeReturnReport();
+  goToPage('office', diaryRoute);
+});
 modal.addEventListener('cancel', event => {
   if (view?.key === 'return-report') {
     event.preventDefault();
@@ -1654,7 +1670,6 @@ modal.addEventListener('submit', event => {
 
 function runAction(data) {
   const id = Number(data.id);
-  const animal = animalById(id);
   switch (data.action) {
     case 'test-cash':
       zoo.cash += 1000;
@@ -1662,12 +1677,7 @@ function runAction(data) {
     case 'test-tokens':
       zoo.tokens += 100;
       return '100 Tiermünzen hinzugefügt.';
-    case 'demolish': {
-      const pen = penById(id);
-      if (!pen || residents(zoo, id).length) return false;
-      if (!window.confirm(penName(zoo, pen) + ' abreißen? Der Baupreis wird nicht erstattet.')) return null;
-      return demolish(zoo, id) && 'Gehege abgerissen.';
-    }
+    case 'demolish': return demolish(zoo, id) && 'Gehege abgerissen.';
     case 'skip-month':
       advance(zoo, MONTH);
       return 'Ein Zoo-Monat ist vergangen.';
@@ -1695,41 +1705,20 @@ function runAction(data) {
       'Tier ist in der Aufzuchtstation.';
     case 'move': return moveToHolding(zoo, id) && 'Tier ist im Übergangslager.';
     case 'release-holding': {
-      const { animals, cost, tokens } = holdingReleaseQuote();
+      const { animals, cost } = holdingReleaseQuote();
       if (!animals.length || zoo.cash < cost) return false;
-      if (!window.confirm(holdingCount(animals.length) + ' dauerhaft auswildern?\n\nKosten · ' + format.format(cost) +
-        ' Zoogeld\nBelohnung · ' + format.format(tokens) + ' Tiermünzen')) return null;
-      syncTime();
-      const current = holdingReleaseQuote();
-      if (current.animals.length !== animals.length || current.animals.some((animal, index) => animal.id !== animals[index].id) ||
-        current.cost !== cost || current.tokens !== tokens || zoo.cash < cost) {
-        renderPage();
-        return false;
-      }
-      for (const selected of current.animals) release(zoo, selected.id);
+      for (const selected of animals) release(zoo, selected.id);
       holdingSelection.clear();
       return holdingCount(animals.length) + ' ausgewildert.';
     }
-    case 'release': {
-      if (!animal) return false;
-      const { cost, tokens, reputation } = releaseReward(zoo, animal);
-      if (zoo.cash < cost) return false;
-      const reward = animal.bred ? '\nBelohnung · ' + format.format(tokens) + ' Tiermünzen und ' + format.format(reputation) + ' Ansehen' :
-        '\nGekaufte Tiere bringen beim Auswildern keine Belohnung.';
-      if (!window.confirm(animal.name + ' dauerhaft auswildern?\n\nKosten · ' + format.format(cost) + ' Zoogeld' + reward)) return null;
-      return release(zoo, id) && 'Tier ausgewildert.';
-    }
-    case 'return':
-      if (!animal) return false;
-      if (!window.confirm(animal.name + ' an die Tiervermittlung zurückgeben? Du erhältst den Kaufpreis in Tiermünzen zurück.')) return null;
-      return returnAnimal(zoo, id) && 'Tier zurückgegeben.';
+    case 'release': return release(zoo, id) && 'Tier ausgewildert.';
+    case 'return': return returnAnimal(zoo, id) && 'Tier zurückgegeben.';
     case 'breeding-automation': {
       const pen = penById(id);
       if (!setBreedingAutomation(pen, data.setting)) return false;
       return 'Automatik angepasst.';
     }
     case 'enclosure-upgrade': return upgradeEnclosure(zoo, id) && 'Ein Tierplatz freigeschaltet.';
-    case 'return-notification': return toggleReturnNotification(penById(id), data.setting) && 'Mitteilungseinstellung gespeichert.';
     case 'unlock-research': return unlockResearch(zoo) && 'Forschungsstation freigeschaltet.';
     case 'start-breeding-research': return startBreedingResearch(zoo, penById(id)) && 'Forschungsprojekt gestartet.';
     default: return false;
@@ -1821,6 +1810,10 @@ document.addEventListener('click', event => {
     goToPage('office', gastronomyBuildRoute);
   } else if (data.open === 'faq') {
     goToPage('office', faqRoute);
+  } else if (data.open === 'finances') {
+    goToPage('office', '#buero/finanzen');
+  } else if (data.open === 'diary') {
+    goToPage('office', diaryRoute);
   } else if (data.open === 'research-station') {
     goToPage('office', '#buero/forschung');
   } else if (data.open === 'holding') {
@@ -1840,18 +1833,14 @@ document.addEventListener('click', event => {
     marketSearch = null;
     const pen = penById(Number(data.id));
     goToPage('office', marketRoute + (pen ? '/' + pen.id : ''), { animalBoardEntry: view?.key === 'animal-add' });
-  } else if (data.bookPage && view?.key === 'breeding-book') {
-    breedingBookIndex = Math.min(wikiSpecies.length - 1, Math.max(0, breedingBookIndex + Number(data.bookPage)));
-    updateView();
-    const heading = modal.querySelector('.breeding-book-sheet h3');
-    heading?.focus({ preventScroll: true });
-    modal.scrollTop = 0;
   } else if (data.open) {
     showView(data.open, data.id === undefined ? null : Number(data.id));
   } else if (data.acknowledgeReturn !== undefined && view?.key === 'return-report') {
     acknowledgeReturnReport();
   } else if (data.close !== undefined) {
     closeView();
+  } else if (data.dialogCancel !== undefined) {
+    backView();
   } else if (data.back !== undefined && view?.back) {
     backView();
   } else if (data.action) {
@@ -1859,9 +1848,28 @@ document.addEventListener('click', event => {
       checkForUpdate(button);
       return;
     }
+    if (confirmedActions.has(data.action)) {
+      const id = data.id === undefined ? null : Number(data.id);
+      const confirmation = actionConfirmation(data.action, id);
+      if (!confirmation) {
+        if (view?.key === 'confirm-action') backView();
+        renderPage();
+        toast('Die Aktion ist gerade nicht möglich. Prüfe, ob die Voraussetzungen noch erfüllt sind.');
+        return;
+      }
+      if (data.confirm === undefined) {
+        showView('confirm-action', confirmation);
+        return;
+      }
+      if (view?.key !== 'confirm-action' || !modal.contains(button)) return;
+      if (JSON.stringify(confirmation) !== JSON.stringify(view.id)) {
+        showView('confirm-action', confirmation, view.back);
+        toast('Die Angaben haben sich geändert. Prüfe die neue Auswahl.');
+        return;
+      }
+    }
     const removedAnimal = ['release', 'return'].includes(data.action) ? animalById(Number(data.id)) : null;
     const message = runAction(data);
-    if (message === null) return;
     if (!message) {
       if (data.action === 'raise' && view?.key === 'nursery-animals') {
         renderPage();
@@ -1889,12 +1897,12 @@ document.addEventListener('click', event => {
       renderPage();
     }
     if (data.action === 'demolish') window.scrollTo(0, 0);
-    if (data.action === 'breeding-automation' || data.action === 'return-notification') {
+    if (data.action === 'breeding-automation') {
       app.querySelector('[data-action="' + data.action + '"][data-setting="' + data.setting + '"]')?.focus({ preventScroll: true });
     }
     if (removedAnimal?.id === activeAnimalId) {
       leaveAnimal(removedAnimal);
-    } else if (data.action === 'stand-design' || data.action === 'entrance-design') {
+    } else if (data.confirm !== undefined || data.action === 'stand-design' || data.action === 'entrance-design') {
       closeView();
     } else if (data.action === 'unlock-research' && view?.key === 'research-unlock') {
       closeView();
@@ -1981,9 +1989,11 @@ function refresh(returning = false) {
   const after = snapshot();
   updateHeader();
   if (shopping) updateMarket(before !== after);
+  const inDiary = page === 'office' && officeSection() === 'tagebuch';
+  if (inDiary) updateDiary();
   if (before !== after) {
     const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
-    if (page !== 'wiki' && officeSection() !== 'faq' && !editingLayout && !shopping) {
+    if (page !== 'wiki' && officeSection() !== 'faq' && !editingLayout && !shopping && !inDiary) {
       const controls = 'button, select, input';
       const previous = document.activeElement;
       const index = [...app.querySelectorAll(controls)].indexOf(previous);
@@ -1997,22 +2007,12 @@ function refresh(returning = false) {
       }
     }
     if (!['build-config', 'return-report'].includes(view?.key)) updateView();
-    if (!report?.events.length && zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
+    if (!returning && view?.key !== 'return-report' && zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
   }
   showReturnReport(report);
   updateHoldingRelease();
   const form = modal.querySelector('#config');
   if (form) updateConfig(form);
-  if (['operations', 'stand-detail'].includes(view?.key)) {
-    for (const button of modal.querySelectorAll('[data-action="repair"]')) {
-      const id = Number(button.dataset.id);
-      const item = penById(id) ?? zoo.stands.find(stand => stand.id === id);
-      if (!item) { button.disabled = true; continue; }
-      const cost = repairCost(item);
-      button.disabled = Math.round(item.condition) === 100 || zoo.cash < cost;
-      button.innerHTML = 'Reparieren ' + money(cost);
-    }
-  }
   if (page === 'office' && officeSection() === 'gastronomie-bauen') {
     for (const button of app.querySelectorAll('.gastronomy-build-action')) {
       button.disabled = zoo.cash < concessions[button.dataset.kind].cost;

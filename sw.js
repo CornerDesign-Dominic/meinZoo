@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v158';
+const cacheName = 'meinzoo-v159';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
   ...['fox', 'lion', 'lioness', 'lion-cub', 'meerkat'].flatMap(kind => [
@@ -19,6 +19,7 @@ const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', '
   ...['zoo', 'wiki', 'office', 'back', 'coin', 'token', 'star', 'guests', 'calendar', 'verwaltung', 'tiere', 'forschung', 'automatik', 'info'].map(name => './assets/ui-' + name + '.webp'),
   './assets/ui-shop-design.webp', './assets/ui-shop-area.webp', './assets/ui-action-button.webp', './assets/ui-zoo-layout.webp', './assets/ui-build-enclosure.webp',
   './assets/ui-portrait-frame.webp', './assets/ui-genes.webp', './assets/ui-albino.webp', './assets/ui-settings.webp',
+  './assets/ui-diary.webp',
   './assets/ui-animal-market.webp', './assets/ui-animal-holding.webp', './assets/ui-animal-place.webp',
   ...['nursery', 'pens', 'animals', 'stands', 'stand-build'].map(name => './assets/ui-office-' + name + '.webp'),
   ...['juvenile', 'adult', 'senior', 'pregnant', 'ready', 'recovering'].map(name => './assets/ui-' + name + '.webp'),

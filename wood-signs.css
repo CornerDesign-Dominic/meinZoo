@@ -122,6 +122,70 @@ button.wiki-entry:hover,
   color: #3e2a1e;
 }
 
+.wood-dialog-panel,
+.placement-dialog > :is(form, .placement-dialog-options) {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 12px 12px;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  color: #493524;
+  overflow-wrap: anywhere;
+}
+
+.wood-dialog-panel p,
+.wood-dialog-panel .quiet { color: #493524; }
+
+.wood-dialog-panel .flow-intro,
+.wood-dialog-panel .animal-list { margin: 0; }
+
+.wood-dialog-panel :is(.empty, .animal, .flow-summary, .enclosure-config-fields) {
+  background-color: #fff3d6b3;
+}
+
+.wood-dialog-panel .card {
+  border-color: #b88e5a80;
+  background-color: #fff3d6b3;
+}
+
+.wood-dialog-panel .secondary,
+.placement-dialog .secondary {
+  border: 1px solid #b88e5a80;
+  background: #f5dfb6;
+  color: #493524;
+}
+
+.stand-design-grid .stand-design-choice {
+  border-color: transparent;
+  border-image: var(--wood-birch) 24 fill / 9px stretch;
+  background: none;
+  color: #493524;
+}
+
+.dialog-destinations,
+.dialog-destination {
+  display: grid;
+  gap: 7px;
+}
+
+.dialog-destination {
+  padding: 8px;
+  border: 1px solid #b88e5a80;
+  border-radius: 6px;
+  background: #fff3d6b3;
+}
+
+.dialog-destination-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dialog-destination-heading .chrome-icon { width: 34px; height: 34px; }
+.dialog-destination-heading small { display: block; color: #604731; }
+.wood-dialog-panel dl > div { gap: 8px; border-color: #aa855969; }
+.wood-dialog-panel dd .chrome-icon { width: 20px; height: 20px; }
+
 .dialog-head,
 .placement-dialog > h2 {
   position: sticky;

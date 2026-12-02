@@ -60,7 +60,7 @@ export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
   return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0,
-    research: { unlocked: false, projects: {} }, breedingBook: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
+    research: { unlocked: false, projects: {} }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
@@ -68,10 +68,10 @@ export function loadGame(saved, now = Date.now()) {
     const { research = { unlocked: false, projects: {} }, breedingUpgrades, ...game } = loadNurserySlots(saved);
     const hasBreeding = Boolean(saved.research || breedingUpgrades);
     if (hasBreeding && !Object.hasOwn(saved, 'keeper') && saved.pens.every(pen =>
-      pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return loadBreedingBook({ ...game, research });
+      pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return loadDiary(loadBreedingBook({ ...game, research }));
 
     const { keeper, firstBirth, ...state } = game;
-    return loadBreedingBook({
+    return loadDiary(loadBreedingBook({
       ...state,
       cash: saved.cash + (keeper ? 450 : 0),
       research,
@@ -87,7 +87,7 @@ export function loadGame(saved, now = Date.now()) {
           nextAttempt: Math.max(saved.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts,
         }),
       })),
-    });
+    }));
   }
   if (![1, 2].includes(saved?.version)) return newGame(now);
   const { kiosk, ...state } = saved;
@@ -234,27 +234,32 @@ export function penSatisfaction(zoo, id) {
   return Math.round(animals.reduce((sum, animal) => sum + animalSatisfaction(zoo, animal, pen, welfare).total, 0) / animals.length);
 }
 
-const returnEvents = new WeakMap();
-
-const returnNotificationDefaults = { death: true, birth: true, pregnancy: false };
-
-export function returnNotificationEnabled(pen, type) {
-  return pen ? (pen.returnNotifications?.[type] ?? returnNotificationDefaults[type]) : true;
-}
-
-export function toggleReturnNotification(pen, type) {
-  if (!pen || !Object.hasOwn(returnNotificationDefaults, type)) return false;
-  pen.returnNotifications = { ...pen.returnNotifications, [type]: !returnNotificationEnabled(pen, type) };
-  return true;
-}
-
-function log(zoo, message, { pen, ...details } = {}) {
-  const report = returnEvents.get(zoo);
-  if (report && (!details.type || returnNotificationEnabled(pen, details.type))) {
-    report.push({ message, time: zoo.time, ...details });
-  }
+function log(zoo, message) {
   zoo.log.unshift({ message, time: zoo.time });
   zoo.log.length = Math.min(zoo.log.length, 20);
+}
+
+function addDiaryEntry(zoo, type, message, time) {
+  const month = Math.max(0, Math.floor(time / MONTH));
+  (zoo.diary[month] ??= []).push({ type, message, time });
+}
+
+function loadDiary(zoo) {
+  if (zoo.diary) return zoo;
+  zoo.diary = {};
+  const oldEvents = (zoo.pendingReturnReport?.events ?? []).filter(({ type }) => type === 'birth' || type === 'death');
+  const eventKey = (type, time, name) => JSON.stringify([type, time, name]);
+  const entries = new Map(oldEvents.map(event => [eventKey(event.type, event.time, event.type === 'birth' ?
+    event.message.match(/^Geburt bei (.*?) · /)?.[1] : event.message), event]));
+  for (const { message, time } of zoo.log) {
+    const mother = message.match(/^(.*) hat \d+ Jungtiere bekommen(?: · \d+ im Übergangslager)?\.$/)?.[1];
+    const type = mother ? 'birth' : message.endsWith(' ist im hohen Alter gestorben.') ? 'death' : null;
+    if (!type) continue;
+    const key = eventKey(type, time, mother ?? message);
+    if (!entries.has(key)) entries.set(key, { type, message, time });
+  }
+  for (const { type, message, time } of entries.values()) addDiaryEntry(zoo, type, message, time);
+  return zoo;
 }
 
 function addAnimal(zoo, kind, pen, sex, parents = null) {
@@ -452,6 +457,9 @@ export function release(zoo, id) {
   if (zoo.cash < cost) return false;
   const records = animalBookEntry(zoo, animal);
   records.released++;
+  const stage = lifeStage(zoo, animal);
+  const stages = records.releasedByStage ??= {};
+  stages[stage] = (stages[stage] ?? 0) + 1;
   updateRecords(zoo, animal, records);
   zoo.animals = zoo.animals.filter(item => item.id !== id);
   zoo.cash -= cost;
@@ -551,7 +559,7 @@ export function animalBodyLength(zoo, animal) {
   return adultLength * (0.25 + 0.75 * maturity);
 }
 
-const emptyRecords = () => ({ total: 0, born: 0, released: 0, length: 0, age: 0, genes: 0 });
+const emptyRecords = () => ({ total: 0, born: 0, died: 0, released: 0, releasedByStage: {}, length: 0, age: 0, genes: 0 });
 const bookGroup = animal => animal.albino ? 'albino' : 'normal';
 
 function animalBookEntry(zoo, animal) {
@@ -585,8 +593,10 @@ export function breedingBookPage(zoo, kind) {
   for (const animal of zoo.animals) {
     if (animal.kind === kind) updateRecords(zoo, animal, groups[bookGroup(animal)]);
   }
-  const totals = Object.fromEntries(['total', 'born', 'released'].map(key =>
+  const totals = Object.fromEntries(['total', 'born', 'died', 'released'].map(key =>
     [key, groups.normal[key] + groups.albino[key]]));
+  totals.releasedByStage = Object.fromEntries(Object.keys(releaseByStage).map(stage =>
+    [stage, (groups.normal.releasedByStage[stage] ?? 0) + (groups.albino.releasedByStage[stage] ?? 0)]));
   return { totals, ...groups };
 }
 
@@ -739,8 +749,8 @@ function deliver(zoo, mother) {
   delete mother.pregnancy;
   mother.recoveryUntil = due + reproduction.birthInterval - reproduction.gestation;
   const placement = stored ? ' · ' + stored + ' im Übergangslager' : '';
-  log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + placement + '.',
-    { type: 'birth', pen, count, stored, message: 'Geburt bei ' + mother.name + ' · ' + newborns.join(', ') + placement });
+  log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + placement + '.');
+  addDiaryEntry(zoo, 'birth', 'Geburt bei ' + mother.name + ' · ' + newborns.join(', '), due);
 }
 
 function advanceBreeding(zoo, pen) {
@@ -760,7 +770,7 @@ function advanceBreeding(zoo, pen) {
     const { id, name, albino, carrier } = male;
     const genes = { ...animalGenes(male) };
     mother.pregnancy = { due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier, ancestors: [...pedigree(zoo, male)] } };
-    log(zoo, mother.name + ' ist trächtig.', { type: 'pregnancy', pen, animalId: mother.id, due: mother.pregnancy.due });
+    log(zoo, mother.name + ' ist trächtig.');
   }
 }
 
@@ -811,9 +821,12 @@ function simulate(zoo, delta, report) {
       return true;
     }
     if (animal.pen !== null) deceased.push(animal);
-    updateRecords(zoo, animal, animalBookEntry(zoo, animal));
-    log(zoo, animal.name + ' ist im hohen Alter gestorben.',
-      { type: 'death', pen: zoo.pens.find(pen => pen.id === animal.pen) });
+    const records = animalBookEntry(zoo, animal);
+    records.died = (records.died ?? 0) + 1;
+    updateRecords(zoo, animal, records);
+    const message = animal.name + ' ist im hohen Alter gestorben.';
+    log(zoo, message);
+    addDiaryEntry(zoo, 'death', message, animal.born + animal.span * DAY);
     return false;
   });
   for (const id of matureTransfers) moveToHolding(zoo, id);
@@ -851,29 +864,20 @@ export function tick(zoo, now = Date.now(), report) {
 export function resumeZoo(zoo, now = Date.now()) {
   const elapsed = Math.max(0, now - zoo.updated);
   const report = {
-    elapsed, simulated: Math.min(DAY, elapsed), events: [], tickets: 0, donations: 0, feed: 0,
+    elapsed, simulated: Math.min(DAY, elapsed), tickets: 0, donations: 0, feed: 0,
     sales: Object.fromEntries(Object.keys(concessions).map(kind => [kind, 0])),
   };
-  returnEvents.set(zoo, report.events);
-  try {
-    tick(zoo, now, report);
-  } finally {
-    returnEvents.delete(zoo);
-  }
+  tick(zoo, now, report);
   return report;
 }
 
 export function collectReturnReport(zoo, report) {
   const previous = zoo.pendingReturnReport;
-  if (!previous && report.elapsed < 1000 && !report.events.length) return null;
+  if (!previous && report.elapsed < 1000) return null;
   if (previous) {
     for (const key of ['elapsed', 'simulated', 'tickets', 'donations', 'feed']) report[key] += previous[key];
     for (const kind of Object.keys(concessions)) report.sales[kind] += previous.sales[kind];
   }
-  const pregnancies = new Map(zoo.animals.filter(animal => animal.pregnancy)
-    .map(animal => [animal.id, animal.pregnancy.due]));
-  report.events = [...(previous?.events ?? []), ...report.events].filter(event =>
-    event.type !== 'pregnancy' || pregnancies.get(event.animalId) === event.due);
   zoo.pendingReturnReport = report;
   return report;
 }
