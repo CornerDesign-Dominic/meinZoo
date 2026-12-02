@@ -307,6 +307,7 @@ function wikiAgeChart(info) {
 function wikiCare(kind) {
   const info = species[kind];
   const plan = enclosurePlans[kind];
+  const { gestation, birthInterval } = info.reproduction;
   const range = ([min, max]) => min === max ? String(min) : min + '–' + max;
   const group = [['m', 'Männchen'], ['w', 'Weibchen']].map(([sex, label]) =>
     '<span>' + range(info.adultGroup[sex]) + ' ' + sexIcon(sex) +
@@ -318,9 +319,11 @@ function wikiCare(kind) {
       ['Tieranzahl', range([plan.min, plan.max])],
       ['Empfohlene Gruppe', '<span class="wiki-group-counts">' + group + '</span>'],
     ]) + '</dl>') +
-    woodPanel('Alter und Aufzucht', wikiAgeChart(info) +
-      '<p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>',
-      { detail: '<small>Typische Spanne in Jahren</small>' }) + '</div>';
+    woodPanel('Alter', wikiAgeChart(info), { detail: '<small>Typische Spanne in Jahren</small>' }) +
+    woodPanel('Aufzucht', '<dl>' + rows([
+      ['Tragzeit', realDuration(gestation)],
+      ['Zuchtpause nach der Geburt', realDuration(birthInterval - gestation)],
+    ]) + '</dl><p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>') + '</div>';
 }
 
 function wikiBreeding(kind) {
