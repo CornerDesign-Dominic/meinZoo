@@ -52,7 +52,7 @@ function habitatAnimals(kind, residents, zoo, interactive) {
       ? sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal' + extraClass)
       : '<span class="pixel-sprite pixel-animal fox-atlas' + extraClass + '" aria-hidden="true"></span>';
     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
-      ' data-pose="' + pose + '"' + (foxFrame === null ? '' : ' data-fox-frame="' + foxFrame + '"') + ' style="--x:' + x + '%;--y:' + y + '%;--age-scale:' + ageScale +
+      ' data-pose="' + pose + '"' + (foxFrame === null ? '' : ' data-fox-frame="' + foxFrame + '"' + (young ? ' data-fox-cub' : '')) + ' style="--x:' + x + '%;--y:' + y + '%;--age-scale:' + ageScale +
       ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing + ';z-index:' + Math.round(y * 10) + foxStyle + '">' + artwork + '</' + tag + '>';
   }).join('');
 }

@@ -19,6 +19,10 @@ export function foxWalkRow(dx, dy) {
 export function foxAnimationFrame(position) {
   const walkRow = position.foxWalkRow ?? 0;
   const walkStart = walkRow * foxAtlasColumns;
+  if (position.play?.kind === 'hop') {
+    const { progress } = position.play;
+    return progress < .12 || progress > .88 ? standingTiles[walkRow] : walkStart + 1;
+  }
   if (position.pose === 0) {
     return walkStart + Math.floor((position.walkDistance ?? 0) / stride * foxAtlasColumns) % foxAtlasColumns;
   }

@@ -65,6 +65,7 @@ export const habitatLayouts = {
       sunnyMeadow: { point: [74.6, 72.6], access: 'rightFront', pose: 2 },
     },
     placeOrder: ['log', 'lookout', 'frontMeadow', 'den', 'birchShade', 'sunnyMeadow', 'leftMeadow', 'grass'],
+    playNodes: ['innerLeft', 'middle', 'front'],
     glassTop: 83.5,
     residentWidth: 13.175,
     stepDuration: .46,
