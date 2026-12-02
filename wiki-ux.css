@@ -129,17 +129,6 @@
 
 .wiki-facts :is(dl, p, table) + p { margin-top: 8px; }
 
-.wiki-sources {
-  margin: 0;
-  padding-inline-start: 1.2rem;
-  font-size: .9rem;
-  line-height: 1.4;
-}
-
-.wiki-sources li + li {
-  margin-top: 6px;
-}
-
 .wiki-facts .wiki-age-chart > div {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
@@ -186,9 +175,6 @@
 
 .wiki-group-counts > span { white-space: nowrap; }
 
-.wiki-facts dl + h3 { margin-top: 8px; }
-.wiki-facts h3 + .wiki-sources { margin-top: 5px; }
-
 .wiki-facts dl > div {
   border-color: #ccac7869;
   font-size: .88rem;
@@ -201,42 +187,17 @@
   font-weight: 650;
 }
 
-.wiki-facts .wiki-long-facts > div {
+.wiki-facts .wiki-wildlife > div {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(106px, 30%) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 7px;
 }
 
-.wiki-facts .wiki-long-facts dd {
+.wiki-facts .wiki-wildlife dd {
   max-width: none;
   text-align: start;
 }
-
-.wiki-range { margin: 8px 0 0; }
-
-.wiki-range img {
-  display: block;
-  width: 100%;
-  max-height: 300px;
-  object-fit: contain;
-  border-radius: 4px;
-  background: #e5eee9;
-}
-
-.map-legend {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: .8rem;
-}
-
-.map-legend span {
-  flex: 0 0 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: #277657;
-}
-
 
 @media (max-width: 345px) {
   .wiki-tabs button { gap: 3px; font-size: .9rem; }

@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v157';
+const cacheName = 'meinzoo-v158';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
   ...['fox', 'lion', 'lioness', 'lion-cub', 'meerkat'].flatMap(kind => [
@@ -26,7 +26,7 @@ const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', '
   './assets/pixel-stand-vendor.webp',
   ...['plush', 'balloons', 'lemonade', 'coffee', 'bakery', 'grill']
     .map(design => './assets/pixel-stand-european-' + design + '.webp'),
-  ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-wiki.webp', './assets/' + kind + '-range.webp',
+  ...['fox', 'meerkat', 'lion'].flatMap(kind => ['./assets/' + kind + '-wiki.webp',
     ...[0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')]),
   ...['lioness', 'lion-cub'].flatMap(kind => [0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
   ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp')];

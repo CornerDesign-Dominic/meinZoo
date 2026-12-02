@@ -337,24 +337,24 @@ function wikiCare(kind) {
 
 function wikiOrigin(kind) {
   const info = wildlife[kind];
-  const { label, statusIcon, year, trend, population } = info.conservation;
+  const { label, statusIcon, trend, population, zooBreeding, invasive } = info.conservation;
   return '<div class="wiki-facts">' +
-    woodPanel('Lebensraum und Verhalten', '<dl class="wiki-long-facts">' + rows([
-      ['Verbreitung', info.range], ['Lebensraum', info.habitat], ['Nahrung', info.diet], ['Verhalten', info.behavior],
-    ]) + '</dl>' +
-      '<figure class="wiki-range"><img src="./assets/' + kind + '-range.webp" alt="' +
-      escapeText('Ergänzende Karte zur natürlichen Verbreitung von ' + species[kind].name) +
-      '" loading="lazy"><figcaption class="map-legend"><span aria-hidden="true"></span> Natürliches Verbreitungsgebiet, vereinfacht</figcaption></figure>') +
-    woodPanel('Artenschutz', '<dl>' + rows([
-      ['IUCN-Status', wikiBadge(statusIcon, label)], ['Bestandstrend', trend],
-      ...(info.invasive ? [['Invasiv', wikiBadge('status-invasive', info.invasive)]] : []),
-      ['Letzte Bewertung', year], ...(population ? [['Geschätzter Wildbestand', population]] : []),
-    ]) + '</dl><h3>Quellen</h3><ul class="wiki-sources">' + info.sources.map(([name, url]) =>
-      '<li><a href="' + escapeText(url) + '" target="_blank" rel="noopener">' + escapeText(name) + '</a></li>').join('') + '</ul>') +
-    woodPanel('Körpermerkmale', '<dl>' + rows([
-      ['Körperlänge ohne Schwanz', info.length], ['Gewicht', info.weight], ['Lebenserwartung im Freiland', info.lifespan],
+    woodPanel('Tierdaten', '<dl class="wiki-wildlife">' + rows([
+      ['Körperlänge', info.length], ['Gewicht', info.weight], ['Alter im Freiland', info.lifespan],
+      ['Nahrung', info.diet], ['Herkunft', info.range], ['Lebensraum', info.habitat],
     ]) + '</dl>') +
-    woodPanel('Fortpflanzung im Freiland', '<dl>' + rows(info.reproductionFacts) + '</dl><p>' + info.reproduction + '</p>') + '</div>';
+    woodPanel('Fortpflanzung', '<dl class="wiki-wildlife">' + rows([
+      ['Paarung', info.mating], ['Geschlechtsreife', info.maturity], ['Tragzeit', info.gestation], ['Wurfgröße', info.litter],
+    ]) + '</dl>') +
+    woodPanel('Familie', '<dl class="wiki-wildlife">' + rows([
+      ['Lebensweise', info.social], ['Aufbau', info.group], ['Verhalten', info.behavior],
+    ]) + '</dl>') +
+    woodPanel('Artenschutz', '<dl class="wiki-wildlife">' + rows([
+      ['Schutzstatus', wikiBadge(statusIcon, label)],
+      ['Wildbestand', population ?? 'Keine weltweite Schätzung'],
+      ['Bestandstrend', trend], ['Zucht in Zoos', zooBreeding],
+      ...(invasive ? [['Invasiv', wikiBadge('status-invasive', invasive)]] : []),
+    ]) + '</dl>') + '</div>';
 }
 
 function wikiPage() {
