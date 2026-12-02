@@ -119,7 +119,51 @@
   cursor: pointer;
 }
 
-:is(.directory-storage, .holding-card-actions) input {
+.directory-animal-filters {
+  border-image: var(--wood-birch) 24 fill / 8px stretch;
+}
+
+.directory-animal-filters summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: .9rem;
+}
+
+.directory-animal-filters summary::-webkit-details-marker { display: none; }
+.directory-animal-filters summary img { width: 18px; height: 18px; }
+.directory-animal-filters[open] summary img { transform: rotate(180deg); }
+
+.directory-animal-filters > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 7px;
+  padding: 0 10px 10px;
+}
+
+.directory-animal-filters label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--directory-muted);
+  font-size: .78rem;
+}
+
+.directory-animal-filters :is(select, input) {
+  width: 100%;
+  min-height: 36px;
+  padding-inline: 5px;
+  border: 1px solid #aa8559;
+  border-radius: 5px;
+  background: #fff3d6;
+  color: var(--directory-ink);
+  font: .88rem var(--text-font);
+}
+
+:is(.directory-storage, .holding-card-actions, .holding-select-all) input {
   appearance: none;
   flex: none;
   width: 24px;
@@ -129,7 +173,14 @@
   cursor: pointer;
 }
 
-:is(.directory-storage, .holding-card-actions) input:checked { background-image: url('./assets/ui-checkbox-on.webp'); }
+:is(.directory-storage, .holding-card-actions, .holding-select-all) input:checked { background-image: url('./assets/ui-checkbox-on.webp'); }
+
+.holding-select-all input:indeterminate {
+  background-image: linear-gradient(#f7d58d, #f7d58d), url('./assets/ui-checkbox-off.webp');
+  background-size: 9px 2px, contain;
+}
+
+.holding-select-all input:disabled { opacity: .48; }
 
 .holding-card-actions input {
   width: 44px;
@@ -137,7 +188,7 @@
   background-size: 26px;
 }
 
-:is(.directory-storage, .holding-card-actions) input:focus-visible,
+:is(.directory-storage, .holding-card-actions, .holding-select-all) input:focus-visible,
 .directory-sort-picker > summary:focus-visible {
   outline: 2px solid #536641;
   outline-offset: 2px;
@@ -315,6 +366,31 @@
   margin: 0 3.5px 3.5px;
   padding: 5px 3px 0;
   border-top: 1px solid #d4bb8b;
+}
+
+.directory-animal-location {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 3px;
+}
+
+.directory-animal-location .directory-icon { width: 17px; height: 17px; }
+
+.directory-animal-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 7px 7px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.directory-animal-metrics .animal-badge {
+  padding: 2px 5px;
+  border: 1px solid #b88e5a80;
+  border-radius: 4px;
+  background: #fff3d6b3;
 }
 
 .directory-register dl > div {

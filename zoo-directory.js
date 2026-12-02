@@ -1,7 +1,7 @@
-import { DAY, isInHolding, animalAppeal, concessions, enclosureInfo, penName, penSatisfaction, repairCost, species, stats } from './game.js';
+import { DAY, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, penSatisfaction, repairCost, species, stats } from './game.js';
 import { activeStandDesign, standDesigns } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
-import { escapeText as esc } from './zoo-view.js';
+import { animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-view.js';
 
 const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const alphabetical = new Intl.Collator('de-DE', { numeric: true, sensitivity: 'base' });
@@ -17,10 +17,22 @@ const sortFields = {
   stands: { name: ['Art'], location: ['Bereich'], condition: ['Zustand'], repair: ['Reparaturkosten', true],
     income: ['Monatseinnahmen', true] },
   animals: { name: ['Name'], kindName: ['Tierart'], age: ['Alter', true], location: ['Aufenthaltsort'],
-    appeal: ['Ansehen', true] },
+    genes: ['Genqualität', true], appeal: ['Ansehen', true] },
+};
+const animalLocations = {
+  storage: ['Lager', 'animal-holding'], pen: ['Gehege', 'build-enclosure'], nursery: ['Aufzucht', 'office-nursery'],
+};
+const animalFilterFields = {
+  sex: ['Geschlecht', Object.entries(sexes)],
+  stage: ['Lebensphase', Object.keys(lifePhaseIcons).map(stage => [stage, stage])],
+  trait: ['Albino-Merkmal', [['albino', 'Albino'], ['carrier', 'Albino-Träger'], ['normal', 'Ohne Merkmal']]],
+  breeding: ['Zuchtstatus', [['pregnant', 'Trächtig'], ['recovering', 'Zuchtpause'], ['none', 'Keine Trächtigkeit oder Zuchtpause']]],
+  age: ['Mindestalter (Jahre)', 0.1],
+  genes: ['Gene ab (%)', 0.1, 100],
+  appeal: ['Ansehen ab', 1],
 };
 const mapState = { query: '', expanded: new Set() };
-const managementState = { queries: {}, sorts: {}, openSorts: new Set(), animalLocation: '' };
+const managementState = { queries: {}, sorts: {}, openSorts: new Set(), animalLocation: '', animalFilters: {}, animalFiltersOpen: false };
 
 function heading(title, motif) {
   return '<div class="directory-heading">' + icon(motif) +
@@ -59,9 +71,10 @@ function mapGroups(zoo) {
   }));
 }
 
-function detailButton(entry, secondaryText) {
+function detailButton(entry, secondaryText, locationIcon = '') {
   return '<button type="button" class="directory-entry" data-open="' + entry.open + '" data-id="' + entry.id + '">' +
     artwork(entry.art) + '<span><strong>' + esc(entry.name) + '</strong><small>' + esc(secondaryText) +
+    (locationIcon ? ' · <span class="directory-animal-location">' + icon(locationIcon) + esc(entry.location) + '</span>' : '') +
     '</small></span><span class="directory-chevron" aria-hidden="true">›</span></button>';
 }
 
@@ -120,18 +133,24 @@ export function renderZooMap(zoo) {
 }
 
 function managementEntries(zoo, view) {
-  const byPen = new Map(zoo.pens.map(pen => [pen.id, []]));
-  for (const animal of zoo.animals) byPen.get(animal.pen)?.push(animal);
   if (view === 'animals') {
     const pens = new Map(zoo.pens.map(pen => [pen.id, penName(zoo, pen)]));
-    const filter = managementState.animalLocation;
-    return zoo.animals.filter(animal => !filter || (filter === 'storage' ? isInHolding(animal) : pens.has(animal.pen))).map(animal => ({
-      id: animal.id, name: animal.name, kindName: species[animal.kind].name,
-      location: animal.nursery ? 'Aufzuchtstation' : pens.get(animal.pen) ?? 'Übergangslager',
-      art: animal.kind + '-pose-0', open: 'animal', age: (zoo.time - animal.born) / DAY, appeal: animalAppeal(animal),
-    }));
+    return zoo.animals.map(animal => {
+      const locationKey = animal.nursery ? 'nursery' : isInHolding(animal) || !pens.has(animal.pen) ? 'storage' : 'pen';
+      const [location, locationIcon] = animalLocations[locationKey];
+      return {
+        id: animal.id, name: animal.name, kindName: species[animal.kind].name, location, locationKey, locationIcon,
+        locationSearch: locationKey === 'pen' ? pens.get(animal.pen) : animal.nursery ? 'Aufzuchtstation' : 'Übergangslager',
+        art: animal.kind + '-pose-0', open: 'animal', age: Math.max(0, zoo.time - animal.born) / DAY,
+        sex: animal.sex, stage: lifeStage(zoo, animal), genes: geneQuality(animal), appeal: animalAppeal(animal),
+        trait: animal.albino ? 'albino' : animal.carrier ? 'carrier' : 'normal',
+        breeding: animal.pregnancy ? 'pregnant' : animal.recoveryUntil > zoo.time ? 'recovering' : 'none',
+      };
+    });
   }
 
+  const byPen = new Map(zoo.pens.map(pen => [pen.id, []]));
+  for (const animal of zoo.animals) byPen.get(animal.pen)?.push(animal);
   const location = new Map(zooLayoutSections(zoo).flatMap(group =>
     group.items.map(item => [item.id, group.name || 'Ohne Gruppe'])
   ));
@@ -156,8 +175,25 @@ function entryMetrics(entry, view) {
     metric('Plätze', entry.places) + metric('Ansehen', number.format(entry.appeal));
   if (view === 'stands') return metric('Zustand', Math.round(entry.condition) + ' %') +
     metric('Reparatur', currency(entry.repair)) + metric('Einnahmen / Monat', currency(entry.income));
-  return metric('Alter', number.format(entry.age) + (Math.round(entry.age * 10) === 10 ? ' Zoo-Jahr' : ' Zoo-Jahre')) +
-    metric('Ansehen', number.format(entry.appeal));
+  const sex = sexes[entry.sex];
+  const age = number.format(entry.age) + (Math.round(entry.age * 10) === 10 ? ' Jahr' : ' Jahre');
+  return animalBadge(entry.sex === 'w' ? 'female' : 'male', sex, sex) +
+    animalBadge(lifePhaseIcons[entry.stage], entry.stage, age) +
+    animalBadge('genes', 'Genqualität', number.format(entry.genes) + ' %') +
+    animalBadge('star', 'Ansehen im Zoo', number.format(entry.appeal)) +
+    (entry.trait === 'albino' ? animalBadge('albino', 'Albino', 'Albino') :
+      entry.trait === 'carrier' ? animalBadge('carrier', 'Albino-Träger', 'Albino-Träger') : '') +
+    (entry.breeding === 'pregnant' ? animalBadge('pregnant', 'Trächtig', 'Trächtig') :
+      entry.breeding === 'recovering' ? animalBadge('recovering', 'Zuchtpause', 'Zuchtpause') : '');
+}
+
+function matchesAnimalFilters(entry) {
+  if (managementState.animalLocation && entry.locationKey !== managementState.animalLocation) return false;
+  return Object.entries(managementState.animalFilters).every(([key, value]) => {
+    if (!value) return true;
+    const field = entry[key];
+    return typeof field === 'number' ? Math.round(field * 10) / 10 >= Number(value) : field === value;
+  });
 }
 
 function currentSort(view) {
@@ -174,16 +210,20 @@ function compareEntries(a, b, sort) {
 
 function managementResults(zoo, view) {
   const query = terms(managementState.queries[view] ?? '');
-  const entries = managementEntries(zoo, view).filter(entry => matches(query, [entry.name, entry.kindName, entry.location]))
+  const entries = managementEntries(zoo, view).filter(entry => matches(query,
+    [entry.name, entry.kindName, entry.location, entry.locationSearch ?? '']) && (view !== 'animals' || matchesAnimalFilters(entry)))
     .sort((a, b) => compareEntries(a, b, currentSort(view)));
-  if (!entries.length) return '<p class="directory-empty">' + (query.length || (view === 'animals' && managementState.animalLocation)
+  const filtered = view === 'animals' && (managementState.animalLocation || Object.values(managementState.animalFilters).some(Boolean));
+  if (!entries.length) return '<p class="directory-empty">' + (query.length || filtered
     ? 'Keine passenden Einträge gefunden.'
     : { pens: 'Es gibt noch keine Gehege.', stands: 'Es gibt noch keine Buden.', animals: 'Es gibt noch keine Tiere.' }[view]) + '</p>';
 
   return '<p class="directory-count">' + number.format(entries.length) + ' ' +
     ({ pens: 'Gehege', stands: entries.length === 1 ? 'Bude' : 'Buden', animals: entries.length === 1 ? 'Tier' : 'Tiere' }[view]) +
     '</p><ul class="directory-list directory-register">' +
-    entries.map(entry => '<li>' + detailButton(entry, view === 'pens' ? entry.location : entry.kindName + ' · ' + entry.location) +
+    entries.map(entry => view === 'animals' ? '<li>' + detailButton(entry, entry.kindName, entry.locationIcon) +
+      '<div class="directory-animal-metrics">' + entryMetrics(entry, view) + '</div></li>' :
+      '<li>' + detailButton(entry, view === 'pens' ? entry.location : entry.kindName + ' · ' + entry.location) +
       '<dl>' + entryMetrics(entry, view) + '</dl></li>').join('') + '</ul>';
 }
 
@@ -201,17 +241,30 @@ function sortControls(view) {
 }
 
 function animalLocationFilters() {
-  const options = [['storage', 'Nur im Lager'], ['pen', 'Nur im Gehege']];
+  const options = [['storage', 'Nur im Lager'], ['pen', 'Nur im Gehege'], ['nursery', 'Aufzucht']];
   return '<div class="directory-storage" role="group" aria-label="Aufenthaltsort">' + options.map(([key, label]) =>
     '<label><input type="checkbox" data-directory-location="' + key + '"' +
     (managementState.animalLocation === key ? ' checked' : '') + '> ' + label + '</label>').join('') + '</div>';
+}
+
+function animalFilters() {
+  const fields = Object.entries(animalFilterFields).map(([key, [label, options, max]]) => {
+    const value = managementState.animalFilters[key] ?? '';
+    const control = Array.isArray(options) ? '<select data-directory-animal-filter="' + key + '"><option value="">Alle</option>' +
+      options.map(([option, name]) => '<option value="' + option + '"' + (value === option ? ' selected' : '') + '>' + name + '</option>').join('') + '</select>' :
+      '<input type="number" min="0" step="' + options + '"' + (max === undefined ? '' : ' max="' + max + '"') +
+      ' data-directory-animal-filter="' + key + '" value="' + esc(value) + '">';
+    return '<label>' + label + control + '</label>';
+  }).join('');
+  return '<details class="directory-animal-filters" data-directory-animal-filters' + (managementState.animalFiltersOpen ? ' open' : '') +
+    '><summary>Weitere Filter' + icon('map-chevron') + '</summary><div>' + fields + '</div></details>';
 }
 
 export function renderZooManagement(zoo, { view, title, motif }) {
   return '<section class="zoo-directory" data-zoo-directory="management" data-management-view="' + view + '">' +
     heading(title, motif) + '<div class="directory-body"><div class="directory-filters">' +
     search(managementState.queries[view] ?? '', view === 'animals' ? 'Name, Tierart oder Gehege' : 'Name oder Bereich') +
-    sortControls(view) + '</div>' + (view === 'animals' ? animalLocationFilters() : '') +
+    sortControls(view) + '</div>' + (view === 'animals' ? animalLocationFilters() + animalFilters() : '') +
     '<div class="directory-results" data-directory-results>' + managementResults(zoo, view) + '</div></div></section>';
 }
 
@@ -222,6 +275,12 @@ export function bindZooDirectory(root, getZoo) {
   }
 
   root.addEventListener('input', event => {
+    const filter = event.target.closest('[data-directory-animal-filter]');
+    if (filter) {
+      managementState.animalFilters[filter.dataset.directoryAnimalFilter] = filter.value;
+      refresh(filter.closest('[data-zoo-directory="management"]'));
+      return;
+    }
     const input = event.target.closest('[data-directory-search]');
     if (!input) return;
     const section = input.closest('[data-zoo-directory]');
@@ -270,6 +329,10 @@ export function bindZooDirectory(root, getZoo) {
 
   root.addEventListener('toggle', event => {
     const detail = event.target;
+    if (detail.matches('[data-directory-animal-filters]') && detail.isConnected) {
+      managementState.animalFiltersOpen = detail.open;
+      return;
+    }
     if (detail.matches('[data-directory-sort]') && detail.isConnected) {
       const view = detail.closest('[data-management-view]').dataset.managementView;
       if (detail.open) managementState.openSorts.add(view);

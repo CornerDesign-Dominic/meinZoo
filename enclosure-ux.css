@@ -691,7 +691,28 @@
 .animal-badge-star { color: #80540c; }
 .animal-badge-adult,
 .animal-badge-ready { color: #375831; }
-.animal-badge-genes { color: #624674; }
+.animal-badge-genes,
+.animal-badge-carrier { color: #624674; }
+
+.animal-carrier-icon {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 21px;
+}
+
+.animal-carrier-icon::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: #624674;
+  color: #fff3d6;
+  font: 700 10px/10px var(--title-font);
+  text-align: center;
+  content: "+";
+}
 .animal-badge-recovering { color: #864326; }
 
 .animal-life-track {
@@ -956,32 +977,20 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.automation-rules {
-  display: grid;
-  gap: 6px;
-}
-
 .automation-rule {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
   align-items: center;
   gap: 4px;
-  padding: 5px;
 }
 
-.automation-rule .enclosure-automation-toggle {
-  min-height: 52px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-}
-
-.automation-notifications .enclosure-automation-toggle {
+:is(.automation-rule, .automation-notifications) .enclosure-automation-toggle {
   min-height: 48px;
   border: 0;
   background: transparent;
 }
 
+.automation-rule + .automation-rule,
 .automation-notifications .enclosure-automation-toggle + .enclosure-automation-toggle {
   border-top: 1px solid #aa855969;
 }

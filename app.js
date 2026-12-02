@@ -1,13 +1,13 @@
 import { attachVisitors } from './visitors.js';
 import { attachHabitatResidents } from './habitat-motion.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
-import { escapeText } from './zoo-view.js';
+import { animalBadge, chromeIcon, escapeText, lifePhaseIcons, sexIcon, sexes } from './zoo-view.js';
 import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from './zoo-layout.js';
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 import { wildlife } from './wildlife.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward, releaseByStage, releaseTokens,
-  tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure,
+  tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   returnNotificationEnabled, toggleReturnNotification, collectReturnReport,
@@ -83,14 +83,11 @@ const icons = {
   year: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>',
 };
 const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
-const chromeIcon = name => '<img class="chrome-icon" src="./assets/ui-' + name + '.webp" alt="" width="40" height="40" draggable="false">';
 const money = (value, type = 'coin', illustrated = false) => '<span class="currency ' + type + '">' +
   (illustrated ? chromeIcon(type) : icon(type)) + (typeof value === 'number' ? format.format(value) : value) + '</span>';
 const img = (kind, variant, decorative = false) => '<img src="./assets/' + kind + '-' + variant + '.webp" alt="' + (decorative ? '' : species[kind].name) + '">';
 const pages = { zoo: 'Zoo', map: 'Karte', wiki: 'Wiki', office: 'Büro' };
 let page = pageFromHistory();
-const sexes = { w: 'Weiblich', m: 'Männlich' };
-const lifePhaseIcons = { Jungtier: 'juvenile', Erwachsen: 'adult', Senior: 'senior' };
 const breedingStatusLabels = {
   ready: 'Zuchtbereit',
   pregnant: 'Trächtig · Geburt in',
@@ -285,10 +282,6 @@ function wikiBadge(iconName, text) {
   return '<span class="wiki-badge">' + chromeIcon(iconName) + '<span>' + escapeText(text) + '</span></span>';
 }
 
-function sexIcon(sex) {
-  return '<span class="wiki-sex wiki-sex-' + sex + '" aria-hidden="true">' + (sex === 'w' ? '♀' : '♂') + '</span>';
-}
-
 function wikiGame(kind) {
   const info = species[kind];
   const plan = enclosurePlans[kind];
@@ -388,9 +381,20 @@ function setWikiTab(tab) {
 app.addEventListener('input', event => {
   const holdingOption = event.target.dataset.holdingOption;
   if (holdingOption) {
+    if (holdingOption === 'filter' && holdingPreferences.filter !== event.target.value) holdingSelection.clear();
     holdingPreferences[holdingOption] = event.target.value;
     const animals = holding().filter(animal => animal.kind === holdingKind());
     app.querySelector('.holding-results').innerHTML = holdingAnimalResults(animals);
+    updateHoldingRelease();
+    return;
+  }
+  if (event.target.hasAttribute('data-holding-select-all')) {
+    for (const checkbox of app.querySelectorAll('[data-holding-select]')) {
+      checkbox.checked = event.target.checked;
+      const id = Number(checkbox.dataset.id);
+      if (checkbox.checked) holdingSelection.add(id);
+      else holdingSelection.delete(id);
+    }
     updateHoldingRelease();
     return;
   }
@@ -599,11 +603,15 @@ window.addEventListener('resize', () => attachVisitors(app, stats(zoo).guests));
 
 function buildView() {
   const waiting = holding();
-  if (!waiting.length) return '<p class="empty">Dein Übergangslager ist leer. Kaufe zuerst ein Tier.</p>' +
-    '<button class="primary" data-open="market">Tiere kaufen</button>';
   const eligible = waiting.filter(animal => canBuildEnclosure(zoo, animal));
-  if (!eligible.length) return '<p class="empty">Für alle Tiere im Übergangslager gibt es bereits ein Gehege.</p>' +
-    '<button class="primary" data-open="holding">Zum Übergangslager</button>';
+  if (!eligible.length) {
+    const hasEveryEnclosure = Object.keys(enclosurePlans).every(kind => hasEnclosure(zoo, kind));
+    const message = waiting.length || hasEveryEnclosure ? 'Du hast bereits für jede Tierart ein Gehege' :
+      'Dein Übergangslager ist leer. Kaufe zuerst ein Tier.';
+    return '<div class="wood-dialog-panel"><p>' + message + '</p>' + (waiting.length ?
+      '<button class="primary" data-open="holding">Zum Übergangslager</button>' :
+      '<button class="primary" data-open="market">Tiere kaufen</button>') + '</div>';
+  }
   return '<p class="flow-intro">Wähle ein Tier aus dem Übergangslager.</p><div class="animal-list">' +
     eligible.map(animal => animalRow(animal, 'build-config')).join('') + '</div>';
 }
@@ -855,7 +863,7 @@ function penAutomationPanel(pen) {
     '" aria-label="Info: ' + label + '">' + chromeIcon('info') + '</button></section>').join('');
   const notifications = Object.entries(returnNotificationLabels).map(([key, label]) =>
     automationToggle(pen, 'return-notification', key, label, returnNotificationEnabled(pen, key))).join('');
-  return woodPanel('Gehege-Regeln', rules, { bodyClass: 'automation-rules' }) +
+  return woodPanel('Gehege-Regeln', rules) +
     woodPanel('Mitteilungen bei Rückkehr', notifications, { bodyClass: 'automation-notifications' });
 }
 
@@ -881,13 +889,6 @@ function femaleBreedingIcon(animal, stage) {
   if (animal.pregnancy) return 'pregnant';
   if (animal.recoveryUntil > zoo.time) return 'recovering';
   return stage === 'Erwachsen' && penById(animal.pen) ? 'ready' : '';
-}
-
-function animalBadge(symbol, label, value = '') {
-  const artwork = symbol === 'male' || symbol === 'female' ? sexIcon(symbol === 'female' ? 'w' : 'm') : chromeIcon(symbol);
-  return '<span class="animal-badge animal-badge-' + symbol + '" title="' + escapeText(label) + '">' +
-    (value === label ? '' : '<span class="sr-only">' + escapeText(label) + ' </span>') + artwork +
-    (value ? '<span>' + escapeText(value) + '</span>' : '') + '</span>';
 }
 
 const animalAge = animal => Math.max(0, zoo.time - animal.born) / DAY;
@@ -1044,7 +1045,9 @@ function matchingPens(kind) {
 const holdingCount = count => format.format(count) + (count === 1 ? ' Tier' : ' Tiere');
 
 function holdingReleaseQuote() {
-  const animals = holding().filter(animal => holdingSelection.has(animal.id));
+  const kind = holdingKind();
+  const animals = holding().filter(animal => holdingSelection.has(animal.id) &&
+    (holdingPreferences.filter === 'all' || animal.kind === kind && matchesHoldingFilter(animal)));
   let cost = 0;
   let tokens = 0;
   for (const animal of animals) {
@@ -1059,15 +1062,19 @@ function updateHoldingRelease() {
   const footer = app.querySelector('.holding-release');
   if (!footer) return;
   const checkboxes = app.querySelectorAll('[data-holding-select]');
+  const checkedCount = app.querySelectorAll('[data-holding-select]:checked').length;
   const selectAll = app.querySelector('[data-holding-select-all]');
-  if (selectAll) selectAll.disabled = !checkboxes.length;
+  if (selectAll) {
+    selectAll.disabled = !checkboxes.length;
+    selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+    selectAll.indeterminate = checkedCount > 0 && !selectAll.checked;
+  }
   const { animals, cost, tokens } = holdingReleaseQuote();
   footer.hidden = !animals.length;
   if (footer.hidden) return;
   const button = footer.querySelector('[data-action="release-holding"]');
   const note = footer.querySelector('small');
-  const hiddenCount = app.querySelector('.holding-results') ?
-    animals.length - app.querySelectorAll('[data-holding-select]:checked').length : 0;
+  const hiddenCount = selectAll ? animals.length - checkedCount : 0;
   const label = 'Auswahl für ' + format.format(tokens) + ' Tiermünzen auswildern';
   const costs = holdingCount(animals.length) + ' ausgewählt' +
     (hiddenCount ? ' (' + format.format(hiddenCount) + ' außerhalb der Liste)' : '') +
@@ -1106,19 +1113,22 @@ function holdingControls() {
     options.map(([value, name]) => '<option value="' + value + '"' +
       (holdingPreferences[key] === value ? ' selected' : '') + '>' + name + '</option>').join('') + '</select></label>';
   return '<div class="holding-controls">' + select('filter', 'Filter', holdingFilterOptions) +
-    select('sort', 'Sortieren', holdingSortOptions) +
-    '<button type="button" class="quiet holding-select-all" data-holding-select-all>Alle sichtbaren markieren</button></div>';
+    select('sort', 'Sortieren', holdingSortOptions) + '</div>' +
+    '<label class="holding-select-all">Alle markieren<input type="checkbox" data-holding-select-all></label>';
+}
+
+function matchesHoldingFilter(animal) {
+  const { filter } = holdingPreferences;
+  if (filter === 'all') return true;
+  if (filter === 'carrier' || filter === 'albino') return Boolean(animal[filter]);
+  if (filter === 'm' || filter === 'w') return animal.sex === filter;
+  return lifeStage(zoo, animal) === filter;
 }
 
 function holdingAnimalResults(animals) {
   if (!animals.length) return '<p class="empty">Von dieser Art ist gerade kein Tier eingelagert.</p>';
-  const { filter, sort } = holdingPreferences;
-  const visible = animals.filter(animal => {
-    if (filter === 'all') return true;
-    if (filter === 'carrier' || filter === 'albino') return Boolean(animal[filter]);
-    if (filter === 'm' || filter === 'w') return animal.sex === filter;
-    return lifeStage(zoo, animal) === filter;
-  });
+  const { sort } = holdingPreferences;
+  const visible = animals.filter(matchesHoldingFilter);
   if (!visible.length) return '<p class="empty" role="status">Keine Tiere passen zum Filter.</p>';
   const compare = {
     genes: (a, b) => geneQuality(b) - geneQuality(a),
@@ -1130,15 +1140,16 @@ function holdingAnimalResults(animals) {
   const cards = visible.map(animal => {
     const needsEnclosure = canBuildEnclosure(zoo, animal);
     const stage = lifeStage(zoo, animal);
-    const coat = animal.albino ? 'Albino' : animal.carrier ? 'Albino-Träger' : '';
+    const coat = animal.albino ? animalBadge('albino', 'Albino', 'Albino') :
+      animal.carrier ? animalBadge('carrier', 'Albino-Träger', 'Albino-Träger') : '';
     const placeLabel = needsEnclosure ? 'Gehege bauen' : 'Ins Gehege setzen';
     return '<article class="holding-card"><button type="button" class="holding-animal-link" data-open="animal" data-id="' + animal.id + '">' +
       '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
       '<span class="holding-animal-traits">' + animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) +
       animalBadge(lifePhaseIcons[stage], stage, animalAgeLabel(animal)) +
-      (coat ? '<span>' + coat + '</span>' : '') + '</span><span class="holding-animal-traits">' +
+      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) + '</span><span class="holding-animal-traits">' +
       animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
-      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
+      coat +
       '</span></span>' + chromeIcon('map-chevron') + '</button>' +
       '<div class="holding-card-actions"><button type="button" class="holding-place-button" data-open="' +
       (needsEnclosure ? 'build-config' : 'place') + '" data-id="' + animal.id + '" aria-label="' + placeLabel +
@@ -1386,12 +1397,12 @@ function faqPage() {
 }
 
 function researchUnlockPanel() {
-  return '<div class="office-view"><section class="card card-body">' +
+  const shortfall = Math.max(0, Math.ceil(researchStationCost - zoo.cash));
+  return '<div class="wood-dialog-panel">' +
     '<p>Forschungsstation jetzt für einmalig ' + format.format(researchStationCost) + ' Zoogeld freischalten?</p>' +
-    '<button class="primary wide" data-action="unlock-research"' + (zoo.cash < researchStationCost ? ' disabled' : '') +
+    '<button type="button" class="primary wide" data-action="unlock-research"' + (shortfall ? ' disabled' : '') +
     '><span>Jetzt freischalten</span>' + money(researchStationCost, 'coin', true) + '</button>' +
-    (zoo.cash < researchStationCost ? '<p>Dir fehlen ' + format.format(Math.ceil(researchStationCost - zoo.cash)) + ' Zoogeld.</p>' : '') +
-    '</section></div>';
+    (shortfall ? '<p class="research-unlock-shortfall">Dir fehlen ' + format.format(shortfall) + ' Zoogeld.</p>' : '') + '</div>';
 }
 
 function researchStationPage() {
@@ -1706,15 +1717,13 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
-  if (data.holdingSelectAll !== undefined || data.holdingClear !== undefined) {
-    const selectAll = data.holdingSelectAll !== undefined;
-    if (!selectAll) holdingSelection.clear();
+  if (data.holdingClear !== undefined) {
+    holdingSelection.clear();
     for (const checkbox of app.querySelectorAll('[data-holding-select]')) {
-      checkbox.checked = selectAll;
-      if (selectAll) holdingSelection.add(Number(checkbox.dataset.id));
+      checkbox.checked = false;
     }
     updateHoldingRelease();
-    if (!selectAll) app.querySelector('h1')?.focus({ preventScroll: true });
+    app.querySelector('h1')?.focus({ preventScroll: true });
     return;
   }
   if (data.zooJump !== undefined) {
@@ -1919,6 +1928,7 @@ function enclosureUpgradeShortfall(id) {
 function refresh(returning = false) {
   const shopping = page === 'office' && officeSection() === 'tierkauf';
   const inNursery = page === 'office' && officeSection() === 'aufzuchtstation';
+  const inAnimalDirectory = page === 'office' && !activeAnimalId && managementPage()?.view === 'animals';
   const snapshot = () => {
     const selected = animalById(activeAnimalId);
     const section = penSection();
@@ -1928,7 +1938,7 @@ function refresh(returning = false) {
         inNursery && animal.nursery && [animal.nurserySlot, realDuration(adulthoodTime(animal) - zoo.time)],
         animal.recoveryUntil > zoo.time,
         (activeAnimalId || section === 'tiere' && animal.pen === activePenId) && femaleBreedingCountdown(animal),
-        section === 'tiere' && animal.pen === activePenId && animalAgeLabel(animal)]),
+        (inAnimalDirectory || section === 'tiere' && animal.pen === activePenId) && animalAgeLabel(animal)]),
       selected && [animalAgeLabel(selected), lifePosition(selected), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
       selected && Math.ceil(acclimationTime(zoo, selected) / 60000),
       selected && satisfaction(zoo, selected)?.total,
