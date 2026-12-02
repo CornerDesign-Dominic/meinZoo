@@ -390,6 +390,7 @@ app.addEventListener('input', event => {
     holdingPreferences[holdingOption] = event.target.value;
     const animals = holding().filter(animal => animal.kind === holdingKind());
     app.querySelector('.holding-results').innerHTML = holdingAnimalResults(animals);
+    updateHoldingRelease();
     return;
   }
   if (event.target.hasAttribute('data-holding-select')) {
@@ -549,7 +550,9 @@ function renderPage() {
     else if (officeSection() === 'uebergangslager') {
       app.innerHTML = holdingPage(holdingKind()) + '<div class="holding-release" hidden>' +
         '<div class="holding-release-bar"><button type="button" class="primary" data-action="release-holding" ' +
-        'aria-describedby="holding-release-cost"></button><small id="holding-release-cost" role="status"></small></div></div>';
+        'aria-describedby="holding-release-cost"></button><div class="holding-release-summary">' +
+        '<small id="holding-release-cost" role="status"></small>' +
+        '<button type="button" class="quiet" data-holding-clear>Auswahl verwerfen</button></div></div></div>';
       updateHoldingRelease();
     }
     else if (officeSection() === 'aufzuchtstation') app.innerHTML = nurseryPage();
@@ -717,16 +720,18 @@ function penAnimalBoard(pen, animals, capacity) {
   const portraits = animals.map(animal => {
     const stage = lifeStage(zoo, animal);
     const breedingState = femaleBreedingIcon(animal, stage);
+    const sex = sexes[animal.sex];
     return '<button class="animal-board-ticket" data-open="animal" data-id="' + animal.id + '">' +
       pixelPortrait(zoo, animal, { showHabitat: false }) + '<span class="animal-board-caption"><strong class="animal-board-name">' + escapeText(animal.name) +
-      '</strong><span class="animal-board-profile"><span class="animal-board-traits">' +
-      animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) + animalBadge(lifePhaseIcons[stage], stage) +
-      '</span><small>' + animalAgeLabel(animal) + (animal.albino ? ' · Albino' : '') +
-      '</small></span><span class="animal-board-traits animal-board-values">' +
+      '</strong><span class="animal-board-rows">' +
+      animalBadge(animal.sex === 'w' ? 'female' : 'male', sex, sex) +
+      animalBadge(lifePhaseIcons[stage], stage, animalAgeLabel(animal)) +
+      (breedingState && breedingState !== 'ready' ? animalBadge(breedingState, breedingStatusLabels[breedingState],
+        femaleBreedingCountdown(animal) || 'Trächtig') : '') + '</span>' +
+      '<span class="animal-board-values' + (animal.albino ? ' animal-board-values-albino' : '') + '">' +
       animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
-      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) + '</span>' +
-      (breedingState && breedingState !== 'ready' ? '<span class="animal-board-traits animal-board-breeding">' +
-        animalBadge(breedingState, breedingStatusLabels[breedingState], femaleBreedingCountdown(animal)) + '</span>' : '') +
+      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
+      (animal.albino ? animalBadge('albino', 'Albino') : '') + '</span>' +
       '</span></button>';
   }).join('');
   const occupancy = '<small>' + animals.length + ' / ' + capacity + ' Plätze' +
@@ -1041,13 +1046,20 @@ function holdingReleaseQuote() {
 function updateHoldingRelease() {
   const footer = app.querySelector('.holding-release');
   if (!footer) return;
+  const checkboxes = app.querySelectorAll('[data-holding-select]');
+  const selectAll = app.querySelector('[data-holding-select-all]');
+  if (selectAll) selectAll.disabled = !checkboxes.length;
   const { animals, cost, tokens } = holdingReleaseQuote();
   footer.hidden = !animals.length;
   if (footer.hidden) return;
-  const button = footer.querySelector('button');
+  const button = footer.querySelector('[data-action="release-holding"]');
   const note = footer.querySelector('small');
+  const hiddenCount = app.querySelector('.holding-results') ?
+    animals.length - app.querySelectorAll('[data-holding-select]:checked').length : 0;
   const label = 'Auswahl für ' + format.format(tokens) + ' Tiermünzen auswildern';
-  const costs = holdingCount(animals.length) + ' ausgewählt · Kosten ' + format.format(cost) + ' Zoogeld' +
+  const costs = holdingCount(animals.length) + ' ausgewählt' +
+    (hiddenCount ? ' (' + format.format(hiddenCount) + ' außerhalb der Liste)' : '') +
+    ' · Kosten ' + format.format(cost) + ' Zoogeld' +
     (zoo.cash < cost ? ' · Zu wenig Zoogeld' : '');
   button.disabled = zoo.cash < cost;
   if (button.textContent !== label) button.textContent = label;
@@ -1082,7 +1094,8 @@ function holdingControls() {
     options.map(([value, name]) => '<option value="' + value + '"' +
       (holdingPreferences[key] === value ? ' selected' : '') + '>' + name + '</option>').join('') + '</select></label>';
   return '<div class="holding-controls">' + select('filter', 'Filter', holdingFilterOptions) +
-    select('sort', 'Sortieren', holdingSortOptions) + '</div>';
+    select('sort', 'Sortieren', holdingSortOptions) +
+    '<button type="button" class="quiet holding-select-all" data-holding-select-all>Alle sichtbaren markieren</button></div>';
 }
 
 function holdingAnimalResults(animals) {
@@ -1680,6 +1693,17 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
+  if (data.holdingSelectAll !== undefined || data.holdingClear !== undefined) {
+    const selectAll = data.holdingSelectAll !== undefined;
+    if (!selectAll) holdingSelection.clear();
+    for (const checkbox of app.querySelectorAll('[data-holding-select]')) {
+      checkbox.checked = selectAll;
+      if (selectAll) holdingSelection.add(Number(checkbox.dataset.id));
+    }
+    updateHoldingRelease();
+    if (!selectAll) app.querySelector('h1')?.focus({ preventScroll: true });
+    return;
+  }
   if (data.zooJump !== undefined) {
     if (!button.closest('.pixel-zoo')) {
       syncTime();

@@ -563,20 +563,6 @@
   line-height: 1.15;
 }
 
-.animal-board-profile {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 6px;
-}
-
-.animal-board-caption small {
-  font-size: .73rem;
-  line-height: 1.25;
-}
-
-.animal-board-traits,
 .animal-life-legend {
   display: flex;
   flex-wrap: wrap;
@@ -584,24 +570,42 @@
   align-items: center;
 }
 
-.animal-board-traits {
+.animal-board-rows,
+.animal-board-values {
+  display: grid;
+  gap: 4px;
   font-size: .79rem;
   font-variant-numeric: tabular-nums;
 }
 
 .animal-board-values {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
-  gap: 4px;
   font-size: .75rem;
+}
+
+.animal-board-values-albino {
+  grid-template-columns: repeat(2, minmax(max-content, 1fr)) 24px;
+  gap: 3px;
+}
+
+:is(.animal-board-rows, .animal-board-values) > .animal-badge {
+  padding: 3px 5px;
+  border: 1px solid #b88e5a80;
+  border-radius: 4px;
+  background: #fff3d6b3;
+}
+
+.animal-board-rows > .animal-badge {
+  justify-content: space-between;
+  min-height: 28px;
+  text-align: right;
+  line-height: 1.2;
 }
 
 .animal-board-values > .animal-badge {
   justify-content: center;
-  padding: 3px 2px;
-  border: 1px solid #b88e5a80;
-  border-radius: 4px;
-  background: #fff3d6b3;
+  padding-inline: 2px;
+  white-space: nowrap;
 }
 
 .animal-board-values .animal-badge .chrome-icon {
@@ -609,9 +613,16 @@
   height: 16px;
 }
 
-.animal-board-breeding {
-  padding: 2px 3px;
-  border-top: 1px solid #a87b4e66;
+@media (max-width: 380px) {
+  .animal-board-values-albino > .animal-badge {
+    gap: 2px;
+    padding-inline: 1px;
+  }
+
+  .animal-board-values-albino .animal-badge:not(.animal-badge-albino) .chrome-icon {
+    width: 13px;
+    height: 13px;
+  }
 }
 
 .animal-badge,
@@ -631,10 +642,6 @@
 .animal-life-phase .chrome-icon {
   width: 22px;
   height: 22px;
-}
-
-.animal-board-traits .animal-badge {
-  white-space: nowrap;
 }
 
 .animal-badge .wiki-sex {
