@@ -66,7 +66,7 @@ export const habitatLayouts = {
     },
     placeOrder: ['log', 'lookout', 'frontMeadow', 'den', 'birchShade', 'sunnyMeadow', 'leftMeadow', 'grass'],
     glassTop: 83.5,
-    residentWidth: 15.5,
+    residentWidth: 13.175,
     stepDuration: .46,
     stepLift: -3.2,
     speed: [6, 10.5],
