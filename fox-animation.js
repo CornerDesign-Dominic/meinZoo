@@ -8,7 +8,7 @@ const lookingTiles = [36, 37, 33, 38, 39];
 const tile = {
   stand: 20, sniff: 21, halfSit: 22, sit: 23,
   crouch: 24, lie: 25, curl: 26, sleep: 27,
-  deepSniff: 28, sleepBreath: 29,
+  sleepBreath: 29,
 };
 
 export function foxWalkRow(dx, dy) {
@@ -29,7 +29,7 @@ export function foxAnimationFrame(position) {
   if (foxAction === 'stand') return elapsed >= .45 && waiting >= .2 ? lookingTiles[walkRow] : standInHeading;
   if (foxAction === 'sniff') {
     if (elapsed < .15 || waiting < .15) return tile.stand;
-    return Math.floor(elapsed / .24) % 2 ? tile.sniff : tile.deepSniff;
+    return tile.sniff;
   }
   if (elapsed < .18) return standInHeading;
   if (waiting < .23) return tile.stand;
