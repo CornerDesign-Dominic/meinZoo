@@ -287,10 +287,19 @@ function wikiBadge(iconName, text) {
   return '<span class="wiki-badge">' + chromeIcon(iconName) + '<span>' + escapeText(text) + '</span></span>';
 }
 
+const wikiTimeNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+
+function wikiGameDuration(ms) {
+  const inYears = ms >= DAY;
+  const amount = ms / (inYears ? DAY : MONTH);
+  const number = wikiTimeNumber.format(amount);
+  const unit = inYears ? (number === '1' ? 'Jahr' : 'Jahre') : (number === '1' ? 'Monat' : 'Monate');
+  return number + ' ' + unit;
+}
+
 function wikiAgeChart(info) {
   const [minLifespan, maxLifespan] = info.lifespan;
   const [firstAdult, lastAdult] = Object.values(info.adult).sort((a, b) => a - b);
-  const age = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
   const phases = [
     ['Jungtier', 0, lastAdult],
     ['Erwachsen', firstAdult, maxLifespan * seniorAgeFraction],
@@ -300,7 +309,7 @@ function wikiAgeChart(info) {
     [label, '<span class="wiki-age-track" aria-hidden="true"><span class="wiki-age-bar wiki-age-' +
       lifePhaseIcons[label] + '" style="--age-start:' + start / maxLifespan * 100 +
       '%;--age-width:' + (end - start) / maxLifespan * 100 + '%"></span></span>' +
-      '<span>' + age.format(start) + '–' + age.format(end) + '</span>'])) + '</dl>';
+      '<span>' + wikiTimeNumber.format(start) + '–' + wikiTimeNumber.format(end) + '</span>'])) + '</dl>';
 }
 
 function wikiCare(kind) {
@@ -320,8 +329,8 @@ function wikiCare(kind) {
     ]) + '</dl>') +
     woodPanel('Alter', wikiAgeChart(info)) +
     woodPanel('Aufzucht', '<dl>' + rows([
-      ['Tragzeit', realDuration(gestation)],
-      ['Zuchtpause nach der Geburt', realDuration(birthInterval - gestation)],
+      ['Tragzeit', wikiGameDuration(gestation)],
+      ['Zuchtpause nach der Geburt', wikiGameDuration(birthInterval - gestation)],
       ['Deckversuche pro Monat', attempts + ' je Männchen'],
     ]) + '</dl><p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>') + '</div>';
 }
