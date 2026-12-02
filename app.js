@@ -1437,13 +1437,15 @@ function diaryPage() {
 function updateDiaryYear(card) {
   const body = card.querySelector('.diary-months');
   const firstMonth = Number(card.dataset.diaryYear) * 12;
-  const months = Array.from({ length: 12 }, (_, index) => zoo.diary[firstMonth + index] ?? []);
+  const months = Array.from({ length: 12 }, (_, index) => (zoo.diary[firstMonth + index] ?? [])
+    .filter(({ type }) => type === 'birth' || type === 'death')
+    .sort((a, b) => a.time - b.time)
+    .map(({ type, message }) => type === 'birth' ? message.replace(/ · \d+ im Übergangslager(?=\.?$)/, '') : message));
   const content = JSON.stringify(months);
   if (body.dataset.content === content) return;
   body.dataset.content = content;
   body.innerHTML = months.map((entries, index) => '<section><h2>Monat ' + (index + 1) + '</h2>' +
-    (entries.length ? '<ul>' + [...entries].sort((a, b) => a.time - b.time).map(({ message }) =>
-      '<li>' + escapeText(message) + '</li>').join('') + '</ul>' :
+    (entries.length ? '<ul>' + entries.map(message => '<li>' + escapeText(message) + '</li>').join('') + '</ul>' :
       '<p>Keine Einträge</p>') + '</section>').join('');
 }
 

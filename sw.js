@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v161';
+const cacheName = 'meinzoo-v162';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
   ...['fox', 'lion', 'lioness', 'lion-cub', 'meerkat'].flatMap(kind => [
