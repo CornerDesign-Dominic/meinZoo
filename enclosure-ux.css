@@ -235,10 +235,6 @@
 .stand-design-choice .pixel-painting {width:100%;height:100%;object-fit:contain;}
 .stand-design-choice[aria-pressed="true"] {border-color:var(--green);outline:2px solid var(--green);outline-offset:2px;box-shadow:0 0 0 5px rgba(35,93,68,.12);}
 
-.animal-albino {
-  filter: grayscale(1) brightness(1.35) contrast(.87);
-}
-
 /* The wood signs and field notes share the palette of the zoo path and habitats. */
 .enclosure-world {
   --field-paper: #fff2d5;

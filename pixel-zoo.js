@@ -22,8 +22,8 @@ function sprite(name, count, { x, y, size }, extra = '') {
 }
 
 function animalAppearance(animal, young) {
-  if (animal.kind !== 'lion') return animal.kind;
-  return young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion';
+  const appearance = animal.kind === 'lion' ? (young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion') : animal.kind;
+  return appearance + (animal.albino ? '-albino' : '');
 }
 
 export function pixelPortrait(zoo, animal, { showHabitat = true } = {}) {
@@ -32,7 +32,7 @@ export function pixelPortrait(zoo, animal, { showHabitat = true } = {}) {
   const habitatName = animal.kind === 'lion' ? 'lion-habitat' : animal.kind;
   const habitat = showHabitat ? '<img class="portrait-habitat" src="' + asset(habitatName) + '" alt="">' : '';
   return '<span class="detail-portrait" aria-hidden="true">' + habitat +
-    '<img class="portrait-animal' + (animal.albino ? ' animal-albino' : '') + '" src="' + asset(appearance + '-pose-0') + '" alt=""></span>';
+    '<img class="portrait-animal" src="' + asset(appearance + '-pose-0') + '" alt=""></span>';
 }
 
 function habitatAnimals(kind, residents, zoo, interactive) {
@@ -45,10 +45,9 @@ function habitatAnimals(kind, residents, zoo, interactive) {
     const tag = interactive ? 'button' : 'span';
     const action = interactive ? ' type="button" data-open="animal" data-id="' + animal.id +
       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
-    const extraClass = animal.albino ? ' animal-albino' : '';
     const frame = animalAnimationFrame(kind, position);
     const frameStyle = ';--animal-column:' + (frame % animalAtlasColumns) + ';--animal-row:' + Math.floor(frame / animalAtlasColumns);
-    const artwork = '<span class="pixel-sprite pixel-animal' + extraClass + '" style="--animal-atlas:url(' + asset(appearance + '-animation') + ')" aria-hidden="true"></span>';
+    const artwork = '<span class="pixel-sprite pixel-animal" style="--animal-atlas:url(' + asset(appearance + '-animation') + ')" aria-hidden="true"></span>';
     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
       ' data-pose="' + pose + '" data-animal-frame="' + frame + '"' + (young ? ' data-juvenile' : '') + ' style="--x:' + x +
       '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing +

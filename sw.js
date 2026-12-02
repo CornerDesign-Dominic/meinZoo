@@ -1,6 +1,10 @@
-const cacheName = 'meinzoo-v148';
+const cacheName = 'meinzoo-v149';
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
-  './assets/pixel-visitor-atlas.webp', ...['fox', 'lion', 'lioness', 'lion-cub', 'meerkat'].map(kind => './assets/pixel-' + kind + '-animation.webp'),
+  './assets/pixel-visitor-atlas.webp',
+  ...['fox', 'lion', 'lioness', 'lion-cub', 'meerkat'].flatMap(kind => [
+    './assets/pixel-' + kind + '-animation.webp', './assets/pixel-' + kind + '-albino-animation.webp',
+    './assets/pixel-' + kind + '-albino-pose-0.webp',
+  ]),
   './zoo-directory.js', './zoo-directory.css', './zoo-layout.js', './zoo-layout.css', './nursery.css',
   './assets/ui-map-chevron.webp', './assets/ui-checkbox-off.webp', './assets/ui-checkbox-on.webp', './assets/ui-jump-start.webp',
   ...['climate-forest', 'climate-dry', 'climate-savanna', 'status-lc', 'status-vu', 'status-invasive']
