@@ -77,8 +77,8 @@ export const habitatLayouts = {
   lion: {
     nodes: {
       leftBack: [26, 63.4], rockTrail: [39, 65], back: [48, 59.5], rightBack: [64, 59.5],
-      denTrail: [78, 64.5], rightEdge: [89, 69], rightFront: [82, 78.8], front: [59, 78.8],
-      leftFront: [36, 79.6], leftEdge: [13, 77.8], leftTurn: [12, 65.8], middle: [51, 70.5],
+      denTrail: [78, 64.5], rightEdge: [85, 69], rightFront: [82, 78.8], front: [59, 78.8],
+      leftFront: [36, 79.6], leftEdge: [13, 77.8], leftTurn: [18, 66], middle: [51, 70.5],
     },
     connections: [
       ['leftBack', 'rockTrail'], ['rockTrail', 'back'], ['back', 'rightBack'],
@@ -97,7 +97,7 @@ export const habitatLayouts = {
     },
     placeOrder: ['rock', 'cave', 'frontSand', 'acacia', 'rightSand', 'centerSand'],
     glassTop: 84,
-    residentWidth: 22,
+    residentWidth: 19.8,
     stepDuration: .62,
     stepLift: -2.4,
     speed: [4.1, 7.1],

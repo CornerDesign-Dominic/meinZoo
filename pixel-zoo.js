@@ -55,10 +55,13 @@ export function pixelScene(kind, residents = [], zoo = null, interactive = false
   }
   const { glassTop, residentWidth, stepDuration, stepLift } = habitatLayouts[kind];
   const painting = asset(kind + '-habitat');
+  const sideRocks = kind === 'lion' ? ['left', 'right'].map(side =>
+    '<img class="pixel-painting lion-side-rocks lion-rocks-' + side + '" src="' + painting + '" alt="" draggable="false">'
+  ).join('') : '';
   return '<span class="pixel-art pixel-habitat" data-habitat-kind="' + kind + '" style="--glass-top:' + glassTop +
     '%;--resident-width:' + residentWidth + '%;--step-duration:' + stepDuration + 's;--step-lift:' + stepLift + '%">' +
     '<img class="pixel-painting habitat-background" src="' + painting + '" alt="" draggable="false">' +
-    habitatAnimals(kind, residents, zoo, interactive) +
+    habitatAnimals(kind, residents, zoo, interactive) + sideRocks +
     '<img class="pixel-painting habitat-glass" src="' + painting + '" alt="" draggable="false"></span>';
 }
 
