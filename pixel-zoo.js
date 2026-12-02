@@ -1,6 +1,6 @@
 import { lifeStage, animalAppeal, species } from './game.js';
 import { escapeText } from './zoo-view.js';
-import { meerkatPlace } from './meerkat-habitat.js';
+import { meerkatDepthScale, meerkatPlace } from './meerkat-habitat.js';
 
 const habitats = {
   lion: { scale: 1.23, spots: [[52, 73], [68, 79], [30, 79], [80, 73], [21, 82], [45, 82]] },
@@ -43,7 +43,7 @@ function habitatAnimals(kind, residents, zoo, interactive) {
   if (!residents.length || (!habitat && !meerkats)) return '';
   const elapsed = Date.now() / 1000;
   const positions = residents.map((animal, index) => {
-    if (meerkats) return { animal, ...meerkatPlace(index, residents.length) };
+    if (meerkats) return { animal, ...meerkatPlace(index) };
     // The first places are near the clearings. Older large saves can use the rest of the ground.
     const [x, y] = habitat.spots[index] ?? [
       18 + ((index * 17) % 65), 76 + Math.floor((index - habitat.spots.length) / 5) % 9,
@@ -56,7 +56,7 @@ function habitatAnimals(kind, residents, zoo, interactive) {
     const appearance = animalAppearance(animal, young);
     const depth = .8 + (y - 70) * .012;
     const ageScale = young ? .64 : 1;
-    const scale = meerkats ? '--age-scale:' + ageScale + ';--depth-scale:' + (.8 + (y - 32) * .005) +
+    const scale = meerkats ? '--age-scale:' + ageScale + ';--depth-scale:' + meerkatDepthScale(y) +
       ';--facing:' + facing + ';z-index:' + Math.round(y * 10) : '--animal-scale:' + (habitat.scale * depth * ageScale).toFixed(3);
     const offset = -((elapsed + animal.id * 7.1) % poseCycle);
     const tag = interactive ? 'button' : 'span';
@@ -74,7 +74,7 @@ export function pixelScene(kind, residents = [], zoo = null, interactive = false
   const animals = habitatAnimals(kind, residents, zoo, interactive);
   if (kind === 'meerkat') {
     const painting = asset('meerkat-habitat');
-    return '<span class="pixel-art meerkat-habitat" data-meerkat-count="' + residents.length + '">' +
+    return '<span class="pixel-art meerkat-habitat">' +
       '<img class="pixel-painting meerkat-background" src="' + painting + '" alt="" draggable="false">' + animals +
       '<img class="pixel-painting meerkat-glass" src="' + painting + '" alt="" draggable="false"></span>';
   }

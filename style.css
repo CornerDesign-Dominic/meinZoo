@@ -306,7 +306,7 @@ dialog::backdrop{background:#132d25a8}
 .pixel-panels{height:calc(100% - var(--path-height));display:flex}
 .pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:1.17;min-height:0;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden}
 .pixel-panel.pixel-lion{aspect-ratio:1.25}
-.pixel-panel.pixel-meerkat{aspect-ratio:1.15}
+.pixel-panel.pixel-meerkat{aspect-ratio:.90}
 button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
 .pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
@@ -351,8 +351,8 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 }
 .meerkat-habitat{isolation:isolate}
 .meerkat-habitat .pixel-painting{position:absolute;inset:0}
-.meerkat-background{clip-path:inset(0 0 16% 0)}
-.meerkat-glass{clip-path:inset(84% 0 0);z-index:1000}
+.meerkat-background{clip-path:inset(0 0 14% 0)}
+.meerkat-glass{clip-path:inset(86% 0 0);z-index:1000}
 .meerkat-habitat .pixel-resident{width:calc(12% * var(--depth-scale) * var(--age-scale))}
 .meerkat-habitat .pixel-animal{transform:scaleX(var(--facing));animation:none}
 .meerkat-habitat .pixel-animal img{opacity:0;animation:none}
