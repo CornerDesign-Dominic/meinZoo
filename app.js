@@ -313,7 +313,7 @@ function wikiAgeChart(info) {
 function wikiCare(kind) {
   const info = species[kind];
   const plan = enclosurePlans[kind];
-  const { attempts, gestation, birthInterval } = info.reproduction;
+  const { attempts, gestation, birthInterval, litter } = info.reproduction;
   const range = ([min, max]) => min === max ? String(min) : min + '–' + max;
   const group = [['m', 'Männchen'], ['w', 'Weibchen']].map(([sex, label]) =>
     '<span>' + range(info.adultGroup[sex]) + ' ' + sexIcon(sex) +
@@ -329,17 +329,18 @@ function wikiCare(kind) {
     woodPanel('Aufzucht', '<dl>' + rows([
       ['Tragzeit', wikiGameDuration(gestation)],
       ['Zuchtpause nach der Geburt', wikiGameDuration(birthInterval - gestation)],
+      ['Jungtiere pro Wurf', range(litter)],
       ['Deckversuche pro Monat', attempts + ' je Männchen'],
     ]) + '</dl><p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>') + '</div>';
 }
 
 function wikiOrigin(kind) {
   const info = wildlife[kind];
-  const { label, statusIcon, trend, population, zooBreeding, invasive } = info.conservation;
+  const { label, statusIcon, trend, population, threats, zooBreeding, invasive } = info.conservation;
   return '<div class="wiki-facts">' +
     woodPanel('Tierdaten', '<dl class="wiki-wildlife">' + rows([
       ['Körperlänge', info.length], ['Gewicht', info.weight], ['Alter im Freiland', info.lifespan],
-      ['Nahrung', info.diet], ['Herkunft', info.range], ['Lebensraum', info.habitat],
+      ['Nahrung', info.diet], ['Herkunft', info.range], ['Lebensraum', info.habitat], ['Aktivitätszeit', info.activity],
     ]) + '</dl>') +
     woodPanel('Fortpflanzung', '<dl class="wiki-wildlife">' + rows([
       ['Paarung', info.mating], ['Geschlechtsreife', info.maturity], ['Tragzeit', info.gestation], ['Wurfgröße', info.litter],
@@ -350,7 +351,7 @@ function wikiOrigin(kind) {
     woodPanel('Artenschutz', '<dl class="wiki-wildlife">' + rows([
       ['Schutzstatus', wikiBadge(statusIcon, label)],
       ['Wildbestand', population ?? 'Keine weltweite Schätzung'],
-      ['Bestandstrend', trend], ['Zucht in Zoos', zooBreeding],
+      ['Bestandstrend', trend], ['Bedroht durch', threats], ['Zucht in Zoos', zooBreeding],
       ...(invasive ? [['Invasiv', wikiBadge('status-invasive', invasive)]] : []),
     ]) + '</dl>') + '</div>';
 }
@@ -1356,7 +1357,6 @@ function faqPage() {
     ['Zucht und Nachwuchs', [
       ['Wie bekomme ich Nachwuchs?', '<ul>' +
         '<li>Ein erwachsenes Männchen und ein zuchtbereites erwachsenes Weibchen im selben Gehege</li>' +
-        '<li>Ausreichend ausgewachsene Tiere für die jeweilige Art</li>' +
         '<li>Mindestens ' + breedingSatisfaction + ' % durchschnittliche Gehegezufriedenheit</li>' +
         '<li>Freie Plätze oder die automatische Einlagerung von Jungtieren</li></ul>' +
         '<p>Eltern und ihre Nachkommen sowie Geschwister und Halbgeschwister können sich nicht paaren.</p>'],

@@ -13,7 +13,7 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 3. Weitere Tiere derselben Art ziehen über das **Übergangslager** oder über **Tiere einziehen lassen** im Gehegedetail ein.
 4. Auf ein Tier tippen, um seine Zufriedenheit und ihre Einflussfaktoren zu sehen. Die Kapazität lässt sich später ausbauen.
 
-Für einen schnellen Einstieg passen die Standardwerte des ersten Geheges zu zwei Rotfüchsen und lassen Platz für ein Jungtier. Die Gehegezufriedenheit ist der Durchschnitt aller Tierwerte. Neue Zuchtversuche brauchen mindestens 55 % durchschnittliche Zufriedenheit sowie eine geeignete Gruppe und Platz für Nachwuchs oder die automatische Einlagerung.
+Für einen schnellen Einstieg passen die Standardwerte des ersten Geheges zu zwei Rotfüchsen und lassen Platz für ein Jungtier. Die Gehegezufriedenheit ist der Durchschnitt aller Tierwerte. Neue Zuchtversuche brauchen mindestens 55 % durchschnittliche Zufriedenheit sowie ein erwachsenes Zuchtpaar und Platz für Nachwuchs oder die automatische Einlagerung.
 
 Zoogeld deckt Bau und Betrieb. Einnahmen und laufende Kosten werden fortlaufend berechnet. Ein angerechneter echter Tag entspricht einem Zoo-Jahr fürs Tieralter. Pro Abwesenheit werden bis zu 24 Stunden nachgeholt. Die Arten haben eigene Lebensspannen und Fortpflanzungsrhythmen.
 
@@ -29,7 +29,7 @@ Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus 
 
 ## Zufriedenheit im Gehege
 
-Das Tier-Wiki zeigt je Art den optimalen Gruppenbereich, die passende Zusammensetzung und die Mindestgruppe für die Zucht. Jungtiere zählen zur Belegung und Gruppengröße. Für das Geschlechterverhältnis zählen erwachsene Tiere. Eine Reparatur verbessert den Gehegezustand sofort.
+Das Tier-Wiki zeigt je Art die empfohlene Gruppenzusammensetzung und die Wurfgröße. Jungtiere zählen zur Belegung und Gruppengröße. Für das Geschlechterverhältnis zählen erwachsene Tiere. Eine Reparatur verbessert den Gehegezustand sofort.
 
 Jeder Prozentpunkt über 100 % Belegung zieht einen Punkt von der Zufriedenheit ab. Nach dem Einsetzen fällt ein Eingewöhnungsabzug von zehn Punkten an, der über zwei echte Stunden auf null sinkt. Die Zufriedenheit wirkt sich auf die Spenden aus. Der Gehegezustand fließt dabei über die Zufriedenheit ein.
 
