@@ -348,10 +348,10 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-habitat .pixel-painting{position:absolute;inset:0}
 .habitat-background{clip-path:inset(0 0 calc(100% - var(--glass-top)) 0)}
 .habitat-glass{clip-path:inset(var(--glass-top) 0 0);z-index:1000}
-/* Keep the lion habitat's rock faces in front of animals at the perimeter. */
-.lion-side-rocks{z-index:999}
-.lion-rocks-left{clip-path:polygon(0 50%,8% 50%,17.5% 53%,18.2% 60%,14.8% 65%,11.2% 69.5%,8.6% 74.4%,6% 79%,5.5% 82%,0 82%)}
-.lion-rocks-right{clip-path:polygon(100% 48%,91% 48%,84.8% 51%,85.3% 60%,87.4% 64.5%,90% 69.8%,93.4% 75.7%,94.6% 82%,100% 82%)}
+/* Keep the near faces of the savanna borders in front of passing lions. */
+.lion-side-boundary{z-index:999}
+.lion-boundary-left{clip-path:polygon(0 41%,10% 41%,12% 48%,11.5% 55%,13% 60%,14.5% 64.5%,10.6% 69%,9.5% 76%,13.8% 85.5%,13.8% 88%,0 88%)}
+.lion-boundary-right{clip-path:polygon(100% 43%,87% 43%,85.5% 54%,81.2% 58.8%,76.7% 63.5%,80.8% 66.8%,82.5% 71%,83.9% 77%,85% 81.5%,88% 85%,91% 88%,100% 88%)}
 .pixel-habitat .pixel-animal{transform:scaleX(var(--facing))}
 .pixel-habitat .pixel-animal img{opacity:0}
 .pixel-habitat [data-pose="0"] .pixel-animal img:nth-child(1),

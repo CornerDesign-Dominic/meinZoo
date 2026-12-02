@@ -28,7 +28,8 @@ function animalAppearance(animal, young) {
 export function pixelPortrait(zoo, animal, { showHabitat = true } = {}) {
   const young = lifeStage(zoo, animal) === 'Jungtier';
   const appearance = animalAppearance(animal, young);
-  const habitat = showHabitat ? '<img class="portrait-habitat" src="' + asset(animal.kind) + '" alt="">' : '';
+  const habitatName = animal.kind === 'lion' ? 'lion-habitat' : animal.kind;
+  const habitat = showHabitat ? '<img class="portrait-habitat" src="' + asset(habitatName) + '" alt="">' : '';
   return '<span class="detail-portrait" aria-hidden="true">' + habitat +
     '<img class="portrait-animal' + (animal.albino ? ' animal-albino' : '') + '" src="' + asset(appearance + '-pose-0') + '" alt=""></span>';
 }
@@ -55,13 +56,13 @@ export function pixelScene(kind, residents = [], zoo = null, interactive = false
   }
   const { glassTop, residentWidth, stepDuration, stepLift } = habitatLayouts[kind];
   const painting = asset(kind + '-habitat');
-  const sideRocks = kind === 'lion' ? ['left', 'right'].map(side =>
-    '<img class="pixel-painting lion-side-rocks lion-rocks-' + side + '" src="' + painting + '" alt="" draggable="false">'
+  const sideBoundaries = kind === 'lion' ? ['left', 'right'].map(side =>
+    '<img class="pixel-painting lion-side-boundary lion-boundary-' + side + '" src="' + painting + '" alt="" draggable="false">'
   ).join('') : '';
   return '<span class="pixel-art pixel-habitat" data-habitat-kind="' + kind + '" style="--glass-top:' + glassTop +
     '%;--resident-width:' + residentWidth + '%;--step-duration:' + stepDuration + 's;--step-lift:' + stepLift + '%">' +
     '<img class="pixel-painting habitat-background" src="' + painting + '" alt="" draggable="false">' +
-    habitatAnimals(kind, residents, zoo, interactive) + sideRocks +
+    habitatAnimals(kind, residents, zoo, interactive) + sideBoundaries +
     '<img class="pixel-painting habitat-glass" src="' + painting + '" alt="" draggable="false"></span>';
 }
 
