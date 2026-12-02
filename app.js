@@ -319,7 +319,7 @@ function wikiCare(kind) {
       ['Tieranzahl', range([plan.min, plan.max])],
       ['Empfohlene Gruppe', '<span class="wiki-group-counts">' + group + '</span>'],
     ]) + '</dl>') +
-    woodPanel('Alter', wikiAgeChart(info), { detail: '<small>Typische Spanne in Jahren</small>' }) +
+    woodPanel('Alter', wikiAgeChart(info)) +
     woodPanel('Aufzucht', '<dl>' + rows([
       ['Tragzeit', realDuration(gestation)],
       ['Zuchtpause nach der Geburt', realDuration(birthInterval - gestation)],
@@ -375,7 +375,7 @@ function wikiPage() {
   if (wikiState.kind) {
     const { kind, tab } = wikiState;
     return '<div class="wiki-world"><div class="wiki-species-heading">' +
-      '<div class="wiki-portrait">' + img(kind, 'wiki', true) + '</div>' +
+      '<div class="wiki-portrait"><img src="./assets/portraits/' + kind + '-m-adult.webp" alt="" width="192" height="192"></div>' +
       '<div><h1 id="wiki-title" tabindex="-1">' + species[kind].name + '</h1><i>' + species[kind].latin + '</i></div></div>' +
       '<div class="wiki-tabs" role="tablist" aria-label="Tierdetails">' + Object.entries(wikiTabs).map(([key, { label, icon }]) =>
         '<button type="button" role="tab" id="wiki-tab-' + key + '" aria-controls="wiki-panel" aria-selected="' + (tab === key) +

@@ -74,14 +74,15 @@
   overflow: hidden;
   border: 2px solid #715032;
   border-radius: 6px;
+  background: #f3deb1;
 }
 
 .wiki-portrait img {
   display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: center 38%;
+  object-fit: contain;
 }
 
 .wiki-tabs {
