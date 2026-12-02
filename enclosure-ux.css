@@ -956,6 +956,16 @@
   background: transparent;
 }
 
+.automation-notifications .enclosure-automation-toggle {
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+}
+
+.automation-notifications .enclosure-automation-toggle + .enclosure-automation-toggle {
+  border-top: 1px solid #aa855969;
+}
+
 .automation-info {
   display: grid;
   place-items: center;

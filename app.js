@@ -40,9 +40,9 @@ const marketRoute = '#buero/tierkauf';
 const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
 const managementRoute = '#buero/verwaltung';
 const managementPages = {
-  gehege: { view: 'pens', title: 'Gehege', motif: 'verwaltung', description: 'Zufriedenheit, Zustand und freie Plätze prüfen.' },
-  tiere: { view: 'animals', title: 'Tiere', motif: 'tiere', description: 'Tiere finden und ihren Aufenthaltsort prüfen.' },
-  gastronomie: { view: 'stands', title: 'Gastronomie', motif: 'shop-design', description: 'Essensstände, Getränkestände und Souvenirshops verwalten.' },
+  gehege: { view: 'pens', title: 'Gehege', motif: 'verwaltung', officeMotif: 'office-pens', description: 'Zufriedenheit, Zustand und freie Plätze prüfen.' },
+  tiere: { view: 'animals', title: 'Tiere', motif: 'tiere', officeMotif: 'office-animals', description: 'Tiere finden und ihren Aufenthaltsort prüfen.' },
+  gastronomie: { view: 'stands', title: 'Stände', motif: 'shop-design', officeMotif: 'office-stands', description: 'Essensstände, Getränkestände und Souvenirshops verwalten.' },
 };
 const managementPage = () => {
   const hash = window.location.hash;
@@ -224,11 +224,11 @@ function entranceDesignView() {
 function officePage() {
   const waiting = holding().length;
   const sections = [
-    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, motif, description }]) =>
-      ['zoo-management-' + slug, motif, title + ' verwalten', description])],
+    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, officeMotif, description }]) =>
+      ['zoo-management-' + slug, officeMotif, title, description])],
     ['Tiere', [
       ['market', 'animal-market', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
-      ['nursery', 'tiere', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
+      ['nursery', 'office-nursery', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
       ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
       ['research-station', 'forschung', 'Forschungsstation', zoo.research.unlocked ? 'Zuchtprojekte nach Tierart ansehen.' : 'Zuchtforschung für ' + format.format(researchStationCost) + ' Zoogeld freischalten.'],
@@ -236,7 +236,7 @@ function officePage() {
     ['Bauarbeiten', [
       ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
       ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
-      ['zoo-gastronomy-build', 'shop-design', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
+      ['zoo-gastronomy-build', 'office-stand-build', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
     ]],
     ['Betrieb', [
       ['operations', 'coin', 'Finanzen', 'Monatsbilanz ansehen und Gebäude reparieren.'],
@@ -847,13 +847,14 @@ function automationToggle(pen, action, key, label, enabled) {
 }
 
 function penAutomationPanel(pen) {
-  return '<div class="automation-rules">' + automationRules.map(({ key, label }, index) =>
+  const rules = automationRules.map(({ key, label }, index) =>
     '<section class="automation-rule">' + automationToggle(pen, 'breeding-automation', key, label, Boolean(pen[key])) +
     '<button type="button" class="automation-info" data-open="automation-info" data-id="' + (index + 1) +
-    '" aria-label="Info: ' + label + '">' + chromeIcon('info') + '</button></section>').join('') + '</div>' +
-    woodPanel('Mitteilungen bei Rückkehr', '<div class="automation-rules">' +
-      Object.entries(returnNotificationLabels).map(([key, label]) =>
-        automationToggle(pen, 'return-notification', key, label, returnNotificationEnabled(pen, key))).join('') + '</div>');
+    '" aria-label="Info: ' + label + '">' + chromeIcon('info') + '</button></section>').join('');
+  const notifications = Object.entries(returnNotificationLabels).map(([key, label]) =>
+    automationToggle(pen, 'return-notification', key, label, returnNotificationEnabled(pen, key))).join('');
+  return woodPanel('Gehege-Regeln', rules, { bodyClass: 'automation-rules' }) +
+    woodPanel('Mitteilungen bei Rückkehr', notifications, { bodyClass: 'automation-notifications' });
 }
 
 function automationInfo(rule) {
