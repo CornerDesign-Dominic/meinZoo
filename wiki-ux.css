@@ -87,7 +87,7 @@
 
 .wiki-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
   margin-bottom: 6px;
 }
@@ -129,7 +129,6 @@
 
 .wiki-facts :is(dl, p, table) + p { margin-top: 8px; }
 
-.wiki-checklist,
 .wiki-sources {
   margin: 0;
   padding-inline-start: 1.2rem;
@@ -137,7 +136,6 @@
   line-height: 1.4;
 }
 
-.wiki-checklist li + li,
 .wiki-sources li + li {
   margin-top: 6px;
 }
@@ -190,11 +188,6 @@
 
 .wiki-facts dl + h3 { margin-top: 8px; }
 .wiki-facts h3 + .wiki-sources { margin-top: 5px; }
-
-.wiki-faq-link {
-  justify-self: start;
-  min-height: 44px;
-}
 
 .wiki-facts dl > div {
   border-color: #ccac7869;

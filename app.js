@@ -264,8 +264,7 @@ function officePage() {
 
 const wikiSpecies = Object.entries(species).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'de'));
 const wikiTabs = {
-  care: { label: 'Haltung', icon: 'zoo', render: wikiCare },
-  breeding: { label: 'Zucht', icon: 'forschung', render: wikiBreeding },
+  care: { label: 'Zoo', icon: 'zoo', render: wikiCare },
   origin: { label: 'Wildnis', icon: 'shop-area', render: wikiOrigin },
 };
 const wikiTabKeys = Object.keys(wikiTabs);
@@ -307,7 +306,7 @@ function wikiAgeChart(info) {
 function wikiCare(kind) {
   const info = species[kind];
   const plan = enclosurePlans[kind];
-  const { gestation, birthInterval } = info.reproduction;
+  const { attempts, gestation, birthInterval } = info.reproduction;
   const range = ([min, max]) => min === max ? String(min) : min + '–' + max;
   const group = [['m', 'Männchen'], ['w', 'Weibchen']].map(([sex, label]) =>
     '<span>' + range(info.adultGroup[sex]) + ' ' + sexIcon(sex) +
@@ -323,30 +322,8 @@ function wikiCare(kind) {
     woodPanel('Aufzucht', '<dl>' + rows([
       ['Tragzeit', realDuration(gestation)],
       ['Zuchtpause nach der Geburt', realDuration(birthInterval - gestation)],
+      ['Deckversuche pro Monat', attempts + ' je Männchen'],
     ]) + '</dl><p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>') + '</div>';
-}
-
-function wikiBreeding(kind) {
-  const info = species[kind];
-  const { base, maxBonus, attempts, gestation, litter, birthInterval } = info.reproduction;
-  return '<div class="wiki-facts">' +
-    woodPanel('Voraussetzungen für Nachwuchs', '<ul class="wiki-checklist">' +
-      '<li>Mindestens <strong>' + info.group + ' ausgewachsene Tiere</strong> im Gehege. Senioren zählen zur Mindestgruppe.</li>' +
-      '<li>Ein erwachsenes Männchen und ein zuchtbereites erwachsenes Weibchen derselben Art im selben Gehege. ' +
-      'Eltern und ihre Nachkommen sowie Geschwister und Halbgeschwister können sich nicht paaren.</li>' +
-      '<li>Mindestens <strong>' + breedingSatisfaction + ' % durchschnittliche Gehegezufriedenheit</strong>.</li>' +
-      '<li>Ein freier Platz oder die Automatik „Jungtiere einlagern, wenn das Gehege voll ist“.</li></ul>') +
-    woodPanel('Zuchtchance und Nachwuchs', '<dl>' + rows([
-      ['Chance je Versuch', base + ' % ohne Forschung<br>bis ' + (base + maxBonus) + ' % mit Forschung'],
-      ['Versuche pro Männchen', attempts + ' je Zoo-Monat'],
-      ['Tragzeit', realDuration(gestation)],
-      ['Jungtiere pro Wurf', litter.join('–')],
-      ['Frühester Abstand zwischen Geburten', realDuration(birthInterval)],
-    ]) + '</dl><p>Die Versuche laufen automatisch. Ein Weibchen kann bis zur Seniorenphase trächtig werden und eine bestehende Trächtigkeit auch als Seniorin austragen.</p>') +
-    woodPanel('Albino-Nachwuchs', '<p>Die Chance pro Jungtier ergibt sich aus den Beiträgen beider Eltern. ' +
-      'Ein Albino steuert ' + albinoContribution({ albino: true }) + ' Prozentpunkte bei, ein Trägertier ' +
-      albinoContribution({ carrier: true }) + '. In der Tierakte siehst du die Chance für jedes mögliche Paar.</p>') +
-    '<button type="button" class="secondary wiki-faq-link" data-open="faq">Weitere Fragen zur Zucht</button></div>';
 }
 
 function wikiOrigin(kind) {
