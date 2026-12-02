@@ -1,5 +1,5 @@
 import { DAY, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, penSatisfaction, repairCost, species, stats } from './game.js';
-import { activeStandDesign, standDesigns } from './pixel-zoo.js';
+import { activeStandDesign, pixelPortrait, standDesigns } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
 import { animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-view.js';
 
@@ -71,9 +71,10 @@ function mapGroups(zoo) {
   }));
 }
 
-function detailButton(entry, secondaryText, locationIcon = '') {
+function detailButton(zoo, entry, secondaryText, locationIcon = '') {
+  const art = entry.animal ? pixelPortrait(zoo, entry.animal, { showHabitat: false, compact: true }) : artwork(entry.art);
   return '<button type="button" class="directory-entry" data-open="' + entry.open + '" data-id="' + entry.id + '">' +
-    artwork(entry.art) + '<span><strong>' + esc(entry.name) + '</strong><small>' + esc(secondaryText) +
+    art + '<span><strong>' + esc(entry.name) + '</strong><small>' + esc(secondaryText) +
     (locationIcon ? ' · <span class="directory-animal-location">' + icon(locationIcon) + esc(entry.location) + '</span>' : '') +
     '</small></span><span class="directory-chevron" aria-hidden="true">›</span></button>';
 }
@@ -141,7 +142,7 @@ function managementEntries(zoo, view) {
       return {
         id: animal.id, name: animal.name, kindName: species[animal.kind].name, location, locationKey, locationIcon,
         locationSearch: locationKey === 'pen' ? pens.get(animal.pen) : animal.nursery ? 'Aufzuchtstation' : 'Übergangslager',
-        art: animal.kind + '-pose-0', open: 'animal', age: Math.max(0, zoo.time - animal.born) / DAY,
+        animal, open: 'animal', age: Math.max(0, zoo.time - animal.born) / DAY,
         sex: animal.sex, stage: lifeStage(zoo, animal), genes: geneQuality(animal), appeal: animalAppeal(animal),
         trait: animal.albino ? 'albino' : animal.carrier ? 'carrier' : 'normal',
         breeding: animal.pregnancy ? 'pregnant' : animal.recoveryUntil > zoo.time ? 'recovering' : 'none',
@@ -221,9 +222,9 @@ function managementResults(zoo, view) {
   return '<p class="directory-count">' + number.format(entries.length) + ' ' +
     ({ pens: 'Gehege', stands: entries.length === 1 ? 'Bude' : 'Buden', animals: entries.length === 1 ? 'Tier' : 'Tiere' }[view]) +
     '</p><ul class="directory-list directory-register">' +
-    entries.map(entry => view === 'animals' ? '<li>' + detailButton(entry, entry.kindName, entry.locationIcon) +
+    entries.map(entry => view === 'animals' ? '<li>' + detailButton(zoo, entry, entry.kindName, entry.locationIcon) +
       '<div class="directory-animal-metrics">' + entryMetrics(entry, view) + '</div></li>' :
-      '<li>' + detailButton(entry, view === 'pens' ? entry.location : entry.kindName + ' · ' + entry.location) +
+      '<li>' + detailButton(zoo, entry, view === 'pens' ? entry.location : entry.kindName + ' · ' + entry.location) +
       '<dl>' + entryMetrics(entry, view) + '</dl></li>').join('') + '</ul>';
 }
 

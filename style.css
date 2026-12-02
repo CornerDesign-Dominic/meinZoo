@@ -152,7 +152,6 @@ dialog::backdrop{background:#132d25a8}
 .care{background:#e9eddf;padding:9px 10px;margin:5px 0;border-radius:9px;font-size:.86rem}
 .animal-list{display:grid;gap:4px;margin:5px 0 8px}
 .animal{display:flex;gap:5px;align-items:center;background:var(--paper);border-radius:12px;padding:8px}
-.animal img{width:58px;height:58px;object-fit:cover;border-radius:9px}
 .animal .quiet{padding:4px 0;display:flex;gap:4px;align-items:center;font-size:.84rem}
 #notice:not(:empty){position:fixed;z-index:3;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:10px 14px;border-radius:10px;background:var(--ink);color:white;box-shadow:0 4px 20px #0003}
 @media(min-width:680px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -172,7 +171,7 @@ dialog::backdrop{background:#132d25a8}
 .pen-actions{display:flex;flex-wrap:wrap;gap:3.5px;margin:4.5px 0}
 .pen-actions button{flex:1 1 125px;font-size:.85rem}
 .animal{width:100%;text-align:left;border:0}
-.animal>span:first-of-type{flex:1;min-width:0}
+.animal>.animal-copy{flex:1;min-width:0;overflow-wrap:anywhere}
 .animal small{display:block}
 .animal .secondary{font-size:.8rem;padding:6px}
 .animal-link>span:last-child{font-size:1.3rem}

@@ -238,7 +238,9 @@
   overflow-wrap: anywhere;
 }
 
-.directory-map-label .directory-art {
+.directory-map-label .directory-entry > .detail-portrait-compact { width: 100%; }
+
+.directory-art {
   flex: none;
 }
 

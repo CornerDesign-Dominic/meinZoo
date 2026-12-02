@@ -31,12 +31,63 @@
 .portrait-animal {
   left: 50%;
   bottom: 2%;
-  width: 56%;
-  height: 82%;
+  width: 66%;
+  height: 92%;
   transform: translateX(-50%);
   object-fit: contain;
   filter: drop-shadow(0 9px 7px #17231880);
 }
+
+.portrait-sex {
+  position: absolute;
+  z-index: 1;
+  right: 6%;
+  bottom: 7%;
+  display: grid;
+  place-items: center;
+  width: clamp(18px, 15%, 29px);
+  aspect-ratio: 1;
+  border: 1px solid #987b53;
+  border-radius: 50%;
+  background: #fff3dc;
+}
+
+.detail-portrait-compact {
+  flex: none;
+  width: var(--portrait-size, 48px);
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 50% 40%, #fff1d2, #ddc08c);
+  overflow: hidden;
+}
+
+.detail-portrait-compact .portrait-animal {
+  width: 100%;
+  height: 100%;
+  bottom: 0;
+  filter: none;
+}
+
+.detail-portrait-compact .portrait-sex {
+  right: 1px;
+  bottom: 1px;
+  width: 15px;
+}
+
+.detail-portrait-compact .portrait-sex .wiki-sex {
+  font-size: .79rem;
+}
+
+.animal > .detail-portrait-compact { --portrait-size: 58px; }
+
+.enclosure-arrival,
+.flow-animal {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.enclosure-arrival strong { min-height: 0; overflow-wrap: anywhere; }
 
 .detail-heading {
   margin: 7.5px 0;
@@ -845,60 +896,7 @@
   background: #fff3d699;
 }
 
-.animal-file-partners .partner-portrait {
-  flex: 0 0 58px;
-}
-
-.animal-file-partners .partner-portrait + span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 600px) {
-  .animal-file .need-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 560px) {
-  .animal-board-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-.enclosure-forschung .wood-panel-heading svg {
-  color: #52653d;
-}
-
-.enclosure-condition {
-  width: 100%;
-  margin-top: 4px;
-  accent-color: #886027;
-}
-
-.partner-portrait {
-  width: 58px;
-  overflow: hidden;
-  border: 1px solid #b69963;
-  border-radius: 6px;
-}
-
-.animal .partner-portrait img {
-  border-radius: 0;
-}
-
-.animal .partner-portrait .portrait-habitat {
-  width: 100%;
-  height: 100%;
-}
-
-.animal .partner-portrait .portrait-animal {
-  width: 82%;
-  height: 96%;
-  object-fit: contain;
-}
-
-
-.enclosure-verwaltung .detail-sections,
+.animal-file-partners .enclosure-verwaltung .detail-sections,
 .enclosure-forschung .detail-sections,
 .research-station .detail-sections {
   gap: 9px;

@@ -1,5 +1,5 @@
 import { lifeStage, animalAppeal, species } from './game.js';
-import { escapeText } from './zoo-view.js';
+import { escapeText, sexes, sexIcon } from './zoo-view.js';
 import { habitatDepthScale, habitatPlace } from './habitat-motion.js';
 import { habitatLayouts } from './habitat-layouts.js';
 import { animalAnimationFrame, animalAtlasColumns } from './animal-animation.js';
@@ -26,13 +26,17 @@ function animalAppearance(animal, young) {
   return appearance + (animal.albino ? '-albino' : '');
 }
 
-export function pixelPortrait(zoo, animal, { showHabitat = true } = {}) {
-  const young = lifeStage(zoo, animal) === 'Jungtier';
-  const appearance = animalAppearance(animal, young);
+const portraitStages = { Jungtier: 'juvenile', Erwachsen: 'adult', Senior: 'senior' };
+
+export function pixelPortrait(zoo, animal, { showHabitat = true, compact = false } = {}) {
+  const stage = lifeStage(zoo, animal);
   const habitatName = animal.kind === 'lion' ? 'lion-habitat' : animal.kind;
   const habitat = showHabitat ? '<img class="portrait-habitat" src="' + asset(habitatName) + '" alt="">' : '';
-  return '<span class="detail-portrait" aria-hidden="true">' + habitat +
-    '<img class="portrait-animal" src="' + asset(appearance + '-pose-0') + '" alt=""></span>';
+  const label = [species[animal.kind].name, sexes[animal.sex], stage, animal.albino ? 'Albino' : 'Normale Fellfarbe'].join(', ');
+  const portrait = animal.kind + '-' + animal.sex + '-' + portraitStages[stage] + (animal.albino ? '-albino' : '');
+  return '<span class="detail-portrait' + (compact ? ' detail-portrait-compact' : '') + '" role="img" aria-label="' + escapeText(label) + '">' + habitat +
+    '<img class="portrait-animal" src="./assets/portraits/' + portrait + '.webp" alt="" decoding="async"' +
+    (compact ? ' loading="lazy"' : '') + '><span class="portrait-sex" aria-hidden="true">' + sexIcon(animal.sex) + '</span></span>';
 }
 
 function habitatAnimals(kind, residents, zoo, interactive) {

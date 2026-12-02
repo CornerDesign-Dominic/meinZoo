@@ -270,7 +270,7 @@
 
 .holding-animal-link {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22px;
+  grid-template-columns: 48px minmax(0, 1fr) 22px;
   align-items: center;
   gap: 8px;
   width: 100%;

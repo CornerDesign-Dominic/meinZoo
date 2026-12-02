@@ -619,7 +619,8 @@ function buildView() {
 function configView(animal) {
   const { min } = enclosurePlans[animal.kind];
   return '<form id="config" class="enclosure-config"><div class="fields enclosure-config-fields">' +
-    '<div class="enclosure-species"><span>Zieht nach dem Bau ein</span><strong>' + escapeText(animal.name) + '</strong></div>' +
+    '<div class="enclosure-species enclosure-arrival">' + pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) +
+    '<span><small>Zieht nach dem Bau ein</small><strong>' + escapeText(animal.name) + '</strong></span></div>' +
     '<div class="enclosure-species"><span>Startkapazität</span><strong>' + min + ' Plätze</strong></div></div>' +
     '<p class="enclosure-config-note" id="config-note" role="status"></p>' +
     '<figure class="enclosure-config-figure"><div id="config-preview"></div><figcaption id="config-habitat"></figcaption></figure>' +
@@ -669,7 +670,7 @@ function updateConfig(form) {
 }
 
 function animalRow(animal, action, label, id = animal.id, disabled = false) {
-  const core = img(animal.kind, 'wiki', true) + '<span><strong>' + escapeText(animal.name) + '</strong><small>' + sexes[animal.sex] + ' · ' + lifeStage(zoo, animal) +
+  const core = pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + '<span class="animal-copy"><strong>' + escapeText(animal.name) + '</strong><small>' + sexes[animal.sex] + ' · ' + lifeStage(zoo, animal) +
     (animal.albino ? ' · Albino' : animal.carrier ? ' · Albino-Träger' : '') + '</small></span>';
   if (action === 'animal' || action === 'build-config') {
     return '<button class="animal animal-link" data-open="' + action + '" data-id="' + id + '">' + core +
@@ -917,7 +918,7 @@ function animalBreedingPanel(animal, stage) {
   const partnerList = partners.map(partner => {
     const status = femaleBreedingStatus(partner);
     return '<button class="animal animal-link" data-open="animal" data-id="' +
-      partner.id + '"><span class="partner-portrait">' + pixelPortrait(zoo, partner) + '</span><span><strong>' + escapeText(partner.name) +
+      partner.id + '">' + pixelPortrait(zoo, partner, { showHabitat: false, compact: true }) + '<span class="animal-copy"><strong>' + escapeText(partner.name) +
       '</strong><small>' + (status ? escapeText(status) + ' · ' : '') +
       albinoChance(animal, partner) + ' % Albino-Chance je Jungtier</small></span><span aria-hidden="true">›</span></button>';
   }).join('');
@@ -1144,7 +1145,7 @@ function holdingAnimalResults(animals) {
       animal.carrier ? animalBadge('carrier', 'Albino-Träger', 'Albino-Träger') : '';
     const placeLabel = needsEnclosure ? 'Gehege bauen' : 'Ins Gehege setzen';
     return '<article class="holding-card"><button type="button" class="holding-animal-link" data-open="animal" data-id="' + animal.id + '">' +
-      '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
+      pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
       '<span class="holding-animal-traits">' + animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) +
       animalBadge(lifePhaseIcons[stage], stage, animalAgeLabel(animal)) +
       animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) + '</span><span class="holding-animal-traits">' +
@@ -1231,7 +1232,7 @@ function nurseryPicker(slot, selectedKind) {
     items = candidates.filter(animal => animal.kind === selectedKind).map(animal => {
       const pen = penById(animal.pen);
       return pickerRow('data-action="raise" data-id="' + animal.id + '" data-nursery-slot="' + slot + '"',
-        pixelPortrait(zoo, animal, { showHabitat: false }), escapeText(animal.name),
+        pixelPortrait(zoo, animal, { showHabitat: false, compact: true }), escapeText(animal.name),
         sexIcon(animal.sex) + ' ' + escapeText(pen ? penName(zoo, pen) : 'Übergangslager'));
     }).join('');
   } else {
@@ -1251,12 +1252,13 @@ function nurseryPicker(slot, selectedKind) {
 
 function placeView(animal) {
   const pens = matchingPens(animal.kind);
-  if (!pens.length) return '<p class="empty">Für ' + escapeText(animal.name) + ' gibt es noch kein passendes Gehege.</p>' +
+  const identification = message => '<div class="flow-animal">' + pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + message + '</div>';
+  if (!pens.length) return identification('<p class="empty">Für ' + escapeText(animal.name) + ' gibt es noch kein passendes Gehege.</p>') +
     (canBuildEnclosure(zoo, animal) ?
       '<button class="primary" data-open="build-config" data-id="' + animal.id + '">Passendes Gehege bauen</button>' : '');
   const name = '<strong>' + escapeText(animal.name) + '</strong>';
   const prompt = pens.length === 1 ? name + ' in dieses Gehege setzen?' : 'Wähle ein Gehege für ' + name + '.';
-  return '<p class="flow-intro">' + prompt + '</p><div class="animal-list">' +
+  return identification('<p class="flow-intro">' + prompt + '</p>') + '<div class="animal-list">' +
     pens.map(pen => {
       const used = residents(zoo, pen.id).length;
       const { capacity } = enclosureInfo(zoo, pen);
