@@ -1,5 +1,5 @@
 import { habitatLayouts } from './habitat-layouts.js';
-import { foxAnimationFrame, foxAtlasColumns, foxFrameFacing, foxWalkRow } from './fox-animation.js';
+import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow } from './animal-animation.js';
 
 for (const layout of Object.values(habitatLayouts)) {
   layout.neighbors = Object.fromEntries(Object.keys(layout.nodes).map(node => [node, []]));
@@ -37,8 +37,7 @@ function pathBetween(neighbors, start, destination) {
 }
 
 export function createHabitatMotion(kind, count, random = Math.random) {
-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes } = habitatLayouts[kind];
-  const animateFox = kind === 'fox';
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction } = habitatLayouts[kind];
   const coords = node => places[node]?.point ?? nodes[node];
   const between = (min, max) => min + random() * (max - min);
   const pick = list => list[Math.floor(random() * list.length)];
@@ -47,10 +46,10 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const waiting = index % 3 === 0 ? between(.1, 1.8) : between(8, 26);
     const position = habitatPlace(kind, index);
     const animal = { ...position, node: place, place, lastPlace: place, waiting, route: [], leg: null, excursions: 0 };
-    if (animateFox && place) {
+    if (place) {
       animal.walkDistance = 0;
-      animal.foxAction = position.pose === 1 ? 'sit' : index % 2 ? 'sleep' : 'lie';
-      animal.foxPauseDuration = waiting + 2;
+      animal.action = position.pose === 1 ? 'sit' : index % 2 ? 'sleep' : 'lie';
+      animal.pauseDuration = waiting + 2;
     }
     return animal;
   });
@@ -97,13 +96,14 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     };
     animal.facing = Math.sign(dx) || animal.facing;
     animal.pose = 0;
-    if (animateFox) animal.foxWalkRow = foxWalkRow(dx, dy);
+    animal.walkRow = animalWalkRow(dx, dy);
   }
 
   function startPlay(animal) {
-    const kind = random() < .5 ? 'hop' : 'circle';
+    const kind = playKinds.length === 1 ? playKinds[0] : pick(playKinds);
     const [x, y] = coords(animal.node);
-    animal.play = { kind, x, y, progress: 0, duration: kind === 'hop' ? .64 : 1.35 };
+    const duration = kind === 'pounce' ? .9 : kind === 'hop' ? .64 : 1.35;
+    animal.play = { kind, x, y, progress: 0, duration };
     animal.playDelay = between(14, 28);
     animal.pose = 0;
   }
@@ -111,18 +111,19 @@ export function createHabitatMotion(kind, count, random = Math.random) {
   function advancePlay(animal, seconds) {
     const play = animal.play;
     play.progress = Math.min(1, play.progress + seconds / play.duration);
-    if (!animal.foxCub || play.progress === 1) {
+    if (!animal.juvenile || play.progress === 1) {
       animal.x = play.x;
       animal.y = play.y;
       animal.lift = 0;
       animal.play = null;
       animal.pose = 1;
-      animal.foxAction = 'stand';
-      animal.waiting = animal.foxPauseDuration = .3;
+      animal.action = 'stand';
+      animal.waiting = animal.pauseDuration = .3;
       return;
     }
-    if (play.kind === 'hop') {
-      animal.lift = 4 * play.progress * (1 - play.progress) * 2.5;
+    if (play.kind !== 'circle') {
+      const airborne = play.kind === 'pounce' ? Math.min(1, Math.max(0, (play.progress - .24) / .56)) : play.progress;
+      animal.lift = 4 * airborne * (1 - airborne) * 2.5;
       return;
     }
     const angle = 2 * Math.PI * play.progress;
@@ -133,7 +134,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const dy = (y - animal.y) * 2 / 3;
     if (dx || dy) {
       animal.facing = Math.sign(dx) || animal.facing;
-      animal.foxWalkRow = foxWalkRow(dx, dy);
+      animal.walkRow = animalWalkRow(dx, dy);
       animal.walkDistance += Math.hypot(dx, dy);
     }
     animal.x = x;
@@ -152,22 +153,20 @@ export function createHabitatMotion(kind, count, random = Math.random) {
       animal.lastPlace = animal.place;
       animal.pose = place.pose;
       animal.waiting = between(...pauses[place.pose]);
-      if (animateFox) {
-        animal.foxAction = place.pose === 1 ? 'sit' : random() < .72 ? 'sleep' : 'lie';
-        animal.foxPauseDuration = animal.waiting;
-      }
+      animal.action = place.pose === 1 ? 'sit' : random() < .72 ? 'sleep' : 'lie';
+      animal.pauseDuration = animal.waiting;
     } else if (animal.route.length === 0) {
-      if (animateFox && animal.foxCub && animal.playDelay <= 0 && playNodes.includes(animal.node) &&
+      if (animal.juvenile && animal.playDelay <= 0 && playNodes.includes(animal.node) &&
           !animals.some(other => other.play && other.node === animal.node)) {
         startPlay(animal);
         return;
       }
       animal.pose = 1;
       animal.waiting = between(.6, 2.8);
-      if (animateFox) {
-        animal.foxAction = random() < .65 ? 'sniff' : 'stand';
-        animal.foxPauseDuration = animal.waiting;
-      }
+      animal.action = random() < (kind === 'fox' ? .65 : .46) ? pauseAction : 'stand';
+      // A cub has its own play pose instead of an adult grooming pose.
+      if (kind === 'lion' && animal.juvenile && animal.action === 'groom') animal.action = 'stand';
+      animal.pauseDuration = animal.waiting;
     }
   }
 
@@ -177,7 +176,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
       advancePlay(animal, seconds);
       return;
     }
-    if (animal.foxCub) animal.playDelay = (animal.playDelay ?? between(5, 14)) - seconds;
+    if (animal.juvenile) animal.playDelay = (animal.playDelay ?? between(5, 14)) - seconds;
     if (animal.waiting > 0) {
       animal.waiting -= seconds;
       return;
@@ -188,7 +187,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     }
     const leg = animal.leg;
     const progress = Math.min(1, leg.progress + seconds / leg.duration);
-    if (animateFox) animal.walkDistance += (progress - leg.progress) * leg.length;
+    animal.walkDistance += (progress - leg.progress) * leg.length;
     leg.progress = progress;
     const curve = Math.sin(Math.PI * leg.progress);
     animal.x = leg.x + (leg.toX - leg.x) * leg.progress + leg.driftX * curve;
@@ -205,21 +204,21 @@ let scenes = [];
 const simulations = new Map();
 const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
-function paintResident(resident, position, animateFox) {
+function paintResident(resident, position, kind) {
   const { x, y, pose, lift = 0 } = position;
   const { element, last } = resident;
-  const tile = animateFox ? foxAnimationFrame(position) : undefined;
-  const facing = animateFox ? foxFrameFacing(tile, position.facing) : position.facing;
+  const tile = animalAnimationFrame(kind, position);
+  const facing = animalFrameFacing(tile, position.facing);
   if (tile !== last.tile) {
-    element.style.setProperty('--fox-column', tile % foxAtlasColumns);
-    element.style.setProperty('--fox-row', Math.floor(tile / foxAtlasColumns));
-    element.dataset.foxFrame = tile;
+    element.style.setProperty('--animal-column', tile % animalAtlasColumns);
+    element.style.setProperty('--animal-row', Math.floor(tile / animalAtlasColumns));
+    element.dataset.animalFrame = tile;
     last.tile = tile;
   }
   const play = position.play?.kind;
   if (play !== last.play) {
-    if (play) element.dataset.foxPlay = play;
-    else delete element.dataset.foxPlay;
+    if (play) element.dataset.animalPlay = play;
+    else delete element.dataset.animalPlay;
     last.play = play;
   }
   if (last.x === x && last.y === y && last.lift === lift && last.facing === facing && last.pose === pose) return;
@@ -240,7 +239,7 @@ function updateHabitats(now = performance.now()) {
     if (!reduced) motion.update(seconds);
     for (const [index, resident] of residents.entries()) {
       const position = reduced ? habitatPlace(kind, index) : motion.animals[index];
-      paintResident(resident, position, kind === 'fox');
+      paintResident(resident, position, kind);
     }
   }
   frame = scenes.length && !reduced ? requestAnimationFrame(updateHabitats) : undefined;
@@ -266,11 +265,9 @@ export function attachHabitatResidents(root) {
       simulations.set(kind, { ids, motion: createHabitatMotion(kind, elements.length) });
     }
     const { motion } = simulations.get(kind);
-    if (kind === 'fox') {
-      elements.forEach((element, index) => {
-        motion.animals[index].foxCub = element.hasAttribute('data-fox-cub');
-      });
-    }
+    elements.forEach((element, index) => {
+      motion.animals[index].juvenile = element.hasAttribute('data-juvenile');
+    });
     scenes.push({ kind, motion, residents: elements.map(element => ({ element, last: {} })) });
   }
   restartAnimation();

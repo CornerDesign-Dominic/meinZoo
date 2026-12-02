@@ -348,22 +348,11 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-habitat .pixel-painting{position:absolute;inset:0}
 .habitat-background{clip-path:inset(0 0 calc(100% - var(--glass-top)) 0)}
 .habitat-glass{clip-path:inset(var(--glass-top) 0 0);z-index:1000}
-.pixel-habitat .pixel-animal{transform:scaleX(var(--facing))}
-.pixel-habitat .pixel-animal img{opacity:0}
-.pixel-habitat [data-pose="0"] .pixel-animal img:nth-child(1),
-.pixel-habitat [data-pose="1"] .pixel-animal img:nth-child(2),
-.pixel-habitat [data-pose="2"] .pixel-animal img:nth-child(3){opacity:1}
-@media(prefers-reduced-motion:no-preference){
-  .pixel-habitat [data-pose="0"] .pixel-animal{animation:pixel-animal-step var(--step-duration) ease-in-out infinite}
-  .pixel-habitat [data-pose="1"] .pixel-animal,.pixel-habitat [data-pose="2"] .pixel-animal{animation:pixel-breath 5s ease-in-out infinite}
+.pixel-habitat .pixel-animal{
+  width:100%;height:100%;transform:scaleX(var(--facing));image-rendering:pixelated;
+  background-image:var(--animal-atlas);background-repeat:no-repeat;background-size:400% 1000%;
+  background-position:calc(var(--animal-column) * 100% / 3) calc(var(--animal-row) * 100% / 9);
 }
-.pixel-habitat [data-pose] .fox-atlas{
-  width:100%;height:100%;animation:none;image-rendering:pixelated;
-  background-image:url('./assets/pixel-fox-animation.webp');background-repeat:no-repeat;background-size:400% 1000%;
-  background-position:calc(var(--fox-column) * 100% / 3) calc(var(--fox-row) * 100% / 9);
-}
-@keyframes pixel-animal-step{50%{translate:0 var(--step-lift)}}
-@keyframes pixel-breath{0%,100%{scale:1}50%{scale:1 1.014}}
 @keyframes pixel-cashier-rest{0%,47%,83%{opacity:1}44%,68%{opacity:0}}
 @keyframes pixel-blink{0%,47%{opacity:0}44%{opacity:1}}
 @keyframes pixel-ticket{0%,83%{opacity:0}68%{opacity:1}}

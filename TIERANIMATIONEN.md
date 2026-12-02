@@ -12,7 +12,7 @@ Das Gehege wird von vorn und leicht von oben gezeigt. Im Bild bedeutet unten zur
 | Schräg von der Kamera weg, nach rechts | Hinten rechts und gespiegelt hinten links |
 | Direkt von hinten | Gerade in die Tiefe |
 
-Pro Ansicht braucht es einen vollständigen, wiederholbaren Schrittzyklus. Beim Rotfuchs sind es vier Bilder. Die Pfoten wechseln erkennbar zwischen Aufsetzen, Abstoßen und Vorführen. Ein Durchlauf entspricht im Spiel einer zurückgelegten Strecke. Bei charakteristischen asymmetrischen Fellzeichnungen oder Körpermerkmalen braucht die Gegenseite eigene Bilder.
+Pro Ansicht braucht es einen vollständigen, wiederholbaren Schrittzyklus. Beim Rotfuchs, bei Löwen und bei Erdmännchen sind es vier Bilder. Die Pfoten wechseln erkennbar zwischen Aufsetzen, Abstoßen und Vorführen. Ein Durchlauf entspricht im Spiel einer zurückgelegten Strecke. Bei charakteristischen asymmetrischen Fellzeichnungen oder Körpermerkmalen braucht die Gegenseite eigene Bilder.
 
 ## Posen und Aktionen
 
@@ -32,4 +32,6 @@ Das Sitzen ist nur für Arten mit einer passenden natürlichen Pose vorgesehen. 
 - Alle Einzelbilder einer Art verwenden denselben transparenten Bildrahmen und Maßstab. Bei Stand und Gang liegt die gedachte Mitte der belasteten Pfoten auf dem Bodenanker. In niedrigen Posen bleibt die Auflage des Körpers auf derselben Bodenlinie. Ohren und Schwanz brauchen in allen Ansichten Platz innerhalb des Rahmens.
 - Die bestehende Verkleinerung für Jungtiere und die Farbvariante für Albinos wirken auf dasselbe Bewegungsbild. Eigene Jungtiergrafiken verwenden dieselbe Logik und denselben Bodenanker.
 - In der Zooübersicht und im Gehegedetail soll der Schritt bei der kleinsten vorgesehenen Anzeige noch erkennbar sein. Bei reduzierter Bewegung wird ein ruhiges Stand-, Sitz- oder Liegebild am Aufenthaltsplatz gezeigt.
-- Der Rotfuchs verwendet `assets/pixel-fox-animation.webp` mit vier Spalten, zehn Zeilen und 96 × 72 Pixeln pro Feld. Die erste bis fünfte Zeile enthält Seite, schräg vorn, hinten, schräg hinten und frontal. Die weiteren Zeilen enthalten die Verhaltens- und Übergangsbilder. `fox-animation.js` ordnet Laufwinkel, zurückgelegte Strecke und Ruhezeiten den Feldern zu.
+- Die Atlanten `assets/pixel-<tier>-animation.webp` haben vier Spalten, zehn Zeilen und 96 × 72 Pixel pro Feld. Die erste bis fünfte Zeile enthält Seite, schräg vorn, hinten, schräg hinten und frontal. Die weiteren Zeilen enthalten Verhaltens- und Übergangsbilder. `animal-animation.js` ordnet Laufwinkel, zurückgelegte Strecke und Ruhezeiten den Feldern zu.
+- Jedes Fell und jede Mähne haben eine feste Farbpalette mit mattem Licht. Die Helligkeit des Fells bleibt beim Bildwechsel gleich. Glanzpunkte und wechselnde Lichteffekte gehören in die Umgebungsgrafik. Eine ruhige Spezialpose wird gehalten, wenn zwei Bilder keinen echten Bewegungsunterschied zeigen.
+- Junge Löwen gehen vor einem Spielansprung kurz in die Hocke. Junge Erdmännchen laufen eine kleine Runde. Jede Aktion startet auf einem freien Punkt und endet am Ausgangspunkt. Alle Altersvarianten verwenden denselben Bodenanker. Jungtiere bleiben durch den eigenen Größenfaktor erkennbar.
