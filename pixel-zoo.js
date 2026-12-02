@@ -2,6 +2,7 @@ import { lifeStage, animalAppeal, species } from './game.js';
 import { escapeText } from './zoo-view.js';
 import { habitatDepthScale, habitatPlace } from './habitat-motion.js';
 import { habitatLayouts } from './habitat-layouts.js';
+import { foxAnimationFrame, foxAtlasColumns } from './fox-animation.js';
 
 export const entranceDesigns = {
   lion: { label: 'Holzkasse mit Löwenstatue', cashier: { x: 53.5, y: 70.7, size: 19 } },
@@ -36,17 +37,23 @@ export function pixelPortrait(zoo, animal, { showHabitat = true } = {}) {
 
 function habitatAnimals(kind, residents, zoo, interactive) {
   return residents.map((animal, index) => {
-    const { x, y, facing, pose } = habitatPlace(kind, index);
+    const position = habitatPlace(kind, index);
+    const { x, y, facing, pose } = position;
     const young = lifeStage(zoo, animal) === 'Jungtier';
     const appearance = animalAppearance(animal, young);
     const ageScale = young ? .64 : 1;
     const tag = interactive ? 'button' : 'span';
     const action = interactive ? ' type="button" data-open="animal" data-id="' + animal.id +
       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
+    const extraClass = animal.albino ? ' animal-albino' : '';
+    const foxFrame = kind === 'fox' ? foxAnimationFrame(position) : null;
+    const foxStyle = foxFrame === null ? '' : ';--fox-column:' + (foxFrame % foxAtlasColumns) + ';--fox-row:' + Math.floor(foxFrame / foxAtlasColumns);
+    const artwork = foxFrame === null
+      ? sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal' + extraClass)
+      : '<span class="pixel-sprite pixel-animal fox-atlas' + extraClass + '" aria-hidden="true"></span>';
     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
-      ' data-pose="' + pose + '" style="--x:' + x + '%;--y:' + y + '%;--age-scale:' + ageScale +
-      ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing + ';z-index:' + Math.round(y * 10) + '">' +
-      sprite(appearance + '-pose', 3, { x: 50, y: 100, size: 100 }, 'pixel-animal' + (animal.albino ? ' animal-albino' : '')) + '</' + tag + '>';
+      ' data-pose="' + pose + '"' + (foxFrame === null ? '' : ' data-fox-frame="' + foxFrame + '"') + ' style="--x:' + x + '%;--y:' + y + '%;--age-scale:' + ageScale +
+      ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing + ';z-index:' + Math.round(y * 10) + foxStyle + '">' + artwork + '</' + tag + '>';
   }).join('');
 }
 
