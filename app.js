@@ -285,14 +285,15 @@ function wikiBadge(iconName, text) {
   return '<span class="wiki-badge">' + chromeIcon(iconName) + '<span>' + escapeText(text) + '</span></span>';
 }
 
-const wikiTimeNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
-
 function wikiGameDuration(ms) {
-  const inYears = ms >= DAY;
-  const amount = ms / (inYears ? DAY : MONTH);
-  const number = wikiTimeNumber.format(amount);
-  const unit = inYears ? (number === '1' ? 'Jahr' : 'Jahre') : (number === '1' ? 'Monat' : 'Monate');
-  return number + ' ' + unit;
+  const monthsPerYear = DAY / MONTH;
+  const totalMonths = Math.round(ms / MONTH);
+  const years = Math.floor(totalMonths / monthsPerYear);
+  const months = totalMonths % monthsPerYear;
+  const parts = [];
+  if (years) parts.push(years + (years === 1 ? ' Jahr' : ' Jahre'));
+  if (months || !years) parts.push(months + (months === 1 ? ' Monat' : ' Monate'));
+  return parts.join(' ');
 }
 
 function wikiAgeChart(info) {
@@ -307,7 +308,7 @@ function wikiAgeChart(info) {
     [label, '<span class="wiki-age-track" aria-hidden="true"><span class="wiki-age-bar wiki-age-' +
       lifePhaseIcons[label] + '" style="--age-start:' + start / maxLifespan * 100 +
       '%;--age-width:' + (end - start) / maxLifespan * 100 + '%"></span></span>' +
-      '<span>' + wikiTimeNumber.format(start) + '–' + wikiTimeNumber.format(end) + '</span>'])) + '</dl>';
+      '<span>' + decimalAge.format(start) + '–' + decimalAge.format(end) + '</span>'])) + '</dl>';
 }
 
 function wikiCare(kind) {
