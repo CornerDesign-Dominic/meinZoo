@@ -1,40 +1,17 @@
-// Coordinates are percentages of the artwork. Only the access branch of a
-// place can reach that place. Routes between the open-ground nodes bypass it.
-const nodes = {
-  leftBack: [29, 62], back: [53, 58.8], rightBack: [73, 60.5],
-  left: [13, 65.8], innerLeft: [38, 68], middle: [55, 66.5], farRight: [87, 66],
-  leftEdge: [10, 82], leftFront: [26, 83.5], innerFront: [44, 80],
-  front: [61, 79], rightFront: [77, 79], rightEdge: [88, 75.5],
-};
-const connections = [
-  ['leftBack', 'back'], ['back', 'rightBack'], ['leftBack', 'left'],
-  ['leftBack', 'innerLeft'], ['back', 'middle'], ['rightBack', 'middle'],
-  ['rightBack', 'farRight'], ['left', 'innerLeft'], ['left', 'leftEdge'],
-  ['leftEdge', 'leftFront'], ['leftFront', 'innerFront'], ['innerLeft', 'middle'],
-  ['innerLeft', 'innerFront'], ['middle', 'front'], ['innerFront', 'front'],
-  ['front', 'rightFront'], ['farRight', 'rightEdge'], ['rightEdge', 'rightFront'],
-];
-const places = {
-  burrow: { point: [29, 56.5], access: 'leftBack', pose: 1 },
-  farSand: { point: [41, 56.7], access: 'back', pose: 2 },
-  lookout: { point: [72, 66.1], access: 'rightBack', pose: 1 },
-  root: { point: [20.5, 73.6], access: 'left', pose: 1 },
-  rootSand: { point: [32.5, 73.5], access: 'innerLeft', pose: 2 },
-  frontSand: { point: [49.5, 84.3], access: 'innerFront', pose: 2 },
-  rightSand: { point: [86, 82.5], access: 'rightEdge', pose: 2 },
-  sunnySand: { point: [53, 72.7], access: 'middle', pose: 2 },
-};
-const placeOrder = ['burrow', 'rightSand', 'frontSand', 'lookout', 'root', 'sunnySand', 'farSand', 'rootSand'];
-const neighbors = Object.fromEntries(Object.keys(nodes).map(node => [node, []]));
-for (const [first, second] of connections) {
-  neighbors[first].push(second);
-  neighbors[second].push(first);
+import { habitatLayouts } from './habitat-layouts.js';
+
+for (const layout of Object.values(habitatLayouts)) {
+  layout.neighbors = Object.fromEntries(Object.keys(layout.nodes).map(node => [node, []]));
+  for (const [first, second] of layout.connections) {
+    layout.neighbors[first].push(second);
+    layout.neighbors[second].push(first);
+  }
 }
 
-const coords = node => places[node]?.point ?? nodes[node];
-export const meerkatDepthScale = y => .82 + (y - 48) * .0045;
+export const habitatDepthScale = y => .82 + (y - 48) * .0045;
 
-export function meerkatPlace(index) {
+export function habitatPlace(kind, index) {
+  const { places, placeOrder } = habitatLayouts[kind];
   const place = places[placeOrder[index]];
   if (!place) {
     // Older saves can have more residents than the current enclosure allows.
@@ -44,7 +21,7 @@ export function meerkatPlace(index) {
   return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose };
 }
 
-function pathBetween(start, destination) {
+function pathBetween(neighbors, start, destination) {
   const paths = [[start]];
   const seen = new Set([start]);
   for (const path of paths) {
@@ -58,13 +35,15 @@ function pathBetween(start, destination) {
   }
 }
 
-export function createMeerkatHabitat(count, random = Math.random) {
+export function createHabitatMotion(kind, count, random = Math.random) {
+  const { nodes, neighbors, places, placeOrder, speed, pauses } = habitatLayouts[kind];
+  const coords = node => places[node]?.point ?? nodes[node];
   const between = (min, max) => min + random() * (max - min);
   const pick = list => list[Math.floor(random() * list.length)];
   const animals = Array.from({ length: count }, (_, index) => {
     const place = placeOrder[index];
     const waiting = index % 3 === 0 ? between(.1, 1.8) : between(8, 26);
-    return { ...meerkatPlace(index), node: place, place, lastPlace: place, waiting, route: [], leg: null, excursions: 0 };
+    return { ...habitatPlace(kind, index), node: place, place, lastPlace: place, waiting, route: [], leg: null, excursions: 0 };
   });
 
   function plan(animal) {
@@ -91,7 +70,7 @@ export function createMeerkatHabitat(count, random = Math.random) {
     const destination = pick(alternatives.length ? alternatives : free);
     // Reserve on departure so another animal cannot set out for the same spot.
     animal.place = destination;
-    return [...pathBetween(animal.node, places[destination].access), destination];
+    return [...pathBetween(neighbors, animal.node, places[destination].access), destination];
   }
 
   function startLeg(animal, end) {
@@ -105,7 +84,7 @@ export function createMeerkatHabitat(count, random = Math.random) {
     animal.leg = {
       end, x, y, toX, toY, progress: 0,
       driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
-      duration: length / between(5.5, 9.5),
+      duration: length / between(...speed),
     };
     animal.facing = Math.sign(dx) || animal.facing;
     animal.pose = 0;
@@ -122,7 +101,7 @@ export function createMeerkatHabitat(count, random = Math.random) {
     } else if (place) {
       animal.lastPlace = animal.place;
       animal.pose = place.pose;
-      animal.waiting = place.pose === 2 ? between(20, 45) : between(12, 30);
+      animal.waiting = between(...pauses[place.pose]);
     } else if (animal.route.length === 0) {
       animal.pose = 1;
       animal.waiting = between(.6, 2.8);
@@ -152,39 +131,57 @@ export function createMeerkatHabitat(count, random = Math.random) {
 
 let frame;
 let lastFrame;
-let residents = [];
-let residentIds;
-let habitat;
+let scenes = [];
+const simulations = new Map();
 const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
-function updateMeerkats(now = performance.now()) {
+function paintResident(resident, position) {
+  const { x, y, facing, pose } = position;
+  const { element, last } = resident;
+  if (last.x === x && last.y === y && last.facing === facing && last.pose === pose) return;
+  element.style.setProperty('--x', x + '%');
+  element.style.setProperty('--y', y + '%');
+  element.style.setProperty('--facing', facing);
+  element.style.setProperty('--depth-scale', habitatDepthScale(y));
+  element.style.zIndex = Math.round(y * 10);
+  element.dataset.pose = pose;
+  resident.last = { x, y, facing, pose };
+}
+
+function updateHabitats(now = performance.now()) {
   const seconds = lastFrame === undefined ? 0 : Math.min(.1, (now - lastFrame) / 1000);
+  const reduced = motionPreference?.matches;
   lastFrame = now;
-  if (residents.length && !motionPreference?.matches) habitat.update(seconds);
-  for (const [index, element] of residents.entries()) {
-    const { x, y, facing, pose } = motionPreference?.matches ? meerkatPlace(index) : habitat.animals[index];
-    element.style.setProperty('--x', x + '%');
-    element.style.setProperty('--y', y + '%');
-    element.style.setProperty('--facing', facing);
-    element.style.setProperty('--depth-scale', meerkatDepthScale(y));
-    element.style.zIndex = Math.round(y * 10);
-    element.dataset.pose = pose;
+  for (const { kind, motion, residents } of scenes) {
+    if (!reduced) motion.update(seconds);
+    for (const [index, resident] of residents.entries()) {
+      const position = reduced ? habitatPlace(kind, index) : motion.animals[index];
+      paintResident(resident, position);
+    }
   }
-  frame = residents.length && !motionPreference?.matches ? requestAnimationFrame(updateMeerkats) : undefined;
+  frame = scenes.length && !reduced ? requestAnimationFrame(updateHabitats) : undefined;
 }
 
 function restartAnimation() {
   if (frame !== undefined) cancelAnimationFrame(frame);
   lastFrame = undefined;
-  updateMeerkats();
+  updateHabitats();
 }
 
-export function attachMeerkats(root) {
-  residents = [...root.querySelectorAll('.meerkat-habitat .pixel-resident')];
-  const ids = residents.map(element => element.dataset.animalId).join(',');
-  if (ids && ids !== residentIds) {
-    residentIds = ids;
-    habitat = createMeerkatHabitat(residents.length);
+export function attachHabitatResidents(root) {
+  scenes = [];
+  for (const scene of root.querySelectorAll('[data-habitat-kind]')) {
+    const kind = scene.dataset.habitatKind;
+    const elements = [...scene.querySelectorAll('.pixel-resident')];
+    if (!elements.length) {
+      simulations.delete(kind);
+      continue;
+    }
+    const ids = elements.map(element => element.dataset.animalId).join(',');
+    if (simulations.get(kind)?.ids !== ids) {
+      simulations.set(kind, { ids, motion: createHabitatMotion(kind, elements.length) });
+    }
+    scenes.push({ kind, motion: simulations.get(kind).motion, residents: elements.map(element => ({ element, last: {} })) });
   }
   restartAnimation();
 }

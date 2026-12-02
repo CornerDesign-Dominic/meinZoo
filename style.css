@@ -335,39 +335,30 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-sprite{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);transform:translate(-50%,-100%);pointer-events:none}
 .pixel-sprite img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;opacity:0}
 .pixel-sprite img:first-child{opacity:1}
-.pixel-resident{position:absolute;left:var(--x);top:var(--y);width:calc(var(--human-height, 10.5dvh) * var(--animal-scale));max-width:22%;aspect-ratio:4 / 3;transform:translate(-50%,-100%);pointer-events:none}
+.pixel-resident{position:absolute;left:var(--x);top:var(--y);width:calc(var(--resident-width) * var(--depth-scale) * var(--age-scale));aspect-ratio:4 / 3;transform:translate(-50%,-100%);pointer-events:none}
 .pixel-resident .pixel-sprite{inset:0;transform:none}
 @media(prefers-reduced-motion:no-preference){
-  .pixel-animal img:first-child{animation:pixel-rest var(--pose-cycle) step-end infinite}
-  .pixel-animal img:nth-child(2){animation:pixel-second var(--pose-cycle) step-end infinite}
-  .pixel-animal img:nth-child(3){animation:pixel-third var(--pose-cycle) step-end infinite}
-  .pixel-animal{animation:pixel-breath 5s ease-in-out infinite}
-  .pixel-animal img{animation-delay:var(--pose-offset,0s)}
   .pixel-cashier img:first-child{animation:pixel-cashier-rest 8s step-end infinite}
   .pixel-cashier img:nth-child(2){animation:pixel-blink 8s step-end infinite}
   .pixel-cashier img:nth-child(3){animation:pixel-ticket 8s step-end infinite}
   .pixel-verge img{animation:pixel-breeze 5s ease-in-out infinite alternate}
   .pixel-verge img+img{animation-delay:-2.3s}
 }
-.meerkat-habitat{isolation:isolate}
-.meerkat-habitat .pixel-painting{position:absolute;inset:0}
-.meerkat-background{clip-path:inset(0 0 14% 0)}
-.meerkat-glass{clip-path:inset(86% 0 0);z-index:1000}
-.meerkat-habitat .pixel-resident{width:calc(12% * var(--depth-scale) * var(--age-scale))}
-.meerkat-habitat .pixel-animal{transform:scaleX(var(--facing));animation:none}
-.meerkat-habitat .pixel-animal img{opacity:0;animation:none}
-.meerkat-habitat [data-pose="0"] .pixel-animal img:nth-child(1),
-.meerkat-habitat [data-pose="1"] .pixel-animal img:nth-child(2),
-.meerkat-habitat [data-pose="2"] .pixel-animal img:nth-child(3){opacity:1}
+.pixel-habitat{isolation:isolate}
+.pixel-habitat .pixel-painting{position:absolute;inset:0}
+.habitat-background{clip-path:inset(0 0 calc(100% - var(--glass-top)) 0)}
+.habitat-glass{clip-path:inset(var(--glass-top) 0 0);z-index:1000}
+.pixel-habitat .pixel-animal{transform:scaleX(var(--facing))}
+.pixel-habitat .pixel-animal img{opacity:0}
+.pixel-habitat [data-pose="0"] .pixel-animal img:nth-child(1),
+.pixel-habitat [data-pose="1"] .pixel-animal img:nth-child(2),
+.pixel-habitat [data-pose="2"] .pixel-animal img:nth-child(3){opacity:1}
 @media(prefers-reduced-motion:no-preference){
-  .meerkat-habitat [data-pose="0"] .pixel-animal{animation:meerkat-step .43s ease-in-out infinite}
-  .meerkat-habitat [data-pose="1"] .pixel-animal,.meerkat-habitat [data-pose="2"] .pixel-animal{animation:pixel-breath 5s ease-in-out infinite}
+  .pixel-habitat [data-pose="0"] .pixel-animal{animation:pixel-animal-step var(--step-duration) ease-in-out infinite}
+  .pixel-habitat [data-pose="1"] .pixel-animal,.pixel-habitat [data-pose="2"] .pixel-animal{animation:pixel-breath 5s ease-in-out infinite}
 }
-@keyframes meerkat-step{50%{translate:0 -4%}}
+@keyframes pixel-animal-step{50%{translate:0 var(--step-lift)}}
 @keyframes pixel-breath{0%,100%{scale:1}50%{scale:1 1.014}}
-@keyframes pixel-rest{0%{opacity:1}48%{opacity:0}}
-@keyframes pixel-second{0%,77%{opacity:0}48%{opacity:1}}
-@keyframes pixel-third{0%{opacity:0}77%{opacity:1}}
 @keyframes pixel-cashier-rest{0%,47%,83%{opacity:1}44%,68%{opacity:0}}
 @keyframes pixel-blink{0%,47%{opacity:0}44%{opacity:1}}
 @keyframes pixel-ticket{0%,83%{opacity:0}68%{opacity:1}}

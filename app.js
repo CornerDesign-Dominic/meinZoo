@@ -1,5 +1,5 @@
 import { attachVisitors } from './visitors.js';
-import { attachMeerkats } from './meerkat-habitat.js';
+import { attachHabitatResidents } from './habitat-motion.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
 import { escapeText } from './zoo-view.js';
 import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from './zoo-layout.js';
@@ -593,7 +593,7 @@ function renderPage() {
     }
   }
   attachVisitors(app, stats(zoo).guests);
-  attachMeerkats(app);
+  attachHabitatResidents(app);
 }
 window.addEventListener('resize', () => attachVisitors(app, stats(zoo).guests));
 
