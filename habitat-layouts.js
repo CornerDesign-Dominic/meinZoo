@@ -137,4 +137,31 @@ export const habitatLayouts = {
     speed: [4.6, 8.2],
     pauses: { 1: [14, 32], 2: [23, 50] },
   },
+  bear: {
+    nodes: {
+      leftRear: [29, 66.3], back: [49.5, 65], rightRear: [71.5, 66],
+      left: [18.5, 73.5], center: [51, 72.5], right: [83, 73.5],
+      leftFront: [29.5, 79.5], front: [52, 79.5], rightFront: [74, 79.8],
+    },
+    connections: [
+      ['leftRear', 'back'], ['back', 'rightRear'], ['rightRear', 'right'],
+      ['right', 'rightFront'], ['rightFront', 'front'], ['front', 'leftFront'],
+      ['leftFront', 'left'], ['left', 'leftRear'], ['left', 'center'],
+      ['back', 'center'], ['center', 'right'], ['center', 'front'],
+    ],
+    places: {
+      meadow: { point: [37.5, 75.8], access: 'leftFront', pose: 2 },
+      den: { point: [77.5, 62.8], access: 'rightRear', pose: 2 },
+      shore: { point: [24, 67.7], access: 'leftRear', pose: 1 },
+      sun: { point: [65, 75.8], access: 'rightFront', pose: 2 },
+    },
+    placeOrder: ['meadow', 'den', 'shore', 'sun'],
+    playNodes: ['center', 'front', 'rightFront'],
+    playKinds: ['pounce'],
+    pauseAction: 'sniff',
+    glassTop: 83,
+    residentWidth: 18.1,
+    speed: [3.8, 6.8],
+    pauses: { 1: [18, 38], 2: [26, 60] },
+  },
 };

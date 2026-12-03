@@ -301,7 +301,8 @@ dialog::backdrop{background:#132d25a8}
 .pixel-panel.pixel-lion{aspect-ratio:1.25}
 .pixel-panel.pixel-meerkat{aspect-ratio:.90}
 .pixel-panel.pixel-wombat{width:min(90vw,54dvh,500px);aspect-ratio:auto;overflow:visible}
-.pixel-panel.pixel-wombat .pixel-habitat{bottom:calc(-1 * clamp(7px, 1.6dvh, 14px))}
+.pixel-panel.pixel-bear{width:min(96vw,66dvh,610px);aspect-ratio:auto;overflow:visible}
+.pixel-panel:is(.pixel-wombat,.pixel-bear) .pixel-habitat{bottom:calc(-1 * clamp(7px, 1.6dvh, 14px))}
 button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
 .pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}

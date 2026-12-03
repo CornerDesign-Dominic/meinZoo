@@ -11,6 +11,7 @@ const researchProjects = {
   meerkat: { cost: 1500, duration: 6 * HOUR },
   lion: { cost: 8000, duration: 36 * HOUR },
   wombat: { cost: 4200, duration: 16 * HOUR },
+  bear: { cost: 7500, duration: 30 * HOUR },
 };
 const acclimationPenalty = 10;
 export const releaseByStage = {
@@ -49,6 +50,16 @@ export const species = {
     fact: 'Wombats graben unterirdische Baue. Die Öffnung ihres Beutels zeigt nach hinten.',
     food: 'Gräser, Kräuter und Seggen',
   },
+  bear: {
+    name: 'Braunbär', enclosureName: 'Braunbärengehege', latin: 'Ursus arctos',
+    region: 'Europa, Asien und Nordamerika', climate: 'forest', area: 95,
+    adultGroup: { m: [1, 1], w: [1, 1] }, price: 72, lifespan: [22, 32], bodyLength: [150, 280],
+    adult: { w: 4, m: 5 }, reproduction: { attempts: 1, base: 20, maxBonus: 15,
+      gestation: realDays(210), birthInterval: 30 * MONTH, litter: [1, 3] },
+    appeal: 44, releaseBonus: { conservation: 0, breeding: 22 }, feed: 20,
+    fact: 'Braunbären finden Futter mit ihrem feinen Geruchssinn. Die Jungen kommen meist in der Winterhöhle zur Welt.',
+    food: 'Beeren, Wurzeln, Insekten, Fisch und Fleisch',
+  },
 };
 const startingCapacity = ({ m, w }) => m[0] + w[0] + 1;
 
@@ -62,6 +73,7 @@ export const enclosurePlans = {
   meerkat: { min: startingCapacity(species.meerkat.adultGroup), max: 8, area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
   lion: { min: startingCapacity(species.lion.adultGroup), max: 6, area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
   wombat: { min: startingCapacity(species.wombat.adultGroup), max: 4, area: 140, fence: 'mesh', basePrice: 920, perSlot: 230 },
+  bear: { min: startingCapacity(species.bear.adultGroup), max: 4, area: 320, fence: 'steel', basePrice: 2200, perSlot: 550 },
 };
 
 function penKind(zoo, pen) {
