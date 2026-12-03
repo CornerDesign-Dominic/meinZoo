@@ -2,7 +2,7 @@
 // rear, rear diagonal, and front. Later rows hold the stationary poses.
 export const animalAtlasColumns = 4;
 const walkRows = [2, 3, 0, 1, 4];
-const strides = { fox: 5.2, lion: 7.1, meerkat: 4.1 };
+const strides = { fox: 5.2, lion: 7.1, meerkat: 4.1, wombat: 4.8 };
 const quietFrames = [20, 5, 9, 13, 17];
 const standingTiles = [20, 32, 33, 34, 35];
 const lookingTiles = [36, 37, 33, 38, 39];

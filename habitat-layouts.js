@@ -110,4 +110,31 @@ export const habitatLayouts = {
     speed: [4.1, 7.1],
     pauses: { 1: [18, 38], 2: [30, 65] },
   },
+  wombat: {
+    nodes: {
+      leftRear: [22, 70], back: [49.5, 67.5], rightRear: [74, 69],
+      left: [18, 77], center: [51, 75], right: [82, 77],
+      leftFront: [29, 82], front: [52, 83], rightFront: [76, 82.5],
+    },
+    connections: [
+      ['leftRear', 'back'], ['back', 'rightRear'], ['rightRear', 'right'],
+      ['right', 'rightFront'], ['rightFront', 'front'], ['front', 'leftFront'],
+      ['leftFront', 'left'], ['left', 'leftRear'], ['left', 'center'],
+      ['back', 'center'], ['center', 'right'], ['center', 'front'],
+    ],
+    places: {
+      burrow: { point: [79, 65.5], access: 'rightRear', pose: 2 },
+      clearing: { point: [40, 78], access: 'center', pose: 2 },
+      eucalyptus: { point: [15.5, 72], access: 'leftRear', pose: 1 },
+      sunnyPatch: { point: [64, 79], access: 'rightFront', pose: 2 },
+    },
+    placeOrder: ['clearing', 'burrow', 'eucalyptus', 'sunnyPatch'],
+    playNodes: ['center', 'front', 'leftFront'],
+    playKinds: ['pounce'],
+    pauseAction: 'sniff',
+    glassTop: 86,
+    residentWidth: 14.8,
+    speed: [4.6, 8.2],
+    pauses: { 1: [14, 32], 2: [23, 50] },
+  },
 };

@@ -10,6 +10,7 @@ const researchProjects = {
   fox: { cost: 3000, duration: 12 * HOUR },
   meerkat: { cost: 1500, duration: 6 * HOUR },
   lion: { cost: 8000, duration: 36 * HOUR },
+  wombat: { cost: 4200, duration: 16 * HOUR },
 };
 const acclimationPenalty = 10;
 export const releaseByStage = {
@@ -38,6 +39,16 @@ export const species = {
   fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 2], w: [2, 4] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, releaseBonus: { conservation: 0, breeding: 10 }, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
   meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, adultGroup: { m: [2, 3], w: [2, 4] }, price: 18, lifespan: [8, 12], bodyLength: [25, 35], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, releaseBonus: { conservation: 0, breeding: 0 }, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
   lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, releaseBonus: { conservation: 10, breeding: 30 }, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
+  wombat: {
+    name: 'Wombat', enclosureName: 'Wombatgehege', latin: 'Vombatus ursinus',
+    region: 'Südostaustralien und Tasmanien', climate: 'forest', area: 40,
+    adultGroup: { m: [1, 1], w: [1, 1] }, price: 32, lifespan: [15, 23], bodyLength: [80, 120],
+    adult: { w: 2, m: 2 }, reproduction: { attempts: 1, base: 30, maxBonus: 15,
+      gestation: realDays(30), birthInterval: 8 * MONTH, litter: [1, 1] },
+    appeal: 17, releaseBonus: { conservation: 0, breeding: 15 }, feed: 7,
+    fact: 'Wombats graben unterirdische Baue. Die Öffnung ihres Beutels zeigt nach hinten.',
+    food: 'Gräser, Kräuter und Seggen',
+  },
 };
 const startingCapacity = ({ m, w }) => m[0] + w[0] + 1;
 
@@ -50,6 +61,7 @@ export const enclosurePlans = {
   fox: { min: startingCapacity(species.fox.adultGroup), max: 8, area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
   meerkat: { min: startingCapacity(species.meerkat.adultGroup), max: 8, area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
   lion: { min: startingCapacity(species.lion.adultGroup), max: 6, area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
+  wombat: { min: startingCapacity(species.wombat.adultGroup), max: 4, area: 140, fence: 'mesh', basePrice: 920, perSlot: 230 },
 };
 
 function penKind(zoo, pen) {

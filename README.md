@@ -6,6 +6,10 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 
 `npm start` startet einen lokalen Webserver auf http://localhost:8080. Für Offlinebetrieb und Installation außerhalb von localhost braucht die Website HTTPS.
 
+## Neue Tierarten
+
+[Neue Tierarten und Gehege](NEUE_TIERARTEN.md) beschreibt den Einbau anhand der Wombats.
+
 ## Spielstart
 
 1. Unter **Büro → Tiere kaufen** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.

@@ -30,7 +30,7 @@ const portraitStages = { Jungtier: 'juvenile', Erwachsen: 'adult', Senior: 'seni
 
 export function pixelPortrait(zoo, animal, { showHabitat = true, compact = false } = {}) {
   const stage = lifeStage(zoo, animal);
-  const habitatName = animal.kind === 'lion' ? 'lion-habitat' : animal.kind;
+  const habitatName = ['fox', 'meerkat'].includes(animal.kind) ? animal.kind : animal.kind + '-habitat';
   const habitat = showHabitat ? '<img class="portrait-habitat" src="' + asset(habitatName) + '" alt="">' : '';
   const label = [species[animal.kind].name, sexes[animal.sex], stage, animal.albino ? 'Albino' : 'Normale Fellfarbe'].join(', ');
   const portrait = animal.kind + '-' + animal.sex + '-' + portraitStages[stage] + (animal.albino ? '-albino' : '');
