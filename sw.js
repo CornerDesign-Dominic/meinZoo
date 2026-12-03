@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v170';
+const cacheName = 'meinzoo-v171';
 const animalKinds = ['fox', 'lion', 'meerkat', 'wombat', 'bear'];
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
@@ -12,6 +12,7 @@ const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', '
   './assets/ui-map-chevron.webp', './assets/ui-checkbox-off.webp', './assets/ui-checkbox-on.webp', './assets/ui-jump-start.webp',
   ...['climate-forest', 'climate-dry', 'climate-savanna', 'status-lc', 'status-vu', 'status-invasive']
     .map(name => './assets/ui-' + name + '.webp'),
+  ...['grip', 'food', 'drinks', 'merch'].map(name => './assets/ui-placement-' + name + '.webp'),
   './wood-signs.css', './assets/ui-placement-oak.webp', './assets/ui-placement-birch.webp', './assets/ui-hud-sign-square.webp',
   ...['woman-red', 'woman-green', 'man-green', 'man-blue', 'man-rust', 'child-berry', 'child-mint', 'child-blue', 'child-gold']
     .map(look => './assets/pixel-visitor-' + look + '.webp'),

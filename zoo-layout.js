@@ -1,4 +1,4 @@
-import { climateGroups, escapeText } from './zoo-view.js';
+import { chromeIcon, climateGroups, escapeText } from './zoo-view.js';
 
 const ungroupedLabel = 'Ohne Gruppe';
 const nameLimit = 40;
@@ -77,23 +77,27 @@ export function zooLayoutLocation(zoo, item) {
 function handle(key, label) {
   return '<button type="button" class="placement-grip" data-placement-handle="' + key +
     '" aria-label="' + escapeText(label + ' verschieben') +
-    '" aria-describedby="placement-help"><span aria-hidden="true">⠿</span></button>';
+    '" aria-describedby="placement-help">' + chromeIcon('placement-grip') + '</button>';
 }
 
 function itemRow(item, itemLabel) {
   const label = itemLabel(item);
+  const image = item.area ? 'pixel-' + item.kind + '-pose-0' : 'ui-placement-' + item.kind;
   return '<li class="placement-row" data-placement-row="' + item.id + '">' + handle(item.id, label) +
     '<button type="button" class="placement-row-action" data-placement-assignment="' + item.id +
-    '" aria-label="' + escapeText('Gruppe für ' + label) + '"><span><strong>' + escapeText(label) +
-    '</strong><small>' + (item.area ? 'Gehege' : 'Bude') + '</small></span><span aria-hidden="true">›</span></button></li>';
+    '" aria-label="' + escapeText('Gruppe für ' + label) + '">' +
+    '<img class="placement-item-art" src="./assets/' + image + '.webp" alt="" width="42" height="38" draggable="false">' +
+    '<span class="placement-row-label"><strong>' + escapeText(label) +
+    '</strong><small>' + (item.area ? 'Gehege' : 'Bude') + '</small></span>' + chromeIcon('map-chevron') + '</button></li>';
 }
 
 function groupRow(group, itemLabel, expanded) {
   return '<li class="placement-group" data-placement-row="' + group.id + '"><div class="placement-group-head">' +
     handle(group.id, group.name) +
     '<button type="button" class="placement-row-action" data-placement-toggle="' + group.id +
-    '" aria-expanded="' + expanded + '" aria-controls="placement-' + group.id + '"><span><strong>' +
-    escapeText(group.name) + '</strong><small>' + group.items.length + (group.items.length === 1 ? ' Eintrag' : ' Einträge') + '</small></span><span aria-hidden="true">›</span></button></div>' +
+    '" aria-expanded="' + expanded + '" aria-controls="placement-' + group.id + '"><span class="placement-row-label"><strong>' +
+    escapeText(group.name) + '</strong><small>' + group.items.length + (group.items.length === 1 ? ' Eintrag' : ' Einträge') +
+    '</small></span>' + chromeIcon('map-chevron') + '</button></div>' +
     '<div id="placement-' + group.id + '" class="placement-group-content"' + (expanded ? '' : ' hidden') + '>' +
     '<button type="button" class="secondary" data-placement-edit="' + group.id +
     '" aria-label="' + escapeText('Gruppe bearbeiten: ' + group.name) + '">Bearbeiten</button>' +
