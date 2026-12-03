@@ -300,6 +300,8 @@ dialog::backdrop{background:#132d25a8}
 .pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:1.17;min-height:0;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden}
 .pixel-panel.pixel-lion{aspect-ratio:1.25}
 .pixel-panel.pixel-meerkat{aspect-ratio:.90}
+.pixel-panel.pixel-wombat{width:min(90vw,54dvh,500px);aspect-ratio:auto;overflow:visible}
+.pixel-panel.pixel-wombat .pixel-habitat{bottom:calc(-1 * clamp(7px, 1.6dvh, 14px))}
 button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
 .pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
@@ -346,6 +348,7 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
   background-image:var(--animal-atlas);background-repeat:no-repeat;background-size:400% 1000%;
   background-position:calc(var(--animal-column) * 100% / 3) calc(var(--animal-row) * 100% / 9);
 }
+.pixel-animal-wombat{filter:brightness(1.34)}
 @keyframes pixel-cashier-rest{0%,47%,83%{opacity:1}44%,68%{opacity:0}}
 @keyframes pixel-blink{0%,47%{opacity:0}44%{opacity:1}}
 @keyframes pixel-ticket{0%,83%{opacity:0}68%{opacity:1}}

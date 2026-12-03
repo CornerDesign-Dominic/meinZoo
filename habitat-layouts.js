@@ -133,7 +133,7 @@ export const habitatLayouts = {
     playKinds: ['pounce'],
     pauseAction: 'sniff',
     glassTop: 86,
-    residentWidth: 14.8,
+    residentWidth: 13.4,
     speed: [4.6, 8.2],
     pauses: { 1: [14, 32], 2: [23, 50] },
   },

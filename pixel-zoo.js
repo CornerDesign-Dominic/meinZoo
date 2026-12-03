@@ -51,7 +51,7 @@ function habitatAnimals(kind, residents, zoo, interactive) {
       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
     const frame = animalAnimationFrame(kind, position);
     const frameStyle = ';--animal-column:' + (frame % animalAtlasColumns) + ';--animal-row:' + Math.floor(frame / animalAtlasColumns);
-    const artwork = '<span class="pixel-sprite pixel-animal" style="--animal-atlas:url(' + asset(appearance + '-animation') + ')" aria-hidden="true"></span>';
+    const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" style="--animal-atlas:url(' + asset(appearance + '-animation') + ')" aria-hidden="true"></span>';
     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
       ' data-pose="' + pose + '" data-animal-frame="' + frame + '"' + (young ? ' data-juvenile' : '') + ' style="--x:' + x +
       '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing +
