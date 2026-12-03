@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v164';
+const cacheName = 'meinzoo-v165';
 const animalKinds = ['fox', 'lion', 'meerkat', 'wombat'];
 const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './assets/pixel-visitor-atlas.webp',
@@ -22,7 +22,7 @@ const files = ['./', './index.html', './app.js', './game.js', './wildlife.js', '
   './assets/ui-portrait-frame.webp', './assets/ui-genes.webp', './assets/ui-albino.webp', './assets/ui-settings.webp',
   './assets/ui-diary.webp',
   './assets/ui-animal-market.webp', './assets/ui-animal-holding.webp', './assets/ui-animal-place.webp',
-  ...['nursery', 'pens', 'animals', 'stands', 'stand-build'].map(name => './assets/ui-office-' + name + '.webp'),
+  ...['nursery', 'pens', 'animals', 'stands', 'stand-build', 'finances', 'faq'].map(name => './assets/ui-office-' + name + '.webp'),
   ...['juvenile', 'adult', 'senior', 'pregnant', 'ready', 'recovering'].map(name => './assets/ui-' + name + '.webp'),
   ...['entrance-lion', 'entrance-fox', 'entrance-meerkat', 'empty', 'lion', 'fox', 'meerkat', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
   './assets/pixel-stand-vendor.webp',

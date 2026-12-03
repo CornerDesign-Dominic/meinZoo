@@ -228,7 +228,7 @@ function officePage() {
       ['nursery', 'office-nursery', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
       ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
-      ['research-station', 'forschung', 'Forschungsstation', zoo.research.unlocked ? 'Zuchtprojekte nach Tierart ansehen.' : 'Zuchtforschung für ' + format.format(researchStationCost) + ' Zoogeld freischalten.'],
+      ['research-station', 'forschung', 'Forschungsstation', 'Zuchtchancen deiner Tierarten verbessern.'],
     ]],
     ['Bauarbeiten', [
       ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
@@ -236,11 +236,11 @@ function officePage() {
       ['zoo-gastronomy-build', 'office-stand-build', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
     ]],
     ['Betrieb', [
-      ['finances', 'coin', 'Finanzen', 'Monatsbilanz, Einnahmen und laufende Kosten ansehen.'],
+      ['finances', 'office-finances', 'Finanzen', 'Monatsbilanz, Einnahmen und laufende Kosten ansehen.'],
       ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten und Todesfälle nach Zoo-Jahr ansehen.'],
     ]],
     ['Wissen und Einstellungen', [
-      ['faq', 'wiki', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
+      ['faq', 'office-faq', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
       ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
     ]],
   ];
@@ -252,8 +252,7 @@ function officePage() {
       '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
       actions.map(([key, symbol, label, description]) =>
         '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
-        (key.startsWith('zoo-') || ['build', 'market', 'nursery', 'holding', 'research-station', 'settings', 'diary'].includes(key) ?
-          chromeIcon(symbol) : icon(symbol)) +
+        chromeIcon(symbol) +
         '</span><span><strong>' + label + '</strong><small>' + description +
         '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
       ).join('') + '</div></section>'

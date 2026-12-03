@@ -43,7 +43,7 @@
   display: list-item;
   padding: 11px 13px;
   cursor: pointer;
-  font: 700 1.15rem/1.2 var(--title-font);
+  font: 700 1.15rem/1.2 var(--text-font);
 }
 
 .diary-months > section + section {
