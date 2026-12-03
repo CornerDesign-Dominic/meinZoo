@@ -14,7 +14,7 @@
   font-display: swap;
 }
 
-:root{color-scheme:light;--ink:#173e32;--sub:#53685a;--paper:#f5f3e9;--card:#fffdf6;--line:#e1e5d8;--gold:#f5d489;--green:#235d44;--purple:#633d83;--navigation-height:57px;--page-gutter:7px;--title-font:"Pixelify Sans",system-ui,sans-serif;--text-font:"Bree Serif",Georgia,serif;font:16px/1.45 var(--text-font);color:var(--ink);background:var(--paper)}
+:root{color-scheme:light;--ink:#173e32;--sub:#53685a;--paper:#e9dfc8;--card:#f7eedb;--line:#d2c3a9;--gold:#f5d489;--green:#235d44;--purple:#633d83;--navigation-height:57px;--page-gutter:7px;--title-font:"Pixelify Sans",system-ui,sans-serif;--text-font:"Bree Serif",Georgia,serif;font:16px/1.45 var(--text-font);color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}
 body{margin:0;padding-bottom:calc(var(--navigation-height) + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
@@ -143,7 +143,7 @@ nav .chrome-icon {
 }
 
 dialog{--dialog-inset:12px;--dialog-top-inset:4px;--dialog-surface:var(--card);width:min(calc(100% - 10px),540px);max-height:calc(100dvh - 24px);padding:var(--dialog-top-inset) var(--dialog-inset) var(--dialog-inset);border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--dialog-surface)}
-dialog::backdrop{background:#132d25a8}
+dialog::backdrop{background:#30271fa8}
 .close{font-size:1.6rem;line-height:1;min-width:44px}
 .care{background:#e9eddf;padding:9px 10px;margin:5px 0;border-radius:9px;font-size:.86rem}
 .animal-list{display:grid;gap:4px;margin:5px 0 8px}

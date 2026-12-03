@@ -185,7 +185,6 @@
 
 .placement-dialog {
   --dialog-inset: 14px;
-  --dialog-surface: #fff2d5;
   width: min(calc(100% - 2 * var(--page-gutter)), 380px);
   border: 2px solid #8f653d;
   border-radius: 9px;
@@ -195,10 +194,6 @@
 
 .placement-dialog .placement-feedback {
   margin-bottom: 4px;
-}
-
-.placement-dialog::backdrop {
-  background: #2820148a;
 }
 
 .placement-dialog-actions {
