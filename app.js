@@ -1383,6 +1383,9 @@ function faqPage() {
     ['Spielalltag', [
       ['Wie viele Tiere kann ich pro Tag kaufen?', '<p>Du kannst insgesamt ' + dailyPurchaseLimit +
         ' Tiere pro Art und Tag kaufen. Männchen und Weibchen teilen sich das Limit. Um 00:00 Uhr wird es aufgefüllt.</p>'],
+      ['Welche Gene haben gekaufte Tiere?', '<p>Beim Kauf werden insgesamt 85 Prozentpunkte auf Lebensdauer, Körpergröße und Ausstrahlung verteilt. ' +
+        'Jeder Wert liegt zwischen 5 und 65 %. Albinos und Albino-Träger können nicht gekauft werden.</p>' +
+        '<p>Auch zwei Nichtträger können ein Trägertier bekommen (10 % je Jungtier). Sichtbare Albinos entstehen erst, wenn mindestens ein Elternteil das Merkmal trägt.</p>'],
       ['Was passiert, wenn ich länger nicht spiele?', '<p>Dein Zoo läuft bis zu 24 Stunden weiter. Danach beginnt die Winterpause, bis du wieder spielst.</p>' +
         '<p>Welche Todesfälle, Geburten und Trächtigkeiten du bei der Rückkehr im Bericht siehst, stellst du je Gehege unter <strong>Automatik</strong> ein.</p>'],
     ]],
