@@ -106,7 +106,7 @@ export function loadGame(saved, now = Date.now()) {
         return { ...pen, kind, capacity };
       }),
       animals: hasBreeding ? game.animals : game.animals.map(animal => ({
-        ...animal, genes: geneQuality(animal), carrier: animal.carrier ?? (animal.id % 10 === 1),
+        ...animal, genes: geneQuality(animal), carrier: animal.carrier ?? false,
         ...(animal.sex === 'm' && animal.pen !== null && {
           nextAttempt: Math.max(saved.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts,
         }),
@@ -290,7 +290,7 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
   const info = species[kind];
   const id = zoo.nextId++;
   const traits = parents ? inheritTraits(...parents) : {
-    genes: makeGenes(() => randomInt(20, 40)), albino: false, carrier: Math.random() < 0.1,
+    genes: rollPurchaseGenes(), albino: false, carrier: false,
   };
   const span = rollLifespan(info.lifespan, traits.genes.longevity);
   const born = parents ? zoo.time : zoo.time - info.adult[sex] * DAY;
@@ -528,6 +528,25 @@ const adultAge = animal => species[animal.kind].adult[animal.sex] * DAY;
 export const geneLabels = { longevity: 'Lebensdauer', size: 'Körpergröße', charisma: 'Ausstrahlung' };
 const geneKeys = Object.keys(geneLabels);
 const makeGenes = getValue => Object.fromEntries(geneKeys.map(key => [key, getValue(key)]));
+const purchaseGeneTotal = 85;
+const purchaseGeneMin = 5;
+const purchaseGeneMax = 65;
+const purchaseGeneSplits = [];
+for (let first = purchaseGeneMin; first <= purchaseGeneMax; first++) {
+  for (let second = purchaseGeneMin; second <= purchaseGeneMax; second++) {
+    const third = purchaseGeneTotal - first - second;
+    if (third >= purchaseGeneMin && third <= purchaseGeneMax) {
+      purchaseGeneSplits.push([first, second, third]);
+    }
+  }
+}
+
+function rollPurchaseGenes() {
+  // All valid ordered splits are equally likely, with no bias toward a specific gene.
+  const [longevity, size, charisma] = purchaseGeneSplits[randomInt(0, purchaseGeneSplits.length - 1)];
+  return { longevity, size, charisma };
+}
+
 export const animalGenes = animal => animal.genes && typeof animal.genes === 'object' ?
   animal.genes : makeGenes(() => animal.genes ?? 50);
 const geneSum = animal => {
@@ -559,7 +578,9 @@ export function inheritTraits(mother, father) {
     const extension = Math.random() < 0.2 ? 5 : 0;
     return randomInt(Math.max(0, Math.min(a[key], b[key]) - extension), Math.min(100, Math.max(a[key], b[key]) + extension));
   });
-  const carrier = albino || mother.albino || father.albino || (chance > 0 && Math.random() < (chance === 10 ? 0.75 : 0.5));
+  // Two non-carriers can produce a new carrier, but not a visible albino.
+  const carrierChance = chance === 0 ? 0.1 : chance === 10 ? 0.75 : 0.5;
+  const carrier = albino || mother.albino || father.albino || Math.random() < carrierChance;
   return { genes, albino, carrier, parents: [mother.id, father.id] };
 }
 
