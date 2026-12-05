@@ -10,6 +10,12 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 
 [Neue Tierarten und Gehege](NEUE_TIERARTEN.md) beschreibt den Einbau anhand der Wombats.
 
+## Spielerkonto
+
+Unter **Büro → Spielerkonto** sind Registrierung, Anmeldung, E-Mail-Bestätigung und Passwort-Reset über Firebase Authentication erreichbar. Der Zoo wird in dieser Ausbaustufe auf dem Gerät gespeichert.
+
+Bei der späteren Cloud-Anbindung gehört der Zoo zur Firebase-Konto-ID (`uid`). Für iOS und Android dieselbe Firebase-Produktionsumgebung verwenden. Google oder Apple aus einer bestehenden Sitzung heraus mit dem Konto verknüpfen, damit die `uid` und der zugehörige Zoo erhalten bleiben.
+
 ## Spielstart
 
 1. Unter **Büro → Tiere kaufen** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.

@@ -1,0 +1,166 @@
+import { getFirebaseAccount } from './firebase-auth.js';
+import { escapeText } from './zoo-view.js';
+
+const forms = {
+  login: { title: 'Anmelden', alternate: 'register', alternateLabel: 'Konto erstellen' },
+  register: { title: 'Konto erstellen', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
+  reset: { title: 'Link zum Zurücksetzen senden', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
+};
+
+function errorMessage(error) {
+  switch (error.code) {
+    case 'auth/invalid-email': return 'Prüfe deine E-Mail-Adresse.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found': return 'Prüfe deine E-Mail-Adresse und dein Passwort.';
+    case 'auth/email-already-in-use': return 'Für diese E-Mail-Adresse gibt es bereits ein Konto.';
+    case 'auth/weak-password': return 'Wähle ein Passwort mit mindestens sechs Zeichen.';
+    case 'auth/too-many-requests': return 'Zu viele Versuche. Bitte warte kurz und versuche es erneut.';
+    case 'auth/network-request-failed': return 'Für diese Aktion brauchst du eine Internetverbindung.';
+    case 'auth/operation-not-allowed': return 'Die Anmeldung ist in Firebase noch nicht freigeschaltet.';
+    default: return 'Das hat gerade nicht geklappt. Bitte versuche es erneut.';
+  }
+}
+
+function signedOutForm(mode, email) {
+  const { title, alternate, alternateLabel } = forms[mode];
+  const registering = mode === 'register';
+  const password = mode === 'reset' ? '' : '<label>Passwort<input type="password" name="password" autocomplete="' +
+    (registering ? 'new-password" minlength="6"' : 'current-password"') + ' required></label>';
+  return '<form class="account-form" data-account-form><label>E-Mail<input type="email" name="email" autocomplete="username" ' +
+    'autocapitalize="off" spellcheck="false" value="' + escapeText(email) + '" required></label>' + password +
+    '<button type="submit" class="primary wide">' + title + '</button></form><div class="account-actions">' +
+    '<button type="button" class="secondary" data-account-mode="' + alternate + '">' + alternateLabel + '</button>' +
+    (mode === 'login' ? '<button type="button" class="quiet" data-account-mode="reset">Passwort vergessen</button>' : '') + '</div>';
+}
+
+function signedInControls(user) {
+  const status = user.emailVerified ? 'E-Mail bestätigt' : 'Bitte bestätige deine E-Mail-Adresse über den Link in der Bestätigungsmail.';
+  return '<strong class="account-email">' + escapeText(user.email ?? '') + '</strong><p>' + status + '</p>' +
+    '<div class="account-actions">' + (user.emailVerified ? '' :
+      '<button type="button" class="secondary" data-account-action="resend">Bestätigung erneut senden</button>' +
+      '<button type="button" class="secondary" data-account-action="verify">Status prüfen</button>') +
+    '<button type="button" class="quiet" data-account-action="logout">Abmelden</button></div>';
+}
+
+export function mountAccountPage(container) {
+  container.innerHTML = '<section class="office-home account-page"><h1 class="page-title" tabindex="-1">Spielerkonto</h1>' +
+    '<div class="wood-panel"><div class="wood-panel-heading"><h2>MeinZoo-Konto</h2></div><div class="wood-panel-body">' +
+    '<p>Dein Zoo wird derzeit auf diesem Gerät gespeichert.</p><div class="account-content"></div>' +
+    '<p class="account-status" role="status"></p></div></div></section>';
+  const page = container.querySelector('.account-page');
+  const content = page.querySelector('.account-content');
+  const status = page.querySelector('.account-status');
+  let account;
+  let mode = 'login';
+  let email = '';
+  let busy = false;
+
+  function render() {
+    content.innerHTML = account.auth.currentUser ? signedInControls(account.auth.currentUser) : signedOutForm(mode, email);
+  }
+
+  async function connect() {
+    content.innerHTML = '';
+    status.textContent = 'Konto wird geladen …';
+    try {
+      account = await getFirebaseAccount();
+      render();
+      status.textContent = '';
+    } catch {
+      status.textContent = navigator.onLine ?
+        'Das Konto konnte gerade nicht geladen werden.' : 'Für die Kontoverwaltung brauchst du eine Internetverbindung.';
+      content.innerHTML = '<button type="button" class="secondary" data-account-action="connect">Erneut versuchen</button>';
+    }
+  }
+
+  async function run(action) {
+    if (busy) return;
+    busy = true;
+    const buttons = [...content.querySelectorAll('button')];
+    for (const button of buttons) button.disabled = true;
+    status.textContent = 'Einen Moment …';
+    try {
+      const message = await action();
+      render();
+      status.textContent = message;
+      content.querySelector('button')?.focus({ preventScroll: true });
+    } catch (error) {
+      status.textContent = errorMessage(error);
+    } finally {
+      busy = false;
+      for (const button of buttons) button.disabled = false;
+    }
+  }
+
+  page.addEventListener('submit', event => {
+    const form = event.target;
+    if (!form.matches('[data-account-form]')) return;
+    event.preventDefault();
+    const values = new FormData(form);
+    const { auth, sdk } = account;
+    email = values.get('email').trim();
+    run(async () => {
+      if (mode === 'reset') {
+        try {
+          await sdk.sendPasswordResetEmail(auth, email);
+        } catch (error) {
+          if (error.code !== 'auth/user-not-found') throw error;
+        }
+        mode = 'login';
+        return 'Wenn es zu dieser Adresse ein Konto gibt, erhältst du einen Link zum Zurücksetzen.';
+      }
+      const password = values.get('password');
+      if (mode === 'login') {
+        await sdk.signInWithEmailAndPassword(auth, email, password);
+        return 'Du bist angemeldet.';
+      }
+      const { user } = await sdk.createUserWithEmailAndPassword(auth, email, password);
+      try {
+        await sdk.sendEmailVerification(user);
+        return 'Wir haben dir eine Bestätigungsmail geschickt.';
+      } catch {
+        return 'Dein Konto ist erstellt. Du kannst die Bestätigungsmail erneut anfordern.';
+      }
+    });
+  });
+
+  page.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || busy) return;
+    if (button.dataset.accountMode) {
+      email = content.querySelector('[name="email"]').value;
+      mode = button.dataset.accountMode;
+      status.textContent = '';
+      render();
+      content.querySelector('[name="email"]').focus();
+      return;
+    }
+    const action = button.dataset.accountAction;
+    if (!action) return;
+    if (action === 'connect') {
+      connect();
+      return;
+    }
+    const { auth, sdk } = account;
+    if (action === 'logout') {
+      run(async () => {
+        await sdk.signOut(auth);
+        mode = 'login';
+        email = '';
+        return 'Du bist abgemeldet.';
+      });
+    } else if (action === 'resend') {
+      run(async () => {
+        await sdk.sendEmailVerification(auth.currentUser);
+        return 'Wir haben dir eine Bestätigungsmail geschickt.';
+      });
+    } else if (action === 'verify') {
+      run(async () => {
+        await sdk.reload(auth.currentUser);
+        return auth.currentUser.emailVerified ? 'Deine E-Mail-Adresse ist bestätigt.' : 'Die Bestätigung steht noch aus.';
+      });
+    }
+  });
+  connect();
+}

@@ -1,3 +1,4 @@
+import { mountAccountPage } from './account-page.js';
 import { attachVisitors } from './visitors.js';
 import { attachHabitatResidents } from './habitat-motion.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
@@ -37,6 +38,7 @@ const holdingKind = () => {
 const nurseryRoute = '#buero/aufzuchtstation';
 const gastronomyBuildRoute = '#buero/gastronomie-bauen';
 const faqRoute = '#buero/faq';
+const accountRoute = '#buero/konto';
 const diaryRoute = '#buero/tagebuch';
 const marketRoute = '#buero/tierkauf';
 const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
@@ -55,7 +57,7 @@ const managementPage = () => {
 const officeSection = () => marketRouteMatch() ? 'tierkauf' :
   holdingRouteMatch() ? 'uebergangslager' :
   managementPage() ? 'verwaltung' :
-    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen|faq|finanzen|tagebuch)$/)?.[1];
+    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen|faq|finanzen|tagebuch|konto)$/)?.[1];
 const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
@@ -240,6 +242,7 @@ function officePage() {
       ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten und Todesfälle nach Zoo-Jahr ansehen.'],
     ]],
     ['Wissen und Einstellungen', [
+      ['account', 'office-animals', 'Spielerkonto', 'Anmelden oder ein Konto erstellen.'],
       ['faq', 'office-faq', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
       ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
     ]],
@@ -586,6 +589,7 @@ function renderPage() {
     else if (officeSection() === 'aufzuchtstation') app.innerHTML = nurseryPage();
     else if (officeSection() === 'gastronomie-bauen') app.innerHTML = gastronomyBuildPage();
     else if (officeSection() === 'faq') app.innerHTML = faqPage();
+    else if (officeSection() === 'konto') mountAccountPage(app);
     else if (officeSection() === 'tierkauf') {
       app.innerHTML = marketPage();
       updateMarket();
@@ -1813,6 +1817,8 @@ document.addEventListener('click', event => {
     goToPage('office', '#buero/aufbau');
   } else if (data.open === 'zoo-gastronomy-build') {
     goToPage('office', gastronomyBuildRoute);
+  } else if (data.open === 'account') {
+    goToPage('office', accountRoute);
   } else if (data.open === 'faq') {
     goToPage('office', faqRoute);
   } else if (data.open === 'finances') {
@@ -1998,7 +2004,7 @@ function refresh(returning = false) {
   if (inDiary) updateDiary();
   if (before !== after) {
     const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
-    if (page !== 'wiki' && officeSection() !== 'faq' && !editingLayout && !shopping && !inDiary) {
+    if (page !== 'wiki' && !['faq', 'konto'].includes(officeSection()) && !editingLayout && !shopping && !inDiary) {
       const controls = 'button, select, input';
       const previous = document.activeElement;
       const index = [...app.querySelectorAll(controls)].indexOf(previous);
