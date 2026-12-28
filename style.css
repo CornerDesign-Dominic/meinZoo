@@ -171,10 +171,6 @@ dialog::backdrop{background:#30271fa8}
 .animal small{display:block}
 .animal .secondary{font-size:.8rem;padding:6px}
 .animal-link>span:last-child{font-size:1.3rem}
-.need-list{display:grid;gap:2px;margin:6px 0}
-.need{padding:7px 9px;border-radius:8px;background:var(--paper)}
-.need>div{display:flex;justify-content:space-between;font-size:.87rem}
-.need progress{display:block;width:100%;height:8px;margin:2.5px 0;accent-color:var(--green)}
 #modal .empty+.primary{margin-top:5px}
 #notice:not(:empty){pointer-events:none}
 
@@ -373,8 +369,6 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .flow-summary+ .empty{margin-bottom:5px}
 .pixel-first-build{position:absolute;z-index:3;left:50%;bottom:66px;transform:translateX(-50%);white-space:nowrap}
 
-.repair-action{display:grid;justify-items:end;gap:2px}
-.repair-action button:not(:disabled)+small{display:none}
 
 /* Visitors move in world coordinates independent of the scrolling viewport. */
 .visitor-layer{position:absolute;inset:auto 0 0;height:var(--path-height);font-size:var(--human-height);pointer-events:none;z-index:1;}

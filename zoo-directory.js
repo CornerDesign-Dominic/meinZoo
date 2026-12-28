@@ -1,4 +1,4 @@
-import { DAY, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, penSatisfaction, repairCost, species, stats } from './game.js';
+import { DAY, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, species, stats } from './game.js';
 import { activeStandDesign, pixelPortrait, standDesigns } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
 import { animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-view.js';
@@ -9,12 +9,10 @@ const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '')
 const matches = (query, fields) => query.every(term => fields.some(field => normalize(field).includes(term)));
 const terms = input => normalize(input).trim().split(/\s+/).filter(Boolean);
 const icon = name => '<img class="directory-icon" alt="" aria-hidden="true" src="./assets/ui-' + name + '.webp" width="42" height="42">';
-const plannedRepairCost = item => Math.round(item.condition) < 100 ? repairCost(item) : 0;
 const artwork = name => '<img class="directory-art" alt="" loading="lazy" decoding="async" src="./assets/pixel-' + name + '.webp" width="48" height="38">';
 const sortFields = {
-  pens: { name: ['Name'], location: ['Bereich'], satisfaction: ['Zufriedenheit'], condition: ['Zustand'],
-    repair: ['Reparaturkosten', true], occupancy: ['Auslastung', true], appeal: ['Ansehen', true] },
-  stands: { name: ['Art'], location: ['Bereich'], condition: ['Zustand'], repair: ['Reparaturkosten', true],
+  pens: { name: ['Name'], location: ['Bereich'], occupancy: ['Auslastung', true], appeal: ['Ansehen', true] },
+  stands: { name: ['Art'], location: ['Bereich'],
     income: ['Monatseinnahmen', true] },
   animals: { name: ['Name'], kindName: ['Tierart'], age: ['Alter', true], location: ['Aufenthaltsort'],
     genes: ['Genqualität', true], appeal: ['Ansehen', true] },
@@ -158,24 +156,19 @@ function managementEntries(zoo, view) {
   if (view === 'pens') return zoo.pens.map(pen => {
     const animals = byPen.get(pen.id);
     const { capacity } = enclosureInfo(zoo, pen);
-    return { ...mapItem(zoo, pen, location.get(pen.id)), satisfaction: penSatisfaction(zoo, pen.id),
-      condition: pen.condition, repair: plannedRepairCost(pen), occupancy: animals.length / capacity,
+    return { ...mapItem(zoo, pen, location.get(pen.id)), occupancy: animals.length / capacity,
       places: animals.length + ' / ' + capacity, appeal: animals.reduce((sum, animal) => sum + animalAppeal(animal), 0) };
   });
 
   const income = new Map(Object.entries(stats(zoo).sales).flatMap(([kind, sale]) =>
     sale.perStand.map(({ stand, units }) => [stand.id, units * concessions[kind].price])
   ));
-  return zoo.stands.map(stand => ({ ...mapItem(zoo, stand, location.get(stand.id)), condition: stand.condition,
-    repair: plannedRepairCost(stand), income: income.get(stand.id) ?? 0 }));
+  return zoo.stands.map(stand => ({ ...mapItem(zoo, stand, location.get(stand.id)), income: income.get(stand.id) ?? 0 }));
 }
 
 function entryMetrics(entry, view) {
-  if (view === 'pens') return metric('Zufriedenheit', entry.satisfaction === null ? '–' : entry.satisfaction + ' %') +
-    metric('Zustand', Math.round(entry.condition) + ' %') + metric('Reparatur', currency(entry.repair)) +
-    metric('Plätze', entry.places) + metric('Ansehen', number.format(entry.appeal));
-  if (view === 'stands') return metric('Zustand', Math.round(entry.condition) + ' %') +
-    metric('Reparatur', currency(entry.repair)) + metric('Einnahmen / Monat', currency(entry.income));
+  if (view === 'pens') return metric('Plätze', entry.places) + metric('Ansehen', number.format(entry.appeal));
+  if (view === 'stands') return metric('Einnahmen / Monat', currency(entry.income));
   const sex = sexes[entry.sex];
   const age = number.format(entry.age) + (Math.round(entry.age * 10) === 10 ? ' Jahr' : ' Jahre');
   return animalBadge(entry.sex === 'w' ? 'female' : 'male', sex, sex) +
@@ -198,7 +191,7 @@ function matchesAnimalFilters(entry) {
 }
 
 function currentSort(view) {
-  return managementState.sorts[view] ?? { key: view === 'pens' ? 'satisfaction' : 'name', descending: false };
+  return managementState.sorts[view] ?? { key: view === 'pens' ? 'occupancy' : 'name', descending: false };
 }
 
 function compareEntries(a, b, sort) {

@@ -855,32 +855,13 @@
   overflow-wrap: anywhere;
 }
 
-.animal-file .wood-panel-body > .detail-actions:first-child,
-.animal-file .need-list {
+.animal-file .wood-panel-body > .detail-actions:first-child {
   margin-top: 0;
 }
 
 .animal-file .detail-actions + p {
   margin-top: 7px;
   font-size: .86rem;
-}
-
-.animal-file .need-list {
-  gap: 5px;
-  margin-bottom: 0;
-}
-
-.animal-file .need {
-  border: 1px solid #b39261;
-  background: #fff3d699;
-}
-
-.animal-file .need-attention {
-  background: #f9ddb4ba;
-}
-
-.animal-file .need-attention progress {
-  accent-color: #946018;
 }
 
 .animal-file-partners {
@@ -950,13 +931,6 @@
 .pen-work-body p {
   color: #4c5036;
   font-size: .88rem;
-}
-
-.pen-work-body .enclosure-condition {
-  display: block;
-  height: 10px;
-  margin: 0;
-  accent-color: #687e4c;
 }
 
 .pen-work-body .detail-actions,

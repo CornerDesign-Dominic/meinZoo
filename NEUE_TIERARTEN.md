@@ -5,7 +5,7 @@ Die Wombats sind das vollständige Beispiel. Jede Art hat einen dauerhaften tech
 ## 1. Spielwerte und Wiki
 
 - Die Art in [`game.js`](game.js) unter `species` eintragen. Dazu gehören deutscher und wissenschaftlicher Name, Klima, Futter, Kaufpreis, Lebensdauer, Körperlänge, Erwachsenenalter, Ansehen und die Werte fürs Auswildern.
-- `adultGroup` beschreibt die Haltungsempfehlung. Nachwuchs setzt ein erwachsenes Paar im selben Gehege voraus. Zuchtchance, Versuche pro Monat, Tragzeit, Geburtenabstand und Wurfgröße stehen in `reproduction`. Für die Forschung zusätzlich Preis und Dauer in `researchProjects` eintragen.
+- `adultGroup` enthält je Geschlecht die Basis für die Startkapazität und als zweiten Wert die verbindliche Obergrenze einschließlich Senioren. Nachwuchs setzt ein erwachsenes Paar im selben Gehege voraus. Zuchtchance, Versuche pro Monat, Tragzeit, Geburtenabstand und Wurfgröße stehen in `reproduction`. Für die Forschung zusätzlich Preis und Dauer in `researchProjects` eintragen.
 - Das Gehege unter `enclosurePlans` mit Fläche, Zaun, Baukosten, Ausbaukosten und Mindest- sowie Höchstkapazität hinterlegen. Beim Wombat sind es 140 m² und drei bis vier Plätze. Ein neues Klima braucht außerdem ein Icon und einen Eintrag in der Zoo-Gruppierung.
 - Der Wiki-Tab **Zoo** liest die Werte aus der Spielmechanik. Der Tab **Wildnis** liest Tierdaten, Fortpflanzung, Familie und Artenschutz aus [`wildlife.js`](wildlife.js). Unter „Wildnis“ stehen die tatsächlichen Eigenschaften der Art. Der Nacktnasenwombat ist dort als überwiegend nachtaktiver Einzelgänger mit einem Jungtier pro Wurf beschrieben.
 

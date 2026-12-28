@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, loadGame, buy, buildEnclosure, assign, canAssign, advance, MONTH, DAY,
+  breeding, stats, species, lifeStage, adultCount, residents, moveToHolding } from '../game.js';
+
+function setup(sexes, kind = 'fox') {
+  const z = newGame(0);
+  z.tokens = 1000;
+  let p;
+  for (const sex of sexes) {
+    assert.ok(buy(z,kind,sex,0));
+    const a = z.animals.at(-1);
+    if (!p) p = buildEnclosure(z,a.id);
+    else assert.ok(assign(z,a.id,p.id));
+  }
+  return [z,p];
+}
+
+test('each species accepts a pair and enforces both independent adult caps, including seniors', () => {
+  for (const [kind, info] of Object.entries(species)) {
+    const [z,p] = setup('mw',kind);
+    assert.ok(breeding(z,p).rate);
+    p.capacity = 8;
+    for (const sex of ['m','w']) {
+      const first = z.animals.find(a=>a.sex===sex);
+      first.born = -first.span * DAY * .9;
+      assert.equal(lifeStage(z,first),'Senior');
+      const a = {...first,id:z.nextId++,pen:null,born:-6*DAY};
+      z.animals.push(a);
+      while (adultCount(z,p,sex) < info.adultGroup[sex][1]) {
+        assert.ok(canAssign(z,a,p));
+        z.animals.push({...a,id:z.nextId++,pen:p.id});
+      }
+      assert.equal(canAssign(z,a,p),false);
+      a.born = 0;
+      assert.ok(canAssign(z,a,p));
+    }
+  }
+});
+
+test('one female gets one failed attempt per interval, even across reload and staggered arrivals', t => {
+  let [z,p] = setup('mmw');
+  t.mock.method(Math,'random',()=>.99);
+  z.animals[1].nextAttempt += MONTH/2;
+  advance(z,MONTH);
+  assert.equal(z.animals[2].retryAt,2*MONTH);
+  z=loadGame(structuredClone(z));
+  Math.random.mock.mockImplementation(()=>0);
+  advance(z,MONTH/2);
+  assert.ok(!z.animals[2].pregnancy);
+  advance(z,MONTH/2);
+  assert.ok(z.animals[2].pregnancy);
+});
+
+test('two compatible pairs get two attempts even when one pairing would be siblings', t => {
+  const [z,p] = setup('mmww');
+  z.animals[1].parents = z.animals[3].parents = [99,100];
+  p.storeYoung=true;
+  t.mock.method(Math,'random',()=>0);
+  advance(z,MONTH);
+  assert.equal(z.animals.filter(a=>a.pregnancy).length,2);
+  assert.equal(z.animals[2].pregnancy.father.id,z.animals[1].id);
+});
+
+test('overflow moves to holding at birth and on maturity while parents stay', t => {
+  const [z,p] = setup('mmw');
+  t.mock.method(Math,'random',()=>0);
+  advance(z,MONTH+species.fox.reproduction.gestation+60000);
+  assert.equal(residents(z,p.id).length,4);
+  assert.equal(z.animals.filter(a=>a.pen===null).length,3);
+  const a=z.animals.find(a=>a.bred && a.pen===p.id);
+  a.sex='m';
+  a.born=z.time-species.fox.adult.m*DAY+1000;
+  advance(z,60000);
+  assert.equal(a.pen,null);
+  assert.equal(adultCount(z,p,'m'),2);
+  assert.equal(lifeStage(z,a),'Erwachsen');
+});
+
+test('legacy migration preserves animals, balances and removes obsolete fields', () => {
+  const [z,p]=setup('mmw');
+  z.animals.push({...z.animals[0],id:z.nextId++});
+  z.animals[0].enteredAt=0;
+  p.condition=42;
+  const migrated=loadGame(structuredClone(z));
+  assert.equal(migrated.animals.length,4);
+  assert.equal(migrated.animals.at(-1).pen,null);
+  assert.equal(migrated.cash,z.cash);
+  assert.equal(migrated.tokens,z.tokens);
+  assert.ok(!('condition' in migrated.pens[0]));
+  assert.ok(!('enteredAt' in migrated.animals[0]));
+  assert.deepEqual(loadGame(structuredClone(migrated)),migrated);
+});
+
+test('donations follow appeal and exclude animals in storage', () => {
+  const [z,p]=setup('mw');
+  const [a,b]=z.animals;
+  a.genes={longevity:90,size:90,charisma:90};
+  const amounts=stats(z).donationsByAnimal;
+  assert.ok(amounts[a.id]>amounts[b.id]);
+  moveToHolding(z,a.id);
+  assert.equal(stats(z).donationsByAnimal[a.id],undefined);
+});

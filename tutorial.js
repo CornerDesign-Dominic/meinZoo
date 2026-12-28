@@ -1,12 +1,10 @@
-import { breedingSatisfaction } from './game.js';
-
 // Tutorial and task definitions are kept separate from the economy. The same
 // explanations are used by the in-game guide and the permanent FAQ.
 export const tutorialSteps = [
   {
     id: 'buy', title: 'Kaufe dein erstes Tier',
     explanation: 'Im Tiermarkt kaufst du Tiere mit Tiermünzen. Gekaufte Tiere warten im Übergangslager. Plane auch Tiermünzen für ein zweites Tier derselben Art ein.',
-    faq: 'Ein Paar aus Männchen und Weibchen ermöglicht später die Zucht. Die empfohlene Gruppengröße findest du im Tier-Wiki.',
+    faq: 'Ein erwachsenes Paar reicht zur Zucht. Die Haltungsgrenzen findest du im Tier-Wiki.',
   },
   {
     id: 'build', title: 'Baue dein erstes Gehege',
@@ -19,20 +17,20 @@ export const tutorialSteps = [
     faq: 'In der Tiertafel kannst du weitere Tiere kaufen oder aus dem Lager in freie Plätze einziehen lassen.',
   },
   {
-    id: 'welfare', title: 'Prüfe die Zufriedenheit',
-    explanation: 'In den Tierdetails siehst du die Zufriedenheit und ihre Einflussfaktoren: Gruppenzusammensetzung, Gehegezustand, Platz und Eingewöhnung.',
-    faq: 'Tiere brauchen eine passende Gruppe und genügend Platz. Reparaturen verbessern den Gehegezustand; nach einem Einzug lässt die anfängliche Eingewöhnung mit der Zeit nach.',
+    id: 'welfare', title: 'Prüfe die Haltungsgrenzen',
+    explanation: 'Unter Haltung in den Tierdetails siehst du, wie viele ausgewachsene Männchen und Weibchen zusammen leben dürfen.',
+    faq: 'Es gibt kein festes Verhältnis. Senioren zählen mit. Jungtiere brauchen nur einen Platz und wechseln beim Erwachsenwerden ins Lager, wenn ihre Grenze erreicht ist.',
     manual: true,
   },
   {
     id: 'stand', title: 'Eröffne einen Gastronomiestand',
     explanation: 'Über Gastronomie bauen im Büro kannst du einen Stand eröffnen. Deine Zoobesucher kaufen dort automatisch ein und bringen dir weitere Einnahmen.',
-    faq: 'In den Finanzen siehst du die Einnahmen. Stände müssen regelmäßig repariert werden, damit ihre Verkäufe nicht nachlassen.',
+    faq: 'Im Büro unter Finanzen siehst du, wie viel deine Stände einnehmen.',
   },
   {
     id: 'breeding', title: 'Lerne die Zucht kennen',
-    explanation: 'Zuchtversuche laufen automatisch, wenn ein geeignetes Paar, ausreichend Zufriedenheit und Platz vorhanden sind. Unter Automatik kannst du Jungtiere bei Platzmangel ins Lager umziehen lassen.',
-    faq: 'Ein erwachsenes, nicht eng verwandtes Paar benötigt mindestens ' + breedingSatisfaction + ' % Gehegezufriedenheit. Die Automatik „Jungtiere einlagern, wenn das Gehege voll ist“ schützt vor Überbelegung. In der Tiertafel und in den Tierdetails findest du den Zuchtstatus.',
+    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Jedes Tier hat pro Runde höchstens einen Versuch. Bei vollem Gehege kannst du die Zucht unter Automatik erlauben.',
+    faq: 'Nachwuchs ohne freien Platz zieht immer ins Übergangslager. Trächtigkeit und Zuchtpausen siehst du in den Tierdetails.',
     manual: true,
   },
 ];
