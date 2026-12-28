@@ -23,7 +23,7 @@ Bei der späteren Cloud-Anbindung gehört der Zoo zur Firebase-Konto-ID (`uid`).
 3. Weitere Tiere derselben Art ziehen über das **Übergangslager** oder über **Tiere einziehen lassen** im Gehegedetail ein.
 4. Unter Haltung in den Tierdetails die Haltungsgrenzen prüfen. Die Kapazität lässt sich später ausbauen.
 
-Ein erwachsenes, nicht eng verwandtes Paar reicht für die Zucht. Pro artspezifischem Intervall hat jedes Tier höchstens einen Versuch. Bei vollem Gehege pausieren neue Versuche, außer „Zucht auch bei vollem Gehege“ ist aktiv.
+Ein erwachsenes, nicht eng verwandtes Paar reicht für die Zucht. Pro artspezifischem Intervall hat jedes Tier höchstens einen Versuch. Auch im vollen Gehege ist Zucht möglich. Unter Automatik stoppt „Zucht pausieren“ neue Versuche in diesem Gehege. Bestehende Trächtigkeiten laufen weiter.
 
 Zoogeld deckt Bau und Betrieb. Einnahmen und laufende Kosten werden fortlaufend berechnet. Ein angerechneter echter Tag entspricht einem Zoo-Jahr fürs Tieralter. Pro Abwesenheit werden bis zu 24 Stunden nachgeholt. Die Arten haben eigene Lebensspannen und Fortpflanzungsrhythmen.
 

@@ -89,6 +89,7 @@ export function loadGame(saved, now = Date.now()) {
   for (const stand of zoo.stands) delete stand.condition;
   for (const pen of zoo.pens) {
     delete pen.condition;
+    delete pen.storeYoung;
     // Keep established adults ahead of young animals in overfilled legacy pens.
     const group = residents(zoo, pen.id).sort((a,b) =>
       Number(lifeStage(zoo,a) === 'Jungtier') - Number(lifeStage(zoo,b) === 'Jungtier'));
@@ -682,7 +683,7 @@ function advanceResearch(zoo, delta) {
 }
 
 export function setBreedingAutomation(pen, setting) {
-  if (!pen || !['storeYoung', 'storeMatured', 'refillBreeders'].includes(setting)) return false;
+  if (!pen || !['breedingPaused', 'storeMatured', 'refillBreeders'].includes(setting)) return false;
   pen[setting] = !pen[setting];
   return true;
 }
@@ -691,9 +692,7 @@ export function breeding(zoo, pen) {
   const animals = residents(zoo, pen.id);
   const kind = penKind(zoo, pen);
   if (!animals.length) return { rate: 0, message: 'Setze Tiere ins Gehege.' };
-  if (!pen.storeYoung && animals.length >= pen.capacity) {
-    return { rate: 0, message: 'Für Nachwuchs fehlt Platz.' };
-  }
+  if (pen.breedingPaused) return { rate: 0, message: 'Zucht pausiert.' };
   const males = animals.filter(animal => animal.sex === 'm' && lifeStage(zoo, animal) === 'Erwachsen');
   const pairs = males.map(male => breedingPartners(zoo, male));
   if (!pairs.some(pair => pair.partners.length)) {

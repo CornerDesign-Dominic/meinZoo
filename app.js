@@ -744,7 +744,7 @@ function penPage(pen) {
     ['Tiere', animals.length + ' / ' + capacity],
     ['Männchen', adultCount(zoo, pen, 'm') + ' / ' + limits.m[1]],
     ['Weibchen', adultCount(zoo, pen, 'w') + ' / ' + limits.w[1]],
-    ['Zuchtchance', breedingUpgrade(zoo, kind).chance + ' %'],
+    pen.breedingPaused ? ['Zucht', 'Pausiert'] : ['Zuchtchance', breedingUpgrade(zoo, kind).chance + ' %'],
     ...(pregnant ? [['Trächtig', pregnant]] : []),
   ]) + '</dl>';
   return start + '<div class="detail-heading sr-only"><h1 tabindex="-1">' + escapeText(name) + '</h1></div>' +
@@ -857,8 +857,8 @@ function researchProjectPanel(pen, kind) {
 }
 
 const automationRules = [
-  { key: 'storeYoung', label: 'Zucht auch bei vollem Gehege',
-    description: 'Ist die Option aus, pausieren neue Versuche bei voller Belegung. Jungtiere ohne freien Platz ziehen bei jeder Geburt automatisch ins Übergangslager.' },
+  { key: 'breedingPaused', label: 'Zucht pausieren',
+    description: 'Solange der Schalter an ist, gibt es in diesem Gehege keine neuen Zuchtversuche. Bereits trächtige Tiere bekommen ihren Nachwuchs wie gewohnt.' },
   { key: 'storeMatured', label: 'Erwachsen gewordene Jungtiere einlagern',
     description: 'Sobald ein Jungtier im Gehege erwachsen wird, zieht es automatisch ins Übergangslager. Ist die Option aus, ziehen nur Tiere um, die ihre Haltungsgrenze überschreiten würden.' },
   { key: 'refillBreeders', label: 'Zuchtbestand aus dem Lager auffüllen',
@@ -894,6 +894,7 @@ function femaleBreedingCountdown(animal) {
 }
 
 function femaleBreedingStatus(animal, state = femaleBreedingIcon(animal, lifeStage(zoo, animal))) {
+  if (state === 'ready' && penById(animal.pen)?.breedingPaused) return 'Zucht pausiert';
   if (state === 'ready' && animal.retryAt > zoo.time) return 'Nächste Zuchtrunde in ' + femaleBreedingCountdown(animal);
   return state && [breedingStatusLabels[state], femaleBreedingCountdown(animal)].filter(Boolean).join(' ');
 }
@@ -927,6 +928,7 @@ function animalBreedingPanel(animal, stage) {
   const status = femaleStatus ? animalBadge(breedingState, femaleStatus, femaleStatus) :
     stage !== 'Erwachsen' ? (stage === 'Jungtier' ? 'Noch nicht erwachsen' : 'Senior') :
       isInHolding(animal) ? 'Im Übergangslager' :
+        penById(animal.pen)?.breedingPaused ? 'Zucht pausiert' :
         animal.nextAttempt > zoo.time ? 'Nächste Zuchtrunde in ' + realDuration(animal.nextAttempt - zoo.time) : 'Zuchtbereit';
   const partnerList = partners.map(partner => {
     const status = femaleBreedingStatus(partner);
@@ -1523,12 +1525,12 @@ function faqPage() {
       ['Wie bekomme ich Nachwuchs?', '<ul>' +
         '<li>Ein erwachsenes Männchen und ein zuchtbereites erwachsenes Weibchen im selben Gehege</li>' +
         '<li>Pro Zuchtrunde hat jedes Tier höchstens einen Versuch. Zwei Männchen mit einem geeigneten Weibchen haben zusammen einen Versuch.</li>' +
-        '<li>Ein freier Platz oder die Option „Zucht auch bei vollem Gehege“</li></ul>' +
+        '<li>„Zucht pausieren“ muss unter Automatik ausgeschaltet sein.</li></ul>' +
         '<p>Eltern und ihre Nachkommen sowie Geschwister und Halbgeschwister können sich nicht paaren.</p>'],
       ['Warum wird mein Weibchen nicht trächtig?', '<p>Zuchtversuche laufen automatisch in Abständen, die von der Tierart abhängen. ' +
         'Jeder Versuch hat eine Erfolgswahrscheinlichkeit. Nach einer Geburt legt das Weibchen eine artspezifische Zuchtpause ein.</p>' +
         '<p>In den Tierdetails siehst du den aktuellen Status und bei Trächtigkeit oder Zuchtpause die verbleibende Zeit.</p>'],
-      ['Was passiert bei einer Geburt im vollen Gehege?', '<p>Jungtiere belegen zuerst freie Plätze. Alle weiteren ziehen ins Übergangslager. Unter Automatik kannst du die Zucht auch bei vollem Gehege erlauben.</p>'],
+      ['Was passiert bei einer Geburt im vollen Gehege?', '<p>Jungtiere belegen zuerst freie Plätze. Alle weiteren ziehen ins Übergangslager. Unter Automatik kannst du mit „Zucht pausieren“ neue Versuche verhindern. Bestehende Trächtigkeiten laufen weiter.</p>'],
       ['Wie erhöhe ich die Zuchtchance?', '<p>Schalte im Büro die Forschungsstation für einmalig ' +
         format.format(researchStationCost) + ' Zoogeld frei. Jedes abgeschlossene Projekt erhöht die Chance der Art dauerhaft um einen Prozentpunkt bis zu ihrem Höchstwert.</p>' +
         '<p>Für die Forschung muss mindestens ein ausgewachsenes Tier der Art im Gehege leben.</p>' +
@@ -1885,6 +1887,7 @@ function runAction(data) {
     case 'breeding-automation': {
       const pen = penById(id);
       if (!setBreedingAutomation(pen, data.setting)) return false;
+      if (data.setting === 'breedingPaused') return pen.breedingPaused ? 'Zucht pausiert.' : 'Zucht wieder aktiv.';
       return 'Automatik angepasst.';
     }
     case 'enclosure-upgrade': return upgradeEnclosure(zoo, id) && 'Ein Tierplatz freigeschaltet.';

@@ -29,7 +29,7 @@ export const tutorialSteps = [
   },
   {
     id: 'breeding', title: 'Lerne die Zucht kennen',
-    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Jedes Tier hat pro Runde höchstens einen Versuch. Bei vollem Gehege kannst du die Zucht unter Automatik erlauben.',
+    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Jedes Tier hat pro Runde höchstens einen Versuch. Mit „Zucht pausieren“ stoppst du neue Versuche in diesem Gehege.',
     faq: 'Nachwuchs ohne freien Platz zieht immer ins Übergangslager. Trächtigkeit und Zuchtpausen siehst du in den Tierdetails.',
     manual: true,
   },

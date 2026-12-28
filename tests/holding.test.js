@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, loadGame, buy, buildEnclosure, assign, canAssign, advance, MONTH, DAY,
-  breeding, stats, species, lifeStage, adultCount, residents, moveToHolding } from '../game.js';
+  breeding, setBreedingAutomation, stats, species, lifeStage, adultCount, residents, moveToHolding } from '../game.js';
 
 function setup(sexes, kind = 'fox') {
   const z = newGame(0);
@@ -55,7 +55,6 @@ test('one female gets one failed attempt per interval, even across reload and st
 test('two compatible pairs get two attempts even when one pairing would be siblings', t => {
   const [z,p] = setup('mmww');
   z.animals[1].parents = z.animals[3].parents = [99,100];
-  p.storeYoung=true;
   t.mock.method(Math,'random',()=>0);
   advance(z,MONTH);
   assert.equal(z.animals.filter(a=>a.pregnancy).length,2);
@@ -100,4 +99,34 @@ test('donations follow appeal and exclude animals in storage', () => {
   assert.ok(amounts[a.id]>amounts[b.id]);
   moveToHolding(z,a.id);
   assert.equal(stats(z).donationsByAnimal[a.id],undefined);
+});
+
+test('pause blocks new attempts across reload, including offline time, without cancelling pregnancies', t => {
+  let [z,p] = setup('mw');
+  t.mock.method(Math,'random',()=>0);
+  assert.ok(setBreedingAutomation(p,'breedingPaused'));
+  z=loadGame(structuredClone(z));
+  p=z.pens[0];
+  assert.equal(breeding(z,p).rate,0);
+  advance(z,3*MONTH);
+  assert.equal(z.animals.length,2);
+  assert.ok(!z.animals[1].pregnancy);
+  setBreedingAutomation(p,'breedingPaused');
+  advance(z,MONTH);
+  assert.ok(z.animals[1].pregnancy);
+  setBreedingAutomation(p,'breedingPaused');
+  advance(z,species.fox.reproduction.gestation+60000);
+  assert.equal(z.animals.length,6);
+  assert.equal(residents(z,p.id).length,p.capacity);
+  assert.equal(z.animals.filter(a=>a.pen===null).length,2);
+});
+
+test('legacy overflow setting never acts as a pause, even at capacity', () => {
+  for (const oldValue of [true,false]) {
+    const [z,p]=setup('mmww');
+    p.storeYoung=oldValue;
+    const saved=loadGame(structuredClone(z));
+    assert.ok(breeding(saved,saved.pens[0]).rate);
+    assert.ok(!('storeYoung' in saved.pens[0]));
+  }
 });
