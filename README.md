@@ -19,7 +19,7 @@ Bei der späteren Cloud-Anbindung gehört der Zoo zur Firebase-Konto-ID (`uid`).
 ## Spielstart
 
 1. Unter **Büro → Tiere kaufen** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
-2. Im Zoo **+ Gehege** antippen und ein Tier aus dem Übergangslager auswählen, für dessen Art es noch kein Gehege gibt. Die Anzahl der Plätze festlegen und bauen. Das ausgewählte Tier zieht direkt in sein Gehege ein.
+2. Im Zoo **+ Gehege** antippen und ein Tier aus dem Übergangslager auswählen, für dessen Art es noch kein Gehege gibt. Jedes neue Gehege startet mit drei Plätzen. Das ausgewählte Tier zieht direkt in sein Gehege ein.
 3. Weitere Tiere derselben Art ziehen über das **Übergangslager** oder über **Tiere einziehen lassen** im Gehegedetail ein.
 4. Unter Haltung in den Tierdetails die Haltungsgrenzen prüfen. Die Kapazität lässt sich später ausbauen.
 
@@ -44,6 +44,8 @@ Ein Zoo läuft nach dem letzten Besuch bis zu 24 echte Stunden weiter. Danach h�
 Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus einem zweiten Gehege derselben Art werden bei der Spielstandmigration ins Übergangslager verschoben.
 
 ## Haltungsgrenzen
+
+Die maximale Kapazität entspricht der Summe beider Geschlechtergrenzen und der größten Wurfgröße, begrenzt auf 5 bis 13 Plätze. Jeder Ausbau bringt einen Platz. Der Preis steigt je Stufe um 20 % des ersten Ausbaupreises, auf ganze Zoogeld gerundet.
 
 Je Art gelten getrennte Obergrenzen für ausgewachsene Männchen und Weibchen einschließlich Senioren. Jungtiere brauchen nur einen Platz. Überzählige Tiere gelangen bei Geburt, beim Erwachsenwerden und beim Laden alter Spielstände automatisch ins Übergangslager. Die optionale Einlagerung aller herangewachsenen Jungtiere bleibt verfügbar.
 

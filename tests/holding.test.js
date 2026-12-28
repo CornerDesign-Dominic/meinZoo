@@ -1,7 +1,8 @@
+import { habitatLayouts } from '../habitat-layouts.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, loadGame, buy, buildEnclosure, assign, canAssign, advance, MONTH, DAY,
-  breeding, setBreedingAutomation, stats, species, lifeStage, adultCount, residents, moveToHolding } from '../game.js';
+  enclosureCapacity, enclosureUpgradePrice, enclosurePlans, upgradeEnclosure, breeding, setBreedingAutomation, stats, species, lifeStage, adultCount, residents, moveToHolding } from '../game.js';
 
 function setup(sexes, kind = 'fox') {
   const z = newGame(0);
@@ -11,7 +12,10 @@ function setup(sexes, kind = 'fox') {
     assert.ok(buy(z,kind,sex,0));
     const a = z.animals.at(-1);
     if (!p) p = buildEnclosure(z,a.id);
-    else assert.ok(assign(z,a.id,p.id));
+    else {
+      if (residents(z,p.id).length === p.capacity) assert.ok(upgradeEnclosure(z,p.id));
+      assert.ok(assign(z,a.id,p.id));
+    }
   }
   return [z,p];
 }
@@ -63,6 +67,7 @@ test('two compatible pairs get two attempts even when one pairing would be sibli
 
 test('overflow moves to holding at birth and on maturity while parents stay', t => {
   const [z,p] = setup('mmw');
+  assert.ok(upgradeEnclosure(z,p.id));
   t.mock.method(Math,'random',()=>0);
   advance(z,MONTH+species.fox.reproduction.gestation+60000);
   assert.equal(residents(z,p.id).length,4);
@@ -118,7 +123,7 @@ test('pause blocks new attempts across reload, including offline time, without c
   advance(z,species.fox.reproduction.gestation+60000);
   assert.equal(z.animals.length,6);
   assert.equal(residents(z,p.id).length,p.capacity);
-  assert.equal(z.animals.filter(a=>a.pen===null).length,2);
+  assert.equal(z.animals.filter(a=>a.pen===null).length,3);
 });
 
 test('legacy overflow setting never acts as a pause, even at capacity', () => {
@@ -129,4 +134,31 @@ test('legacy overflow setting never acts as a pause, even at capacity', () => {
     assert.ok(breeding(saved,saved.pens[0]).rate);
     assert.ok(!('storeYoung' in saved.pens[0]));
   }
+});
+
+test('all enclosure upgrades use increasing prices and have matching resident positions', () => {
+  for (const [kind,max] of Object.entries({fox:12,meerkat:11,lion:9,wombat:5,bear:5})) {
+    const [z,p]=setup('mw',kind);
+    const plan=enclosurePlans[kind];
+    assert.equal(p.capacity,3);
+    assert.equal(plan.max,max);
+    const layout=habitatLayouts[kind];
+    assert.equal(new Set(layout.placeOrder).size,max);
+    for (const key of layout.placeOrder) assert.ok(layout.nodes[layout.places[key].access]);
+    for (let n=3;n<max;n++) {
+      const price=enclosureUpgradePrice(z,p);
+      assert.equal(price,Math.round(plan.perSlot*(5+n-3)/5));
+      z.cash=price-1;
+      assert.equal(upgradeEnclosure(z,p.id),false);
+      z.cash=price;
+      assert.ok(upgradeEnclosure(z,p.id));
+      assert.equal(z.cash,0);
+      assert.equal(p.capacity,n+1);
+      assert.equal(loadGame(structuredClone(z)).pens[0].capacity,n+1);
+    }
+    z.cash=100000;
+    assert.equal(enclosureUpgradePrice(z,p),null);
+    assert.equal(upgradeEnclosure(z,p.id),false);
+  }
+  assert.equal(enclosureCapacity({...species.fox,reproduction:{litter:[1,20]}}).max,13);
 });

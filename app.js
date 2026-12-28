@@ -652,11 +652,11 @@ function buildView() {
 }
 
 function configView(animal) {
-  const { min } = enclosurePlans[animal.kind];
+  const { min, max } = enclosurePlans[animal.kind];
   return '<form id="config" class="enclosure-config"><div class="fields enclosure-config-fields">' +
     '<div class="enclosure-species enclosure-arrival">' + pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) +
     '<span><small>Zieht nach dem Bau ein</small><strong>' + escapeText(animal.name) + '</strong></span></div>' +
-    '<div class="enclosure-species"><span>Startkapazität</span><strong>' + min + ' Plätze</strong></div></div>' +
+    '<div class="enclosure-species"><span>Startkapazität</span><strong>' + min + ' von ' + max + ' Plätzen</strong></div></div>' +
     '<p class="enclosure-config-note" id="config-note" role="status"></p>' +
     '<figure class="enclosure-config-figure"><div id="config-preview"></div><figcaption id="config-habitat"></figcaption></figure>' +
     '<div class="enclosure-checkout">' +
@@ -805,7 +805,7 @@ function penManagement(pen, animals) {
 function penCapacityPanel(pen) {
   const { capacity, max } = enclosureInfo(zoo, pen);
   const price = enclosureUpgradePrice(zoo, pen);
-  const slots = max <= 12 ? '<div class="capacity-slots" aria-hidden="true">' +
+  const slots = max <= 13 ? '<div class="capacity-slots" aria-hidden="true">' +
     Array.from({ length: max }, (_, index) =>
       '<span class="' + (index < capacity ? 'slot-open' : index === capacity ? 'slot-next' : '') + '">' +
       (index === capacity ? '+' : '') + '</span>').join('') + '</div>' : '';

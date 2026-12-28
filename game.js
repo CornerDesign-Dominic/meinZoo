@@ -58,18 +58,20 @@ export const species = {
     food: 'Beeren, Wurzeln, Insekten, Fisch und Fleisch',
   },
 };
-const startingCapacity = ({ m, w }) => m[0] + w[0] + 1;
+export function enclosureCapacity({ adultGroup: { m, w }, reproduction: { litter } }) {
+  return { min: 3, max: Math.min(13, Math.max(5, m[1] + w[1] + litter[1])) };
+}
 
 export function adultGroupLabel({ m, w }) {
   return 'max. ' + m[1] + ' Männchen und ' + w[1] + ' Weibchen';
 }
 
 export const enclosurePlans = {
-  fox: { min: startingCapacity(species.fox.adultGroup), max: 8, area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
-  meerkat: { min: startingCapacity(species.meerkat.adultGroup), max: 8, area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
-  lion: { min: startingCapacity(species.lion.adultGroup), max: 6, area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
-  wombat: { min: startingCapacity(species.wombat.adultGroup), max: 4, area: 140, fence: 'mesh', basePrice: 920, perSlot: 230 },
-  bear: { min: startingCapacity(species.bear.adultGroup), max: 4, area: 320, fence: 'steel', basePrice: 2200, perSlot: 550 },
+  fox: { ...enclosureCapacity(species.fox), area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
+  meerkat: { ...enclosureCapacity(species.meerkat), area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
+  lion: { ...enclosureCapacity(species.lion), area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
+  wombat: { ...enclosureCapacity(species.wombat), area: 140, fence: 'mesh', basePrice: 920, perSlot: 230 },
+  bear: { ...enclosureCapacity(species.bear), area: 320, fence: 'steel', basePrice: 2200, perSlot: 550 },
 };
 
 function penKind(zoo, pen) {
@@ -88,6 +90,7 @@ export function loadGame(saved, now = Date.now()) {
   for (const animal of zoo.animals) delete animal.enteredAt;
   for (const stand of zoo.stands) delete stand.condition;
   for (const pen of zoo.pens) {
+    pen.capacity = Math.max(pen.capacity, enclosurePlans[pen.kind].min);
     delete pen.condition;
     delete pen.storeYoung;
     // Keep established adults ahead of young animals in overfilled legacy pens.
@@ -183,7 +186,9 @@ export function canBuildEnclosure(zoo, animal) {
 
 export function enclosureUpgradePrice(zoo, pen) {
   const { kind, capacity, max } = enclosureInfo(zoo, pen);
-  return capacity < max ? enclosurePlans[kind].perSlot : null;
+  if (capacity >= max) return null;
+  const { min, perSlot } = enclosurePlans[kind];
+  return Math.round(perSlot * (1 + (capacity - min) * 0.2));
 }
 
 export function stats(zoo) {
