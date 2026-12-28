@@ -6,6 +6,8 @@ import { animalBadge, chromeIcon, escapeText, lifePhaseIcons, sexIcon, sexes } f
 import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from './zoo-layout.js';
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 import { wildlife } from './wildlife.js';
+import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
+  activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { DAY, HOUR, MONTH, species, concessions, climates, fences,
   loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, repair, repairCost, lifeStage, residents, penName, satisfaction, penSatisfaction, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
@@ -23,6 +25,9 @@ const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
 const initialSave = readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1');
 let zoo = loadGame(initialSave);
+// Existing zoos are never interrupted by the onboarding. Their completed
+// actions are still recognized if they choose to resume it from the book.
+ensureTaskBook(zoo, !initialSave);
 const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', forschung: 'Forschung', automatik: 'Automatik' };
 const penRoute = () => window.location.hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|forschung|automatik))?$/);
 const penFromHash = () => Number(penRoute()?.[1]) || null;
@@ -114,6 +119,7 @@ function readSave(key = storageKey) {
 }
 
 function save() {
+  syncTutorialProgress(zoo);
   try {
     localStorage.setItem(storageKey, JSON.stringify(zoo));
   } catch {
@@ -179,6 +185,8 @@ function zooPage() {
     (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
     '<button type="button" class="pixel-entrance-button" data-zoo-jump="entrance" aria-label="Zum Zoo-Eingang springen" title="Zum Zoo-Eingang springen">' +
     chromeIcon('jump-start') + '</button>' +
+    '<button type="button" class="pixel-task-button" data-open="task-book" aria-label="Aufgabenbuch öffnen" title="Aufgabenbuch">' +
+    chromeIcon('task-book') + '</button>' +
     '<button type="button" class="pixel-map-button" data-page="map" aria-label="Karte öffnen">' +
     chromeIcon('shop-area') + '</button>' +
     '</div>';
@@ -624,6 +632,7 @@ function renderPage() {
   }
   attachVisitors(app, stats(zoo).guests);
   attachHabitatResidents(app);
+  renderTutorialGuide();
 }
 window.addEventListener('resize', () => attachVisitors(app, stats(zoo).guests));
 
@@ -1356,6 +1365,181 @@ function settingsView() {
     '<button class="secondary" data-action="test-tokens">+100 Tiermünzen</button></div></section></div>';
 }
 
+// Navigation is deliberately read-only: the tutorial opens the relevant
+// existing page or selection dialog, but never buys or builds for the player.
+function tutorialPen() {
+  const occupied = zoo.pens.filter(pen => residents(zoo, pen.id).length > 0);
+  return occupied.find(pen => pen.id === activePenId) ?? occupied[0] ?? zoo.pens[0];
+}
+
+function availableTutorialSelection(id) {
+  const hasWaitingAnimal = holding().some(animal => canBuildEnclosure(zoo, animal));
+  if (id === 'build' && !zoo.pens.length && !hasWaitingAnimal) return 'buy';
+  if (['settle', 'welfare', 'breeding'].includes(id) && !zoo.pens.length) return hasWaitingAnimal ? 'build' : 'buy';
+  if (id === 'welfare' && !zoo.animals.some(animal => penById(animal.pen))) return 'settle';
+  return id;
+}
+
+function navigateTutorialStep(id) {
+  const pen = tutorialPen();
+  if (id === 'buy') {
+    marketSearch = null;
+    goToPage('office', marketRoute);
+  } else if (id === 'build') {
+    if (!holding().some(animal => canBuildEnclosure(zoo, animal))) {
+      navigateTutorialStep('buy');
+      return;
+    }
+    goToPage('zoo');
+    showView('build', null, null);
+  } else if (id === 'settle') {
+    if (!pen) { navigateTutorialStep('build'); return; }
+    if (holding().some(animal => canAssign(zoo, animal, pen))) {
+      openPen(pen.id, false, 'tiere');
+      showView('assign', pen.id, null);
+    } else {
+      marketSearch = null;
+      goToPage('office', marketRoute + '/' + pen.id);
+    }
+  } else if (id === 'welfare') {
+    const animal = zoo.animals.find(item => item.id === activeAnimalId && penById(item.pen)) ??
+      zoo.animals.find(item => penById(item.pen));
+    if (!animal) { navigateTutorialStep(pen ? 'settle' : 'build'); return; }
+    if (activeAnimalId !== animal.id) openAnimal(animal.id);
+    else closeView();
+  } else if (id === 'stand') {
+    goToPage('office', gastronomyBuildRoute);
+  } else if (id === 'breeding') {
+    if (!pen) { navigateTutorialStep('build'); return; }
+    openPen(pen.id, false, 'automatik');
+  }
+}
+
+function tutorialContext(step) {
+  const pen = tutorialPen();
+  const shopping = officeSection() === 'tierkauf' && page === 'office';
+  const dialog = modal.open ? view?.key : null;
+  let text = step.explanation;
+  let label = '';
+  let acknowledge = false;
+  switch (step.id) {
+    case 'buy':
+      if (!shopping || dialog) label = 'Zum Tiermarkt';
+      break;
+    case 'build': {
+      const waiting = holding().some(animal => canBuildEnclosure(zoo, animal));
+      if (!waiting && !dialog) {
+        text = 'Kaufe zuerst ein Tier, für das du noch kein Gehege hast. Danach kannst du sein Gehege bauen.';
+        if (!shopping) label = 'Zum Tiermarkt';
+      } else if (!['build', 'build-config'].includes(dialog)) label = 'Gehege bauen';
+      break;
+    }
+    case 'settle': {
+      if (!pen) { label = 'Erst ein Gehege bauen'; break; }
+      const compatible = holding().some(animal => canAssign(zoo, animal, pen));
+      if (['assign', 'place'].includes(dialog)) break;
+      if (compatible) {
+        text = 'Ein passendes Tier wartet im Übergangslager. Wähle es aus und lass es in einen freien Platz einziehen.';
+        label = 'Tier einziehen lassen';
+      } else {
+        const name = species[enclosureInfo(zoo, pen).kind].name;
+        text = 'Kaufe ein weiteres Tier der Art ' + name + ', möglichst mit dem anderen Geschlecht. Danach kannst du es einziehen lassen.';
+        if (!shopping || marketPen()?.id !== pen.id || dialog) label = 'Passendes Tier kaufen';
+      }
+      break;
+    }
+    case 'welfare':
+      acknowledge = Boolean(!dialog && penById(animalById(activeAnimalId)?.pen));
+      if (!acknowledge) label = 'Tierdetails ansehen';
+      break;
+    case 'stand':
+      if (officeSection() !== 'gastronomie-bauen' || dialog) label = 'Zur Gastronomie';
+      break;
+    case 'breeding':
+      acknowledge = Boolean(!dialog && activePenId && penSection() === 'automatik');
+      if (!acknowledge) label = 'Zur Gehege-Automatik';
+      break;
+  }
+  return { text, label, acknowledge };
+}
+
+function tutorialGuideMarkup(step) {
+  const state = ensureTaskBook(zoo);
+  const { text, label, acknowledge } = tutorialContext(step);
+  return '<aside class="tutorial-coach" aria-label="Aktueller Tutorialschritt">' +
+    '<div class="tutorial-coach-top"><span class="tutorial-label">' + chromeIcon('task-book') +
+    'Tutorial · ' + (tutorialSteps.indexOf(step) + 1) + ' / ' + tutorialSteps.length + '</span>' +
+    '<button type="button" class="quiet" data-tutorial-skip aria-label="Tutorial überspringen">Überspringen</button></div>' +
+    '<h2>' + escapeText(step.title) + '</h2><p>' + escapeText(text) + '</p>' +
+    (acknowledge ? '<button type="button" class="primary tutorial-next" data-tutorial-acknowledge="' + step.id +
+      '">' + (state.completed.length === tutorialSteps.length - 1 ? 'Tutorial abschließen' : 'Weiter') + '</button>' :
+      label ? '<button type="button" class="primary tutorial-next" data-tutorial-navigate="' + step.id +
+      '">' + escapeText(label) + ' <span aria-hidden="true">›</span></button>' : '') + '</aside>';
+}
+
+function setTutorialGuide(container, markup) {
+  if (!container) return;
+  container.hidden = !markup;
+  if (container.dataset.markup !== markup) {
+    container.innerHTML = markup;
+    container.dataset.markup = markup;
+  }
+}
+
+function renderTutorialGuide() {
+  const step = currentTutorialStep(zoo);
+  const modalGuide = modal.querySelector('#tutorial-modal-guide');
+  const relevantDialog = ['build', 'build-config', 'assign', 'place', 'animal-add'].includes(view?.key);
+  setTutorialGuide(document.querySelector('#tutorial-guide'), step && !modal.open ? tutorialGuideMarkup(step) : '');
+  setTutorialGuide(modalGuide, step && modal.open && relevantDialog ? tutorialGuideMarkup(step) : '');
+}
+
+function taskBookView() {
+  const state = syncTutorialProgress(zoo);
+  const current = currentTutorialStep(zoo);
+  const tutorial = state.status === 'completed' ? '' : state.status === 'skipped' ?
+    woodPanel('Tutorial', '<button type="button" class="primary" data-tutorial-resume>Tutorial fortsetzen</button>') :
+    woodPanel('Tutorial',
+      '<progress class="task-book-progress" max="' + tutorialSteps.length + '" value="' +
+      state.completed.length + '" aria-label="Tutorialfortschritt"></progress><ul class="task-book-steps">' +
+      tutorialSteps.map(step => {
+        const complete = state.completed.includes(step.id);
+        return '<li><button type="button" class="task-book-step" ' +
+          (complete ? 'data-tutorial-read="' + step.id + '" data-done' :
+            'data-tutorial-select="' + step.id + '"' + (current?.id === step.id ? ' data-current aria-current="step"' : '')) +
+          '><span class="step-status" aria-hidden="true">' + (complete ? '✓' : current?.id === step.id ? '›' : '') +
+          '</span><span>' + escapeText(step.title) + (complete ? '<span class="sr-only"> – erledigt, Erklärung nachlesen</span>' : '') +
+          '</span>' + chromeIcon('map-chevron') + '</button></li>';
+      }).join('') + '</ul><div class="task-book-footer"><button type="button" class="quiet" data-tutorial-skip>Überspringen</button></div>',
+    { detail: '<small>' + state.completed.length + ' / ' + tutorialSteps.length + '</small>' });
+  // The groups are data-driven; additional recurring groups and their
+  // reward rules can be added during balancing, without changing the guide.
+  const tasks = taskGroups.map(group => woodPanel(group.title,
+    group.tasks.length ? '<ul class="task-book-steps">' +
+      group.tasks.map(task => '<li>' + escapeText(task.title) + '</li>').join('') + '</ul>' :
+      '<p class="task-book-empty">Noch keine Aufgaben verfügbar.</p>')).join('');
+  return '<div class="task-book">' + tutorial + tasks +
+    '<button type="button" class="quiet" data-open="faq">Spielanleitung im FAQ nachlesen</button></div>';
+}
+
+function tutorialFaqPanel() {
+  return woodPanel('Erste Schritte', '<div class="faq-questions">' + tutorialSteps.map(step =>
+    '<details class="faq-question" data-tutorial-faq="' + step.id + '"><summary><span>' + escapeText(step.title) +
+    '</span>' + chromeIcon('map-chevron') + '</summary><div class="faq-answer"><p>' + escapeText(step.explanation) +
+    '</p><p>' + escapeText(step.faq) + '</p><button type="button" class="primary" data-tutorial-navigate="' +
+    step.id + '">Im Spiel ansehen</button></div></details>').join('') + '</div>');
+}
+
+function openTutorialFaq(id) {
+  goToPage('office', faqRoute);
+  const details = app.querySelector('[data-tutorial-faq="' + id + '"]');
+  if (details) {
+    details.open = true;
+    details.scrollIntoView({ block: 'center' });
+    details.querySelector('summary')?.focus({ preventScroll: true });
+  }
+}
+
 function faqPage() {
   const sections = [
     ['Zucht und Nachwuchs', [
@@ -1399,7 +1583,7 @@ function faqPage() {
       '</span>' + chromeIcon('map-chevron') + '</summary><div class="faq-answer">' + answer + '</div></details>').join('') +
     '</div>')).join('');
   return '<article class="office-home faq-page"><h1 class="page-title" tabindex="-1">FAQ</h1>' +
-    '<div class="detail-sections">' + panels + '</div></article>';
+    '<div class="detail-sections">' + tutorialFaqPanel() + panels + '</div></article>';
 }
 
 function researchUnlockPanel() {
@@ -1558,7 +1742,7 @@ function restoreDialogButton(focus) {
 }
 
 const dialogViewsWithOwnLayout = new Set([
-  'return-report', 'entrance-design', 'stand-design', 'place', 'research-unlock', 'automation-info', 'confirm-action',
+  'return-report', 'entrance-design', 'stand-design', 'place', 'research-unlock', 'automation-info', 'confirm-action', 'task-book',
 ]);
 
 function showView(key, id = null, back = view) {
@@ -1581,6 +1765,7 @@ function showView(key, id = null, back = view) {
     'nursery-animals': [officeSection() === 'aufzuchtstation' && species[id?.kind]?.name,
       () => nurseryPicker(id.slot, id.kind)],
     place: [isInHolding(animal) && 'Tier ins Gehege setzen', () => placeView(animal)],
+    'task-book': ['Aufgabenbuch', taskBookView],
     settings: ['Einstellungen', settingsView],
     'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
   };
@@ -1603,18 +1788,20 @@ function showView(key, id = null, back = view) {
     (showHeaderControls && back ? '<button class="close back" data-back aria-label="Zurück">‹</button>' : '') +
     '<h2 id="dialog-title" tabindex="-1">' + title + '</h2>' +
     (showHeaderControls ? '<button class="close" data-close aria-label="Schließen">×</button>' : '') +
-    '</div><div class="dialog-notice" role="status"></div>' +
+    '</div><div class="dialog-notice" role="status"></div><div id="tutorial-modal-guide" hidden></div>' +
     (dialogViewsWithOwnLayout.has(key) ? body : '<div class="wood-dialog-panel">' + body + '</div>');
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   const form = modal.querySelector('#config');
   if (form) updateConfig(form);
+  renderTutorialGuide();
   modal.querySelector('#dialog-title')?.focus({ preventScroll: true });
 }
 
 function closeView() {
   view = null;
   if (modal.open) modal.close();
+  renderTutorialGuide();
 }
 
 function backView() {
@@ -1637,6 +1824,7 @@ function updateView() {
 modal.addEventListener('close', () => {
   if (modal.open) return;
   view = null;
+  renderTutorialGuide();
   const trigger = dialogTrigger;
   dialogTrigger = null;
   if (document.activeElement !== document.body) return;
@@ -1738,6 +1926,34 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
+  if (data.tutorialSkip !== undefined || data.tutorialResume !== undefined ||
+      data.tutorialSelect || data.tutorialRead || data.tutorialNavigate || data.tutorialAcknowledge) {
+    syncTime();
+    if (data.tutorialSkip !== undefined) {
+      skipTutorial(zoo);
+      save();
+      if (view?.key === 'task-book') updateView();
+      else renderTutorialGuide();
+    } else if (data.tutorialRead && tutorialStep(data.tutorialRead)) {
+      openTutorialFaq(data.tutorialRead);
+    } else if (data.tutorialResume !== undefined || data.tutorialSelect) {
+      const step = activateTutorial(zoo, availableTutorialSelection(data.tutorialSelect));
+      save();
+      closeView();
+      if (step) navigateTutorialStep(step.id);
+    } else if (data.tutorialNavigate && tutorialStep(data.tutorialNavigate)) {
+      navigateTutorialStep(data.tutorialNavigate);
+    } else if (data.tutorialAcknowledge) {
+      const step = currentTutorialStep(zoo);
+      if (step?.id === data.tutorialAcknowledge && tutorialContext(step).acknowledge) {
+        acknowledgeTutorialStep(zoo, step.id);
+        save();
+        renderTutorialGuide();
+        if (ensureTaskBook(zoo).status === 'completed') toast('Tutorial abgeschlossen. Du kannst alle Erklärungen im FAQ nachlesen.');
+      }
+    }
+    return;
+  }
   if (data.holdingClear !== undefined) {
     holdingSelection.clear();
     for (const checkbox of app.querySelectorAll('[data-holding-select]')) {
@@ -1926,6 +2142,7 @@ document.addEventListener('click', event => {
     } else {
       updateView();
     }
+    renderTutorialGuide();
     toast(message);
   }
 });
@@ -2021,6 +2238,7 @@ function refresh(returning = false) {
     if (!returning && view?.key !== 'return-report' && zoo.log[0]?.message !== lastLog?.message) toast(zoo.log[0].message);
   }
   showReturnReport(report);
+  renderTutorialGuide();
   updateHoldingRelease();
   const form = modal.querySelector('#config');
   if (form) updateConfig(form);

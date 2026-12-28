@@ -29,6 +29,12 @@ Zoogeld deckt Bau und Betrieb. Einnahmen und laufende Kosten werden fortlaufend 
 
 Die Forschung im Büro enthält Hinweise zur Haltung und Fortpflanzung. Onlinehandel, Festpreisangebote, Auktionen und gezielte Verpaarung sind für spätere Versionen vorgesehen.
 
+## Aufgabenbuch und Tutorial
+
+Das Aufgabenbuch öffnest du über das Buchsymbol direkt über der Zoo-Karte. Neue Spieler erhalten eine kurze, kontextbezogene Anleitung in sechs Schritten. Kauf, Gehegebau, Einzug und Gastronomie werden automatisch erkannt; die Erklärungen zu Zufriedenheit und Zucht bestätigst du nach dem Aufrufen der passenden Ansicht. Du kannst das Tutorial jederzeit überspringen, im Aufgabenbuch fortsetzen oder unter Büro → FAQ → Erste Schritte nachlesen. Bestehende Spielstände starten ohne eingeblendete Anleitung.
+
+Die Aufgabengruppen sind für spätere einmalige und wiederkehrende Aufgaben vorbereitet. Zielwerte und Belohnungen werden erst beim Balancing festgelegt. Die Spielfortschrittslogik ist in `tutorial.js` getrennt von der Darstellung; mit `npm test` lassen sich die Tutorialregeln prüfen.
+
 ## Zoobetrieb
 
 Ein Zoo-Monat dauert zwei echte Stunden. Eintritt, Essen, Getränke, Merch und tierbezogene Spenden erscheinen als Monatswerte unter **Büro → Zoo verwalten**. Die Werte zeigen die aktuelle erwartete Nachfrage, die automatisch in laufende Einnahmen einfließt. Pro Stand sind bis zu 1.000 Gäste pro Monat abgedeckt. Schlechter Zustand senkt die Verkäufe. Gehege und Stände verlieren pro Monat drei Prozentpunkte Zustand. Stände verschleißen zusätzlich mit ihren Verkäufen.
