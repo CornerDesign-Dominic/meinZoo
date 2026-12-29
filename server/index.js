@@ -1,3 +1,4 @@
+import {callableOptions,requirePlayer} from './access.js';
 import {gzipSync} from 'node:zlib';
 import {initializeApp} from 'firebase-admin/app';
 import {getFirestore} from 'firebase-admin/firestore';
@@ -16,10 +17,14 @@ export const zooAction=firebaseEndpoint({onCall,HttpsError},{
     return {...reply,gzip:gzipSync(state,{level:3}).toString('base64')};
   }
 });
-export const openZoo=onCall({region:'europe-west3'},async request=>{
-  if(!request.auth?.uid)throw new HttpsError('unauthenticated','Anmeldung erforderlich.');
+export const openZoo=onCall(callableOptions,async request=>{
+  const uid=requirePlayer(request,HttpsError);
+  const input=request.data;
+  if(!input||Object.keys(input).length!==1||
+    !(input.local===null||input.local===true||typeof input.local==='string'))
+    throw new HttpsError('invalid-argument','Ungültige Anfrage.');
   try {
-    const result=await store.open(request.auth.uid,request.data?.local);
+    const result=await store.open(uid,input.local);
     return result?{zooId:result.zooId,revision:result.revision,created:!!result.created}:{needsImport:true};
   }catch(error){
     if(error instanceof CommandError)throw new HttpsError(error.code,error.message);

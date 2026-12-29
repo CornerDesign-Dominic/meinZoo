@@ -1,3 +1,4 @@
+import {firebaseConfig} from '../firebase-config.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
@@ -147,11 +148,17 @@ test('storage failure rolls back zoo, archive and receipt together',async t=>{
 test('Firebase callable boundary uses trusted auth and maps errors',async t=>{
   const {db,request}=setup(t);
   const endpoint=firebaseEndpoint({
-    onCall:(options,fn)=>{assert.equal(options.region,'europe-west3');return fn;},
+    onCall:(options,fn)=>{assert.equal(options.region,'europe-west3');assert.equal(options.enforceAppCheck,true);return fn;},
     HttpsError:class extends Error{constructor(code,msg){super(msg);this.code=code;}}
   },db);
   await assert.rejects(endpoint({data:request().data}),{code:'unauthenticated'});
-  await assert.rejects(endpoint(request('skip-month')),{code:'invalid-argument'});
+  const app={appId:firebaseConfig.appId};
+  await assert.rejects(endpoint(request()),{code:'unauthenticated'});
+  await assert.rejects(endpoint({...request(),app:{appId:'other'}}),{code:'permission-denied'});
+  await assert.rejects(endpoint({data:request().data,app}),{code:'unauthenticated'});
+  for(const name of ['test-cash','test-tokens','skip-month','skip-year'])
+    await assert.rejects(endpoint({...request(name),app}),{code:'invalid-argument'});
+  assert.equal((await endpoint({...request(),app})).accepted,true);
 });
 
 test('daily limits use the clock of the server even after a return or clock rollback',async t=>{

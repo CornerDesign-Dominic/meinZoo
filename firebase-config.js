@@ -9,3 +9,7 @@ export const firebaseConfig = {
 
 // Enable after deploying both callables and approving legacy imports.
 export const cloudEnabled = false;
+
+// Public reCAPTCHA Enterprise site key for the registered game domain.
+// A cloud build without a configured provider must stop before authentication.
+export const appCheckSiteKey = '';

@@ -1,3 +1,4 @@
+import {display} from './player-view.js';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -85,16 +86,6 @@ async function restore(db,tx,uid,pointer){
   const z={...core,...rest};
   if(z.ownerUid!==uid || z.zooId!==zooId || z.revision!==revision)fail('data-loss');
   return z;
-}
-
-// Only the account's display state goes to the game. Do not copy private
-// pregnancy snapshots or reveal the outcome of an unperformed analysis.
-function display(z){
-  return JSON.stringify(z,function(key,value){
-    if(key==='carrier'&&!this.traitKnown)return undefined;
-    if(key==='pregnancy'&&value)return {due:value.due,father:{name:value.father.name}};
-    return value;
-  });
 }
 
 export class FirestoreStore {

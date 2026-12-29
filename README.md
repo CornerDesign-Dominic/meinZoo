@@ -172,3 +172,14 @@ node -e "const data=JSON.parse(require('node:fs').readFileSync(process.argv[1],'
 Die Transaktion prüft den Beleg unter transactions und den Spielerzeiger mit Revision und Prüfsummen. Der private Simulationsstand ist in komprimierte Abschnitte für Kern, Tiere, Besucher und Tagebuch unter zoos/{id}/simulation aufgeteilt. Die einzelnen Blöcke sind maximal 512.000 Bytes groß. Die Funktion vergleicht die Projektionen vor und nach einer Aktion im Speicher. Nur geänderte Blöcke, Tierakten, Übersichten und weitere geänderte Dokumente werden zusammen mit Spielerzeiger und Beleg geschrieben. Wenn eine Transaktion die Firestore-Grenzen überschreitet, scheitert sie vollständig.
 
 Der Client zeigt die Besucher und laufende Wirtschaft zwischen Serverantworten als Vorschau. Bei Aktionen, Rückkehr und alle zwei aktiven Minuten wird der Zustand abgeglichen. Größere Antworten ab 32 KiB enthalten die komprimierte Spielansicht. Die App braucht dafür DecompressionStream. Die Ansicht umfasst noch alle aktiven Tiere. Kosten und Datenvolumen einschließlich der gespeicherten Belege in FB-08 messen. Eine Aufbewahrungsfrist für Belege ist noch festzulegen.
+
+## FB-05 · Zugriffsschutz
+
+Direkte Firestore-Zugriffe bleiben für alle Clients gesperrt. Die Funktionen openZoo und zooAction verlangen Firebase Auth und einen von Firebase geprüften App-Check-Nachweis für die Web-App aus firebase-config.js. Die Zugriffskontrolle für den Zoo erfolgt zusätzlich mit der authentifizierten UID. Die Serverantwort führt die zulässigen Tierfelder einzeln auf. Verdeckte Trägermerkmale, Wurfdetails und die genetischen Daten des gespeicherten Vatertiers bleiben auf dem Server. Die lokale Entwicklungsvariante bietet keinen Schutz vor Änderungen am eigenen Gerätespeicher.
+
+### Vor Aktivierung der Cloud
+
+- Die Web-App in Firebase App Check für reCAPTCHA Enterprise registrieren und die vorgesehenen Spiel-Domains beim Anbieter hinterlegen. In firebase-config.js ausschließlich den öffentlichen Websiteschlüssel als appCheckSiteKey eintragen. Im Cloud-Modus verhindert ein leerer Schlüssel den Start.
+- Beide Funktionen sowie firestore.rules und Indexe im Zielprojekt bereitstellen. Die Prüfung gilt für beide Funktionen direkt im Code. Bei Änderungen des Modus die Cache-Version erhöhen.
+- Auf der zugelassenen Domain Gast und verknüpftes Konto mit echten Nachweisen testen. Fehlende Nachweise und abweichende App-IDs müssen abgewiesen werden. Für den Test keine Debug-Tokens in der App hinterlegen.
+- Den Testlauf aus FB-04 mit lokalem Emulator verwenden. tests/access.test.js lädt die Regeln ausschließlich in das Emulatorprojekt demo-zoo-rules. Die Tests simulieren die App-Check-Kontexte der Funktionen. Sie prüfen keine Live-Registrierung.

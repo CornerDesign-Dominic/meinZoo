@@ -14,5 +14,9 @@
   "main": "server/index.js",
   "engines": {
     "node": "22"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.5.0"
   }
 }

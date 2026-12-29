@@ -12,7 +12,7 @@ import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialPr
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, releaseTokens, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
-  tick, advance, resumeZoo, buildStand, upgradeStand, offer, credit, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
+  tick, resumeZoo, buildStand, upgradeStand, offer, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, charismaBonus, sizeBonus, growth, breedingBookPage, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   collectReturnReport,
@@ -300,7 +300,7 @@ function officePage() {
     ['Wissen und Einstellungen', [
       ['account', 'office-animals', 'Spielerkonto', 'Gastzoo verknüpfen oder anmelden.'],
       ['faq', 'office-faq', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
-      ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
+      ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen.'],
     ]],
   ];
   return '<div class="shop-scene">' + entranceScene(zoo.entranceDesign) +
@@ -1524,14 +1524,7 @@ function financesPage() {
 }
 
 function settingsView() {
-  if(cloud)return '<div class="office-view"><button class="primary wide" data-action="update">Nach Updates suchen</button></div>';
-  return '<div class="office-view"><section><h3>App</h3><button class="primary wide" data-action="update">Nach Updates suchen</button></section>' +
-    '<section><h3>Spielzeit vorspulen</h3><div class="office-settings-buttons">' +
-    '<button class="secondary" data-action="skip-month">1 Zoo-Monat</button>' +
-    '<button class="secondary" data-action="skip-year">1 Zoo-Jahr</button></div></section>' +
-    '<section><h3>Testguthaben</h3><div class="office-settings-buttons">' +
-    '<button class="secondary" data-action="test-cash">+1.000 Zoogeld</button>' +
-    '<button class="secondary" data-action="test-tokens">+100 Tiermünzen</button></div></section></div>';
+  return '<div class="office-view"><button class="primary wide" data-action="update">Nach Updates suchen</button></div>';
 }
 
 // Navigation is deliberately read-only: the tutorial opens the relevant
@@ -2065,19 +2058,7 @@ modal.addEventListener('submit', async event => {
 function runAction(data) {
   const id = Number(data.id);
   switch (data.action) {
-    case 'test-cash':
-      credit(zoo,1000);
-      return '1.000 Zoogeld hinzugefügt.';
-    case 'test-tokens':
-      zoo.tokens += 100;
-      return '100 Tiermünzen hinzugefügt.';
     case 'demolish': return demolish(zoo, id) && 'Gehege abgerissen.';
-    case 'skip-month':
-      advance(zoo, MONTH);
-      return 'Ein Zoo-Monat ist vergangen.';
-    case 'skip-year':
-      advance(zoo, DAY);
-      return 'Ein Zoo-Jahr ist vergangen.';
     case 'entrance-design':
       if (!Object.hasOwn(entranceDesigns, data.design)) return false;
       zoo.entranceDesign = data.design;

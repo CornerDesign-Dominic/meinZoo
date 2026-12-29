@@ -1,3 +1,4 @@
+import {callableOptions,requirePlayer} from './access.js';
 import { isDeepStrictEqual } from 'node:util';
 import { cashBalance, newGame, resumeZoo, DAY } from '../game.js';
 import { ensureTaskBook, syncTutorialProgress } from '../tutorial.js';
@@ -58,7 +59,8 @@ export function createCommandHandler(store,clock=Date.now) {
 // Inject onCall and HttpsError from firebase-functions/v2/https at deployment.
 export function firebaseEndpoint({onCall,HttpsError},store) {
   const handle=createCommandHandler(store);
-  return onCall({region:'europe-west3'},async request=>{
+  return onCall(callableOptions,async request=>{
+    requirePlayer(request,HttpsError);
     try {return await handle(request);}
     catch(error){
       if(error instanceof CommandError)throw new HttpsError(error.code,error.message);
