@@ -67,10 +67,15 @@ Für ZG-07 liegt der Zweitagestest mit 100 Gehegen und voller Forschung nach den
 
 ## ZG-07 · Abnahme vor Veröffentlichung
 
-- [ ] Alle 21 Vergleichsfälle mit 70 % sofortiger und 30 % späterer Auswilderung rechnen. Tatsächlich verfügbare Plätze, Wartezeiten und Rückstände separat ausweisen. Auch weniger aktive Spieler und schwache Genetik testen.
-- [ ] Zielmargen vor Auswilderung und zusätzlichen Aufzuchtkosten für 1–3 / 4–10 / 11–25 / 26–50 / ab 51 Gehege mit 35–40 / 30–35 / 25–30 / 20–25 / 15–20 % vergleichen. Für ab 51 zusätzlich 20–25 % testen. Große Zoos auf dauerhafte Verluste und Geldüberschüsse prüfen.
-- [ ] Kleine Touchscreens, PWA-Offline-Neustart, Rückkehr nach 24 Stunden, alte Spielstände und Leistung bei 100+ Gehegen prüfen. Desktop danach.
+- [x] Alle 21 Vergleichsfälle mit 70 % sofortiger und 30 % späterer Auswilderung rechnen. Tatsächlich verfügbare Plätze, Wartezeiten und Rückstände separat ausweisen. Auch weniger aktive Spieler und schwache Genetik testen.
+- [x] Zielmargen vor Auswilderung und zusätzlichen Aufzuchtkosten für 1–3 / 4–10 / 11–25 / 26–50 / ab 51 Gehege mit 35–40 / 30–35 / 25–30 / 20–25 / 15–20 % vergleichen. Für ab 51 zusätzlich 20–25 % testen. Große Zoos auf dauerhafte Verluste und Geldüberschüsse prüfen.
+- [x] Kleine Touchscreens, PWA-Offline-Neustart, Rückkehr nach 24 Stunden, alte Spielstände und Leistung bei 100+ Gehegen prüfen. Desktop danach.
 - [ ] Tiermünzen, mögliche Tierfreischaltungen und Aufgabenbelohnungen anschließend separat abstimmen. Veröffentlichung separat freigeben.
+
+[Prüfbericht und 21 Basisfälle](ZG-07-Ergebnisse.md) · 220 Messungen, 42 Logiktests. Die Leistung großer Zoos und die zu hohen Margen bleiben vor der Freigabe offen.
+
+- [ ] Bildrate und Rückkehrzeit großer Zoos verbessern und auf echten Mobilgeräten nachprüfen.
+- [ ] Zielmargen und Aufzuchtrückstand anhand der Vergleichsreihen abstimmen.
 
 ## Vorläufige Testwerte, keine endgültigen Preise
 

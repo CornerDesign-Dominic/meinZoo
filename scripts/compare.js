@@ -8,7 +8,7 @@ const groups = {
   1: ['mw'], 3: ['mww','mmww','mw'], 5: ['mwww','mmww','mw','mww','mw'],
   repeated: ['mmwwww','mmwwww','mw','mwww','mw'],
 };
-function setup(n, level) {
+export function setup(n, level) {
   const zoo = newGame(0);
   zoo.nurseryPlaces=nurseryCapacity;
   zoo.cash = 10000000;
@@ -76,8 +76,8 @@ function compare(n, level, days) {
   } finally { Math.random=original; }
 }
 const days=Number(process.argv[2]??2);
-assert.ok(Number.isInteger(days)&&days>=1&&days<=5,'Use 1–5 days to retain all founders.');
-for(const [n,parents] of [[1,2],[3,9],[5,15],[10,40],[20,80],[50,200],[100,400]]){
+if(import.meta.main) assert.ok(Number.isInteger(days)&&days>=1&&days<=5,'Use 1–5 days to retain all founders.');
+if(import.meta.main) for(const [n,parents] of [[1,2],[3,9],[5,15],[10,40],[20,80],[50,200],[100,400]]){
   for(const level of [0,.5,1]){
     const result=compare(n,level,days);
     assert.equal(result.parents,parents);
