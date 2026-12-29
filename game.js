@@ -5,7 +5,7 @@ import { attractions, planTour, visitPens } from './tours.js';
 import { HOUR, DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
   researchProjects, releaseByStage, concessions, species, enclosurePlans,
   dailyPurchaseLimit, purchaseGeneTotal, purchaseGeneMin, purchaseGeneMax,
-  seniorAgeFraction, economyRules as rules } from './balance.js';
+  genetics, economyRules as rules } from './balance.js';
 export * from './balance.js';
 
 function penKind(zoo, pen) {
@@ -42,7 +42,14 @@ export function loadGame(saved, now = Date.now()) {
     log(zoo,'Doppelte Verkaufsstellen zusammengelegt. '+refund+' Zoogeld erstattet. Alle Designs bleiben wählbar.');
   }
   zoo.gate ??= newGate();
-  for (const animal of zoo.animals) delete animal.enteredAt;
+  for (const animal of zoo.animals) {
+    delete animal.enteredAt;
+    // The old UI exposed the trait. Never charge for previously visible information.
+    animal.traitKnown ??= true;
+    animal.genes = animalGenes(animal);
+    animal.seniorAge ??= seniorAge(animal);
+    delete animal.span;
+  }
   for (const stand of zoo.stands) delete stand.condition;
   for (const pen of zoo.pens) {
     pen.capacity = Math.max(pen.capacity, enclosurePlans[pen.kind].min);
@@ -221,16 +228,22 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
   const info = species[kind];
   const id = zoo.nextId++;
   const traits = parents ? inheritTraits(...parents) : {
-    genes: rollPurchaseGenes(), albino: false, carrier: false,
+    genes: rollPurchaseGenes(kind), albino: false, carrier: false, traitKnown: true,
   };
-  const span = rollLifespan(info.lifespan, traits.genes.longevity);
+  if (traits.albino) {
+    for (const parent of parents) {
+      const current = zoo.animals.find(a => a.id === parent.id);
+      if (current) current.traitKnown = true;
+    }
+  }
   const born = parents ? zoo.time : zoo.time - info.adult[sex] * DAY;
-  const animal = { id, kind, pen, sex, bred: Boolean(parents), born, span, name: info.name + ' ' + id, ...traits,
+  const animal = { id, kind, pen, sex, bred: Boolean(parents), born, name: info.name + ' ' + id, ...traits,
     ...(parents && {
       parentNames: parents.map(parent => parent.name),
       ancestors: [...new Set(parents.flatMap(parent => [...pedigree(zoo, parent)]))],
     }),
   };
+  animal.seniorAge = seniorAge(animal);
   zoo.animals.push(animal);
   countAnimalInBook(zoo, animal);
   return animal;
@@ -489,7 +502,7 @@ export function upgradeStand(zoo,id) {
 
 const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 const adultAge = animal => species[animal.kind].adult[animal.sex] * DAY;
-export const geneLabels = { longevity: 'Lebensdauer', size: 'Körpergröße', charisma: 'Ausstrahlung' };
+export const geneLabels = { longevity: 'Lebensdauer', size: 'Körpergröße', charisma: 'Charisma', fertility: 'Fruchtbarkeit' };
 const geneKeys = Object.keys(geneLabels);
 const makeGenes = getValue => Object.fromEntries(geneKeys.map(key => [key, getValue(key)]));
 const purchaseGeneSplits = [];
@@ -502,30 +515,64 @@ for (let first = purchaseGeneMin; first <= purchaseGeneMax; first++) {
   }
 }
 
-function rollPurchaseGenes() {
+function rollPurchaseGenes(kind) {
   // All valid ordered splits are equally likely, with no bias toward a specific gene.
   const [longevity, size, charisma] = purchaseGeneSplits[randomInt(0, purchaseGeneSplits.length - 1)];
-  return { longevity, size, charisma };
+  return { longevity, size, charisma, fertility: randomInt(...genetics[kind].fertility) };
 }
 
 export const animalGenes = animal => animal.genes && typeof animal.genes === 'object' ?
-  animal.genes : makeGenes(() => animal.genes ?? 50);
+  (animal.genes.fertility == null ? { ...animal.genes, fertility: 50 } : animal.genes) : makeGenes(() => animal.genes ?? 50);
 const geneSum = animal => {
   const genes = animalGenes(animal);
   return geneKeys.reduce((sum, key) => sum + genes[key], 0);
 };
 export const geneQuality = animal => geneSum(animal) / geneKeys.length;
-export const albinoContribution = animal => animal.albino ? 40 : animal.carrier ? 5 : 0;
-export const albinoChance = (a, b) => albinoContribution(a) + albinoContribution(b);
+// Each row gives the exclusive probabilities of a visible albino and a hidden carrier.
+const inheritance = [
+  [[0, 5],  [0, 25],  [0, 50]],
+  [[0, 25], [10, 50], [20, 60]],
+  [[0, 50], [20, 60], [30, 70]],
+];
+const traitIndex = animal => animal.albino ? 2 : animal.carrier ? 1 : 0;
+export function traitStatus(animal) {
+  if (animal.albino) return 'albino';
+  if (!animal.traitKnown && animal.bred) return 'unknown';
+  return animal.carrier ? 'carrier' : 'normal';
+}
+
+export function albinoChance(a,b) {
+  return inheritance[traitIndex(a)][traitIndex(b)][0];
+}
+
+export function visibleAlbinoChance(a,b) {
+  const states = [traitStatus(a), traitStatus(b)];
+  if (states.includes('normal')) return 0;
+  return states.includes('unknown') ? null : albinoChance(a,b);
+}
+
+export function analyzeAnimal(zoo, id) {
+  const animal = zoo.animals.find(a => a.id === id);
+  if (!animal || !zoo.research.unlocked || traitStatus(animal) !== 'unknown') return false;
+  const price = genetics[animal.kind].analysis;
+  if (zoo.cash < price) return false;
+  spend(zoo, price);
+  animal.traitKnown = true;
+  return true;
+}
 
 export function animalAppeal(animal) {
   const multiplier = animal.albino ? 3 : 2;
-  return Math.round(species[animal.kind].appeal * multiplier * geneSum(animal) / (100 * geneKeys.length));
+  const { longevity, size, charisma } = animalGenes(animal);
+  return Math.round(species[animal.kind].appeal * multiplier * (longevity + size + charisma) / 300);
 }
 
 export function inheritTraits(mother, father) {
-  const chance = albinoChance(mother, father);
-  const albino = chance > 0 && Math.random() * 100 < chance;
+  const [visible, hidden] = inheritance[traitIndex(mother)][traitIndex(father)];
+  const draw = Math.random() * 100;
+  const albino = draw < visible;
+  const carrier = draw < visible + hidden;
+  const traitKnown = albino || Boolean(mother.albino && father.albino);
   const a = animalGenes(mother);
   const b = animalGenes(father);
   const genes = makeGenes(key => {
@@ -539,23 +586,22 @@ export function inheritTraits(mother, father) {
     const extension = Math.random() < 0.2 ? 5 : 0;
     return randomInt(Math.max(0, Math.min(a[key], b[key]) - extension), Math.min(100, Math.max(a[key], b[key]) + extension));
   });
-  // Two non-carriers can produce a new carrier, but not a visible albino.
-  const carrierChance = chance === 0 ? 0.1 : chance === 10 ? 0.75 : 0.5;
-  const carrier = albino || mother.albino || father.albino || Math.random() < carrierChance;
-  return { genes, albino, carrier, parents: [mother.id, father.id] };
+  return { genes, albino, carrier, traitKnown, parents: [mother.id, father.id] };
 }
 
-export function rollLifespan([min, max], gene, random = Math.random) {
-  const interpolate = (low, middle, high) => gene <= 50 ?
-    low + (middle - low) * gene / 50 : middle + (high - middle) * (gene - 50) / 50;
-  const recordChance = interpolate(0.001, 0.01, 0.03);
-  const upperChance = interpolate(0.05, 0.30, 0.65);
-  const upperStart = min + (max - min) * 2 / 3;
-  const band = random();
-  const position = random();
-  if (band < recordChance) return max + (0.001 + 0.099 * position) * max;
-  if (band < recordChance + upperChance) return upperStart + position * (max - upperStart);
-  return min + position * (upperStart - min);
+export function seniorAge(animal) {
+  const [min, max] = genetics[animal.kind].senior;
+  return animal.seniorAge ?? (min + (max-min)*animalGenes(animal).longevity / 100);
+}
+
+// Integrate the Gompertz hazard over actual elapsed zoo years. No death date is stored.
+export function deathRisk(animal, from, to) {
+  const threshold = genetics[animal.kind].mortality;
+  if (to <= threshold || to <= from) return 0;
+  const slope = .85 - .004 * animalGenes(animal).longevity;
+  const start = Math.max(0, from - threshold);
+  const hazard = .05 / slope * Math.exp(slope * start) * Math.expm1(slope * (to-threshold-start));
+  return -Math.expm1(-hazard);
 }
 
 export function animalBodyLength(zoo, animal) {
@@ -581,7 +627,7 @@ function countAnimalInBook(zoo, animal) {
 
 function updateRecords(zoo, animal, entry) {
   entry.length = Math.max(entry.length, animalBodyLength(zoo, animal));
-  entry.age = Math.max(entry.age, Math.min(animal.span * DAY, zoo.time - animal.born));
+  entry.age = Math.max(entry.age, zoo.time - animal.born);
   entry.genes = Math.max(entry.genes, geneQuality(animal));
 }
 
@@ -609,7 +655,7 @@ export function breedingBookPage(zoo, kind) {
 
 export function lifeStage(zoo, animal) {
   const age = zoo.time - animal.born;
-  return age < adultAge(animal) ? 'Jungtier' : age >= animal.span * DAY * seniorAgeFraction ? 'Senior' : 'Erwachsen';
+  return age < adultAge(animal) ? 'Jungtier' : age >= seniorAge(animal) * DAY ? 'Senior' : 'Erwachsen';
 }
 
 export function closeFamily(a, b) {
@@ -630,14 +676,14 @@ const readyToConceive = (zoo, animal) => !animal.pregnancy && Math.max(animal.re
 
 export function breedingUpgrade(zoo, kind) {
   const { base, maxBonus } = species[kind].reproduction;
-  const bonus = zoo.research.projects[kind]?.bonus ?? 0;
+  const bonus = Math.min(maxBonus, zoo.research.projects[kind]?.bonus ?? 0);
   return { base, bonus, maxBonus, chance: base + bonus };
 }
 
 function researchResidents(zoo, kind) {
   const pen = zoo.pens.find(pen => penKind(zoo, pen) === kind);
   return pen ? residents(zoo, pen.id).filter(animal => animal.kind === kind &&
-    zoo.time >= adulthoodTime(animal) && zoo.time < animal.born + animal.span * DAY) : [];
+    zoo.time >= adulthoodTime(animal)) : [];
 }
 
 export function breedingResearch(zoo, kind) {
@@ -671,8 +717,8 @@ function advanceResearch(zoo, delta) {
   if (delta <= 0) return;
   for (const [kind, project] of Object.entries(zoo.research.projects)) {
     if (project.remaining == null) continue;
-    const observableTime = Math.max(0, ...researchResidents(zoo, kind).map(animal => animal.born + animal.span * DAY - zoo.time));
-    project.remaining -= Math.min(delta, observableTime);
+    if (!researchResidents(zoo, kind).length) continue;
+    project.remaining -= delta;
     if (project.remaining > 0) continue;
     delete project.remaining;
     project.bonus++;
@@ -810,7 +856,7 @@ function checkSeniors(zoo,delta,report) {
   if(!delta || !zoo.pens.some(p=>p.autoRelease?.seniors)) return;
   for(const a of [...zoo.animals]) {
     if(a.pen===null || a.pendingRelease) continue;
-    const seniorAt=a.born+a.span*DAY*seniorAgeFraction;
+    const seniorAt=a.born+seniorAge(a)*DAY;
     if(seniorAt<=zoo.time-delta || seniorAt>zoo.time) continue;
     const pen=zoo.pens.find(p=>p.id===a.pen);
     if(!pen?.autoRelease?.seniors) continue;
@@ -848,6 +894,15 @@ function deliver(zoo, mother, report) {
   addDiaryEntry(zoo, 'birth', 'Geburt bei ' + mother.name + ' · ' + newborns.join(', '), due);
 }
 
+export function attemptCount(male, draw = Math.random()) {
+  const points = 50 + animalGenes(male).fertility;
+  return Math.floor(points / 100) + Number(draw * 100 < points % 100);
+}
+
+export function pregnancyRate(rate, mother) {
+  return Math.min(1, rate * (.75 + animalGenes(mother).fertility / 200));
+}
+
 function advanceBreeding(zoo, pen, group) {
   const kind = penKind(zoo, pen);
   const { reproduction } = species[kind];
@@ -863,13 +918,15 @@ function advanceBreeding(zoo, pen, group) {
   if (!due.length) return;
   const { rate } = breeding(zoo, pen);
   if (!rate) return;
-  // Match compatible pairs once per interval, even with staggered entry times.
+  // Assign as many distinct compatible partners as possible before retrying failures.
+  const tickets = due.flatMap(male => Array.from({length: attemptCount(male)}, () => male));
+  const options = new Map(due.map(male => [male,
+    breedingPartners(zoo,male).partners.filter(female => readyToConceive(zoo,female))]));
   const pairs = new Map();
   function pair(male, seen) {
-    const options = breedingPartners(zoo, male).partners.filter(female =>
-      readyToConceive(zoo, female));
-    while (options.length) {
-      const [female] = options.splice(randomInt(0, options.length - 1), 1);
+    const choices = [...options.get(male)];
+    while (choices.length) {
+      const [female] = choices.splice(randomInt(0, choices.length-1), 1);
       if (seen.has(female)) continue;
       seen.add(female);
       if (!pairs.has(female) || pair(pairs.get(female), seen)) {
@@ -879,10 +936,20 @@ function advanceBreeding(zoo, pen, group) {
     }
     return false;
   }
-  while (due.length) pair(due.splice(randomInt(0, due.length - 1), 1)[0], new Set());
-  for (const [mother, male] of pairs) {
+  const retries = [];
+  while (tickets.length) {
+    const [male] = tickets.splice(randomInt(0, tickets.length-1), 1);
+    if (!pair(male, new Set())) retries.push(male);
+  }
+  for (const [mother,male] of pairs) tryPair(mother,male);
+  for (const male of retries) {
+    const available = options.get(male).filter(a => !a.pregnancy);
+    if (available.length) tryPair(available[randomInt(0, available.length-1)],male);
+  }
+
+  function tryPair(mother,male) {
     mother.retryAt = zoo.time + interval;
-    if (Math.random() >= rate) continue;
+    if (Math.random() >= pregnancyRate(rate, mother)) return;
     const { id, name, albino, carrier } = male;
     const genes = { ...animalGenes(male) };
     mother.pregnancy = { litter:[...reproduction.litter], due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier, ancestors: [...pedigree(zoo, male)] } };
@@ -1005,7 +1072,9 @@ function simulate(zoo, delta, report) {
     } else if (isInHolding(animal)) {
       animal.born += delta;
     }
-    if (zoo.time - animal.born < animal.span * DAY) {
+    const age = (zoo.time - animal.born) / DAY;
+    const risk = isInHolding(animal) ? 0 : deathRisk(animal, age - delta / DAY, age);
+    if (!risk || Math.random() >= risk) {
       const adultAt = adulthoodTime(animal);
       if (animal.pen !== null && zoo.time - delta < adultAt && zoo.time >= adultAt) {
         matureTransfers.push(animal);
@@ -1018,7 +1087,7 @@ function simulate(zoo, delta, report) {
     updateRecords(zoo, animal, records);
     const message = animal.name + ' ist im hohen Alter gestorben.';
     log(zoo, message);
-    addDiaryEntry(zoo, 'death', message, animal.born + animal.span * DAY);
+    addDiaryEntry(zoo, 'death', message, zoo.time);
     return false;
   });
   for (const animal of matureTransfers) {

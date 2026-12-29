@@ -11,11 +11,11 @@ import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialPr
 import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, upgradeStand, offer, credit, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
-  geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
+  geneQuality, animalAppeal, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   collectReturnReport,
   dailyPurchaseLimit, nextPurchaseReset, remainingPurchases,
-  adulthoodTime, seniorAgeFraction, animalGenes, geneLabels, animalBodyLength } from './game.js';
+  adulthoodTime, seniorAge, genetics, animalGenes, geneLabels, animalBodyLength } from './game.js';
 
 const storageKey = 'meinzoo-save-v3';
 const app = document.querySelector('#app');
@@ -264,7 +264,7 @@ function officePage() {
       ['nursery', 'office-nursery', 'Aufzuchtstation', zoo.nurseryPlaces ? nurseryAnimals().length + ' von ' + zoo.nurseryPlaces + ' Plätzen belegt.' : 'Station mit erstem Platz bauen.'],
       ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
-      ['research-station', 'forschung', 'Forschungsstation', 'Zuchtchancen deiner Tierarten verbessern.'],
+      ['research-station', 'forschung', 'Forschungsstation', 'Gene analysieren und Zuchtchancen verbessern.'],
     ]],
     ['Bauarbeiten', [
       ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
@@ -332,19 +332,21 @@ function wikiGameDuration(ms) {
   return parts.join(' ');
 }
 
-function wikiAgeChart(info) {
-  const [minLifespan, maxLifespan] = info.lifespan;
+function wikiAgeChart(kind) {
+  const info = species[kind];
+  const { senior: [firstSenior, lastSenior], mortality: maxLifespan } = genetics[kind];
   const [firstAdult, lastAdult] = Object.values(info.adult).sort((a, b) => a - b);
   const phases = [
     ['Jungtier', 0, lastAdult],
-    ['Erwachsen', firstAdult, maxLifespan * seniorAgeFraction],
-    ['Senior', minLifespan * seniorAgeFraction, maxLifespan],
+    ['Erwachsen', firstAdult, lastSenior],
+    ['Senior', firstSenior, maxLifespan],
   ];
   return '<dl class="wiki-age-chart">' + rows(phases.map(([label, start, end]) =>
     [label, '<span class="wiki-age-track" aria-hidden="true"><span class="wiki-age-bar wiki-age-' +
       lifePhaseIcons[label] + '" style="--age-start:' + start / maxLifespan * 100 +
       '%;--age-width:' + (end - start) / maxLifespan * 100 + '%"></span></span>' +
-      '<span>' + decimalAge.format(start) + '–' + decimalAge.format(end) + '</span>'])) + '</dl>';
+      '<span>' + decimalAge.format(start) + '–' + decimalAge.format(end) + (label === 'Senior' ? '+' : '') + '</span>'])) + '</dl>' +
+    '<p>Senior ab ' + firstSenior + (firstSenior === lastSenior ? '' : '–' + lastSenior) + ' Jahren. Ab ' + maxLifespan + ' Jahren steigt das Sterberisiko. Es gibt kein festes Höchstalter.</p>';
 }
 
 function wikiCare(kind) {
@@ -362,16 +364,17 @@ function wikiCare(kind) {
       ['Gehegeplätze', range([plan.min, plan.max])],
       ['Max. ausgewachsen', '<span class="wiki-group-counts">' + group + '</span>'],
     ]) + '</dl><p>Jungtiere belegen nur einen Platz. Senioren zählen zur Grenze ihres Geschlechts.</p>') +
-    woodPanel('Alter', wikiAgeChart(info)) +
+    woodPanel('Alter', wikiAgeChart(kind)) +
     woodPanel('Kosten in Zoogeld','<dl>'+rows([['Gehegebau',gold(plan.basePrice)],
       ...['Jungtier','Erwachsen','Senior'].map(stage=>['Auswilderung · '+stage,gold(releaseCost(kind,stage))])])+'</dl>') +
     woodPanel('Aufzucht', '<dl>' + rows([
-      ['Zuchtchance',info.reproduction.base+'–'+(info.reproduction.base+info.reproduction.maxBonus)+' %'],
+      ['Basis-Zuchtchance',info.reproduction.base+'–'+(info.reproduction.base+info.reproduction.maxBonus)+' %'],
+      ['Genanalyse',gold(genetics[kind].analysis)],
       ['Erste Forschung',gold(researchProjects[kind].cost)],
       ['Tragzeit', wikiGameDuration(gestation)],
       ['Zuchtpause nach der Geburt', wikiGameDuration(birthInterval - gestation)],
       ['Jungtiere pro Wurf', range(litter)],
-      ['Deckversuche pro Monat', attempts + ' je Männchen'],
+      ['Zuchtrunden pro Monat', attempts + ' je Männchen'],
     ]) + '</dl><p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>') + '</div>';
 }
 
@@ -736,7 +739,7 @@ function updateConfig(form) {
 
 function animalRow(animal, action, label, id = animal.id, disabled = false) {
   const core = pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + '<span class="animal-copy"><strong>' + escapeText(animal.name) + '</strong><small>' + sexes[animal.sex] + ' · ' + lifeStage(zoo, animal) +
-    (animal.albino ? ' · Albino' : animal.carrier ? ' · Albino-Träger' : '') + '</small></span>';
+    (' · ' + traitLabel(animal)) + '</small></span>';
   if (action === 'animal' || action === 'build-config') {
     return '<button class="animal animal-link" data-open="' + action + '" data-id="' + id + '">' + core +
       '<span aria-hidden="true">›</span></button>';
@@ -774,7 +777,7 @@ function penPage(pen) {
     ['Tiere', animals.length + ' / ' + capacity],
     ['Männchen', adultCount(zoo, pen, 'm') + ' / ' + limits.m[1]],
     ['Weibchen', adultCount(zoo, pen, 'w') + ' / ' + limits.w[1]],
-    pen.breedingPaused ? ['Zucht', 'Pausiert'] : ['Zuchtchance', breedingUpgrade(zoo, kind).chance + ' %'],
+    pen.breedingPaused ? ['Zucht', 'Pausiert'] : ['Basis-Zuchtchance', breedingUpgrade(zoo, kind).chance + ' %'],
     ...(pregnant ? [['Trächtig', pregnant]] : []),
   ]) + '</dl>';
   return start + '<div class="detail-heading sr-only"><h1 tabindex="-1">' + escapeText(name) + '</h1></div>' +
@@ -859,7 +862,7 @@ function penCapacityPanel(pen) {
 function penBreedingPanel(pen, kind) {
   const upgrade = breedingUpgrade(zoo, kind);
   return woodPanel(icon('lab') + 'Zuchtchance',
-    '<div class="research-chance"><strong>' + upgrade.chance + ' %</strong><span>je Zuchtversuch</span></div>' +
+    '<div class="research-chance"><strong>' + upgrade.chance + ' %</strong><span>vor Anpassung durch Fruchtbarkeit</span></div>' +
     '<dl>' + rows([
       ['Basis der Tierart', upgrade.base + ' %'],
       ['Forschungsbonus', '+' + upgrade.bonus + ' / ' + upgrade.maxBonus + ' Prozentpunkte'],
@@ -999,17 +1002,41 @@ function femaleBreedingIcon(animal, stage) {
 
 const animalAge = animal => Math.max(0, zoo.time - animal.born) / DAY;
 const animalAgeLabel = animal => decimalAge.format(animalAge(animal)) + ' Jahre';
-const lifePosition = animal => Math.min(100, Math.round(animalAge(animal) / animal.span * 1000) / 10);
+const timelineYears = animal => Math.max(genetics[animal.kind].mortality, Math.floor(animalAge(animal)) + 1);
+const lifePosition = animal => Math.min(100, Math.round(animalAge(animal) / timelineYears(animal) * 1000) / 10);
 
 function animalLifeTimeline(animal, stage) {
-  const adultStart = (adulthoodTime(animal) - animal.born) / DAY / animal.span * 100;
-  const seniorStart = seniorAgeFraction * 100;
+  const adultStart = (adulthoodTime(animal) - animal.born) / DAY / timelineYears(animal) * 100;
+  const seniorStart = seniorAge(animal) / timelineYears(animal) * 100;
   return woodPanel('Lebensverlauf', '<div class="animal-life-track" aria-hidden="true" style="--adult-start:' + adultStart +
     '%;--senior-start:' + seniorStart + '%;--age-position:' + lifePosition(animal) +
     '%"><span class="animal-life-marker"></span></div>' +
     '<div class="animal-life-legend">' + Object.entries(lifePhaseIcons).map(([label, symbol]) =>
       '<span class="animal-life-phase animal-badge-' + symbol + '"' + (label === stage ? ' aria-current="step"' : '') + '>' +
       chromeIcon(symbol) + label + '</span>').join('') + '</div>');
+}
+
+const traitLabels = { unknown: 'Unbekannt', normal: 'Kein Träger', carrier: 'Albino-Träger', albino: 'Albino' };
+const traitLabel = animal => traitLabels[traitStatus(animal)];
+
+function analysisButton(animal) {
+  if (traitStatus(animal) !== 'unknown') return '';
+  if (!zoo.research.unlocked) return '<button class="secondary" data-open="research-station">Zur Forschungsstation</button>';
+  const price = genetics[animal.kind].analysis;
+  return '<button class="primary" data-action="analyze" data-id="' + animal.id + '"' +
+    (zoo.cash < price ? ' disabled' : '') + '>Genanalyse ' + money(price,'coin',true) + '</button>' +
+    (zoo.cash < price ? '<p>Zu wenig Zoogeld für die Analyse.</p>' : '');
+}
+
+function fertilityEffect(animal) {
+  const fertility = animalGenes(animal).fertility;
+  if (animal.sex === 'w') {
+    const rate = pregnancyRate(breedingUpgrade(zoo,animal.kind).chance / 100, animal);
+    return ['Trächtigkeit je Versuch', recordNumber.format(rate * 100) + ' %'];
+  }
+  const value = 50 + fertility;
+  return ['Versuche je Runde', value < 100 ? value + ' % auf einen' :
+    value === 100 ? '1 sicher' : '1 sicher, ' + (value-100) + ' % auf einen zweiten'];
 }
 
 function animalBreedingPanel(animal, stage) {
@@ -1023,23 +1050,25 @@ function animalBreedingPanel(animal, stage) {
         animal.nextAttempt > zoo.time ? 'Nächste Zuchtrunde in ' + realDuration(animal.nextAttempt - zoo.time) : 'Zuchtbereit';
   const partnerList = partners.map(partner => {
     const status = femaleBreedingStatus(partner);
+    const chance = visibleAlbinoChance(animal, partner);
     return '<button class="animal animal-link" data-open="animal" data-id="' +
       partner.id + '">' + pixelPortrait(zoo, partner, { showHabitat: false, compact: true }) + '<span class="animal-copy"><strong>' + escapeText(partner.name) +
       '</strong><small>' + (status ? escapeText(status) + ' · ' : '') +
-      albinoChance(animal, partner) + ' % Albino-Chance je Jungtier</small></span><span aria-hidden="true">›</span></button>';
+      (chance === null ? 'Albino-Chance unbekannt' : chance + ' % Albino-Chance je Jungtier') + '</small></span><span aria-hidden="true">›</span></button>';
   }).join('');
   const genes = animalGenes(animal);
   return woodPanel('Zucht und Gene', '<dl>' + rows([
     ['Zuchtstatus', status],
+    fertilityEffect(animal),
+    ['Senior ab', recordNumber.format(seniorAge(animal)) + ' Jahren'],
     ['Genqualität', recordNumber.format(geneQuality(animal)) + ' %'],
     ...Object.entries(geneLabels).map(([key, label]) => [label + ' · Genwert', genes[key] + ' %']),
     ['Körperlänge', formatBodyLength(animalBodyLength(zoo, animal))],
     ['Ansehen im Zoo', format.format(animalAppeal(animal))],
-    ['Albino-Merkmal', animal.albino ? 'Albino · +40 Prozentpunkte' :
-      animal.carrier ? 'Träger · +' + albinoContribution(animal) + ' Prozentpunkte' : 'Kein Träger'],
+    ['Albino-Merkmal', traitLabel(animal)],
     ...(animal.pregnancy ? [['Vater des erwarteten Wurfs', escapeText(animal.pregnancy.father.name)]] : []),
     ...(animal.parentNames ? [['Eltern', animal.parentNames.map(escapeText).join(' · ')]] : []),
-  ]) + '</dl><div class="animal-file-partners"><h3>Mögliche Zuchtpartner</h3>' +
+  ]) + '</dl>' + analysisButton(animal) + '<div class="animal-file-partners"><h3>Mögliche Zuchtpartner</h3>' +
     (partnerList ? '<div class="animal-list">' + partnerList + '</div>' :
       '<p>' + (familyOnly ? 'Kein Zuchtpartner · Nur enge Familie im Gehege.' : 'Keine geeigneten Zuchtpartner im Gehege.') + '</p>') +
     '</div>');
@@ -1115,7 +1144,7 @@ function marketResults(pen, now) {
       (available ? '' : ' disabled') + '>' + sexIcon(sex) + ' ' + label + '</button>').join('');
     return woodPanel(escapeText(info.name), '<div class="market-card">' + img(kind, 'wiki', true) +
       '<p>' + (slots ? 'Heute noch ' + slots + ' / ' + dailyPurchaseLimit : 'Tageslimit erreicht') +
-      '</p></div><div class="market-buy-actions">' + actions + '</div>', { detail });
+      '<br>Kein Träger</p></div><div class="market-buy-actions">' + actions + '</div>', { detail });
   }).join('');
   return '<div class="market-groups">' + (cards || '<p class="empty" role="status">Keine passende Tierart gefunden.</p>') +
     '</div>' + (readyForPen ? '<button class="primary wide market-holding-link" data-open="assign" data-id="' + pen.id +
@@ -1202,7 +1231,7 @@ function holdingSpaceLabel(kind, group) {
 
 const holdingFilterOptions = [
   ['all', 'Alle Tiere'], ['m', 'Männchen'], ['w', 'Weibchen'], ['Jungtier', 'Jungtiere'],
-  ['Erwachsen', 'Erwachsene'], ['Senior', 'Senioren'], ['carrier', 'Albino-Träger'], ['albino', 'Albinos'],
+  ['Erwachsen', 'Erwachsene'], ['Senior', 'Senioren'], ['carrier', 'Albino-Träger'], ['albino', 'Albinos'], ['unknown', 'Unbekannt'], ['normal', 'Kein Träger'],
 ];
 const holdingSortOptions = [
   ['default', 'Standard'], ['genes', 'Beste Gene'], ['appeal', 'Höchstes Ansehen'],
@@ -1221,7 +1250,7 @@ function holdingControls() {
 function matchesHoldingFilter(animal) {
   const { filter } = holdingPreferences;
   if (filter === 'all') return true;
-  if (filter === 'carrier' || filter === 'albino') return Boolean(animal[filter]);
+  if (['carrier','albino','unknown','normal'].includes(filter)) return traitStatus(animal) === filter;
   if (filter === 'm' || filter === 'w') return animal.sex === filter;
   return lifeStage(zoo, animal) === filter;
 }
@@ -1242,7 +1271,7 @@ function holdingAnimalResults(animals) {
     const needsEnclosure = canBuildEnclosure(zoo, animal);
     const stage = lifeStage(zoo, animal);
     const coat = animal.albino ? animalBadge('albino', 'Albino', 'Albino') :
-      animal.carrier ? animalBadge('carrier', 'Albino-Träger', 'Albino-Träger') : '';
+      traitStatus(animal) === 'carrier' ? animalBadge('carrier', 'Albino-Träger', 'Albino-Träger') : '<span>' + traitLabel(animal) + '</span>';
     const placeLabel = needsEnclosure ? 'Gehege bauen' : 'Ins Gehege setzen';
     return '<article class="holding-card"><button type="button" class="holding-animal-link" data-open="animal" data-id="' + animal.id + '">' +
       pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
@@ -1633,7 +1662,7 @@ function faqPage() {
     ['Zucht und Nachwuchs', [
       ['Wie bekomme ich Nachwuchs?', '<ul>' +
         '<li>Ein erwachsenes Männchen und ein zuchtbereites erwachsenes Weibchen im selben Gehege</li>' +
-        '<li>Pro Zuchtrunde hat jedes Tier höchstens einen Versuch. Zwei Männchen mit einem geeigneten Weibchen haben zusammen einen Versuch.</li>' +
+        '<li>Die Fruchtbarkeit des Männchens bestimmt die Anzahl der Versuche. Zuerst werden verschiedene geeignete Weibchen berücksichtigt. Nach einem Fehlschlag ist ein weiterer Versuch beim selben Weibchen möglich.</li>' +
         '<li>„Zucht pausieren“ muss unter Automatik ausgeschaltet sein.</li></ul>' +
         '<p>Eltern und ihre Nachkommen sowie Geschwister und Halbgeschwister können sich nicht paaren.</p>'],
       ['Warum wird mein Weibchen nicht trächtig?', '<p>Zuchtversuche laufen automatisch in Abständen, die von der Tierart abhängen. ' +
@@ -1657,9 +1686,10 @@ function faqPage() {
     ['Spielalltag', [
       ['Wie viele Tiere kann ich pro Tag kaufen?', '<p>Du kannst insgesamt ' + dailyPurchaseLimit +
         ' Tiere pro Art und Tag kaufen. Männchen und Weibchen teilen sich das Limit. Um 00:00 Uhr wird es aufgefüllt.</p>'],
-      ['Welche Gene haben gekaufte Tiere?', '<p>Beim Kauf werden insgesamt 85 Prozentpunkte auf Lebensdauer, Körpergröße und Ausstrahlung verteilt. ' +
-        'Jeder Wert liegt zwischen 5 und 65 %. Albinos und Albino-Träger können nicht gekauft werden.</p>' +
-        '<p>Auch zwei Nichtträger können ein Trägertier bekommen (10 % je Jungtier). Sichtbare Albinos entstehen erst, wenn mindestens ein Elternteil das Merkmal trägt.</p>'],
+      ['Wie wirkt Fruchtbarkeit?', '<p>Beim Männchen kommen zum Gen 50 Prozentpunkte hinzu. 80 % ergeben einen sicheren Versuch und 30 % Chance auf einen zweiten. Beim Weibchen ändert sich die Schwangerschaftschance relativ um bis zu ±25 %. 80 % erhöhen eine Basis von 10 % auf 11,5 %.</p><p>Mit besserer Lebensdauer bleibt ein Tier länger zuchtfähig. Die Gene ändern die Albino-Chance je Jungtier nicht.</p>'],
+      ['Wie entstehen Albinos?', '<p>Tiere aus dem Offline-Markt sind bestätigte Nichtträger. Zwei Nichtträger bekommen mit 5 % Chance einen Träger. Mit einem Träger sind es 25 %, mit einem Albino 50 %. Sobald ein Elternteil kein Träger und kein Albino ist, sind sichtbare Albinos ausgeschlossen.</p>' +
+        '<p>Je Jungtier wird einzeln gewürfelt. Zwei Träger haben 10 % Albino-Chance, Träger mit Albino 20 %, zwei Albinos 30 %. Alle anderen Jungen aus zwei Albinos sind bestätigte Träger.</p>'],
+      ['Was verrät die Genanalyse?', '<p>Die Forschungsstation bestimmt einmalig für Zoogeld, ob ein Tier die Anlage trägt. Der Befund bleibt gespeichert. Nach der Geburt eines Albinos sind seine Eltern automatisch bekannt. Bei allen anderen unklaren Fällen steht „Unbekannt“.</p><button class="primary" data-open="research-station">Zur Forschungsstation</button>'],
       ['Was passiert, wenn ich länger nicht spiele?', '<p>Dein Zoo läuft bis zu 24 Stunden weiter. Danach beginnt die Winterpause, bis du wieder spielst.</p>' +
         '<p>Welche Todesfälle, Geburten und Trächtigkeiten du bei der Rückkehr im Bericht siehst, stellst du je Gehege unter <strong>Automatik</strong> ein.</p>'],
     ]],
@@ -1688,8 +1718,14 @@ function researchStationPage() {
   }).join('') : woodPanel('Zuchtforschung',
     '<p>Jedes abgeschlossene Forschungsprojekt erhöht die Zuchtchance einer Tierart dauerhaft um einen Prozentpunkt. Die Kosten steigen pro Stufe um 25 % des ersten Artpreises. Verschiedene Arten lassen sich parallel erforschen.</p>' +
     '<div class="detail-actions"><button class="primary" data-open="research-unlock">Forschungsstation freischalten</button></div>');
+  const unknown = zoo.animals.filter(a => traitStatus(a) === 'unknown');
+  const lab = woodPanel('Genanalyse', '<p>Der Befund bleibt beim Tier. Käufe im Offline-Markt sind immer Nichtträger.</p>' +
+    (zoo.research.unlocked ? (unknown.length ? unknown.map(a =>
+      '<div class="detail-actions"><button class="secondary" data-open="animal" data-id="' + a.id + '">' +
+      escapeText(a.name) + '</button>' + analysisButton(a) + '</div>').join('') :
+      '<p>Alle Befunde sind bekannt.</p>') : '<p>Schalte die Station für die Analyse frei.</p>'));
   return '<article class="office-home research-station"><h1 class="page-title" tabindex="-1">Forschungsstation</h1>' +
-    '<div class="detail-sections">' + content + '</div></article>';
+    '<div class="detail-sections">' + lab + content + '</div></article>';
 }
 
 const recordNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
@@ -1753,7 +1789,7 @@ function releaseBreakdown(animals) {
   return [...groups].map(([label,{count,unit}])=>[label,count+' × '+format.format(unit)+' Zoogeld']);
 }
 
-const confirmedActions = new Set(['demolish', 'release-holding', 'release', 'return']);
+const confirmedActions = new Set(['analyze', 'demolish', 'release-holding', 'release', 'return']);
 
 function actionConfirmation(action, id) {
   const animal = animalById(id);
@@ -1771,6 +1807,12 @@ function actionConfirmation(action, id) {
       ...(animals.some(a=>a.pendingRelease)?{note:'Die Auswahl enthält vorgemerkte Tiere. Manuelles Auswildern verwendet keine Reserve.'}:{}) };
   }
   if (!animal) return null;
+  if (action === 'analyze') {
+    const cost = genetics[animal.kind].analysis;
+    if (!zoo.research.unlocked || traitStatus(animal) !== 'unknown' || zoo.cash < cost) return null;
+    return {action, id, cost, label: 'Genanalyse starten', prompt: animal.name + ' auf die Albino-Anlage testen?',
+      note: 'Du erhältst sofort einen dauerhaften Befund.'};
+  }
   if (action === 'return') {
     return animal.bred ? null : { action, id, label: 'Tier zurückgeben',
       prompt: animal.name + ' an die Tiervermittlung zurückgeben?', tokens: species[animal.kind].price };
@@ -2022,6 +2064,7 @@ function runAction(data) {
       return 'Automatik angepasst.';
     }
     case 'enclosure-upgrade': return upgradeEnclosure(zoo, id) && 'Ein Tierplatz freigeschaltet.';
+    case 'analyze': return analyzeAnimal(zoo,id) && animalById(id).name + ' · ' + traitLabel(animalById(id));
     case 'unlock-research': return unlockResearch(zoo) && 'Forschungsstation freigeschaltet.';
     case 'start-breeding-research': return startBreedingResearch(zoo, penById(id)) && 'Forschungsprojekt gestartet.';
     default: return false;

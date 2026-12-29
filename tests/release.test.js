@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,loadGame,buy,buildEnclosure,assign,advance,releaseDefaults,release,moveToHolding,
-  pendingReleases,retryRelease,cancelRelease,configureRelease,shouldReleaseBaby,DAY,seniorAgeFraction,
+  pendingReleases,retryRelease,cancelRelease,configureRelease,shouldReleaseBaby,DAY,
   cashBalance,resumeZoo,sum,expandNursery,moveToNursery} from '../game.js';
 
 function setup(){
@@ -96,6 +96,7 @@ test('birth is settled before placement, other young retain free slots, offline 
   assert.equal(resumeZoo(loadGame(z),2000).expenses,0);
   t.mock.method(Math,'random',()=>0);
   z.animals[0].albino=true;
+  z.animals[1].carrier=true;
   expectLitter(z,z.animals[1],z.time);
   advance(z,0);
   assert.equal(z.animals.filter(a=>a.albino&&a.bred).length,4);
@@ -103,7 +104,7 @@ test('birth is settled before placement, other young retain free slots, offline 
 });
 function ageSoon(z){
   const a=z.animals[0];
-  a.born=1000-a.span*DAY*seniorAgeFraction;
+  a.born=1000-a.seniorAge*DAY;
   configureRelease(z,2,{...releaseDefaults,seniors:true},1000);
 }
 test('senior waits for unrelated replacement and funds, cancellation survives later ticks',()=>{
@@ -147,7 +148,7 @@ test('manual release refills when enabled, moving out cancels pending action',()
 test('senior release can run without replacement, pending pregnancy stays protected',()=>{
   const z=setup();
   const mother=z.animals[1];
-  mother.born=1000-mother.span*DAY*seniorAgeFraction;
+  mother.born=1000-mother.seniorAge*DAY;
   expectLitter(z,mother,5000);
   configureRelease(z,2,{...releaseDefaults,seniors:true,requireSuccessor:false},1000);
   advance(z,2000);

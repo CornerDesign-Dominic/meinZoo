@@ -25,10 +25,10 @@ test('each species accepts a pair and enforces both independent adult caps, incl
   for (const [kind, info] of Object.entries(species)) {
     const [z,p] = setup('mw',kind);
     assert.ok(breeding(z,p).rate);
-    p.capacity = 8;
+    p.capacity = 9;
     for (const sex of ['m','w']) {
       const first = z.animals.find(a=>a.sex===sex);
-      first.born = -first.span * DAY * .9;
+      first.born = -first.seniorAge * DAY - 1;
       assert.equal(lifeStage(z,first),'Senior');
       const a = {...first,id:z.nextId++,pen:null,born:-6*DAY};
       z.animals.push(a);
@@ -45,6 +45,7 @@ test('each species accepts a pair and enforces both independent adult caps, incl
 
 test('one female gets one failed attempt per interval, even across reload and staggered arrivals', t => {
   let [z,p] = setup('mmw');
+  for (const a of z.animals) a.genes.fertility=50;
   t.mock.method(Math,'random',()=>.99);
   z.animals[1].nextAttempt += MONTH/2;
   advance(z,MONTH);
@@ -59,6 +60,7 @@ test('one female gets one failed attempt per interval, even across reload and st
 
 test('two compatible pairs get two attempts even when one pairing would be siblings', t => {
   const [z,p] = setup('mmww');
+  for (const a of z.animals) a.genes.fertility=50;
   z.animals[1].parents = z.animals[3].parents = [99,100];
   t.mock.method(Math,'random',()=>0);
   advance(z,MONTH);

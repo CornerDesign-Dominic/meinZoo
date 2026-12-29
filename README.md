@@ -23,7 +23,7 @@ Bei der späteren Cloud-Anbindung gehört der Zoo zur Firebase-Konto-ID (`uid`).
 3. Weitere Tiere derselben Art ziehen über das **Übergangslager** oder über **Tiere einziehen lassen** im Gehegedetail ein.
 4. Unter Haltung in den Tierdetails die Haltungsgrenzen prüfen. Die Kapazität lässt sich später ausbauen.
 
-Ein erwachsenes, nicht eng verwandtes Paar reicht für die Zucht. Pro artspezifischem Intervall hat jedes Tier höchstens einen Versuch. Auch im vollen Gehege ist Zucht möglich. Unter Automatik stoppt „Zucht pausieren“ neue Versuche in diesem Gehege. Bestehende Trächtigkeiten laufen weiter.
+Ein erwachsenes, nicht eng verwandtes Paar reicht für die Zucht. Die männliche Fruchtbarkeit bestimmt die Versuche je Runde, die weibliche Fruchtbarkeit verändert die Artchance relativ um bis zu 25 %. Zuerst werden unterschiedliche geeignete Weibchen berücksichtigt. Nach einem Fehlschlag ist ein weiterer Versuch beim selben Weibchen möglich. Auch im vollen Gehege ist Zucht möglich. Unter Automatik stoppt „Zucht pausieren“ neue Versuche in diesem Gehege. Bestehende Trächtigkeiten laufen weiter.
 
 Zoogeld deckt Bau und Betrieb. Einnahmen und laufende Kosten werden fortlaufend berechnet. Ein angerechneter echter Tag entspricht einem Zoo-Jahr fürs Tieralter. Pro Abwesenheit werden bis zu 24 Stunden nachgeholt. Die Arten haben eigene Lebensspannen und Fortpflanzungsrhythmen.
 
@@ -80,6 +80,10 @@ Bei Mehrfachständen bleibt die erste gebaute Verkaufsstelle mit Design erhalten
 **Büro → Finanzen** zeigt tatsächlich gebuchte Beträge und eine getrennte Prognose. Offene Betriebskosten werden bei leerer Kasse mit den nächsten Einnahmen verrechnet. Die Buchung erfolgt intern mit voller Genauigkeit. Anzeigen runden auf zwei Nachkommastellen.
 
 ## Zucht, Aufzucht und Auswilderung
+
+Käufe im Offline-Markt sind bestätigte Nichtträger. Bei zwei Nichtträgern beträgt die Trägerchance 5 % je Jungtier. Ein Nichtträger schließt sichtbare Albinos im Wurf aus. Zwei Träger haben 10 %, Träger mit Albino 20 % und zwei Albinos 30 % Chance je Jungtier. Die Genanalyse in der Forschungsstation oder Tierakte zeigt den Befund einmalig gegen Zoogeld. Eindeutige Befunde sind kostenlos.
+
+Beim Laden älterer Spielstände bleiben bekannte Befunde erhalten. Das vierte Gen erhält bei fehlendem Wert 50 %. Das Seniorenalter folgt der Lebensdauerveranlagung. Nach der artspezifischen Altersgrenze steigt das Sterberisiko fortlaufend. Im Übergangslager ruht die Alterung.
 
 Die Forschungsstation kostet 100.000 Zoogeld. Jede Stufe verbessert die Art um einen Prozentpunkt. Der Preis steigt jeweils um ein Viertel des ersten Projektpreises. Ein Neubau der Aufzuchtstation kostet 5.000 Zoogeld inklusive eines Platzes. Neun weitere Plätze sind einzeln kaufbar. Spielstände von vor der Umstellung behalten ihre fünf Plätze. Laufende Trächtigkeiten behalten ihren Termin und die bisherige Wurfspanne.
 

@@ -1,4 +1,4 @@
-import { offer, DAY, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, species } from './game.js';
+import { offer, DAY, traitStatus, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, species } from './game.js';
 import { activeStandDesign, pixelPortrait, standDesigns } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
 import { animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-view.js';
@@ -23,7 +23,7 @@ const animalLocations = {
 const animalFilterFields = {
   sex: ['Geschlecht', Object.entries(sexes)],
   stage: ['Lebensphase', Object.keys(lifePhaseIcons).map(stage => [stage, stage])],
-  trait: ['Albino-Merkmal', [['albino', 'Albino'], ['carrier', 'Albino-Träger'], ['normal', 'Ohne Merkmal']]],
+  trait: ['Albino-Merkmal', [['albino', 'Albino'], ['carrier', 'Albino-Träger'], ['normal', 'Kein Träger'], ['unknown', 'Unbekannt']]],
   breeding: ['Zuchtstatus', [['pregnant', 'Trächtig'], ['recovering', 'Zuchtpause'], ['none', 'Keine Trächtigkeit oder Zuchtpause']]],
   age: ['Mindestalter (Jahre)', 0.1],
   genes: ['Gene ab (%)', 0.1, 100],
@@ -142,7 +142,7 @@ function managementEntries(zoo, view) {
         locationSearch: locationKey === 'pen' ? pens.get(animal.pen) : animal.nursery ? 'Aufzuchtstation' : 'Übergangslager',
         animal, open: 'animal', age: Math.max(0, zoo.time - animal.born) / DAY,
         sex: animal.sex, stage: lifeStage(zoo, animal), genes: geneQuality(animal), appeal: animalAppeal(animal),
-        trait: animal.albino ? 'albino' : animal.carrier ? 'carrier' : 'normal',
+        trait: traitStatus(animal),
         breeding: animal.pregnancy ? 'pregnant' : animal.recoveryUntil > zoo.time ? 'recovering' : 'none',
       };
     });
