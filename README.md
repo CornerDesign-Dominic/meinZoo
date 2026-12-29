@@ -131,3 +131,19 @@ Die Übersicht benötigt je ein Dokument pro geladenem Gehege sowie die Zoo-Basi
 initialDocuments dient der einmaligen Projektion der Kernobjekte für FB-04 und ist kein vollständiges Spielstandbackup. Laufende Besucher, Tagebuch, Platzierung und Berichte bleiben bis zur Cloud-Übernahme lokal. lastSimulatedAt beim Import durch validierte Serverzeit ersetzen. Bei laufenden Aktionen betroffene Tierakten, alte und neue Gehegeübersicht sowie Zooänderungen in derselben Transaktion sichern. Keine regelmäßigen Komplettuploads. Bei mehr als einem Schreibpaket neue Version erst nach vollständiger Übernahme freigeben.
 
 Mit node scripts/profile-cloud.js die JSON-Größen und lokalen Projektionszeiten messen. Das ist kein Netzwerktest. Die Testdaten enthalten wiederholte Tierarten und keine realen Konten.
+
+## FB-03 · Serverseitige Spielaktionen
+
+Mit Node 24 lokal prüfen über `node --test` und `node scripts/profile-server.js`. Der SQLite-Adapter dient lokalen Tests. Bis FB-04 spielt der Browser weiterhin lokal.
+
+In FB-04 `firebaseEndpoint({onCall,HttpsError},store)` aus server/engine.js mit firebase-functions/v2/https und Firestore verbinden. Die UID stammt ausschließlich aus dem geprüften request.auth der Callable Function. Im Beispiel für request.data die tatsächliche Zoo-ID und aktuelle Revision (Startwert 0) einsetzen.
+
+```json
+{"requestId":"buy-123","zooId":"z_123","revision":0,"action":"buy","args":{"kind":"fox","sex":"w"}}
+```
+
+Der Server bestimmt Preis und Zeit. Für die Rückkehr dient die Aktion resume mit leeren args. Nach maximal 24 Stunden pausiert die Simulation für die restliche Abwesenheit. Auch bei einer durch Spielregeln abgelehnten Aktion (accepted=false) bleiben nachgeholte Ereignisse bestehen und die Revision steigt.
+
+Bei unklarer Verbindung dieselbe Anfrage unverändert wiederholen. Dieselbe ID mit anderen Daten ergibt already-exists. Bei aborted den Stand neu laden. Ältere Antworten dürfen keinen neueren Kontostand überschreiben.
+
+Der Adapter store.transact(uid,requestId,execute) prüft zuerst den gespeicherten Beleg. Für neue Aktionen lädt er einen isolierten Zoo und speichert Änderungen, Revision, Archiv und Beleg atomar. Bei technischen Fehlern alle Änderungen verwerfen.
