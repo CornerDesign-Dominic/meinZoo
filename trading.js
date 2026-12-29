@@ -8,10 +8,20 @@ export function offer(kind, level) {
     name:info.names[level-1],cost:stage.factor*info.cost};
 }
 
+export function enclosureStaff(occupied) {
+  let total=0, previous=0;
+  for(const {through,rate} of operating.staffing) {
+    total+=(Math.min(occupied,through)-previous)*rate;
+    if(occupied<=through) break;
+    previous=through;
+  }
+  return total;
+}
+
 export function runningCosts(occupied, animals, guests, feed, staff, extraGuests) {
   return {
     feed, medical:animals*operating.medical, maintenance:animals*operating.maintenance,
-    personnel:occupied ? operating.base+operating.pen*occupied+staff+extraGuests*operating.extra*occupied : 0,
+    personnel:occupied ? operating.base+enclosureStaff(occupied)+staff+extraGuests*operating.extra*occupied : 0,
     cleaning:Math.round(guests*operating.cleaning*100)/100, facilities:Math.round(guests*operating.facilities*occupied*100)/100,
   };
 }

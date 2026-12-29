@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,loadGame,buildStand,upgradeStand,offer,stats,buy,buildEnclosure,assign,
   cashBalance,resumeZoo,collectReturnReport,MONTH,concessions,sum,moveToHolding} from '../game.js';
-import {processOrder,trade,runningCosts} from '../trading.js';
+import {processOrder,trade,runningCosts,enclosureStaff} from '../trading.js';
 
 function setup(){
   const z=newGame(0);
@@ -88,7 +88,7 @@ test('adult and juvenile operating rates, thresholds and idle pens',()=>{
   z.animals[0].born=0;
   assert.equal(stats(z).feed,7.5);
   assert.deepEqual(runningCosts(2,3,1300,11,25,100),
-    {feed:11,personnel:171,medical:15,maintenance:24,cleaning:455,facilities:260});
+    {feed:11,personnel:371,medical:15,maintenance:24,cleaning:455,facilities:260});
   moveToHolding(z,1);moveToHolding(z,3);
   assert.equal(sum(stats(z).costs),0);
 });
@@ -116,4 +116,25 @@ test('online, offline and repeated reload agree on receipts, queues, expenses an
   const repeated=resumeZoo(reload,MONTH);
   assert.equal(repeated.net,0);
   close(collectReturnReport(reload,repeated).net,report.net);
+});
+
+test('staffing tiers only change the cost of each additional occupied enclosure',()=>{
+  assert.equal(enclosureStaff(0),0);
+  for(let n=1;n<=150;n++){
+    const expected=n<=3?130:n<=5?195:n<=10?75:142;
+    assert.equal(enclosureStaff(n)-enclosureStaff(n-1),expected);
+  }
+  assert.equal(enclosureStaff(100),13935);
+  assert.equal(runningCosts(100,400,1300,0,0,100).personnel,15295);
+});
+
+test('vacant enclosures stop costing money immediately and after reload',()=>{
+  const z=setup();
+  const first=resumeZoo(z,MONTH/2);
+  close(first.costs.personnel,95);
+  for(const a of z.animals)moveToHolding(z,a.id);
+  const loaded=loadGame(JSON.parse(JSON.stringify(z)));
+  const second=resumeZoo(loaded,MONTH);
+  assert.equal(second.costs.personnel,0);
+  close(loaded.lastLedger.costs.personnel,95);
 });

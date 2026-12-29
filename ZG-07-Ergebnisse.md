@@ -1,5 +1,7 @@
 # ZG-07 · Zoogeld und Aufzucht am 29.12.2026
 
+Aktualisierung · [Neue Betriebskosten und Tageswerte](Betriebskosten.md). Dieser Bericht bezieht sich auf den vorherigen Stand fbc919d.
+
 **Die Prüfung ist abgeschlossen. Die Freigabe bleibt offen.** Alle 21 Basisfälle liegen über dem Ziel. Selbst der niedrigste Überschuss zum jeweiligen oberen Zielwert beträgt über fünf Prozentpunkte. Gleichzeitig wächst die Warteliste. Die Zucht und die Geldmenge sollten getrennt nachjustiert werden.
 
 ## 21 Basisfälle über zwei reale Tage

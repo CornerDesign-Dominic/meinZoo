@@ -18,7 +18,16 @@ export const releaseByStage = {
   Erwachsen: { factor: 1, percent: 100 },
   Senior: { factor: .2, percent: 20 },
 };
-export const operating = {base:60,pen:30,threshold:1200,extra:.13,cleaning:.35,facilities:.10,medical:5,maintenance:8};
+export const operating = {
+  base:60, threshold:1200, extra:.13, cleaning:.35, facilities:.10, medical:5, maintenance:8,
+  // Monthly staff per additional occupied pen. New tiers never reprice earlier pens.
+  staffing: [
+    {through:3, rate:130},
+    {through:5, rate:195},
+    {through:10, rate:75},
+    {through:Infinity, rate:142},
+  ],
+};
 export const levels = [
   { reputation:0, capacity:400, factor:1, staff:0, queue:3, patience:45000 },
   { reputation:50, capacity:800, factor:2, staff:25, queue:4, patience:50000 },
