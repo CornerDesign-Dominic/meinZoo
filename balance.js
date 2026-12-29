@@ -54,25 +54,25 @@ export const fences = {
   steel: { label: 'Stahlzaun', cost: 340 },
 };
 export const species = {
-  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 1], w: [2, 6] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [2, 4] }, appeal: 10, releaseBonus: { conservation: 0, breeding: 10 }, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
-  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 3, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, releaseBonus: { conservation: 10, breeding: 30 }, feed: 18, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
+  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 1], w: [2, 6] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [2, 4] }, appeal: 10, adultReward: 6, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
+  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 160, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 3, maxBonus: 7, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 3] }, appeal: 38, adultReward: 18, feed: 18, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
   wombat: {
     name: 'Wombat', enclosureName: 'Wombatgehege', latin: 'Vombatus ursinus',
     region: 'Südostaustralien und Tasmanien', climate: 'forest', area: 40,
-    adultGroup: { m: [1, 1], w: [1, 1] }, price: 32, lifespan: [15, 23], bodyLength: [80, 120],
+    adultGroup: { m: [1, 2], w: [1, 2] }, price: 40, lifespan: [15, 23], bodyLength: [80, 120],
     adult: { w: 2, m: 2 }, reproduction: { attempts: 1, base: 15, maxBonus: 15,
       gestation: realDays(30), birthInterval: 8 * MONTH, litter: [1, 1] },
-    appeal: 17, releaseBonus: { conservation: 0, breeding: 15 }, feed: 7,
+    appeal: 17, adultReward: 24, feed: 7,
     fact: 'Wombats graben unterirdische Baue. Die Öffnung ihres Beutels zeigt nach hinten.',
     food: 'Gräser, Kräuter und Seggen',
   },
   bear: {
     name: 'Braunbär', enclosureName: 'Braunbärengehege', latin: 'Ursus arctos',
     region: 'Europa, Asien und Nordamerika', climate: 'forest', area: 95,
-    adultGroup: { m: [1, 1], w: [1, 1] }, price: 72, lifespan: [22, 32], bodyLength: [150, 280],
-    adult: { w: 4, m: 5 }, reproduction: { attempts: 1, base: 3, maxBonus: 10,
-      gestation: realDays(210), birthInterval: 30 * MONTH, litter: [1, 3] },
-    appeal: 44, releaseBonus: { conservation: 0, breeding: 22 }, feed: 22,
+    adultGroup: { m: [1, 1], w: [1, 3] }, price: 270, lifespan: [22, 32], bodyLength: [150, 280],
+    adult: { w: 4, m: 5 }, reproduction: { attempts: 1, base: 6, maxBonus: 10,
+      gestation: realDays(210), birthInterval: 30 * MONTH, litter: [2, 3] },
+    appeal: 44, adultReward: 90, feed: 22,
     fact: 'Braunbären finden Futter mit ihrem feinen Geruchssinn. Die Jungen kommen meist in der Winterhöhle zur Welt.',
     food: 'Beeren, Wurzeln, Insekten, Fisch und Fleisch',
   },
@@ -87,7 +87,7 @@ export function adultGroupLabel({ m, w }) {
 
 export const enclosurePlans = {
   fox: { ...enclosureCapacity(species.fox), max: 12, area: 80, fence: 'wood', basePrice: 3500 },
-  lion: { ...enclosureCapacity(species.lion), area: 260, fence: 'steel', basePrice: 18000 },
+  lion: { ...enclosureCapacity(species.lion), max: 9, area: 260, fence: 'steel', basePrice: 18000 },
   wombat: { ...enclosureCapacity(species.wombat), area: 140, fence: 'mesh', basePrice: 6000 },
   bear: { ...enclosureCapacity(species.bear), area: 320, fence: 'steel', basePrice: 25000 },
 };

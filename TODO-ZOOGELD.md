@@ -84,8 +84,8 @@ Für ZG-07 liegt der Zweitagestest mit 100 Gehegen und voller Forschung nach den
 |---|---|---|---:|---:|---:|
 | Rotfuchs | 10–20 % | 2–4 | 3.500 | 200 | 10.000 |
 | Wombat | 15–30 % | 1 | 6.000 | 400 | 15.000 |
-| Löwe | 3–13 % | 1–4 | 18.000 | 1.000 | 40.000 |
-| Braunbär | 3–13 % | 1–3 | 25.000 | 1.400 | 60.000 |
+| Löwe | 3–10 % | 1–3 | 18.000 | 1.000 | 40.000 |
+| Braunbär | 6–16 % | 2–3 | 25.000 | 1.400 | 60.000 |
 
 - Startgeld 8.000. Erster Ausbau 25 % des Baupreises, danach je Stufe 10 Prozentpunkte mehr. Auswilderung jung 50 %, Senior 20 % des Erwachsenenpreises.
 - Forschungsstation 100.000. Folgeprojekte je Stufe um 25 % des ersten Artpreises teurer. Aufzuchtstation inklusive erstem Platz 5.000, danach 5.000 / 10.000 / 15.000 / 20.000 / 30.000 / 40.000 / 50.000 / 75.000 / 100.000.

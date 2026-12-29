@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,loadGame,buy,buildEnclosure,assign,advance,inheritTraits,albinoChance,
+import {inheritGene,newGame,loadGame,buy,buildEnclosure,assign,advance,inheritTraits,albinoChance,
   analyzeAnimal,traitStatus,visibleAlbinoChance,attemptCount,pregnancyRate,deathRisk,
   seniorAge,animalGenes,geneQuality,species,MONTH,DAY} from '../game.js';
 
@@ -105,7 +105,7 @@ test('a second attempt may succeed after a failure with a single eligible female
 });
 
 test('maximum group sizes and repeat attempts respect pregnancy and family constraints',t=>{
-  assert.deepEqual(Object.values(species).map(s=>s.adultGroup.m[1]).sort(),[1,1,1,1]);
+  assert.deepEqual(Object.values(species).map(s=>s.adultGroup.m[1]).sort(),[1,1,1,2]);
   assert.equal(species.fox.adultGroup.w[1],6);
   const z=setup();
   z.animals[0].genes.fertility=100;
@@ -140,4 +140,30 @@ test('mixed litter from two albinos has four free, permanent results',t=>{
   const children=loaded.animals.slice(2);
   assert.deepEqual(children.map(traitStatus),['albino','carrier','carrier','carrier']);
   for(const child of children) assert.equal(analyzeAnimal(loaded,child.id),false);
+});
+
+test('weighted inheritance respects all gain limits, caps and the perfect distribution',()=>{
+  for(const [mean,limit] of [[0,15],[24,39],[25,35],[49,59],[50,59],[60,68],[70,77],[80,86],[85,90],[90,94],[95,98],[98,100],[99,100],[100,100]]){
+    assert.equal(inheritGene(mean,mean,0),Math.max(0,mean-10));
+    assert.equal(inheritGene(mean,mean,.99999999),limit);
+  }
+  assert.equal(inheritGene(95,20,.999999),67);
+  const counts=Array(11).fill(0);
+  for(let i=0;i<100;i++)counts[inheritGene(100,100,(i+.5)/100)-90]++;
+  assert.deepEqual(counts,[4,4,4,4,4,12,18,20,15,10,5]);
+  for(const [x,gain,factor] of [[79,7,1],[80,6,.85],[90,4,.65],[95,3,.4]]){
+    const p=6/(6+gain*factor/2);
+    assert.equal(inheritGene(x,x,p-.00001),x);
+    assert.equal(inheritGene(x,x,p+.00001),x+1);
+  }
+});
+
+test('same four independent rolls for albino and normal offspring', t=>{
+  const draw=[0,0,.2,.6,.999,.99,0,.2,.6,.999];
+  t.mock.method(Math,'random',()=>draw.shift());
+  const parents=[{id:1,carrier:true,genes:95},{id:2,carrier:true,genes:20}];
+  const a=inheritTraits(...parents), b=inheritTraits(...parents);
+  assert.ok(a.albino&&!b.albino);
+  assert.deepEqual(a.genes,b.genes);
+  assert.equal(new Set(Object.values(a.genes)).size,4);
 });

@@ -45,7 +45,7 @@ Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus 
 
 ## Haltungsgrenzen
 
-Rotfüchse haben 12 Plätze, davon höchstens 1 ausgewachsenes Männchen und 6 ausgewachsene Weibchen. Bei den übrigen Arten entspricht die maximale Kapazität der Summe beider Geschlechtergrenzen und der größten Wurfgröße, begrenzt auf 5 bis 13 Plätze. Jeder Ausbau bringt einen Platz. Der Preis steigt je Stufe um 20 % des ersten Ausbaupreises, auf ganze Zoogeld gerundet.
+Rotfüchse haben 12 Plätze, davon höchstens 1 ausgewachsenes Männchen und 6 ausgewachsene Weibchen. Löwen behalten 9 Plätze. Bei den übrigen Arten entspricht die maximale Kapazität der Summe beider Geschlechtergrenzen und der größten Wurfgröße, begrenzt auf 5 bis 13 Plätze. Jeder Ausbau bringt einen Platz. Der Preis steigt je Stufe um 20 % des ersten Ausbaupreises, auf ganze Zoogeld gerundet.
 
 Je Art gelten getrennte Obergrenzen für ausgewachsene Männchen und Weibchen einschließlich Senioren. Jungtiere brauchen nur einen Platz. Überzählige Tiere gelangen bei Geburt, beim Erwachsenwerden und beim Laden alter Spielstände automatisch ins Übergangslager. Die optionale Einlagerung aller herangewachsenen Jungtiere bleibt verfügbar.
 
@@ -61,7 +61,7 @@ Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Geh
 
 Die aktiven Preise, Zeitwerte und Tierparameter stehen in `balance.js`. Mit `npm test` die Logik prüfen. `npm run compare` gibt 21 reproduzierbare JSON-Zeilen für zwei Spieltage aus. Mit `npm run compare -- 5` sind fünf Tage möglich. Alle Werte sind Summen für den gewählten Zeitraum, Lager und Aufzucht sind Endbestände.
 
-Nur das Testmodell wiederholt Tierarten ab zehn Gehegen. Es beginnt mit zehn Aufzuchtplätzen, voll ausgebauten Gehegen, erwachsenen Gründertieren, einem Getränkeverkauf bzw. ab drei Gehegen allen drei Verkaufsarten und ausreichendem Guthaben. Es kauft keine Gebäude während der Messung. Die Zucht folgt den aktuell implementierten Regeln. Der Testspieler versucht stündlich, sieben von zehn Nachkommen jung und die übrigen nach dem Heranwachsen auszuwildern. Die Aufzucht ist durch die tatsächlich verfügbaren Plätze begrenzt. Auswilderungen, Einnahmen und Kosten werden mit dem Kontostand abgeglichen. Die Zielmargen sind keine Eingabe. Die Vergleichszoos behalten ihre Verkaufsstellen auf Stufe 1. Der Wert operating enthält alle laufenden Kosten inklusive Futter und Wareneinsatz.
+Nur das Testmodell wiederholt Tierarten ab fünf Gehegen. Es beginnt mit zehn Aufzuchtplätzen, voll ausgebauten Gehegen, erwachsenen Gründertieren, einem Getränkeverkauf bzw. ab drei Gehegen allen drei Verkaufsarten und ausreichendem Guthaben. Es kauft keine Gebäude während der Messung. Die Zucht folgt den aktuell implementierten Regeln. Der Testspieler versucht stündlich, sieben von zehn Nachkommen jung und die übrigen nach dem Heranwachsen auszuwildern. Die Aufzucht ist durch die tatsächlich verfügbaren Plätze begrenzt. Auswilderungen, Einnahmen und Kosten werden mit dem Kontostand abgeglichen. Die Zielmargen sind keine Eingabe. Die Vergleichszoos behalten ihre Verkaufsstellen auf Stufe 1. Der Wert operating enthält alle laufenden Kosten inklusive Futter und Wareneinsatz.
 
 ## Besucher und Eintritt
 
@@ -86,6 +86,15 @@ Die Endlänge wird beim Erwachsenwerden oder beim Kauf eines erwachsenen Tiers e
 Bei 25 % Charisma und neutraler Größe gilt das Basisansehen. Charisma und Körpergröße ändern es jeweils um −5 bis +15 %. Jungtiere haben einen neutralen Größenbeitrag. Erst nach Addition beider Änderungen erhalten Albinos den Faktor 1,5. Die Anzeige rundet auf eine Nachkommastelle. Besucherzahlen, Spenden und Freischaltungen verwenden den genaueren Wert. Ältere Wirtschaftsberichte beruhen auf der vorherigen Formel.
 
 ## Zucht, Aufzucht und Auswilderung
+
+Jedes der vier Gene wird unabhängig um den gerundeten Elternmittelwert gezogen. Verbesserungen ab 80, 90 und 95 % erhalten vor der Normierung das Gewicht 0,85, 0,65 und 0,40. Bei Mittelwert 100 bleiben 5 % Chance auf 100 pro Gen. Albinos verwenden dieselbe Verteilung.
+
+| Art | Max. ♂ / ♀ | Kauf TM | Nachzucht TM jung / erwachsen / Senior |
+|---|---|---:|---|
+| Rotfuchs | 1 / 6 | 24 | 3 / 6 / 1 |
+| Wombat | 2 / 2 | 40 | 12 / 24 / 4 |
+| Löwe | 1 / 4 | 160 | 9 / 18 / 3 |
+| Braunbär | 1 / 3 | 270 | 45 / 90 / 18 |
 
 Käufe im Offline-Markt sind bestätigte Nichtträger. Bei zwei Nichtträgern beträgt die Trägerchance 5 % je Jungtier. Ein Nichtträger schließt sichtbare Albinos im Wurf aus. Zwei Träger haben 10 %, Träger mit Albino 20 % und zwei Albinos 30 % Chance je Jungtier. Die Genanalyse in der Forschungsstation oder Tierakte zeigt den Befund einmalig gegen Zoogeld. Eindeutige Befunde sind kostenlos.
 

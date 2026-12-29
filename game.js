@@ -437,9 +437,7 @@ export function moveToHolding(zoo, id) {
 }
 
 export function releaseTokens(kind, stage) {
-  const { price, releaseBonus } = species[kind];
-  const basePercent = 100 + releaseBonus.conservation + releaseBonus.breeding;
-  return Math.floor(price * basePercent * releaseByStage[stage].percent / 10000);
+  return Math.floor(species[kind].adultReward * releaseByStage[stage].percent / 100);
 }
 
 export const releaseCost=(kind,stage)=>adultReleasePrices[kind]*releaseByStage[stage].factor;
@@ -611,6 +609,32 @@ export function animalAppeal(animal) {
   return Math.round(score * 1e6) / 1e6;
 }
 
+// Inclusive upper bound of the rounded parental mean, maximum gain in points.
+const gains = [[24,15],[49,10],[59,9],[69,8],[79,7],[84,6],[89,5],[94,4],[97,3],[99,2]];
+const geneDistributions = Array.from({length:101}, (_, mean) => {
+  const minimum = Math.max(0, mean - 10);
+  const weights = [];
+  if (mean === 100) {
+    weights.push(4,4,4,4,4,12,18,20,15,10,5);
+  } else {
+    const gain = gains.find(([limit]) => mean <= limit)[1];
+    const factor = mean < 80 ? 1 : mean < 90 ? .85 : mean < 95 ? .65 : .40;
+    for (let d = minimum - mean; d <= Math.min(gain,100-mean); d++) {
+      weights.push(d <= 0 ? 1 + d/11 : (1 - d/(gain+1)) * factor);
+    }
+  }
+  let total = 0;
+  const cumulative = weights.map(weight => total += weight);
+  return {minimum, cumulative, total};
+});
+
+export function inheritGene(a, b, draw = Math.random()) {
+  const {minimum, cumulative, total} = geneDistributions[Math.round((a+b)/2)];
+  const target = draw * total;
+  const index = cumulative.findIndex(value => value > target);
+  return minimum + (index < 0 ? cumulative.length - 1 : index);
+}
+
 export function inheritTraits(mother, father) {
   const [visible, hidden] = inheritance[traitIndex(mother)][traitIndex(father)];
   const draw = Math.random() * 100;
@@ -619,17 +643,7 @@ export function inheritTraits(mother, father) {
   const traitKnown = albino || Boolean(mother.albino && father.albino);
   const a = animalGenes(mother);
   const b = animalGenes(father);
-  const genes = makeGenes(key => {
-    if (albino && !mother.albino && !father.albino) {
-      return Math.max(0, Math.round((a[key] + b[key]) / 2) - randomInt(10, 20));
-    }
-    if (albino && mother.albino !== father.albino) {
-      const value = (mother.albino ? a : b)[key];
-      return randomInt(Math.max(0, value - 2), Math.min(100, value + 2));
-    }
-    const extension = Math.random() < 0.2 ? 5 : 0;
-    return randomInt(Math.max(0, Math.min(a[key], b[key]) - extension), Math.min(100, Math.max(a[key], b[key]) + extension));
-  });
+  const genes = makeGenes(key => inheritGene(a[key], b[key]));
   return { genes, albino, carrier, traitKnown, parents: [mother.id, father.id] };
 }
 

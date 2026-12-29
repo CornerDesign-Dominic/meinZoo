@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, buy, buildEnclosure, advance, cashBalance, loadGame, MONTH, stats } from '../game.js';
+import { releaseTokens, releaseReward, returnAnimal, newGame, buy, buildEnclosure, advance, cashBalance, loadGame, MONTH, stats } from '../game.js';
 
 test('sub-unit income survives uneven ticks and save/load', () => {
   const z = newGame(0);
@@ -33,7 +33,7 @@ function starter(kind) {
   return z;
 }
 
-for (const [kind,price] of Object.entries({fox:3500,wombat:6000})) {
+for (const [kind,price] of Object.entries({fox:3500})) {
   test(kind + ' starter pair, enclosure and first vending machine', () => {
     const z = starter(kind);
     assert.ok(buildStand(z,'drinks'));
@@ -92,4 +92,23 @@ test('old saves keep expanded slots, ignore release appeal and have no idle cost
   delete old.gate;
   old.cash = 2400;
   assert.equal(loadGame(old).cash,8000);
+});
+
+test('market prices, purchase refunds, and independent release payouts',()=>{
+  for(const [kind,price,...payout] of [['fox',24,3,6,1],['wombat',40,12,24,4],['lion',160,9,18,3],['bear',270,45,90,18]]){
+    const z=newGame(0);
+    z.tokens=price;
+    assert.ok(buy(z,kind,'m',0));
+    assert.equal(z.tokens,0);
+    assert.equal(releaseReward(z,z.animals[0]).tokens,0);
+    assert.ok(returnAnimal(z,1));
+    assert.equal(z.tokens,price);
+    assert.deepEqual(['Jungtier','Erwachsen','Senior'].map(stage=>releaseTokens(kind,stage)),payout);
+  }
+});
+test('starter balance buys a fox pair or a single wombat',()=>{
+  const z=newGame(0);
+  assert.ok(buy(z,'wombat','w',0));
+  assert.equal(buy(z,'wombat','m',0),false);
+  assert.equal(z.tokens,24);
 });

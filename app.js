@@ -9,7 +9,7 @@ import { wildlife } from './wildlife.js';
 import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
-  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
+  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, releaseTokens, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, upgradeStand, offer, credit, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, charismaBonus, sizeBonus, growth, breedingBookPage, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
@@ -377,6 +377,9 @@ function wikiCare(kind) {
       ['Max. ausgewachsen', '<span class="wiki-group-counts">' + group + '</span>'],
     ]) + '</dl><p>Jungtiere belegen nur einen Platz. Senioren zählen zur Grenze ihres Geschlechts.</p>') +
     woodPanel('Alter', wikiAgeChart(kind)) + growthPanel(kind) +
+    woodPanel('Tiermünzen','<dl>'+rows([['Kauf je Tier',money(info.price,'token')],
+      ...['Jungtier','Erwachsen','Senior'].map(stage=>['Nachzucht · '+stage,money(releaseTokens(kind,stage),'token')])])+
+      '</dl><p>Nur eigene Nachzucht bringt beim Auswildern Tiermünzen.</p>') +
     woodPanel('Kosten in Zoogeld','<dl>'+rows([['Gehegebau',gold(plan.basePrice)],
       ...['Jungtier','Erwachsen','Senior'].map(stage=>['Auswilderung · '+stage,gold(releaseCost(kind,stage))])])+'</dl>') +
     woodPanel('Aufzucht', '<dl>' + rows([
@@ -1710,6 +1713,7 @@ function faqPage() {
         ' Tiere pro Art und Tag kaufen. Männchen und Weibchen teilen sich das Limit. Um 00:00 Uhr wird es aufgefüllt.</p>'],
       ['Wann steht die Körpergröße fest?', '<p>Beim Erwachsenwerden wird die Länge einmal auf 0,1 cm genau bestimmt. Ein hohes Größengen macht große Tiere wahrscheinlicher. Vererbt wird das Gen, die gemessene Länge gilt nur für dieses Tier. Deinen Rekord findest du im Tier-Wiki im Bereich „Zoo“.</p>'],
       ['Wie entsteht das Ansehen?', '<p>Bei 25 % Charisma gilt der Basiswert. Je fünf Genpunkte mehr steigt das Ansehen um 1 %. Charisma und Größe tragen jeweils −5 % bis +15 % bei. Jungtiere haben keinen Größenbonus. Beide Werte werden addiert, danach erhalten Albinos 50 % zusätzlich.</p><p>Nur Tiere im Gehege zählen für das Zoo-Ansehen. Dieses beeinflusst Besucher und Spenden. Lebensdauer und Fruchtbarkeit wirken sich darauf nicht direkt aus.</p>'],
+      ['Wie werden Gene vererbt?', '<p>Für jedes der vier Gene zählt der gerundete Mittelwert beider Eltern. Kleine Abweichungen sind häufiger als große. Ab 80 % werden Verbesserungen seltener. Selbst zwei perfekte Eltern garantieren keine perfekten Gene.</p><p>Die Fellfarbe wird unabhängig davon für jedes Jungtier bestimmt. Für Albinos gelten dieselben Genregeln.</p>'],
       ['Wie wirkt Fruchtbarkeit?', '<p>Beim Männchen kommen zum Gen 50 Prozentpunkte hinzu. 80 % ergeben einen sicheren Versuch und 30 % Chance auf einen zweiten. Beim Weibchen ändert sich die Schwangerschaftschance relativ um bis zu ±25 %. 80 % erhöhen eine Basis von 10 % auf 11,5 %.</p><p>Mit besserer Lebensdauer bleibt ein Tier länger zuchtfähig. Die Gene ändern die Albino-Chance je Jungtier nicht.</p>'],
       ['Wie entstehen Albinos?', '<p>Tiere aus dem Offline-Markt sind bestätigte Nichtträger. Zwei Nichtträger bekommen mit 5 % Chance einen Träger. Mit einem Träger sind es 25 %, mit einem Albino 50 %. Sobald ein Elternteil kein Träger und kein Albino ist, sind sichtbare Albinos ausgeschlossen.</p>' +
         '<p>Je Jungtier wird einzeln gewürfelt. Zwei Träger haben 10 % Albino-Chance, Träger mit Albino 20 %, zwei Albinos 30 %. Alle anderen Jungen aus zwei Albinos sind bestätigte Träger.</p>'],

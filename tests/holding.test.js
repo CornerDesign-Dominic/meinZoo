@@ -152,7 +152,7 @@ test('legacy overflow setting never acts as a pause, even at capacity', () => {
 });
 
 test('all enclosure upgrades use increasing prices and have matching resident positions', () => {
-  for (const [kind,max] of Object.entries({fox:12,lion:9,wombat:5,bear:5})) {
+  for (const [kind,max] of Object.entries({fox:12,lion:9,wombat:5,bear:7})) {
     const [z,p]=setup('mw',kind);
     const plan=enclosurePlans[kind];
     assert.equal(p.capacity,3);
