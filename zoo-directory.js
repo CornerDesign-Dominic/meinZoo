@@ -1,4 +1,4 @@
-import { DAY, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, species, stats } from './game.js';
+import { offer, DAY, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, species } from './game.js';
 import { activeStandDesign, pixelPortrait, standDesigns } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
 import { animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-view.js';
@@ -59,7 +59,7 @@ function mapItem(zoo, item, location) {
   }
   const key = activeStandDesign(item);
   const design = standDesigns[item.kind][key];
-  return { id: item.id, name: concessions[item.kind].name, kindName: design.label, location,
+  return { id: item.id, name: offer(item.kind,item.level).name, kindName: design.label, location,
     art: 'stand-european-' + key, open: 'stand-detail' };
 }
 
@@ -160,15 +160,12 @@ function managementEntries(zoo, view) {
       places: animals.length + ' / ' + capacity, appeal: animals.reduce((sum, animal) => sum + animalAppeal(animal), 0) };
   });
 
-  const income = new Map(Object.entries(stats(zoo).sales).flatMap(([kind, sale]) =>
-    sale.perStand.map(({ stand, units }) => [stand.id, units * concessions[kind].price])
-  ));
-  return zoo.stands.map(stand => ({ ...mapItem(zoo, stand, location.get(stand.id)), income: income.get(stand.id) ?? 0 }));
+  return zoo.stands.map(stand => ({ ...mapItem(zoo, stand, location.get(stand.id)), income: (stand.sold??0)*concessions[stand.kind].price }));
 }
 
 function entryMetrics(entry, view) {
   if (view === 'pens') return metric('Plätze', entry.places) + metric('Ansehen', number.format(entry.appeal));
-  if (view === 'stands') return metric('Einnahmen / Monat', currency(entry.income));
+  if (view === 'stands') return metric('Umsatz diesen Monat', currency(entry.income));
   const sex = sexes[entry.sex];
   const age = number.format(entry.age) + (Math.round(entry.age * 10) === 10 ? ' Jahr' : ' Jahre');
   return animalBadge(entry.sex === 'w' ? 'female' : 'male', sex, sex) +

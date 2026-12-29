@@ -38,11 +38,12 @@ function compare(n, level, days) {
   try {
     const z=setup(n,level), start=cashBalance(z), parents=z.animals.length;
     const seen=new Set(), pending=new Set();
-    let revenue=0, feed=0, fees=0, young=0, adult=0;
+    let revenue=0, operating=0, feed=0, fees=0, young=0, adult=0;
     for(let time=HOUR;time<=days*DAY;time+=HOUR){
       const report=resumeZoo(z,time);
       revenue+=report.tickets+report.donations+Object.values(report.sales).reduce((a,b)=>a+b,0);
       feed+=report.feed;
+      operating+=Object.values(report.costs).reduce((a,b)=>a+b,0);
       for(const a of [...z.animals]){
         if(!a.bred) continue;
         if(!seen.has(a.id)){
@@ -66,9 +67,9 @@ function compare(n, level, days) {
       }
     }
     const profit=cashBalance(z)-start;
-    assert.ok(Math.abs(profit-(revenue-feed-fees)) < .01*days);
+    assert.ok(Math.abs(profit-(revenue-operating-fees)) < .01*days);
     assert.equal(seen.size,young+adult+z.animals.filter(a=>a.bred).length);
-    return {pens:n,parents,research:level*100,days,revenue:round(revenue),feed:round(feed),fees,
+    return {pens:n,parents,research:level*100,days,revenue:round(revenue),feed:round(feed),operating:round(operating),fees,
       born:seen.size,young,adult,holding:z.animals.filter(isInHolding).length,
       nursery:z.animals.filter(a=>a.nursery).length,profit:round(profit)};
   } finally { Math.random=original; }

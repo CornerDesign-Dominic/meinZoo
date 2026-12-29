@@ -1,5 +1,8 @@
+import { offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
+import { operating } from './balance.js';
+export { offer, newLedger, sum } from './trading.js';
 import { attractions, planTour, visitPens } from './tours.js';
-import { HOUR, DAY, MONTH, nurseryCapacity, visitorsPerStand, researchStationCost,
+import { HOUR, DAY, MONTH, nurseryCapacity, researchStationCost,
   researchProjects, releaseByStage, concessions, species, enclosurePlans,
   dailyPurchaseLimit, purchaseGeneTotal, purchaseGeneMin, purchaseGeneMax,
   seniorAgeFraction, economyRules as rules } from './balance.js';
@@ -12,7 +15,7 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, gate: newGate(),
+  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, ledger:newLedger(), gate: newGate(),
     research: { unlocked: false, projects: {} }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
@@ -21,6 +24,23 @@ export function loadGame(saved, now = Date.now()) {
   delete zoo.releaseReputation;
   // Old starter saves cannot afford any enclosure at the new prices.
   if (!zoo.gate && !zoo.pens.length && !zoo.stands.length && zoo.cash === 2400) zoo.cash = rules.startingCash;
+  zoo.ledger??=newLedger();
+  const byKind=new Map();
+  let refund=0;
+  zoo.stands=zoo.stands.filter(stand=>{
+    const existing=byKind.get(stand.kind);
+    const info=concessions[stand.kind];
+    stand.level??=1;
+    stand.invested??=zoo.gate?info.cost:info.legacy;
+    if(!existing){byKind.set(stand.kind,stand);return true;}
+    (existing.archivedDesigns??=[]).push(stand.design??null);
+    refund+=stand.invested;
+    return false;
+  });
+  if(refund) {
+    credit(zoo,refund);
+    log(zoo,'Doppelte Verkaufsstellen zusammengelegt. '+refund+' Zoogeld erstattet. Alle Designs bleiben wählbar.');
+  }
   zoo.gate ??= newGate();
   for (const animal of zoo.animals) delete animal.enteredAt;
   for (const stand of zoo.stands) delete stand.condition;
@@ -132,17 +152,20 @@ export function stats(zoo) {
   const occupied = new Set(housed.map(a => a.pen)).size;
   const guests = occupied ? Math.round(rules.baseGuests + rules.appealFactor * Math.sqrt(reputation)) : 0;
   const ticketPrice = occupied ? rules.baseTicket + rules.extraTicket * (occupied - 1) : 0;
-  const feed = housed.reduce((sum, animal) => sum + species[animal.kind].feed, 0) * (MONTH / HOUR);
+  const feed = housed.reduce((total,a)=>total+species[a.kind].feed*(lifeStage(zoo,a)==='Jungtier' ? .5 : 1),0);
   const tickets = guests * ticketPrice;
-  const sales = Object.fromEntries(Object.entries(concessions).map(([kind, info]) => {
-    const stands = zoo.stands.filter(stand => stand.kind === kind);
-    const capacity = guests ? Math.min(1, stands.length * visitorsPerStand / guests) : 0;
-    const maximum = stands.length ? guests * info.demand * capacity / stands.length : 0;
-    const perStand = stands.map(stand => ({ stand, units: maximum }));
-    const units = perStand.reduce((sum, item) => sum + item.units, 0);
-    const coverage = guests ? units / (guests * info.demand) : 0;
-    return [kind, { perStand, units, coverage, revenue: units * info.price }];
+  let staff=0,goods=0;
+  const sales=Object.fromEntries(Object.entries(concessions).map(([kind,info])=>{
+    const stand=zoo.stands.find(s=>s.kind===kind);
+    const stage=stand&&offer(kind,stand.level??1);
+    const demand=guests*info.demand;
+    const units=Math.min(demand,stage?.capacity??0);
+    goods+=units*info.goods;
+    staff+=stage?.staff??0;
+    return [kind,{units,coverage:demand?units/demand:0,revenue:units*info.price,perStand:stand?[{stand,units}]:[]}];
   }));
+  const costs=runningCosts(occupied,housed.length,guests,feed,staff,Math.max(0,guests-operating.threshold));
+  costs.goods=goods;
   const site=attractions(zoo,housed,animalAppeal);
   const donationsByAnimal = {};
   const expected=site.sorted.reduce((n,p)=>n+p.chance*rules.giftChance,0);
@@ -152,8 +175,8 @@ export function stats(zoo) {
   }
   const donations=Object.values(donationsByAnimal).reduce((a,b)=>a+b,0);
   const concessionRevenue = Object.values(sales).reduce((sum, item) => sum + item.revenue, 0);
-  return { site, reputation, guests, ticketPrice, tickets, sales, donations, donationsByAnimal, feed,
-    net: tickets + concessionRevenue + donations - feed };
+  return { site, occupied, staff, costs, reputation, guests, ticketPrice, tickets, sales, donations, donationsByAnimal, feed,
+    net: tickets + concessionRevenue + donations - sum(costs) };
 }
 
 export const adulthoodTime = animal => animal.born + adultAge(animal);
@@ -226,7 +249,7 @@ export function buildEnclosure(zoo, animalId) {
   const { kind } = animal;
   const { min: capacity, area, fence, basePrice: price } = enclosurePlans[kind];
   if (zoo.cash < price) return null;
-  zoo.cash -= price;
+  spend(zoo,price);
   const pen = openEnclosure(zoo, { kind, capacity, area, fence, climate: species[kind].climate });
   assign(zoo, animalId, pen.id);
   return pen;
@@ -238,7 +261,7 @@ export function upgradeEnclosure(zoo, penId) {
   const price = enclosureUpgradePrice(zoo, pen);
   if (price === null || zoo.cash < price) return false;
   const { kind } = enclosureInfo(zoo, pen);
-  zoo.cash -= price;
+  spend(zoo,price);
   pen.kind = kind;
   pen.capacity += 1;
   log(zoo, penName(zoo, pen) + ' bietet jetzt Platz für ' + pen.capacity + ' Tiere.');
@@ -389,7 +412,7 @@ export function release(zoo, id) {
   stages[stage] = (stages[stage] ?? 0) + 1;
   updateRecords(zoo, animal, records);
   zoo.animals = zoo.animals.filter(item => item.id !== id);
-  zoo.cash -= cost;
+  spend(zoo,cost);
   zoo.tokens += tokens;
   log(zoo, animal.name + ' wurde ausgewildert.');
   return true;
@@ -405,11 +428,36 @@ export function returnAnimal(zoo, id) {
   return true;
 }
 
-export function buildStand(zoo, kind) {
-  if (!Object.hasOwn(concessions, kind) || zoo.cash < concessions[kind].cost) return false;
-  zoo.cash -= concessions[kind].cost;
-  zoo.stands.push({ id: zoo.nextId++, kind });
-  log(zoo, concessions[kind].name + ' eröffnet.');
+function spend(zoo,amount) {
+  zoo.cash-=amount;
+  zoo.ledger.expenses+=amount;
+  zoo.ledger.net-=amount;
+}
+
+export function credit(zoo,amount) {
+  book(zoo,amount,0,0);
+  zoo.ledger.support+=amount;
+  zoo.ledger.net+=amount;
+}
+
+export function buildStand(zoo,kind) {
+  const stage=offer(kind,1);
+  if(!stage || zoo.cash<stage.cost || zoo.stands.some(s=>s.kind===kind)) return false;
+  spend(zoo,stage.cost);
+  zoo.stands.push({id:zoo.nextId++,kind,level:1,invested:stage.cost});
+  log(zoo,stage.name+' eröffnet.');
+  return true;
+}
+
+export function upgradeStand(zoo,id) {
+  const stand=zoo.stands.find(s=>s.id===id);
+  if(!stand) return false;
+  const stage=offer(stand.kind,stand.level+1);
+  if(!stage || zoo.cash<stage.cost || stats(zoo).reputation<stage.reputation) return false;
+  spend(zoo,stage.cost);
+  stand.invested+=stage.cost;
+  stand.level++;
+  log(zoo,stage.name+' eröffnet.');
   return true;
 }
 
@@ -576,7 +624,7 @@ export function breedingResearch(zoo, kind) {
 
 export function unlockResearch(zoo) {
   if (zoo.research.unlocked || zoo.cash < researchStationCost) return false;
-  zoo.cash -= researchStationCost;
+  spend(zoo,researchStationCost);
   zoo.research.unlocked = true;
   return true;
 }
@@ -586,7 +634,7 @@ export function startBreedingResearch(zoo, pen) {
   const kind = penKind(zoo, pen);
   const { cost, duration, remaining, observable, complete } = breedingResearch(zoo, kind);
   if (complete || remaining !== null || !observable || zoo.cash < cost) return false;
-  zoo.cash -= cost;
+  spend(zoo,cost);
   const project = zoo.research.projects[kind] ??= { bonus: 0 };
   project.remaining = duration;
   return true;
@@ -729,14 +777,15 @@ function book(zoo, amount, monthlyRate, elapsed) {
   const instant = Math.round(amount * scale);
   const fraction = prior + (instant % scale) * MONTH + Math.round(monthlyRate * scale) * elapsed;
   const whole = Math.floor(fraction / unit);
-  const balance = zoo.cash + Math.trunc(instant / scale) + whole;
+  const balance = zoo.cash - (zoo.outstanding??0) + Math.trunc(instant / scale) + whole;
   zoo.cash = Math.max(0, balance);
-  zoo.carry = balance < 0 ? 0 : fraction - whole * unit;
+  zoo.carry = fraction - whole * unit;
+  zoo.outstanding=Math.max(0,-balance);
   delete zoo.earned;
 }
 
 export function cashBalance(zoo) {
-  return zoo.cash + (zoo.carry === undefined ? zoo.earned ?? 0 : zoo.carry / unit);
+  return zoo.cash - (zoo.outstanding??0) + (zoo.carry === undefined ? zoo.earned ?? 0 : zoo.carry / unit);
 }
 
 function newGate() {
@@ -775,8 +824,10 @@ function admit(zoo, economy, delta) {
     gate.groups.push(group);
     count += size;
   }
+  const ledger=trade(zoo,economy.site,end);
   const donations=visitPens(zoo,economy.site,end);
   gate.groups = gate.groups.filter(g => g.until > end);
+  const extra=Math.max(0,count-Math.max(0,operating.threshold-gate.entered));
   gate.entered += count;
   const paid = count * ticketPrice;
   gate.tickets += paid;
@@ -787,7 +838,7 @@ function admit(zoo, economy, delta) {
     gate.animals={};
     gate.entered = gate.tickets = gate.progress = 0;
   }
-  return { paid, count, donations };
+  return { paid, count, donations, ledger, extra, monthEnd };
 }
 
 function simulate(zoo, delta, report) {
@@ -795,14 +846,27 @@ function simulate(zoo, delta, report) {
   const share = delta / MONTH;
   if (share) {
     const economy = stats(zoo);
-    const { paid, count, donations } = admit(zoo, economy, delta);
-    book(zoo, paid+donations, economy.net - economy.tickets - economy.donations, delta);
-    if (report) {
-      report.tickets += paid;
-      report.entries = (report.entries ?? 0) + count;
-      report.donations += donations;
-      report.feed += economy.feed * share;
-      for (const [kind, sales] of Object.entries(economy.sales)) report.sales[kind] += sales.revenue * share;
+    const { paid, count, donations, ledger, extra, monthEnd }=admit(zoo,economy,delta);
+    const fixed=runningCosts(economy.occupied,economy.site.sorted.reduce((n,p)=>n+p.animals.length,0),0,economy.feed,economy.staff,0);
+    const variable=runningCosts(economy.occupied,0,count,0,0,extra);
+    variable.personnel=extra*operating.extra*economy.occupied;
+    ledger.tickets=paid;
+    ledger.donations=donations;
+    for(const k of Object.keys(fixed)) ledger.costs[k]=fixed[k]*share+variable[k];
+    const instant=paid+donations+sum(ledger.sales)-ledger.costs.goods-sum(variable);
+    book(zoo,instant,-sum(fixed),delta);
+    ledger.net=instant-sum(fixed)*share;
+    mergeLedger(zoo.ledger,ledger);
+    if(report){
+      report.entries+=count;
+      mergeLedger(report,ledger);
+    }
+    if(monthEnd){
+      zoo.lastLedger=zoo.ledger;
+      zoo.ledger=newLedger();
+      for(const s of zoo.stands){
+        s.sold=s.requests=s.lost=0;
+      }
     }
   }
   advanceResearch(zoo, delta);
@@ -847,9 +911,10 @@ function simulate(zoo, delta, report) {
   for (const animal of deceased) replaceDeceasedBreeder(zoo, animal);
   if (hadAnimals && !zoo.animals.length) {
     const support = Math.max(0, species.fox.price * 2 - zoo.tokens);
-    const construction = Math.max(0, enclosurePlans.fox.basePrice - zoo.cash);
+    const construction = Math.max(0, enclosurePlans.fox.basePrice - zoo.cash + (zoo.outstanding??0));
     zoo.tokens += support;
-    zoo.cash += construction;
+    credit(zoo,construction);
+    if(report) report.support+=construction;
     if (support || construction) log(zoo, 'Dein Zoo hat Starthilfe für eine neue Fuchsgruppe erhalten.');
   }
   for (const animal of [...zoo.animals]) {
@@ -880,10 +945,11 @@ export function tick(zoo, now = Date.now(), report) {
 export function resumeZoo(zoo, now = Date.now()) {
   const elapsed = Math.max(0, now - zoo.updated);
   const report = {
-    elapsed, simulated: Math.min(rules.offlineLimit, elapsed), entries: 0, tickets: 0, donations: 0, feed: 0,
-    sales: Object.fromEntries(Object.keys(concessions).map(kind => [kind, 0])),
+    ...newLedger(),elapsed,simulated:Math.min(rules.offlineLimit,elapsed),entries:0,feed:0,
   };
+  const before=cashBalance(zoo);
   tick(zoo, now, report);
+  report.net=cashBalance(zoo)-before;
   return report;
 }
 
@@ -892,8 +958,10 @@ export function collectReturnReport(zoo, report) {
   if (!previous && report.elapsed < 1000) return null;
   if (previous) {
     report.entries += previous.entries ?? 0;
-    for (const key of ['elapsed', 'simulated', 'tickets', 'donations', 'feed']) report[key] += previous[key];
-    for (const kind of Object.keys(concessions)) report.sales[kind] += previous.sales[kind];
+    report.elapsed+=previous.elapsed;
+    report.simulated+=previous.simulated;
+    mergeLedger(report,previous);
+    if(previous.net===undefined) report.net+=previous.tickets+previous.donations+sum(previous.sales)-previous.feed;
   }
   zoo.pendingReturnReport = report;
   return report;

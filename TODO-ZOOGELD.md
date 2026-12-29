@@ -34,11 +34,15 @@ Test mit 45.009 individuellen Stopps in beiden Laufrichtungen. Bei 10 % gab es 4
 
 ## ZG-04 · Verkaufsstände und Betriebskosten
 
-- [ ] Je eine Verkaufsstelle für Getränke, Essen und Souvenirs mit fünf Stufen vom Automaten bis zum Großgebäude. Vor Migration vorhandener Mehrfachstände Umgang mit Bauwert und Designs festlegen.
-- [ ] Kaufwunsch einmal je Person und Kategorie. Warteschlange, Bedienzeit, Abbruch, Umsatz und Wareneinsatz verknüpfen. Nur abgeschlossene Verkäufe abrechnen.
-- [ ] Freischaltungen über Zoo-Ansehen, Kapazität und Personalkosten so testen, dass sich jede Stufe bei ausreichender Nachfrage lohnt.
-- [ ] Personal, Futter, Tiermedizin, Instandhaltung, Reinigung und Anlagenunterhalt automatisch abrechnen. Leere Gehege kostenfrei halten. Jungtierfutter zum halben Satz testen.
-- [ ] Finanzen und Rückkehrbericht mit Einnahmen, laufenden Kosten, Einmalausgaben und tatsächlichem Saldo abgleichen. Online und offline dieselben Regeln verwenden, Doppelbuchungen beim Neuladen ausschließen.
+- [x] Je eine Verkaufsstelle für Getränke, Essen und Souvenirs mit fünf Stufen vom Automaten bis zum Großgebäude. Vor Migration vorhandener Mehrfachstände Umgang mit Bauwert und Designs festlegen.
+- [x] Kaufwunsch einmal je Person und Kategorie. Warteschlange, Bedienzeit, Abbruch, Umsatz und Wareneinsatz verknüpfen. Nur abgeschlossene Verkäufe abrechnen.
+- [x] Freischaltungen über Zoo-Ansehen, Kapazität und Personalkosten so testen, dass sich jede Stufe bei ausreichender Nachfrage lohnt.
+- [x] Personal, Futter, Tiermedizin, Instandhaltung, Reinigung und Anlagenunterhalt automatisch abrechnen. Leere Gehege kostenfrei halten. Jungtierfutter zum halben Satz testen.
+- [x] Finanzen und Rückkehrbericht mit Einnahmen, laufenden Kosten, Einmalausgaben und tatsächlichem Saldo abgleichen. Online und offline dieselben Regeln verwenden, Doppelbuchungen beim Neuladen ausschließen.
+
+Geprüft mit 30 Tests und zweimal 21 identischen Vergleichsläufen. Alle fünf Stufen steigern bei hoher Nachfrage den Ertrag nach Personal und Wareneinsatz. Mehrfachstände werden wie in der README beschrieben erstattet. Lokaler PWA-Test mit Platzhaltern für bestehende Grafiken inklusive Spendenanzeige und Offline-Neustart.
+
+Für ZG-05 bis ZG-07 beachten. Im Zweitagestest mit 100 Gehegen und voller Forschung bleiben vor Auswilderung 620.306,58 Zoogeld. Nach bisherigen Auswilderungskosten beträgt der Saldo −398.193,42.
 
 ## ZG-05 · Zucht, Forschung und Aufzucht
 

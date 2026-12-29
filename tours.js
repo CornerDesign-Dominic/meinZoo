@@ -1,4 +1,4 @@
-import { economyRules as rules } from './balance.js';
+import { concessions, economyRules as rules } from './balance.js';
 import { zooLayoutSections } from './zoo-layout.js';
 
 export function stopChance(value, average) {
@@ -26,7 +26,7 @@ export function attractions(zoo, housed, appeal) {
     p.chance=stopChance(p.weight,total/pens.size);
     for(const a of p.animals) a.range=donationRange(total ? a.weight*housed.length/total : 0);
   }
-  return {pens,sorted,route:zooLayoutSections(zoo).flatMap(s=>s.items.map(i=>i.id))};
+  return {pens,sorted,arrival,shops:new Map(zoo.stands.map(s=>[s.id,s])),route:zooLayoutSections(zoo).flatMap(s=>s.items.map(i=>i.id))};
 }
 
 export function planTour(group, site, rate=rules.giftChance) {
@@ -34,6 +34,7 @@ export function planTour(group, site, rate=rules.giftChance) {
   const draw=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
   group.route=site.route;
   group.cursor=0;
+  group.baseEnd=group.until;
   group.stops={};
   group.gifts=[];
   for(const p of site.sorted) if(draw()<p.chance) group.stops[p.id]=true;
@@ -46,10 +47,18 @@ export function planTour(group, site, rate=rules.giftChance) {
     choices.sort((a,b)=>a.rank-b.rank);
     for(const {pen} of choices.slice(0,2)) group.gifts.push({pen,member,target:draw(),amount:draw()});
   }
+  group.wants={};
+  for(const [kind,info] of Object.entries(concessions)) {
+    let count=0;
+    for(let i=0;i<group.size;i++) if(draw()<info.demand) count++;
+    group.wants[kind]=count;
+  }
 }
 
 export function arrival(group,index) {
-  return group.start+Math.floor((group.until-group.start)*(index+1)/(group.route.length+1));
+  let delay=0;
+  if(group.waits) for(const key in group.waits) if(Number(key)<index) delay+=group.waits[key].duration;
+  return group.start+delay+Math.floor(((group.baseEnd??group.until)-group.start)*(index+1)/(group.route.length+1));
 }
 
 export function visitPens(zoo,site,end) {

@@ -24,18 +24,17 @@ const formationOptions = [
   { name: 'parent-child', types: ['adult', 'child'], weight: 3 },
 ];
 const pick = values => values[Math.floor(Math.random() * values.length)];
-const groupIsStanding = group => group.state === 'watch' || (group.state === 'queue' && group.arrived);
+const groupIsStanding = group => group.state === 'watch';
 const visitors = [];
 let buildings = [], width = 0, scale = 1, layer = null, track = null, scroll = null;
 let last = 0, frame = 0, pathHeight = 1;
 const nodes = new Map();
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function spawn(x, {id, size, until}) {
+function spawn(x, {id, size}) {
   const options = formationOptions.filter(({ types }) => types.length === size);
   let roll = random(0, options.reduce((total, option) => total + option.weight, 0));
   const formation = options.find(option => (roll -= option.weight) < 0);
   const members = [];
-  let speed = 0;
   for (const [index, type] of formation.types.entries()) {
     const role = type === 'adult' ? pick(['woman', 'man']) : type === 'child' ? pick(['childA', 'childB']) : type;
     const look = pick(looks[role].filter(key => members.every(member => member.look !== key)));
@@ -47,9 +46,8 @@ function spawn(x, {id, size, until}) {
   }
   const lane = randomLane();
   return {
-    id, until, x, y: laneY(lane), lane, speed,
+    id, x, y: laneY(lane), lane,
     state: 'walk', direction: 'right', formation: formation.name, members, standingBlend: 0,
-    seen: new Set(), bought: new Set(), timer: 0, point: null, queue: null, arrived: false,
   };
 }
 
@@ -62,14 +60,19 @@ function position(v) {
   const id=route[index];
   const start=index<0?g.start:arrival(g,index);
   const end=index+1<route.length?arrival(g,index+1):g.until;
-  const pause=g.stops?.[id]?Math.min(9000,(end-start)*.55):0;
+  const wait=g.waits?.[index];
+  const pause=wait?.duration??(g.stops?.[id]?Math.min(9000,(end-start)*.55):0);
   const left=panels.get(id)??width*(index+1)/(route.length+1);
   const right=panels.get(route[index+1])??width*(index+2)/(route.length+1);
   const fraction=Math.min(1,Math.max(0,(clock-start-pause)/(end-start-pause)));
   v.x=left+(right-left)*fraction;
+  if(wait && clock<start+pause) {
+    const ahead=Math.max(0,Math.ceil((start+pause-clock)/wait.service)-1);
+    v.x-=ahead*32*scale;
+  }
   v.state=pause && clock<start+pause?'watch':'walk';
   v.direction=right>=left?'right':'up';
-  v.y=v.state==='watch'?.18+v.lane*.055:laneY(v.lane);
+  v.y=v.state==='watch' ? .18+v.lane*.055:laneY(v.lane);
 }
 
 function draw() {

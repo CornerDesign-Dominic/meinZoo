@@ -2,7 +2,6 @@ export const HOUR = 3600000;
 export const DAY = HOUR * 24;
 export const MONTH = HOUR * 2;
 export const nurseryCapacity = 5;
-export const visitorsPerStand = 1000;
 const realDays = days => Math.round(days * DAY / 365);
 export const researchStationCost = 25000;
 export const researchProjects = {
@@ -17,10 +16,21 @@ export const releaseByStage = {
   Erwachsen: { cost: 1000, percent: 100 },
   Senior: { cost: 200, percent: 20 },
 };
+export const operating = {base:60,pen:30,threshold:1200,extra:.13,cleaning:.35,facilities:.10,medical:5,maintenance:8};
+export const levels = [
+  { reputation:0, capacity:400, factor:1, staff:0, queue:3, patience:45000 },
+  { reputation:50, capacity:800, factor:2, staff:25, queue:4, patience:50000 },
+  { reputation:150, capacity:1300, factor:4, staff:65, queue:5, patience:55000 },
+  { reputation:400, capacity:2000, factor:8, staff:125, queue:6, patience:60000 },
+  { reputation:1000, capacity:3200, factor:16, staff:230, queue:8, patience:65000 },
+];
 export const concessions = {
-  drinks: { name: 'Getränkeautomat', label: 'Getränke', demand: 0.5, price: 2, cost: 1000 },
-  food: { name: 'Snackautomat', label: 'Essen', demand: 0.25, price: 4, cost: 1500 },
-  merch: { name: 'Souvenirautomat', label: 'Merch', demand: 0.1, price: 6, cost: 2000 },
+  drinks: { name:'Getränkeautomat', label:'Getränke', demand:.60, price:2, goods:1, cost:1000, legacy:450,
+    names:['Getränkeautomat','Getränkewagen','Getränkebude','Saftbar','Getränkehalle'] },
+  food: { name:'Snackautomat', label:'Essen', demand:.35, price:4, goods:2, cost:1500, legacy:550,
+    names:['Snackautomat','Imbisswagen','Imbissbude','Bistro','Restaurant'] },
+  merch: { name:'Souvenirautomat', label:'Souvenirs', demand:.15, price:8, goods:3, cost:2000, legacy:700,
+    names:['Souvenirautomat','Souvenirwagen','Souvenirbude','Zooshop','Souvenirhaus'] },
 };
 
 export const climates = {
@@ -36,7 +46,7 @@ export const fences = {
 export const species = {
   fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 2], w: [2, 4] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, releaseBonus: { conservation: 0, breeding: 10 }, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
   meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, adultGroup: { m: [2, 3], w: [2, 4] }, price: 18, lifespan: [8, 12], bodyLength: [25, 35], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, releaseBonus: { conservation: 0, breeding: 0 }, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
-  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, releaseBonus: { conservation: 10, breeding: 30 }, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
+  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, releaseBonus: { conservation: 10, breeding: 30 }, feed: 18, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
   wombat: {
     name: 'Wombat', enclosureName: 'Wombatgehege', latin: 'Vombatus ursinus',
     region: 'Südostaustralien und Tasmanien', climate: 'forest', area: 40,
@@ -53,7 +63,7 @@ export const species = {
     adultGroup: { m: [1, 1], w: [1, 1] }, price: 72, lifespan: [22, 32], bodyLength: [150, 280],
     adult: { w: 4, m: 5 }, reproduction: { attempts: 1, base: 20, maxBonus: 15,
       gestation: realDays(210), birthInterval: 30 * MONTH, litter: [1, 3] },
-    appeal: 44, releaseBonus: { conservation: 0, breeding: 22 }, feed: 20,
+    appeal: 44, releaseBonus: { conservation: 0, breeding: 22 }, feed: 22,
     fact: 'Braunbären finden Futter mit ihrem feinen Geruchssinn. Die Jungen kommen meist in der Winterhöhle zur Welt.',
     food: 'Beeren, Wurzeln, Insekten, Fisch und Fleisch',
   },

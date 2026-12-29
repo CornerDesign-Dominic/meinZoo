@@ -10,7 +10,7 @@ import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialPr
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
-  tick, advance, resumeZoo, buildStand, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
+  tick, advance, resumeZoo, buildStand, upgradeStand, offer, credit, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   collectReturnReport,
@@ -193,7 +193,7 @@ function updateHeader() {
 }
 
 function zooItemName(item) {
-  return item.area ? penName(zoo, item) : concessions[item.kind].name;
+  return item.area ? penName(zoo, item) : offer(item.kind,item.level).name;
 }
 
 function zooPage() {
@@ -219,7 +219,8 @@ function standById(id) {
 }
 
 function standPage(stand) {
-  const { units } = stats(zoo).sales[stand.kind].perStand.find(entry => entry.stand.id === stand.id);
+  const stage=offer(stand.kind,stand.level);
+  const sold=stand.sold??0;
   const design = standDesigns[stand.kind][activeStandDesign(stand)];
   const info = concessions[stand.kind];
   return '<article class="detail-page enclosure-world shop-detail">' +
@@ -227,11 +228,14 @@ function standPage(stand) {
     '<button type="button" class="shop-design-button" data-open="stand-design" data-id="' + stand.id +
     '" aria-label="Design ändern">' + chromeIcon('shop-design') + '</button></div>' +
     '<div class="enclosure-fence-controls"><section class="enclosure-plaque shop-sign">' +
-    '<h1 tabindex="-1">' + escapeText(design.label) + '</h1><p>' + escapeText(info.name) + '</p></section>' +
-    '<section class="detail-panel card shop-ledger"><h2>Prognose pro Zoo-Monat</h2><dl>' +
-    rows([['Verkäufe', format.format(Math.round(units))], ['Einnahmen', money(Math.round(units * info.price), 'coin', true)]]) +
-    '</dl></section></div></article>';
+    '<h1 tabindex="-1">'+stage.name+'</h1><p>'+escapeText(design.label)+' · Stufe '+stand.level+'/5</p></section>'+
+    '<section class="detail-panel card shop-ledger"><h2>Dieser Zoo-Monat</h2><dl>'+
+    rows([['Verkäufe',sold],['Abbrüche',stand.lost??0],['In Bedienung & Warteschlange',stand.queue?.length??0],
+      ['Kapazität / Monat',stage.capacity],['Umsatz',gold(sold*info.price)],['Wareneinsatz',gold(sold*info.goods)],
+      ['Personal / Monat',gold(stage.staff)],['Bedienzeit',Math.ceil(stage.service/1000)+' s']])+
+    '</dl>'+standAction(stand.kind,stand,stats(zoo).reputation)+'</section></div></article>';
 }
+
 function standDesignView(stand) {
   const current = activeStandDesign(stand);
   return '<div class="stand-design-grid">' + Object.entries(standDesigns[stand.kind]).map(([design, { label, menu }]) => {
@@ -1325,41 +1329,55 @@ function assignView(pen) {
     compatible.map(animal => animalRow(animal, 'assign', 'Einziehen lassen', animal.id)).join('') + '</div>';
 }
 
+function standAction(kind,stand,reputation) {
+  const next=offer(kind,(stand?.level??0)+1);
+  if(!next)return '<p>Maximale Ausbaustufe erreicht.</p>';
+  const locked=reputation<next.reputation;
+  const action=stand?'stand-upgrade':'stand';
+  return '<p>'+next.name+' · bis zu '+format.format(next.capacity)+' Verkäufe pro Monat · '+next.staff+' Zoogeld Personal</p>'+
+    '<button type="button" class="primary wide gastronomy-build-action" data-action="'+action+'" data-kind="'+kind+
+    '" data-id="'+(stand?.id??0)+'"'+(locked||zoo.cash<next.cost?' disabled':'')+'><span>'+(stand?'Ausbauen':'Bauen')+
+    '</span>'+gold(next.cost)+'</button><p class="gastronomy-build-note">'+
+    (locked?'Ab '+format.format(next.reputation)+' Zoo-Ansehen.':'Zu wenig Zoogeld.')+'</p>';
+}
+
 function gastronomyBuildPage() {
-  const { sales, guests } = stats(zoo);
-  const cards = Object.entries(concessions).map(([kind, info]) => {
-    const { coverage, units, perStand } = sales[kind];
-    const design = activeStandDesign({ kind });
-    const status = perStand.length ? format.format(perStand.length) + ' gebaut · ' + format.format(Math.round(units)) +
-      ' Verkäufe im Monat' : 'Noch kein Stand gebaut.';
-    const summary = '<div class="gastronomy-build-summary"><img src="./assets/pixel-stand-european-' + design +
-      '.webp" alt="" width="68" height="52"><div><p>' + status + '</p>' +
-      (perStand.length && guests ? '<small>' + Math.round(coverage * 100) + ' % der Nachfrage gedeckt</small>' : '') +
-      '</div></div>';
-    const action = '<button type="button" class="primary wide gastronomy-build-action" data-action="stand" data-kind="' + kind +
-      '"' + (zoo.cash < info.cost ? ' disabled' : '') + '><span>' + info.name + ' bauen</span>' +
-      money(info.cost, 'coin', true) + '</button><p class="gastronomy-build-note">Zu wenig Zoogeld.</p>';
-    return woodPanel(info.name, summary + action);
+  const {reputation}=stats(zoo);
+  const cards=Object.entries(concessions).map(([kind,info])=>{
+    const stand=zoo.stands.find(s=>s.kind===kind);
+    const status=stand?offer(kind,stand.level).name+' · Stufe '+stand.level+'/5':'Noch nicht gebaut';
+    return woodPanel(info.label,'<div class="gastronomy-build-summary"><span class="shop-thumb">'+
+      standScene(stand??{kind,id:0,level:1})+'</span><div><strong>'+status+'</strong><p>Preis '+info.price+
+      ' · Wareneinsatz '+info.goods+'</p></div></div>'+standAction(kind,stand,reputation));
   }).join('');
-  return '<article class="office-home gastronomy-build-page"><h1 class="page-title" tabindex="-1">Gastronomie bauen</h1>' +
-    '<div class="detail-sections">' + cards + '</div></article>';
+  return '<article class="office-home gastronomy-build-page"><h1 class="page-title" tabindex="-1">Gastronomie bauen</h1>'+
+    '<div class="detail-sections">'+cards+'</div></article>';
+}
+
+function gold(value) {return money(Math.round(value*100)/100,'coin',true);}
+function ledgerRows(report) {
+  const costs=report.costs??{feed:report.feed};
+  const gross=report.tickets+report.donations+sum(report.sales)+(report.support??0);
+  return [
+    ['Eintritt',gold(report.tickets)],
+    ...Object.entries(report.sales).map(([kind,value])=>[concessions[kind].label,gold(value)]),
+    ['Spenden',gold(report.donations)],
+    ...(report.support?[['Gutschriften',gold(report.support)]]:[]),
+    ['Einnahmen gesamt',gold(gross)],
+    ...Object.entries({personnel:'Personal',feed:'Futter',medical:'Tiermedizin',maintenance:'Instandhaltung',
+      cleaning:'Reinigung',facilities:'Anlagenunterhalt',goods:'Wareneinsatz'}).map(([k,label])=>[label,gold(costs[k]??0)]),
+    ['Laufende Kosten',gold(sum(costs))],['Einmalausgaben',gold(report.expenses??0)],
+    ['Saldo',gold(report.net??gross-sum(costs))],
+  ];
 }
 
 function financesPage() {
-  const economy = stats(zoo);
-  const gold = value => money(Math.round(value), 'coin', true);
-  const sales = Object.entries(concessions).map(([key, info]) => [info.label, gold(economy.sales[key].revenue)]);
-  const earnings = [
-    ['Eintritt', money(economy.tickets, 'coin', true)],
-    ...sales,
-    ['Spenden', gold(economy.donations)],
-  ];
-  const balance = '<div class="office-balance"><p>Prognose pro Zoo-Monat</p><strong class="' +
-    (economy.net < 0 ? 'office-loss' : '') + '">' + gold(economy.net) + '</strong></div>';
-  const ledgers = '<div class="office-ledgers"><section><h3>Einnahmen</h3><dl>' + rows(earnings) +
-    '</dl></section><section><h3>Laufende Kosten</h3><dl>' + rows([['Futter', gold(economy.feed)]]) + '</dl></section></div>';
-  return '<article class="office-home"><h1 class="page-title" tabindex="-1">Finanzen</h1>' +
-    woodPanel('Monatsbilanz', balance + ledgers, { bodyClass: 'office-finance-body' }) + '</article>';
+  const projection=stats(zoo);
+  const panel=(name,data)=>woodPanel(name,'<dl>'+rows(ledgerRows(data))+'</dl>',{bodyClass:'office-finance-body'});
+  return '<article class="office-home"><h1 class="page-title" tabindex="-1">Finanzen</h1>'+
+    (zoo.outstanding?'<p>Offene Betriebskosten werden mit den nächsten Einnahmen verrechnet. '+gold(-cashBalance(zoo))+'</p>':'')+
+    panel('Dieser Monat · bisher',zoo.ledger)+(zoo.lastLedger?panel('Vormonat',zoo.lastLedger):'')+
+    woodPanel('Prognose pro Zoo-Monat','<p>Bei gleichem Bestand und ohne Einmalausgaben etwa '+gold(projection.net)+'. Wartezeiten und Spenden können den Saldo verändern.</p>')+'</article>';
 }
 
 function settingsView() {
@@ -1698,14 +1716,9 @@ function confirmationView({ action, id, label, prompt, note, cost, tokens }) {
 
 function returnReportView(report) {
   const duration = ms => ms < 60000 ? 'Unter 1 Minute' : realDuration(Math.floor(ms / 60000) * 60000);
-  const gold = value => money(Math.round(value), 'coin', true);
-  const gross = report.tickets + report.donations + Object.values(report.sales).reduce((sum, value) => sum + value, 0);
-  const earnings = [
-    ...(report.entries === undefined ? [] : [['Eintritte', format.format(report.entries)]]),
-    ['Eintritt', money(report.tickets, 'coin', true)],
-    ...Object.entries(report.sales).map(([kind, value]) => [concessions[kind].name, gold(value)]),
-    ['Spenden', gold(report.donations)], ['Einnahmen gesamt', gold(gross)],
-    ['Futterkosten', gold(report.feed)], ['Bilanz', gold(gross - report.feed)],
+  const earnings=[
+    ...(report.entries===undefined?[]:[['Eintritte',format.format(report.entries)]]),
+    ...ledgerRows(report),
   ];
   return '<div class="return-report enclosure-world"><section class="return-duration">' + chromeIcon('calendar') +
     '<dl>' + rows([['Abwesend', duration(report.elapsed)],
@@ -1873,7 +1886,7 @@ function runAction(data) {
   const id = Number(data.id);
   switch (data.action) {
     case 'test-cash':
-      zoo.cash += 1000;
+      credit(zoo,1000);
       return '1.000 Zoogeld hinzugefügt.';
     case 'test-tokens':
       zoo.tokens += 100;
@@ -1895,6 +1908,7 @@ function runAction(data) {
       stand.design = data.design;
       return 'Design übernommen.';
     }
+    case 'stand-upgrade': return upgradeStand(zoo,id) && 'Verkaufsstelle ausgebaut.';
     case 'stand': return buildStand(zoo, data.kind) && 'Stand eröffnet.';
     case 'buy': return buy(zoo, data.kind, data.sex) && 'Tier wartet im Übergangslager.';
     case 'assign': return assign(zoo, id, view?.id) && 'Das Tier ist eingezogen.';
@@ -2197,6 +2211,11 @@ function refresh(returning = false) {
     const section = penSection();
     const researchPen = section === 'forschung' && penById(activePenId);
     return JSON.stringify([zoo.log[0],
+      page==='office' && officeSection()==='finanzen' && zoo.ledger.net,
+      page==='office' && officeSection()==='gastronomie-bauen' && zoo.cash,
+      activeStandId && [standById(activeStandId)?.sold,standById(activeStandId)?.lost,standById(activeStandId)?.queue?.length,zoo.cash],
+      section==='verwaltung' && zoo.gate.records?.[activePenId],
+      selected && zoo.gate.animals?.[selected.id],
       zoo.animals.map(animal => [animal.id, animal.pen, animal.nursery, lifeStage(zoo, animal), animal.pregnancy?.due,
         inNursery && animal.nursery && [animal.nurserySlot, realDuration(adulthoodTime(animal) - zoo.time)],
         animal.recoveryUntil > zoo.time,
