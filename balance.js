@@ -1,0 +1,88 @@
+export const HOUR = 3600000;
+export const DAY = HOUR * 24;
+export const MONTH = HOUR * 2;
+export const nurseryCapacity = 5;
+export const visitorsPerStand = 1000;
+const realDays = days => Math.round(days * DAY / 365);
+export const researchStationCost = 25000;
+export const researchProjects = {
+  fox: { cost: 3000, duration: 12 * HOUR },
+  meerkat: { cost: 1500, duration: 6 * HOUR },
+  lion: { cost: 8000, duration: 36 * HOUR },
+  wombat: { cost: 4200, duration: 16 * HOUR },
+  bear: { cost: 7500, duration: 30 * HOUR },
+};
+export const releaseByStage = {
+  Jungtier: { cost: 500, percent: 50 },
+  Erwachsen: { cost: 1000, percent: 100 },
+  Senior: { cost: 200, percent: 20 },
+};
+export const concessions = {
+  drinks: { name: 'Getränkestand', label: 'Getränke', demand: 0.5, price: 2, cost: 450 },
+  food: { name: 'Essensstand', label: 'Essen', demand: 0.25, price: 4, cost: 550 },
+  merch: { name: 'Souvenirshop', label: 'Merch', demand: 0.1, price: 6, cost: 700 },
+};
+
+export const climates = {
+  forest: { label: 'Gemäßigt' },
+  dry: { label: 'Trocken' },
+  savanna: { label: 'Savanne' },
+};
+export const fences = {
+  wood: { label: 'Holzzaun', cost: 0 },
+  mesh: { label: 'Gitterzaun', cost: 160 },
+  steel: { label: 'Stahlzaun', cost: 340 },
+};
+export const species = {
+  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 2], w: [2, 4] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, releaseBonus: { conservation: 0, breeding: 10 }, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
+  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, adultGroup: { m: [2, 3], w: [2, 4] }, price: 18, lifespan: [8, 12], bodyLength: [25, 35], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, releaseBonus: { conservation: 0, breeding: 0 }, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
+  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, releaseBonus: { conservation: 10, breeding: 30 }, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
+  wombat: {
+    name: 'Wombat', enclosureName: 'Wombatgehege', latin: 'Vombatus ursinus',
+    region: 'Südostaustralien und Tasmanien', climate: 'forest', area: 40,
+    adultGroup: { m: [1, 1], w: [1, 1] }, price: 32, lifespan: [15, 23], bodyLength: [80, 120],
+    adult: { w: 2, m: 2 }, reproduction: { attempts: 1, base: 30, maxBonus: 15,
+      gestation: realDays(30), birthInterval: 8 * MONTH, litter: [1, 1] },
+    appeal: 17, releaseBonus: { conservation: 0, breeding: 15 }, feed: 7,
+    fact: 'Wombats graben unterirdische Baue. Die Öffnung ihres Beutels zeigt nach hinten.',
+    food: 'Gräser, Kräuter und Seggen',
+  },
+  bear: {
+    name: 'Braunbär', enclosureName: 'Braunbärengehege', latin: 'Ursus arctos',
+    region: 'Europa, Asien und Nordamerika', climate: 'forest', area: 95,
+    adultGroup: { m: [1, 1], w: [1, 1] }, price: 72, lifespan: [22, 32], bodyLength: [150, 280],
+    adult: { w: 4, m: 5 }, reproduction: { attempts: 1, base: 20, maxBonus: 15,
+      gestation: realDays(210), birthInterval: 30 * MONTH, litter: [1, 3] },
+    appeal: 44, releaseBonus: { conservation: 0, breeding: 22 }, feed: 20,
+    fact: 'Braunbären finden Futter mit ihrem feinen Geruchssinn. Die Jungen kommen meist in der Winterhöhle zur Welt.',
+    food: 'Beeren, Wurzeln, Insekten, Fisch und Fleisch',
+  },
+};
+export function enclosureCapacity({ adultGroup: { m, w }, reproduction: { litter } }) {
+  return { min: 3, max: Math.min(13, Math.max(5, m[1] + w[1] + litter[1])) };
+}
+
+export function adultGroupLabel({ m, w }) {
+  return 'max. ' + m[1] + ' Männchen und ' + w[1] + ' Weibchen';
+}
+
+export const enclosurePlans = {
+  fox: { ...enclosureCapacity(species.fox), area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
+  meerkat: { ...enclosureCapacity(species.meerkat), area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
+  lion: { ...enclosureCapacity(species.lion), area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
+  wombat: { ...enclosureCapacity(species.wombat), area: 140, fence: 'mesh', basePrice: 920, perSlot: 230 },
+  bear: { ...enclosureCapacity(species.bear), area: 320, fence: 'steel', basePrice: 2200, perSlot: 550 },
+};
+
+export const dailyPurchaseLimit = 4;
+export const purchaseGeneTotal = 85;
+export const purchaseGeneMin = 5;
+export const purchaseGeneMax = 65;
+export const seniorAgeFraction = 0.8;
+
+export const economyRules = Object.freeze({
+  startingCash: 2400, startingTokens: 64,
+  donationUnit: 6, donationAmount: 2, firstLimit: .18, firstRate: .045,
+  secondLimit: .10, secondRate: .035,
+  maxStep: HOUR / 60, offlineLimit: DAY,
+});

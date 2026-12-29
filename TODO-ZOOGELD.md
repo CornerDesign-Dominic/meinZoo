@@ -10,9 +10,9 @@ Stand 29.12.2026 · Arbeitsliste für die Vorschau. Nach jedem Paket Tests und E
 
 ## ZG-01 · Rechenmodell und Vergleichstests
 
-- [ ] Preise, Raten und Zeitwerte zentral verwalten. Ein Zoo-Monat dauert zwei Stunden. Bruchteile von Zoogeld ohne Rundungsverluste verbuchen.
-- [ ] Sieben Vergleichszoos mit 1, 3, 5, 10, 20, 50 und 100 belegten Gehegen und 2, 9, 15, 40, 80, 200 und 400 Elterntieren reproduzierbar simulieren. Wiederholte Arten nur im Testmodell.
-- [ ] Jeweils ohne, mit halber und mit voller Forschung testen. Umsatz, Kosten, Geburten, Auswilderungen, Lagerbestand und Restgewinn aus tatsächlichen Vorgängen berechnen. Keine Zielmarge als Gewinn einsetzen.
+- [x] Preise, Raten und Zeitwerte zentral verwalten. Ein Zoo-Monat dauert zwei Stunden. Bruchteile von Zoogeld ohne Rundungsverluste verbuchen.
+- [x] Sieben Vergleichszoos mit 1, 3, 5, 10, 20, 50 und 100 belegten Gehegen und 2, 9, 15, 40, 80, 200 und 400 Elterntieren reproduzierbar simulieren. Wiederholte Arten nur im Testmodell.
+- [x] Jeweils ohne, mit halber und mit voller Forschung testen. Umsatz, Kosten, Geburten, Auswilderungen, Lagerbestand und Restgewinn aus tatsächlichen Vorgängen berechnen. Keine Zielmarge als Gewinn einsetzen.
 
 ## ZG-02 · Besucher, Eintritt und Gehegebau
 

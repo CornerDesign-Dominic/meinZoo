@@ -1,1 +1,1 @@
-{"name":"meinzoo","private":true,"type":"module","scripts":{"start":"python3 -m http.server 8080","test":"node --test"}}
+{"name":"meinzoo","private":true,"type":"module","scripts":{"start":"python3 -m http.server 8080","test":"node --test","compare":"node scripts/compare.js"}}

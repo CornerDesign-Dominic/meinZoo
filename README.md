@@ -56,3 +56,9 @@ Tiere können aus dem Gehege oder Übergangslager ausgewildert werden. Nachzucht
 ## Zoo-Ansichten
 
 Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Gehege und Stände zu entdecken, und tippe sie für Details an. Über das Kartensymbol unten rechts springst du direkt zum gewünschten Ort. Gruppen und Reihenfolge am Weg änderst du unter **Büro → Zoo-Aufbau**. Weitere Plätze schaltest du im Gehegedetail frei.
+
+## Vergleichsrechnung
+
+Die aktiven Preise, Zeitwerte und Tierparameter stehen in `balance.js`. Mit `npm test` die Logik prüfen. `npm run compare` gibt 21 reproduzierbare JSON-Zeilen für zwei Spieltage aus. Mit `npm run compare -- 5` sind fünf Tage möglich. Alle Werte sind Summen für den gewählten Zeitraum, Lager und Aufzucht sind Endbestände.
+
+Nur das Testmodell wiederholt Tierarten ab zehn Gehegen. Es beginnt mit voll ausgebauten Gehegen, erwachsenen Gründertieren, einem Getränkeverkauf bzw. ab drei Gehegen allen drei Verkaufsarten und ausreichendem Guthaben. Es kauft keine Gebäude während der Messung. Die Zucht folgt den aktuell implementierten Regeln. Der Testspieler versucht stündlich, sieben von zehn Nachkommen jung und die übrigen nach dem Heranwachsen auszuwildern. Die Aufzucht ist durch die tatsächlich verfügbaren Plätze begrenzt. Auswilderungen, Einnahmen und Kosten werden mit dem Kontostand abgeglichen. Die Zielmargen sind keine Eingabe. Bis ZG-03/04 gelten die bisherigen Spenden- und Standraten und nur Futter als laufende Kosten.

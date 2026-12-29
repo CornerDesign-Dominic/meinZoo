@@ -1,78 +1,8 @@
-export const HOUR = 3600000;
-export const DAY = HOUR * 24;
-export const MONTH = HOUR * 2;
-export const nurseryCapacity = 5;
-const visitorsPerStand = 1000;
-const realDays = days => Math.round(days * DAY / 365);
-export const researchStationCost = 25000;
-const researchProjects = {
-  fox: { cost: 3000, duration: 12 * HOUR },
-  meerkat: { cost: 1500, duration: 6 * HOUR },
-  lion: { cost: 8000, duration: 36 * HOUR },
-  wombat: { cost: 4200, duration: 16 * HOUR },
-  bear: { cost: 7500, duration: 30 * HOUR },
-};
-export const releaseByStage = {
-  Jungtier: { cost: 500, percent: 50 },
-  Erwachsen: { cost: 1000, percent: 100 },
-  Senior: { cost: 200, percent: 20 },
-};
-export const concessions = {
-  drinks: { name: 'Getränkestand', label: 'Getränke', demand: 0.5, price: 2, cost: 450 },
-  food: { name: 'Essensstand', label: 'Essen', demand: 0.25, price: 4, cost: 550 },
-  merch: { name: 'Souvenirshop', label: 'Merch', demand: 0.1, price: 6, cost: 700 },
-};
-
-export const climates = {
-  forest: { label: 'Gemäßigt' },
-  dry: { label: 'Trocken' },
-  savanna: { label: 'Savanne' },
-};
-export const fences = {
-  wood: { label: 'Holzzaun', cost: 0 },
-  mesh: { label: 'Gitterzaun', cost: 160 },
-  steel: { label: 'Stahlzaun', cost: 340 },
-};
-export const species = {
-  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 2], w: [2, 4] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 25, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [4, 6] }, appeal: 10, releaseBonus: { conservation: 0, breeding: 10 }, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
-  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, adultGroup: { m: [2, 3], w: [2, 4] }, price: 18, lifespan: [8, 12], bodyLength: [25, 35], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 50, maxBonus: 20, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [3, 4] }, appeal: 8, releaseBonus: { conservation: 0, breeding: 0 }, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
-  lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, releaseBonus: { conservation: 10, breeding: 30 }, feed: 16, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
-  wombat: {
-    name: 'Wombat', enclosureName: 'Wombatgehege', latin: 'Vombatus ursinus',
-    region: 'Südostaustralien und Tasmanien', climate: 'forest', area: 40,
-    adultGroup: { m: [1, 1], w: [1, 1] }, price: 32, lifespan: [15, 23], bodyLength: [80, 120],
-    adult: { w: 2, m: 2 }, reproduction: { attempts: 1, base: 30, maxBonus: 15,
-      gestation: realDays(30), birthInterval: 8 * MONTH, litter: [1, 1] },
-    appeal: 17, releaseBonus: { conservation: 0, breeding: 15 }, feed: 7,
-    fact: 'Wombats graben unterirdische Baue. Die Öffnung ihres Beutels zeigt nach hinten.',
-    food: 'Gräser, Kräuter und Seggen',
-  },
-  bear: {
-    name: 'Braunbär', enclosureName: 'Braunbärengehege', latin: 'Ursus arctos',
-    region: 'Europa, Asien und Nordamerika', climate: 'forest', area: 95,
-    adultGroup: { m: [1, 1], w: [1, 1] }, price: 72, lifespan: [22, 32], bodyLength: [150, 280],
-    adult: { w: 4, m: 5 }, reproduction: { attempts: 1, base: 20, maxBonus: 15,
-      gestation: realDays(210), birthInterval: 30 * MONTH, litter: [1, 3] },
-    appeal: 44, releaseBonus: { conservation: 0, breeding: 22 }, feed: 20,
-    fact: 'Braunbären finden Futter mit ihrem feinen Geruchssinn. Die Jungen kommen meist in der Winterhöhle zur Welt.',
-    food: 'Beeren, Wurzeln, Insekten, Fisch und Fleisch',
-  },
-};
-export function enclosureCapacity({ adultGroup: { m, w }, reproduction: { litter } }) {
-  return { min: 3, max: Math.min(13, Math.max(5, m[1] + w[1] + litter[1])) };
-}
-
-export function adultGroupLabel({ m, w }) {
-  return 'max. ' + m[1] + ' Männchen und ' + w[1] + ' Weibchen';
-}
-
-export const enclosurePlans = {
-  fox: { ...enclosureCapacity(species.fox), area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
-  meerkat: { ...enclosureCapacity(species.meerkat), area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
-  lion: { ...enclosureCapacity(species.lion), area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
-  wombat: { ...enclosureCapacity(species.wombat), area: 140, fence: 'mesh', basePrice: 920, perSlot: 230 },
-  bear: { ...enclosureCapacity(species.bear), area: 320, fence: 'steel', basePrice: 2200, perSlot: 550 },
-};
+import { HOUR, DAY, MONTH, nurseryCapacity, visitorsPerStand, researchStationCost,
+  researchProjects, releaseByStage, concessions, species, enclosurePlans,
+  dailyPurchaseLimit, purchaseGeneTotal, purchaseGeneMin, purchaseGeneMax,
+  seniorAgeFraction, economyRules as rules } from './balance.js';
+export * from './balance.js';
 
 function penKind(zoo, pen) {
   return pen.kind ?? residents(zoo, pen.id)[0]?.kind ?? Object.keys(species).find(kind => species[kind].climate === pen.climate);
@@ -81,7 +11,7 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: 2400, tokens: 64, time: 0, updated: now, earned: 0, releaseReputation: 0,
+  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, earned: 0, releaseReputation: 0,
     research: { unlocked: false, projects: {} }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
@@ -208,24 +138,25 @@ export function stats(zoo) {
   }));
   // A guest can donate in two different enclosures.
   // Six appeal points (a purchased fox) correspond to one donation weight.
-  const groups = zoo.pens.map(pen => {
-    const weights = residents(zoo, pen.id).map(animal => [animal.id, animalAppeal(animal) / 6]);
+  const byPen = new Map(zoo.pens.map(pen => [pen.id, []]));
+  for (const animal of housed) byPen.get(animal.pen)?.push([animal.id, animalAppeal(animal) / rules.donationUnit]);
+  const groups = [...byPen.values()].map(weights => {
     return { weights, weight: weights.reduce((sum, [, weight]) => sum + weight, 0) };
   }).filter(group => group.weight > 0);
   const totalWeight = groups.reduce((sum, group) => sum + group.weight, 0);
-  const first = Math.min(0.18, totalWeight * 0.045);
+  const first = Math.min(rules.firstLimit, totalWeight * rules.firstRate);
   const donationsByAnimal = {};
   const secondRates = groups.map(group => {
     const remaining = totalWeight - group.weight;
-    return remaining > 0 ? first * group.weight / totalWeight * Math.min(0.10, remaining * 0.035) / remaining : 0;
+    return remaining > 0 ? first * group.weight / totalWeight * Math.min(rules.secondLimit, remaining * rules.secondRate) / remaining : 0;
   });
   const secondTotal = secondRates.reduce((sum, rate) => sum + rate, 0);
   for (const [index, group] of groups.entries()) {
     const extra = (secondTotal - secondRates[index]) * group.weight;
-    const amount = guests * (first * group.weight / totalWeight + extra) * 2;
+    const amount = guests * (first * group.weight / totalWeight + extra) * rules.donationAmount;
     for (const [id, weight] of group.weights) donationsByAnimal[id] = amount * weight / group.weight;
   }
-  const donations = Object.values(donationsByAnimal).reduce((sum, amount) => sum + amount, 0);
+  const donations = Math.round(Object.values(donationsByAnimal).reduce((sum, amount) => sum + amount, 0) * scale) / scale;
   const concessionRevenue = Object.values(sales).reduce((sum, item) => sum + item.revenue, 0);
   return { reputation, guests, tickets, sales, donations, donationsByAnimal, feed,
     net: tickets + concessionRevenue + donations - feed };
@@ -328,7 +259,6 @@ export function demolish(zoo, id) {
   return true;
 }
 
-export const dailyPurchaseLimit = 4;
 
 function purchaseDay(now) {
   return new Date(now).setHours(0, 0, 0, 0);
@@ -496,9 +426,6 @@ const adultAge = animal => species[animal.kind].adult[animal.sex] * DAY;
 export const geneLabels = { longevity: 'Lebensdauer', size: 'Körpergröße', charisma: 'Ausstrahlung' };
 const geneKeys = Object.keys(geneLabels);
 const makeGenes = getValue => Object.fromEntries(geneKeys.map(key => [key, getValue(key)]));
-const purchaseGeneTotal = 85;
-const purchaseGeneMin = 5;
-const purchaseGeneMax = 65;
 const purchaseGeneSplits = [];
 for (let first = purchaseGeneMin; first <= purchaseGeneMax; first++) {
   for (let second = purchaseGeneMin; second <= purchaseGeneMax; second++) {
@@ -613,7 +540,6 @@ export function breedingBookPage(zoo, kind) {
   return { totals, ...groups };
 }
 
-export const seniorAgeFraction = 0.8;
 
 export function lifeStage(zoo, animal) {
   const age = zoo.time - animal.born;
@@ -760,11 +686,11 @@ function deliver(zoo, mother) {
   addDiaryEntry(zoo, 'birth', 'Geburt bei ' + mother.name + ' · ' + newborns.join(', '), due);
 }
 
-function advanceBreeding(zoo, pen) {
+function advanceBreeding(zoo, pen, group) {
   const kind = penKind(zoo, pen);
   const { reproduction } = species[kind];
   const interval = MONTH / reproduction.attempts;
-  const males = residents(zoo, pen.id).filter(a => a.sex === 'm' && lifeStage(zoo, a) === 'Erwachsen');
+  const males = group.filter(a => a.sex === 'm' && lifeStage(zoo, a) === 'Erwachsen');
   const due = [];
   for (const male of males) {
     male.nextAttempt ??= zoo.time + interval;
@@ -802,12 +728,31 @@ function advanceBreeding(zoo, pen) {
   }
 }
 
+// Monthly rates in hundredths of a cent. Carry integer rate × milliseconds
+// through saves so a different tick frequency never loses small amounts.
+const scale = 10000;
+const unit = MONTH * scale;
+function book(zoo, amount, monthlyRate, elapsed) {
+  const prior = zoo.carry ?? Math.round((zoo.earned ?? 0) * unit);
+  const instant = Math.round(amount * scale);
+  const fraction = prior + (instant % scale) * MONTH + Math.round(monthlyRate * scale) * elapsed;
+  const whole = Math.floor(fraction / unit);
+  const balance = zoo.cash + Math.trunc(instant / scale) + whole;
+  zoo.cash = Math.max(0, balance);
+  zoo.carry = balance < 0 ? 0 : fraction - whole * unit;
+  delete zoo.earned;
+}
+
+export function cashBalance(zoo) {
+  return zoo.cash + (zoo.carry === undefined ? zoo.earned ?? 0 : zoo.carry / unit);
+}
+
 function simulate(zoo, delta, report) {
   const hadAnimals = zoo.animals.length > 0;
   const share = delta / MONTH;
   if (share) {
     const economy = stats(zoo);
-    zoo.earned += economy.net * share;
+    book(zoo, 0, economy.net, delta);
     if (report) {
       report.tickets += economy.tickets * share;
       report.donations += economy.donations * share;
@@ -815,9 +760,6 @@ function simulate(zoo, delta, report) {
       for (const [kind, sales] of Object.entries(economy.sales)) report.sales[kind] += sales.revenue * share;
     }
   }
-  const value = Math.trunc(zoo.earned);
-  zoo.earned -= value;
-  zoo.cash = Math.max(0, zoo.cash + value);
   advanceResearch(zoo, delta);
   zoo.time += delta;
   const deceased = [];
@@ -868,12 +810,14 @@ function simulate(zoo, delta, report) {
   for (const animal of [...zoo.animals]) {
     if (animal.pregnancy) deliver(zoo, animal);
   }
-  for (const pen of zoo.pens) advanceBreeding(zoo, pen);
+  const groups = new Map(zoo.pens.map(pen => [pen.id, []]));
+  for (const animal of zoo.animals) groups.get(animal.pen)?.push(animal);
+  for (const pen of zoo.pens) advanceBreeding(zoo, pen, groups.get(pen.id));
 }
 
 export function advance(zoo, elapsed, report) {
   while (elapsed > 0) {
-    const step = Math.min(elapsed, HOUR / 60);
+    const step = Math.min(elapsed, rules.maxStep);
     simulate(zoo, step, report);
     elapsed -= step;
   }
@@ -883,15 +827,15 @@ export function advance(zoo, elapsed, report) {
 export function tick(zoo, now = Date.now(), report) {
   const elapsed = Math.max(0, now - zoo.updated);
   zoo.updated = Math.max(now, zoo.updated);
-  advance(zoo, Math.min(DAY, elapsed), report);
-  if (elapsed > DAY) log(zoo, 'Winterpause beendet. Während der Pause stand der Zoo still.');
-  return elapsed > DAY;
+  advance(zoo, Math.min(rules.offlineLimit, elapsed), report);
+  if (elapsed > rules.offlineLimit) log(zoo, 'Winterpause beendet. Während der Pause stand der Zoo still.');
+  return elapsed > rules.offlineLimit;
 }
 
 export function resumeZoo(zoo, now = Date.now()) {
   const elapsed = Math.max(0, now - zoo.updated);
   const report = {
-    elapsed, simulated: Math.min(DAY, elapsed), tickets: 0, donations: 0, feed: 0,
+    elapsed, simulated: Math.min(rules.offlineLimit, elapsed), tickets: 0, donations: 0, feed: 0,
     sales: Object.fromEntries(Object.keys(concessions).map(kind => [kind, 0])),
   };
   tick(zoo, now, report);
