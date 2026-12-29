@@ -56,6 +56,20 @@ test('FB-04 Firestore', {skip:!host}, async t=>{
     assert.equal(newer.report.simulated,DAY);
     assert.equal(state(await send(a,purchase)).revision,state(newer).revision);
   });
+  await t.test('reconnect resolves a lost confirmation and fences delayed purchases',async()=>{
+    const user=randomUUID();
+    const pointer=await a.open(user,null,time);
+    const purchase=cmd(pointer,'buy',{kind:'fox',sex:'m'});
+    await send(a,purchase,user); // Commit succeeded but the device missed the reply.
+    const sync=state(await send(b,cmd(await b.open(user,true)),user));
+    assert.equal(sync.animals.length,1);
+    const late=cmd(sync,'buy',{kind:'fox',sex:'w'});
+    const fresh=state(await send(b,cmd(await b.open(user,true)),user));
+    await assert.rejects(send(a,late,user),{code:'aborted'});
+    const final=state(await send(a,cmd(await a.open(user,true)),user));
+    assert.equal(final.tokens,fresh.tokens);
+    assert.deepEqual(final.animals.map(x=>x.globalId),sync.animals.map(x=>x.globalId));
+  });
   await t.test('colliding animal ID rolls back player, grant and checkpoint',async()=>{
     const other=randomUUID(),copy={...z,ownerUid:other,zooId:'z_'+randomUUID()};
     const data=JSON.stringify(copy),ref=db.doc('imports/'+other);

@@ -1,8 +1,8 @@
-const cacheName = 'meinzoo-v192';
+const cacheName = 'meinzoo-v193';
 const animalKinds = ['fox', 'lion', 'wombat', 'bear'];
 const files = ['./', './index.html', './app.js', './game.js', './identity.js', './balance.js', './tours.js', './trading.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './tutorial.js', './tutorial-ux.css', './assets/ui-task-book.webp',
-  './cloud-client.js', './account-page.js', './account-session.js', './firebase-auth.js', './firebase-config.js',
+  './cloud-status.js', './cloud-status.css', './cloud-client.js', './account-page.js', './account-session.js', './firebase-auth.js', './firebase-config.js',
   './assets/pixel-visitor-atlas.webp',
   ...[...animalKinds, 'lioness', 'lion-cub'].flatMap(kind => [
     './assets/pixel-' + kind + '-animation.webp', './assets/pixel-' + kind + '-albino-animation.webp',
@@ -45,7 +45,13 @@ self.addEventListener('activate', event => {
     .filter(key => key.startsWith('meinzoo-') && key !== cacheName)
     .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
+const authModules=['firebase-app','firebase-auth','firebase-app-check'].map(
+  name=>'https://www.gstatic.com/firebasejs/12.5.0/'+name+'.js');
 self.addEventListener('fetch', event => {
+  if(!self.navigator.onLine&&event.request.method==='GET'&&authModules.includes(event.request.url)){
+    event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request)));
+    return;
+  }
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(fetch(event.request).catch(async () => {
     const cached = await caches.match(event.request);
@@ -56,5 +62,7 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('message', event => {
+  if(event.data==='CACHE_AUTH_SDK')event.waitUntil(caches.open(cacheName).then(cache=>
+    Promise.allSettled(authModules.map(async url=>{if(!await cache.match(url))await cache.add(url)}))));
   if (event.data === 'ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
 });

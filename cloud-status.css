@@ -1,0 +1,9 @@
+#cloud-status{box-sizing:border-box;width:min(92vw,24rem);padding:1.15rem;color:var(--ink);background:var(--card);border:3px solid #865630;border-radius:18px;text-align:center;overflow:auto}
+#cloud-status::backdrop{background:#173e32ed}
+#cloud-status h2,#cloud-status h3{margin:0;line-height:1.2}
+#cloud-status p{font-size:.96rem;line-height:1.45;margin:.8rem 0}
+#cloud-status section{background:#fff9eb;border:1px solid var(--line);border-radius:12px;padding:.85rem;margin-bottom:1rem}
+#cloud-status time{font-size:.85rem;color:var(--sub)}
+#cloud-status dl{display:grid;grid-template-columns:auto 1fr;gap:.45rem;margin:.75rem 0 0;text-align:left}
+#cloud-status dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
+#cloud-status button{min-height:44px}

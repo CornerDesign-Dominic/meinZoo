@@ -1,3 +1,4 @@
+import {connectionScreen} from './cloud-status.js';
 import { buttonCommand } from './cloud-client.js';
 import { previewCloud } from './game.js';
 import { mountAccountPage } from './account-page.js';
@@ -28,12 +29,36 @@ const format = new Intl.NumberFormat('de-DE');
 const {store,initialSave,cloud} = await startAccount(app);
 let zoo = cloud ? cloud.zoo : loadGame(initialSave);
 let lastPreview=performance.now(),lastConfirmed=lastPreview,cloudBusy=false;
-async function submitCloud(action,args={}){
+let connectionEpoch=0;
+const connection=cloud&&connectionScreen(cloud.overview.read,async uncertain=>{
   if(cloudBusy)return false;
-  cloudBusy=true;
-  const waiting=setTimeout(()=>{if(cloudBusy===true)toast('Dein Zoo wird synchronisiert …')},900);
+  const epoch=connectionEpoch;
+  const reply=await cloud.reconcile();
+  if(epoch!==connectionEpoch||!navigator.onLine||!cloud.overview.confirm(reply.zoo))return false;
+  zoo=reply.zoo;
+  lastConfirmed=lastPreview=performance.now();
+  holdingSelection.clear();
+  marketSearch=null;
+  goToPage('zoo');
+  if(reply.report.elapsed>=60000)showReturnReport(collectReturnReport(zoo,reply.report));
+  toast(uncertain?'Zoo abgeglichen. Bitte prüfe die letzte Aktion.':'Dein Zoo ist wieder aktuell.');
+  return true;
+});
+function pauseCloud(code){
+  connectionEpoch++;
+  closeView();
+  connection.show(code,cloudBusy&&cloudBusy!=='resume');
+}
+async function submitCloud(action,args={}){
+  if(cloudBusy||connection.locked)return false;
+  if(!navigator.onLine){pauseCloud();return false;}
+  const epoch=connectionEpoch;
+  cloudBusy=action;
+  const waiting=setTimeout(()=>{if(!connection.locked)toast('Dein Zoo wird synchronisiert …')},900);
   try{
     const reply=await cloud.command(zoo,action,args);
+    if(connection.locked||epoch!==connectionEpoch)return false;
+    if(!cloud.overview.confirm(reply.zoo))throw Object.assign(new Error('Stale'),{code:'functions/aborted'});
     zoo=reply.zoo;
     lastConfirmed=lastPreview=performance.now();
     if(!reply.accepted){
@@ -44,15 +69,13 @@ async function submitCloud(action,args={}){
     }
     return reply;
   }catch(error){
-    if(modal.open)modal.close();
-    app.innerHTML='<section class="office-home"><h1 class="page-title">Cloud-Speicherung</h1><p role="alert"></p><button class="primary wide">Zoo neu laden</button></section>';
-    app.querySelector('p').textContent=error.code==='functions/aborted'?
-      'Der Zoo wurde auf einem anderen Gerät geändert. Lade den aktuellen Stand.':
-      'Die Aktion konnte nicht bestätigt werden. Lade den Zoo neu, bevor du weiterspielst.';
-    app.querySelector('button').onclick=()=>location.reload();
-    cloudBusy='blocked';
+    if(!connection.locked)pauseCloud(error.code);
     return false;
-  }finally{clearTimeout(waiting);if(cloudBusy===true)cloudBusy=false;}
+  }finally{
+    clearTimeout(waiting);
+    cloudBusy=false;
+    if(connection.locked&&navigator.onLine&&epoch!==connectionEpoch)void connection.attempt();
+  }
 }
 // Existing zoos are never interrupted by the onboarding. Their completed
 // actions are still recognized if they choose to resume it from the book.
@@ -2110,7 +2133,7 @@ function runAction(data) {
 }
 
 document.addEventListener('click', async event => {
-  if(cloudBusy)return;
+  if(cloudBusy||connection?.locked)return;
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
@@ -2363,6 +2386,7 @@ function goToPage(next, hash = next === 'map' ? '#karte' : '', historyState = {}
 
 function syncTime(returning = false) {
   if(cloud){
+    if(connection.locked)return null;
     const now=performance.now();
     previewCloud(zoo,Math.min(5000,Math.floor(now-lastPreview)));
     lastPreview=now;
@@ -2392,7 +2416,7 @@ function enclosureUpgradeShortfall(id) {
 }
 
 function refresh(returning = false) {
-  if(cloudBusy)return;
+  if(cloudBusy||connection?.locked)return;
   const shopping = page === 'office' && officeSection() === 'tierkauf';
   const inNursery = page === 'office' && officeSection() === 'aufzuchtstation';
   const inAnimalDirectory = page === 'office' && !activeAnimalId && managementPage()?.view === 'animals';
@@ -2515,7 +2539,7 @@ const initialReport = cloud ? (cloud.created?null:collectReturnReport(zoo,cloud.
 renderPage();
 showReturnReport(initialReport);
 async function refreshSession(returning=false){
-  if(document.hidden||cloudBusy)return;
+  if(document.hidden||cloudBusy||connection?.locked)return;
   if(cloud&&(returning||performance.now()-lastConfirmed>=120000)){
     const reply=await submitCloud('resume');
     if(!reply)return;
@@ -2523,6 +2547,10 @@ async function refreshSession(returning=false){
     if(returning)showReturnReport(collectReturnReport(zoo,reply.report));
   }
   refresh(returning);
+}
+if(cloud){
+  window.addEventListener('offline',()=>pauseCloud());
+  if(!navigator.onLine)pauseCloud();
 }
 setInterval(()=>refreshSession(),1000);
 document.addEventListener('visibilitychange',()=>refreshSession(true));

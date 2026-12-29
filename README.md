@@ -183,3 +183,13 @@ Direkte Firestore-Zugriffe bleiben für alle Clients gesperrt. Die Funktionen op
 - Beide Funktionen sowie firestore.rules und Indexe im Zielprojekt bereitstellen. Die Prüfung gilt für beide Funktionen direkt im Code. Bei Änderungen des Modus die Cache-Version erhöhen.
 - Auf der zugelassenen Domain Gast und verknüpftes Konto mit echten Nachweisen testen. Fehlende Nachweise und abweichende App-IDs müssen abgewiesen werden. Für den Test keine Debug-Tokens in der App hinterlegen.
 - Den Testlauf aus FB-04 mit lokalem Emulator verwenden. tests/access.test.js lädt die Regeln ausschließlich in das Emulatorprojekt demo-zoo-rules. Die Tests simulieren die App-Check-Kontexte der Funktionen. Sie prüfen keine Live-Registrierung.
+
+## FB-06 · Verbindungsabbrüche im Cloud-Modus
+
+Eine modale Übersicht sperrt bei Verbindungsverlust das Spiel. Sie zeigt die vom Server bestätigten Währungen, Tier- und Gehegezahl sowie den Zeitpunkt. Diese Daten werden pro UID getrennt gespeichert. Die Übersicht enthält weder Tierakten noch eine Warteschlange und wird nie als Spielstand hochgeladen. Bei fehlendem Speicher steht sie nur für die laufende Sitzung zur Verfügung.
+
+Bei Rückkehr ins Netz liest der Client die aktuelle Zoo-ID und Revision und fordert eine neue Serveransicht mit resume an. Eine schon erfolgte Buchung ist dort enthalten. Spät eintreffende Befehle mit der alten Revision werden abgelehnt. Ein unmittelbarer technischer Wiederholungsversuch verwendet dieselbe Anfrage-ID. Die Wiederverbindung selbst löst keinen Kauf erneut aus. Die Spielansicht öffnet nach dem Abgleich die Zooübersicht. Offene Eingaben werden verworfen.
+
+Die PWA kann die Übersicht auch beim Offline-Start anzeigen, wenn die App und die öffentlichen Firebase-Anmeldemodule zuvor gespeichert wurden und die lokale Sitzung das Konto eindeutig zuordnet. Andernfalls bleibt das Spiel bis zur Anmeldung gesperrt. Beim ersten Online-Start nach dem Verbindungsabbruch wird der aktuelle Spielstand erneut vom Server geladen.
+
+Für die Abnahme den Kauf nach dem Speichern auf dem Server und vor der Antwort unterbrechen. Die Übersicht muss zuerst den früheren Stand zeigen und nach dem Abgleich genau ein gekauftes Tier. Zusätzlich Offline-Neustart, Kontowechsel, verspätete Befehle und parallele Geräte prüfen.

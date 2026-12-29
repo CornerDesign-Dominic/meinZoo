@@ -1,3 +1,4 @@
+import {overviewCache,connectionScreen} from './cloud-status.js';
 import { connectCloud } from './cloud-client.js';
 import { firebaseConfig, cloudEnabled, appCheckSiteKey } from './firebase-config.js';
 import { openSession, accountStore } from './account-session.js';
@@ -29,14 +30,24 @@ export function getFirebaseAccount() {
 
 export async function startAccount(app) {
   app.innerHTML = '<section class="office-home" role="status"><h1 class="page-title">meinZoo</h1><p>Dein Zoo wird geladen …</p></section>';
-  let timer;
+  let timer,overview;
+  if(cloudEnabled&&'serviceWorker' in navigator){
+    // Cache only versioned public SDK modules for restoring the local auth
+    // session on an offline launch. Never cache tokens or API responses.
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+      .then(()=>navigator.serviceWorker.ready).then(r=>r.active.postMessage('CACHE_AUTH_SDK')).catch(()=>{});
+  }
   try {
     const start = async () => {
       const session = await getFirebaseAccount();
       const store = accountStore(localStorage,session);
       const initialSave = store.migrate();
       if(!cloudEnabled)return {session,store,initialSave};
+      overview=overviewCache(session,localStorage);
+      if(!navigator.onLine)throw new Error('Offline');
       const cloud=await connectCloud(session,initialSave);
+      if(!overview.confirm(cloud.zoo))throw Object.assign(new Error('Stale'),{code:'functions/aborted'});
+      cloud.overview=overview;
       return {session,store,cloud,initialSave:cloud.zoo};
     };
     const pending = navigator.locks ? navigator.locks.request('meinzoo-account',start) : start();
@@ -46,11 +57,20 @@ export async function startAccount(app) {
     result.session.watch(()=>{
       if (changing) return;
       changing = true;
+      overview?.clear();
       document.body.inert = true;
       location.reload();
     });
     return result;
   } catch (error) {
+    if(cloudEnabled&&(!navigator.onLine||['functions/unavailable','functions/deadline-exceeded',
+      'functions/aborted','auth/network-request-failed'].includes(error.code)||error.message==='Timeout'||error instanceof TypeError)){
+      app.replaceChildren();
+      const screen=connectionScreen(()=>overview?.read(),()=>{location.reload();return true;},false);
+      screen.show(error.code);
+      // A fresh start rechecks authentication and reloads the server pointer.
+      return new Promise(()=>{});
+    }
     app.innerHTML = '<section class="office-home"><h1 class="page-title">Spielerkonto</h1>' +
       '<p role="alert"></p><button class="primary wide">Erneut versuchen</button></section>';
     app.querySelector('p').textContent = error.code === 'app-check/config' ?

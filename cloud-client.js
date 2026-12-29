@@ -14,22 +14,33 @@ export async function connectCloud(session,local){
   }
   async function command(z,action,args={}){
     check();
+    if(!navigator.onLine)throw new Error('Offline');
     const data={requestId:globalId('req'),zooId:z.zooId,revision:z.revision,action,args};
     let result;
     try{result=await send(data)}
     catch(error){
-      if(!['functions/unavailable','functions/deadline-exceeded','functions/internal'].includes(error.code))throw error;
+      if(!navigator.onLine||!['functions/unavailable','functions/deadline-exceeded','functions/internal'].includes(error.code))throw error;
       check();
       result=await send(data);
     }
     check();
     const {state,accepted,report,revision}=result.data;
     const zoo=await decodeZoo(state,result.data.gzip);
-    if(zoo.ownerUid!==session.uid||zoo.zooId!==z.zooId||zoo.revision<revision||revision<=z.revision)
+    check();
+    if(result.data.requestId!==data.requestId||!Number.isSafeInteger(revision)||
+       !Number.isSafeInteger(zoo.revision)||typeof accepted!=='boolean'||zoo.ownerUid!==session.uid||zoo.zooId!==z.zooId||zoo.revision<revision||revision<=z.revision)
       throw new Error('Invalid cloud response');
     return {zoo,accepted,report};
   }
-  return {...await command(pointer,'resume'),command,created:pointer.created};
+  async function reconcile(){
+    check();
+    // Read the latest pointer first. Never reissue a purchase on reconnect.
+    const {data:latest}=await open({local:true});
+    check();
+    if(latest.zooId!==pointer.zooId)throw new Error('Zoo changed');
+    return command(latest,'resume');
+  }
+  return {...await command(pointer,'resume'),command,reconcile,created:pointer.created};
 }
 
 export async function decodeZoo(state,gzip){
