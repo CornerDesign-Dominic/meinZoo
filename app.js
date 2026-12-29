@@ -11,7 +11,7 @@ import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialPr
 import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, upgradeStand, offer, credit, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
-  geneQuality, animalAppeal, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
+  geneQuality, animalAppeal, charismaBonus, sizeBonus, growth, breedingBookPage, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   collectReturnReport,
   dailyPurchaseLimit, nextPurchaseReset, remainingPurchases,
@@ -171,7 +171,7 @@ function updateHeader() {
   const content = '<div class="hud-values">' +
     indicator('Zoogeld', zoo.cash, 'coin') + indicator('Tiermünzen', zoo.tokens, 'token') +
     '</div><div class="hud-values">' +
-    indicator('Zoo-Ansehen', reputation, 'star') + '<button type="button" class="hud-row guest-count" aria-haspopup="dialog" data-open="visitors" aria-label="Besucher diesen Monat: ' + entered + '">' +
+    indicator('Zoo-Ansehen', recordNumber.format(reputation), 'star') + '<button type="button" class="hud-row guest-count" aria-haspopup="dialog" data-open="visitors" aria-label="Besucher diesen Monat: ' + entered + '">' +
       money(entered, 'guests', true) + '<span aria-hidden="true">›</span></button>' +
     '</div><div class="hud-date">' + chromeIcon('calendar') + '<div class="hud-date-values">' +
     '<div>Jahr ' + format.format(Math.floor(calendar / 12) + 1) + '</div>' +
@@ -349,6 +349,18 @@ function wikiAgeChart(kind) {
     '<p>Senior ab ' + firstSenior + (firstSenior === lastSenior ? '' : '–' + lastSenior) + ' Jahren. Ab ' + maxLifespan + ' Jahren steigt das Sterberisiko. Es gibt kein festes Höchstalter.</p>';
 }
 
+function growthPanel(kind) {
+  const {means, tail} = growth[kind];
+  const records = breedingBookPage(zoo,kind);
+  const longest = Math.max(records.normal.length, records.albino.length);
+  return woodPanel('Größe und Ansehen', '<dl>' + rows([
+    ['Basisansehen', species[kind].appeal],
+    ['Neutrale Länge', formatBodyLength((means[0]+means[1])/2)],
+    ['Seltene Größen ab', formatBodyLength(tail)],
+    ['Dein Längenrekord', longest ? formatBodyLength(longest) : 'Noch keiner'],
+  ]) + '</dl><p>Die Endgröße steht erst beim Erwachsenwerden fest. Größere Tiere sind möglich. Der Größenbonus endet bei +15 %.</p>');
+}
+
 function wikiCare(kind) {
   const info = species[kind];
   const plan = enclosurePlans[kind];
@@ -364,7 +376,7 @@ function wikiCare(kind) {
       ['Gehegeplätze', range([plan.min, plan.max])],
       ['Max. ausgewachsen', '<span class="wiki-group-counts">' + group + '</span>'],
     ]) + '</dl><p>Jungtiere belegen nur einen Platz. Senioren zählen zur Grenze ihres Geschlechts.</p>') +
-    woodPanel('Alter', wikiAgeChart(kind)) +
+    woodPanel('Alter', wikiAgeChart(kind)) + growthPanel(kind) +
     woodPanel('Kosten in Zoogeld','<dl>'+rows([['Gehegebau',gold(plan.basePrice)],
       ...['Jungtier','Erwachsen','Senior'].map(stage=>['Auswilderung · '+stage,gold(releaseCost(kind,stage))])])+'</dl>') +
     woodPanel('Aufzucht', '<dl>' + rows([
@@ -807,7 +819,7 @@ function penAnimalBoard(pen, animals, capacity) {
         femaleBreedingCountdown(animal) || 'Trächtig') : '') + '</span>' +
       '<span class="animal-board-values' + (animal.albino ? ' animal-board-values-albino' : '') + '">' +
       animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
-      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) +
+      animalBadge('star', 'Ansehen im Zoo', recordNumber.format(animalAppeal(animal))) +
       (animal.albino ? animalBadge('albino', 'Albino') : '') + '</span>' +
       '</span></button>';
   }).join('');
@@ -1064,7 +1076,6 @@ function animalBreedingPanel(animal, stage) {
     ['Genqualität', recordNumber.format(geneQuality(animal)) + ' %'],
     ...Object.entries(geneLabels).map(([key, label]) => [label + ' · Genwert', genes[key] + ' %']),
     ['Körperlänge', formatBodyLength(animalBodyLength(zoo, animal))],
-    ['Ansehen im Zoo', format.format(animalAppeal(animal))],
     ['Albino-Merkmal', traitLabel(animal)],
     ...(animal.pregnancy ? [['Vater des erwarteten Wurfs', escapeText(animal.pregnancy.father.name)]] : []),
     ...(animal.parentNames ? [['Eltern', animal.parentNames.map(escapeText).join(' · ')]] : []),
@@ -1072,6 +1083,17 @@ function animalBreedingPanel(animal, stage) {
     (partnerList ? '<div class="animal-list">' + partnerList + '</div>' :
       '<p>' + (familyOnly ? 'Kein Zuchtpartner · Nur enge Familie im Gehege.' : 'Keine geeigneten Zuchtpartner im Gehege.') + '</p>') +
     '</div>');
+}
+
+function appealPanel(animal) {
+  const percent = value => (value > 0 ? '+' : '') + recordNumber.format(value) + ' %';
+  return woodPanel('Ansehen', '<dl>' + rows([
+    ['Basis der Tierart', species[animal.kind].appeal],
+    ['Charisma', percent(charismaBonus(animal))],
+    ['Körpergröße', animal.lengthMm == null ? 'Im Wachstum · 0 %' : percent(sizeBonus(animal))],
+    ...(animal.albino ? [['Albino', '× 1,5']] : []),
+    ['Ansehen im Zoo', recordNumber.format(animalAppeal(animal))],
+  ]) + '</dl>');
 }
 
 function animalPage(animal) {
@@ -1099,7 +1121,7 @@ function animalPage(animal) {
       ['Lebensphase', stage],
       ['Ausgewachsen', adultGroupLabel(info.adultGroup)],
       ...(pen ? [['Spenden diesen Monat', money(zoo.gate.animals?.[animal.id] ?? 0)]] : []),
-    ]) + '</dl><div class="detail-actions">' + locationAction + '</div>') + animalBreedingPanel(animal, stage) +
+    ]) + '</dl><div class="detail-actions">' + locationAction + '</div>') + appealPanel(animal) + animalBreedingPanel(animal, stage) +
     woodPanel('Tier verwalten', (animal.pendingRelease?'<p>Auswilderung vorgemerkt. Manuelles Auswildern verwendet keine Reserve.</p>':'')+'<div class="detail-actions">' +
     (!isInHolding(animal) ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +
     (canRaise(zoo, animal) ? '<button class="secondary" data-action="raise" data-id="' + animal.id + '">In die Aufzuchtstation</button>' : '') +
@@ -1277,7 +1299,7 @@ function holdingAnimalResults(animals) {
       pixelPortrait(zoo, animal, { showHabitat: false, compact: true }) + '<span class="holding-animal-info"><strong>' + escapeText(animal.name) + '</strong>' +
       '<span class="holding-animal-traits">' + animalBadge(animal.sex === 'w' ? 'female' : 'male', sexes[animal.sex]) +
       animalBadge(lifePhaseIcons[stage], stage, animalAgeLabel(animal)) +
-      animalBadge('star', 'Ansehen im Zoo', format.format(animalAppeal(animal))) + '</span><span class="holding-animal-traits">' +
+      animalBadge('star', 'Ansehen im Zoo', recordNumber.format(animalAppeal(animal))) + '</span><span class="holding-animal-traits">' +
       animalBadge('genes', 'Durchschnitt der Gene', recordNumber.format(geneQuality(animal)) + ' %') +
       coat +
       '</span></span>' + chromeIcon('map-chevron') + '</button>' +
@@ -1686,6 +1708,8 @@ function faqPage() {
     ['Spielalltag', [
       ['Wie viele Tiere kann ich pro Tag kaufen?', '<p>Du kannst insgesamt ' + dailyPurchaseLimit +
         ' Tiere pro Art und Tag kaufen. Männchen und Weibchen teilen sich das Limit. Um 00:00 Uhr wird es aufgefüllt.</p>'],
+      ['Wann steht die Körpergröße fest?', '<p>Beim Erwachsenwerden wird die Länge einmal auf 0,1 cm genau bestimmt. Ein hohes Größengen macht große Tiere wahrscheinlicher. Vererbt wird das Gen, die gemessene Länge gilt nur für dieses Tier. Deinen Rekord findest du im Tier-Wiki im Bereich „Zoo“.</p>'],
+      ['Wie entsteht das Ansehen?', '<p>Bei 25 % Charisma gilt der Basiswert. Je fünf Genpunkte mehr steigt das Ansehen um 1 %. Charisma und Größe tragen jeweils −5 % bis +15 % bei. Jungtiere haben keinen Größenbonus. Beide Werte werden addiert, danach erhalten Albinos 50 % zusätzlich.</p><p>Nur Tiere im Gehege zählen für das Zoo-Ansehen. Dieses beeinflusst Besucher und Spenden. Lebensdauer und Fruchtbarkeit wirken sich darauf nicht direkt aus.</p>'],
       ['Wie wirkt Fruchtbarkeit?', '<p>Beim Männchen kommen zum Gen 50 Prozentpunkte hinzu. 80 % ergeben einen sicheren Versuch und 30 % Chance auf einen zweiten. Beim Weibchen ändert sich die Schwangerschaftschance relativ um bis zu ±25 %. 80 % erhöhen eine Basis von 10 % auf 11,5 %.</p><p>Mit besserer Lebensdauer bleibt ein Tier länger zuchtfähig. Die Gene ändern die Albino-Chance je Jungtier nicht.</p>'],
       ['Wie entstehen Albinos?', '<p>Tiere aus dem Offline-Markt sind bestätigte Nichtträger. Zwei Nichtträger bekommen mit 5 % Chance einen Träger. Mit einem Träger sind es 25 %, mit einem Albino 50 %. Sobald ein Elternteil kein Träger und kein Albino ist, sind sichtbare Albinos ausgeschlossen.</p>' +
         '<p>Je Jungtier wird einzeln gewürfelt. Zwei Träger haben 10 % Albino-Chance, Träger mit Albino 20 %, zwei Albinos 30 %. Alle anderen Jungen aus zwei Albinos sind bestätigte Träger.</p>'],
@@ -1729,7 +1753,8 @@ function researchStationPage() {
 }
 
 const recordNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const formatBodyLength = cm => cm >= 100 ? recordNumber.format(cm / 100) + ' m' : recordNumber.format(cm) + ' cm';
+const lengthFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const formatBodyLength = cm => cm == null ? 'Im Wachstum' : lengthFormat.format(cm) + ' cm';
 
 const diaryYear = () => Math.floor(zoo.time / MONTH / 12);
 

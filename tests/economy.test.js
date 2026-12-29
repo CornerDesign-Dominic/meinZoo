@@ -26,6 +26,10 @@ function starter(kind) {
   buy(z,kind,'w',0);
   assign(z,3,pen.id);
   assert.equal(z.animals.filter(a=>a.pen === pen.id).length,2);
+  if (kind === 'fox') for (const animal of z.animals) {
+    animal.genes.charisma = 25;
+    animal.lengthMm = 675;
+  }
   return z;
 }
 
@@ -37,14 +41,14 @@ for (const [kind,price] of Object.entries({meerkat:3000,fox:3500,wombat:6000})) 
   });
 }
 
-test('810 individual tickets including families, identical online and offline', () => {
+test('836 individual tickets including families, identical online and offline', () => {
   const z = starter('fox');
-  assert.equal(stats(z).reputation,12);
+  assert.equal(stats(z).reputation,20);
   const copy = structuredClone(z);
   const report = resumeZoo(z,MONTH);
-  assert.equal(report.entries,810);
-  assert.equal(report.tickets,810);
-  assert.deepEqual(z.gate.lastMonth,{entered:810,tickets:810});
+  assert.equal(report.entries,836);
+  assert.equal(report.tickets,836);
+  assert.deepEqual(z.gate.lastMonth,{entered:836,tickets:836});
   assert.equal(visitorCounts(z).entered,0);
   resumeZoo(copy,30000);
   assert.deepEqual(visitorCounts(copy),{entered:3,present:3,tickets:3});
@@ -67,7 +71,7 @@ test('only occupied pens affect price, and only new arrivals pay the new price',
   assert.equal(z.gate.tickets,3+(z.gate.entered-3)*1.25);
   moveToHolding(z,4);
   assert.equal(stats(z).ticketPrice,1);
-  assert.equal(stats(z).reputation,12);
+  assert.equal(stats(z).reputation,20);
   assert.ok(pen);
 });
 

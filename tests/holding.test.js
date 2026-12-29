@@ -102,7 +102,9 @@ test('legacy migration preserves animals, balances and removes obsolete fields',
 test('donations follow appeal and exclude animals in storage', () => {
   const [z,p]=setup('mw');
   const [a,b]=z.animals;
-  a.genes={longevity:90,size:90,charisma:90};
+  a.genes.charisma=90;
+  b.genes.charisma=25;
+  a.lengthMm=b.lengthMm=675;
   const amounts=stats(z).donationsByAnimal;
   assert.ok(amounts[a.id]>amounts[b.id]);
   moveToHolding(z,a.id);

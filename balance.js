@@ -99,6 +99,17 @@ export const dailyPurchaseLimit = 4;
 export const purchaseGeneTotal = 85;
 export const purchaseGeneMin = 5;
 export const purchaseGeneMax = 65;
+// All lengths in cm. bodyLength on species is only used to migrate legacy adults.
+// Mean at 0/100 % size gene, standard deviation, start of the rare tail and
+// distance that halves the probability of exceeding a given length.
+export const growth = {
+  fox:     { means: [60,75],     sigma: 3,  tail: 82.5, half: 0.75 },
+  meerkat: { means: [27.5,32.5], sigma: 1,  tail: 35,   half: 0.25 },
+  wombat:  { means: [92.5,107.5],sigma: 3,  tail: 115,  half: 0.75 },
+  lion:    { means: [170,210],   sigma: 8,  tail: 230,  half: 2 },
+  bear:    { means: [190,240],   sigma: 10, tail: 265,  half: 2.5 },
+};
+
 // Senior range, earliest natural death (zoo years), purchase fertility and lab fee (ZG).
 export const genetics = {
   fox:     { senior: [7,9],   mortality: 10, fertility: [30,60], analysis: 250 },

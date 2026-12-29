@@ -79,6 +79,12 @@ Bei Mehrfachständen bleibt die erste gebaute Verkaufsstelle mit Design erhalten
 
 **Büro → Finanzen** zeigt tatsächlich gebuchte Beträge und eine getrennte Prognose. Offene Betriebskosten werden bei leerer Kasse mit den nächsten Einnahmen verrechnet. Die Buchung erfolgt intern mit voller Genauigkeit. Anzeigen runden auf zwei Nachkommastellen.
 
+## Körpergröße und Ansehen
+
+Die Endlänge wird beim Erwachsenwerden oder beim Kauf eines erwachsenen Tiers einmal in Millimetern gespeichert. Bereits ausgewachsene Tiere aus älteren Spielständen behalten ihre bisher berechnete Länge. Jungtiere erhalten noch keinen Längenrekord. Die artabhängigen Parameter stehen in `growth` in `balance.js`. Die mittlere Länge der Normalverteilung steigt linear mit dem Größengen. Ab der Schwelle halbiert sich die verbleibende Wahrscheinlichkeit je Halbierungsdistanz. Es gibt keine feste Maximallänge.
+
+Bei 25 % Charisma und neutraler Größe gilt das Basisansehen. Charisma und Körpergröße ändern es jeweils um −5 bis +15 %. Jungtiere haben einen neutralen Größenbeitrag. Erst nach Addition beider Änderungen erhalten Albinos den Faktor 1,5. Die Anzeige rundet auf eine Nachkommastelle. Besucherzahlen, Spenden und Freischaltungen verwenden den genaueren Wert. Ältere Wirtschaftsberichte beruhen auf der vorherigen Formel.
+
 ## Zucht, Aufzucht und Auswilderung
 
 Käufe im Offline-Markt sind bestätigte Nichtträger. Bei zwei Nichtträgern beträgt die Trägerchance 5 % je Jungtier. Ein Nichtträger schließt sichtbare Albinos im Wurf aus. Zwei Träger haben 10 %, Träger mit Albino 20 % und zwei Albinos 30 % Chance je Jungtier. Die Genanalyse in der Forschungsstation oder Tierakte zeigt den Befund einmalig gegen Zoogeld. Eindeutige Befunde sind kostenlos.

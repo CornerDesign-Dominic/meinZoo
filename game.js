@@ -5,7 +5,7 @@ import { attractions, planTour, visitPens } from './tours.js';
 import { HOUR, DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
   researchProjects, releaseByStage, concessions, species, enclosurePlans,
   dailyPurchaseLimit, purchaseGeneTotal, purchaseGeneMin, purchaseGeneMax,
-  genetics, economyRules as rules } from './balance.js';
+  genetics, growth, economyRules as rules } from './balance.js';
 export * from './balance.js';
 
 function penKind(zoo, pen) {
@@ -49,6 +49,13 @@ export function loadGame(saved, now = Date.now()) {
     animal.genes = animalGenes(animal);
     animal.seniorAge ??= seniorAge(animal);
     delete animal.span;
+    if (zoo.time < adulthoodTime(animal)) {
+      delete animal.lengthMm;
+    } else if (animal.lengthMm == null) {
+      // Preserve the adult length players saw before growth was randomized.
+      const [min, max] = species[animal.kind].bodyLength;
+      animal.lengthMm = Math.round(10 * (min + (max-min) * animal.genes.size / 100));
+    }
   }
   for (const stand of zoo.stands) delete stand.condition;
   for (const pen of zoo.pens) {
@@ -155,7 +162,7 @@ export function enclosureUpgradePrice(zoo, pen) {
 
 export function stats(zoo) {
   const housed = zoo.animals.filter(animal => animal.pen !== null);
-  const reputation = housed.reduce((sum, animal) => sum + animalAppeal(animal), 0);
+  const reputation = Math.round(housed.reduce((sum, animal) => sum + animalAppeal(animal), 0) * 1e6) / 1e6;
   const occupied = new Set(housed.map(a => a.pen)).size;
   const guests = occupied ? Math.round(rules.baseGuests + rules.appealFactor * Math.sqrt(reputation)) : 0;
   const ticketPrice = occupied ? rules.baseTicket + rules.extraTicket * (occupied - 1) : 0;
@@ -244,6 +251,7 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
     }),
   };
   animal.seniorAge = seniorAge(animal);
+  if (!parents) animal.lengthMm = rollLengthMm(animal);
   zoo.animals.push(animal);
   countAnimalInBook(zoo, animal);
   return animal;
@@ -561,10 +569,37 @@ export function analyzeAnimal(zoo, id) {
   return true;
 }
 
+// A normal draw selects both the ordinary range and the probability mass of
+// the tail. Only draws beyond the threshold get a fresh exponential excess.
+export function rollLengthMm(animal, random = Math.random) {
+  const {means: [min, max], sigma, tail, half} = growth[animal.kind];
+  const mean = min + (max-min) * animalGenes(animal).size / 100;
+  const normal = Math.sqrt(-2 * Math.log1p(-random())) * Math.cos(2 * Math.PI * random());
+  const sample = mean + sigma * normal;
+  const cm = sample < tail ? sample : tail - half * Math.log2(1-random());
+  return Math.max(1, Math.round(cm * 10));
+}
+
+export function charismaBonus(animal) {
+  return (animalGenes(animal).charisma - 25) / 5;
+}
+
+// Percentage points. The middle of the two means is neutral. Reach +5 at
+// the start of the rare range and +15 ten half-distances above that point.
+export function sizeBonus(animal) {
+  if (animal.lengthMm == null) return 0;
+  const {means, tail, half} = growth[animal.kind];
+  const neutralMm = (means[0] + means[1]) * 5;
+  const above = animal.lengthMm - tail * 10;
+  return above <= 0 ? Math.max(-5, 5 * (animal.lengthMm-neutralMm) / (tail*10-neutralMm))
+    : Math.min(15, 5 + above / (half*10));
+}
+
 export function animalAppeal(animal) {
-  const multiplier = animal.albino ? 3 : 2;
-  const { longevity, size, charisma } = animalGenes(animal);
-  return Math.round(species[animal.kind].appeal * multiplier * (longevity + size + charisma) / 300);
+  const percent = 100 + charismaBonus(animal) + sizeBonus(animal);
+  const score = species[animal.kind].appeal * percent * (animal.albino ? 1.5 : 1) / 100;
+  // Retain small improvements for visitors, donation weights and unlocks.
+  return Math.round(score * 1e6) / 1e6;
 }
 
 export function inheritTraits(mother, father) {
@@ -605,10 +640,7 @@ export function deathRisk(animal, from, to) {
 }
 
 export function animalBodyLength(zoo, animal) {
-  const [min, max] = species[animal.kind].bodyLength;
-  const adultLength = min + (max - min) * animalGenes(animal).size / 100;
-  const maturity = Math.max(0, Math.min(1, (zoo.time - animal.born) / adultAge(animal)));
-  return adultLength * (0.25 + 0.75 * maturity);
+  return zoo.time < adulthoodTime(animal) || animal.lengthMm == null ? null : animal.lengthMm / 10;
 }
 
 const emptyRecords = () => ({ total: 0, born: 0, died: 0, released: 0, releasedByStage: {}, length: 0, age: 0, genes: 0 });
@@ -626,7 +658,8 @@ function countAnimalInBook(zoo, animal) {
 }
 
 function updateRecords(zoo, animal, entry) {
-  entry.length = Math.max(entry.length, animalBodyLength(zoo, animal));
+  const length = animalBodyLength(zoo, animal);
+  if (length != null) entry.length = Math.max(entry.length, length);
   entry.age = Math.max(entry.age, zoo.time - animal.born);
   entry.genes = Math.max(entry.genes, geneQuality(animal));
 }
@@ -1071,6 +1104,9 @@ function simulate(zoo, delta, report) {
       log(zoo, animal.name + ' ist ausgewachsen und zurück im Übergangslager.');
     } else if (isInHolding(animal)) {
       animal.born += delta;
+    }
+    if (animal.lengthMm == null && zoo.time >= adulthoodTime(animal)) {
+      animal.lengthMm = rollLengthMm(animal);
     }
     const age = (zoo.time - animal.born) / DAY;
     const risk = isInHolding(animal) ? 0 : deathRisk(animal, age - delta / DAY, age);

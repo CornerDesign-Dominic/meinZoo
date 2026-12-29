@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {setup} from './compare.js';
 import {DAY,HOUR,MONTH,lifeStage,moveToNursery,isInHolding,resumeZoo,release,stats,
- cashBalance,animalAppeal,geneQuality,sum,nurserySlots,levels,operating} from '../game.js';
+ cashBalance,rollLengthMm,animalAppeal,geneQuality,sum,nurserySlots,levels,operating} from '../game.js';
 const sizes=[1,3,5,10,20,50,100];
 const round=n=>Math.round(n*100)/100;
 const total=(list,fn)=>list.reduce((s,x)=>s+fn(x),0);
@@ -24,7 +24,11 @@ export function fixture(n,level,profile) {
     }
   }
   z.animals.forEach((a,j)=>{
-    if(quality) a.genes={longevity:quality,size:quality,charisma:quality};
+    if(quality) {
+      a.genes={longevity:quality,size:quality,charisma:quality,fertility:quality};
+      if(lifeStage(z,a)==='Jungtier') delete a.lengthMm;
+      else a.lengthMm=rollLengthMm(a);
+    }
     a.albino=Math.round((j+1)*fraction)>Math.round(j*fraction);
     a.carrier=a.albino;
   });
