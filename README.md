@@ -78,3 +78,11 @@ Unter **Büro → Gastronomie bauen** gibt es je Kategorie einen Standort. Ausba
 Bei Mehrfachständen bleibt die erste gebaute Verkaufsstelle mit Design erhalten. Weitere Designs bleiben auswählbar und werden am ersten Standort vermerkt. Zusätzliche Standorte werden einmalig erstattet. Ohne gespeicherten Bauwert zählt vor ZG-02 der historische Preis von 450, 550 oder 700 Zoogeld und ab ZG-02 der Automatenpreis. Der Zeitpunkt einzelner Käufe ist in älteren Spielständen nicht gespeichert.
 
 **Büro → Finanzen** zeigt tatsächlich gebuchte Beträge und eine getrennte Prognose. Offene Betriebskosten werden bei leerer Kasse mit den nächsten Einnahmen verrechnet. Die Buchung erfolgt intern mit voller Genauigkeit. Anzeigen runden auf zwei Nachkommastellen.
+
+## Zucht, Aufzucht und Auswilderung
+
+Die Forschungsstation kostet 100.000 Zoogeld. Jede Stufe verbessert die Art um einen Prozentpunkt. Der Preis steigt jeweils um ein Viertel des ersten Projektpreises. Ein Neubau der Aufzuchtstation kostet 5.000 Zoogeld inklusive eines Platzes. Neun weitere Plätze sind einzeln kaufbar. Spielstände von vor der Umstellung behalten ihre fünf Plätze. Laufende Trächtigkeiten behalten ihren Termin und die bisherige Wurfspanne.
+
+Unter **Gehege → Automatik** lassen sich Auswilderungen bei Geburt und bei Eintritt ins Seniorenalter getrennt aktivieren. Beide starten ausgeschaltet. Die Werte werden erst mit „Auswilderung speichern“ übernommen. Jungtiere ab dem jeweiligen Gendurchschnitt bleiben im Zoo. Voreingestellt sind 50 % und der Schutz aller Albinos. Bei Senioren ist ein erwachsener, passender und mit dem verbleibenden Bestand nicht verwandter Nachfolger voreingestellt. Er zieht direkt ein. Bestehende Senioren werden beim Einschalten nicht rückwirkend ausgewildert.
+
+Die globale Reserve beträgt anfangs 1.000 Zoogeld. Manuelle Käufe und manuelles Auswildern bleiben frei. Bei fehlendem Geld warten Jungtiere im Lager und Senioren im Gehege. Fehlende Nachfolger und laufende Trächtigkeiten blockieren die automatische Seniorenauswilderung ebenfalls. Offene Vorgänge sind im Übergangslager, in den Finanzen und im jeweiligen Gehege sichtbar. Ein neuer Versuch erfolgt nur nach Antippen und prüft Bestand, Regeln, Preis und Reserve erneut. Stornieren behält das Tier. Ein Umzug hebt die Vormerkung auf.

@@ -9,7 +9,7 @@ import { wildlife } from './wildlife.js';
 import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
-  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
+  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, upgradeStand, offer, credit, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
@@ -273,7 +273,7 @@ function officePage() {
     ]],
     ['Betrieb', [
       ['finances', 'office-finances', 'Finanzen', 'Monatsbilanz, Einnahmen und laufende Kosten ansehen.'],
-      ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten und Todesfälle nach Zoo-Jahr ansehen.'],
+      ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten, Todesfälle und automatische Auswilderungen.'],
     ]],
     ['Wissen und Einstellungen', [
       ['account', 'office-animals', 'Spielerkonto', 'Anmelden oder ein Konto erstellen.'],
@@ -898,7 +898,7 @@ const automationRules = [
   { key: 'storeMatured', label: 'Erwachsen gewordene Jungtiere einlagern',
     description: 'Sobald ein Jungtier im Gehege erwachsen wird, zieht es automatisch ins Übergangslager. Ist die Option aus, ziehen nur Tiere um, die ihre Haltungsgrenze überschreiten würden.' },
   { key: 'refillBreeders', label: 'Zuchtbestand aus dem Lager auffüllen',
-    description: 'Nach einem Todesfall kann ein erwachsenes Tier derselben Art und desselben Geschlechts aus dem Übergangslager nachrücken. Es braucht einen freien Platz und darf mit keinem Tier im Gehege nach den bekannten Abstammungsdaten verwandt sein. Gibt es keinen passenden Ersatz, bleibt der Platz frei.' },
+    description: 'Nach dem Tod oder der Auswilderung eines ausgewachsenen Tiers kann ein erwachsenes Tier derselben Art und desselben Geschlechts aus dem Übergangslager nachrücken. Es braucht einen freien Platz und darf mit keinem Tier im Gehege nach den bekannten Abstammungsdaten verwandt sein. Gibt es keinen passenden Ersatz, bleibt der Platz frei.' },
 ];
 
 function automationToggle(pen, key, label, enabled) {
@@ -908,12 +908,67 @@ function automationToggle(pen, key, label, enabled) {
     (enabled ? 'An' : 'Aus') + '<span class="enclosure-switch"></span></span></button>';
 }
 
+function releaseSettings(pen) {
+  const settings=pen.autoRelease??releaseDefaults;
+  const toggle=(key,label)=>'<label><input type="checkbox" name="'+key+'"'+(settings[key]?' checked':'')+'>'+label+'</label>';
+  const number=(key,label,value,max)=>'<label>'+label+'<input type="number" inputmode="numeric" name="'+key+
+    '" min="0" max="'+max+'" required step="1" value="'+value+'"></label>';
+  const cost=stage=>format.format(releaseCost(pen.kind,stage));
+  return woodPanel('Automatisch auswildern','<form class="release-settings" data-release-pen="'+pen.id+'">'+
+    '<p>Auswildern ist endgültig. Änderungen gelten nach dem Speichern für neue Geburten und den Eintritt ins Seniorenalter.</p>'+
+    toggle('newborn','Bei Geburt · '+cost('Jungtier')+' Zoogeld je Tier')+
+    '<p>Ab diesem Gendurchschnitt bleibt das Jungtier im Zoo. Nur niedrigere Werte führen zur Auswilderung.</p>'+
+    number('normal','Normale Tiere ab (%)',settings.normal,100)+
+    number('albino','Albinos ab (%)',settings.albino,100)+
+    toggle('keepAlbinos','Alle Albinos behalten, unabhängig vom Wert')+
+    toggle('seniors','Bei Seniorenalter · '+cost('Senior')+' Zoogeld je Tier')+
+    toggle('requireSuccessor','Nur mit passendem Nachfolger aus dem Lager, der sofort einzieht')+
+    number('reserve','Reserve für den gesamten Zoo',reserveOf(zoo),999999999)+
+    '<p>Die Reserve schützt nur vor automatischen Ausgaben. Reicht das Geld nicht, warten Jungtiere im Lager und Senioren im Gehege. Offene Vorgänge kannst du hier prüfen oder stornieren.</p>'+
+    '<button type="submit" class="primary wide">Auswilderung speichern</button></form>');
+}
+
+function pendingPanel(penId) {
+  const list=pendingReleases(zoo).filter(a=>!penId || a.pendingRelease.pen===penId);
+  if(!list.length)return '';
+  const total=list.reduce((n,a)=>n+releaseReward(zoo,a).cost,0);
+  return woodPanel('Offene Auswilderungen · '+list.length,
+    '<p>Gesamtkosten '+gold(total)+' · Reserve '+gold(reserveOf(zoo))+'</p>'+
+    '<p>„Jetzt auswildern“ prüft die Regeln erneut. Stornieren behält das Tier.</p>'+
+    list.map(a=>'<section class="pending-release"><strong>'+escapeText(a.name)+' · '+gold(releaseReward(zoo,a).cost)+'</strong>'+
+      '<p>'+lifeStage(zoo,a)+(a.albino?' · Albino':'')+' · Gene '+recordNumber.format(geneQuality(a))+' %</p>'+
+      '<small>'+escapeText(a.pendingRelease.reason)+'</small><div class="detail-actions">'+
+      '<button class="secondary" data-action="retry-release" data-id="'+a.id+'">Jetzt auswildern</button>'+
+      '<button class="quiet" data-action="cancel-release" data-id="'+a.id+'">Stornieren</button></div></section>').join(''));
+}
+
+app.addEventListener('input',event=>{
+  const form=event.target.closest('.release-settings');
+  if(form) form.dataset.dirty='yes';
+});
+app.addEventListener('submit',event=>{
+  const form=event.target;
+  if(!form.matches('.release-settings'))return;
+  event.preventDefault();
+  const values=new FormData(form);
+  const settings=Object.fromEntries(Object.keys(releaseDefaults).map(key=>[key,
+    typeof releaseDefaults[key]==='number'?Number(values.get(key)):values.has(key)]));
+  syncTime();
+  if(!configureRelease(zoo,Number(form.dataset.releasePen),settings,Number(values.get('reserve')))) {
+    toast('Bitte prüfe die Grenzen und die Geldreserve.');
+    return;
+  }
+  save();
+  renderPage();
+  toast('Auswilderung und zooübergreifende Reserve gespeichert.');
+});
+
 function penAutomationPanel(pen) {
   const rules = automationRules.map(({ key, label }, index) =>
     '<section class="automation-rule">' + automationToggle(pen, key, label, Boolean(pen[key])) +
     '<button type="button" class="automation-info" data-open="automation-info" data-id="' + (index + 1) +
     '" aria-label="Info: ' + label + '">' + chromeIcon('info') + '</button></section>').join('');
-  return woodPanel('Gehege-Regeln', rules);
+  return woodPanel('Gehege-Regeln', rules)+pendingPanel(pen.id)+releaseSettings(pen);
 }
 
 function automationInfo(rule) {
@@ -1016,7 +1071,7 @@ function animalPage(animal) {
       ['Ausgewachsen', adultGroupLabel(info.adultGroup)],
       ...(pen ? [['Spenden diesen Monat', money(zoo.gate.animals?.[animal.id] ?? 0)]] : []),
     ]) + '</dl><div class="detail-actions">' + locationAction + '</div>') + animalBreedingPanel(animal, stage) +
-    woodPanel('Tier verwalten', '<div class="detail-actions">' +
+    woodPanel('Tier verwalten', (animal.pendingRelease?'<p>Auswilderung vorgemerkt. Manuelles Auswildern verwendet keine Reserve.</p>':'')+'<div class="detail-actions">' +
     (!isInHolding(animal) ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +
     (canRaise(zoo, animal) ? '<button class="secondary" data-action="raise" data-id="' + animal.id + '">In die Aufzuchtstation</button>' : '') +
     '<button class="secondary" data-action="release" data-id="' + animal.id + '"' +
@@ -1238,7 +1293,7 @@ function holdingPage(selectedKind) {
     woodPanel('Lager ist leer', '<p>Hier warten Tiere auf ein Gehege.</p>' +
       '<div class="detail-actions"><button class="primary" data-open="market">Tiere kaufen</button></div>');
   return '<article class="office-home holding-page"><h1 class="page-title" tabindex="-1">Übergangslager</h1>' +
-    '<div class="detail-sections">' + content + '</div></article>';
+    '<div class="detail-sections">' + pendingPanel() + content + '</div></article>';
 }
 
 function nurseryPage() {
@@ -1384,7 +1439,7 @@ function financesPage() {
   const panel=(name,data)=>woodPanel(name,'<dl>'+rows(ledgerRows(data))+'</dl>',{bodyClass:'office-finance-body'});
   return '<article class="office-home"><h1 class="page-title" tabindex="-1">Finanzen</h1>'+
     (zoo.outstanding?'<p>Offene Betriebskosten werden mit den nächsten Einnahmen verrechnet. '+gold(-cashBalance(zoo))+'</p>':'')+
-    panel('Dieser Monat · bisher',zoo.ledger)+(zoo.lastLedger?panel('Vormonat',zoo.lastLedger):'')+
+    pendingPanel()+panel('Dieser Monat · bisher',zoo.ledger)+(zoo.lastLedger?panel('Vormonat',zoo.lastLedger):'')+
     woodPanel('Prognose pro Zoo-Monat','<p>Bei gleichem Bestand und ohne Einmalausgaben etwa '+gold(projection.net)+'. Wartezeiten und Spenden können den Saldo verändern.</p>')+'</article>';
 }
 
@@ -1584,7 +1639,9 @@ function faqPage() {
       ['Warum wird mein Weibchen nicht trächtig?', '<p>Zuchtversuche laufen automatisch in Abständen, die von der Tierart abhängen. ' +
         'Jeder Versuch hat eine Erfolgswahrscheinlichkeit. Nach einer Geburt legt das Weibchen eine artspezifische Zuchtpause ein.</p>' +
         '<p>In den Tierdetails siehst du den aktuellen Status und bei Trächtigkeit oder Zuchtpause die verbleibende Zeit.</p>'],
-      ['Was passiert bei einer Geburt im vollen Gehege?', '<p>Jungtiere belegen zuerst freie Plätze. Alle weiteren ziehen ins Übergangslager. Unter Automatik kannst du mit „Zucht pausieren“ neue Versuche verhindern. Bestehende Trächtigkeiten laufen weiter.</p>'],
+      ['Was kostet die Auswilderung?', '<p>Im Tier-Wiki stehen die Kosten je Art. Jungtiere kosten die Hälfte des Erwachsenenpreises, Senioren ein Fünftel. Die Reserve gilt nur für die Automatik.</p>'],
+      ['Wie schütze ich Zuchttiere?', '<p>Unter Gehege → Automatik legst du getrennte Grenzen für normale Jungtiere und Albinos fest. Ab der Grenze bleibt das Tier. „Alle Albinos behalten“ hat Vorrang. Senioren können auf einen passenden, nicht verwandten Nachfolger warten. Offene Vorgänge findest du im Übergangslager und in den Finanzen.</p>'],
+      ['Was passiert bei einer Geburt im vollen Gehege?', '<p>Die freiwillige Auswilderung prüft neue Jungtiere zuerst. Verbleibende Jungtiere belegen freie Plätze. Alle weiteren ziehen ins Übergangslager. Unter Automatik kannst du mit „Zucht pausieren“ neue Versuche verhindern. Bestehende Trächtigkeiten laufen weiter.</p>'],
       ['Wie erhöhe ich die Zuchtchance?', '<p>Schalte im Büro die Forschungsstation für einmalig ' +
         format.format(researchStationCost) + ' Zoogeld frei. Jedes abgeschlossene Projekt erhöht die Chance der Art dauerhaft um einen Prozentpunkt bis zu ihrem Höchstwert.</p>' +
         '<p>Jede weitere Stufe kostet zusätzlich 25 % des ersten Artpreises. Für die Forschung muss mindestens ein ausgewachsenes Tier der Art im Gehege leben.</p>' +
@@ -1657,7 +1714,7 @@ function updateDiaryYear(card) {
   const body = card.querySelector('.diary-months');
   const firstMonth = Number(card.dataset.diaryYear) * 12;
   const months = Array.from({ length: 12 }, (_, index) => (zoo.diary[firstMonth + index] ?? [])
-    .filter(({ type }) => type === 'birth' || type === 'death')
+    .filter(({ type }) => type === 'birth' || type === 'death' || type === 'release')
     .sort((a, b) => a.time - b.time)
     .map(({ type, message }) => type === 'birth' ? message.replace(/ · \d+ im Übergangslager(?=\.?$)/, '') : message));
   const content = JSON.stringify(months);
@@ -1683,6 +1740,19 @@ app.addEventListener('toggle', event => {
 }, true);
 
 
+function releaseBreakdown(animals) {
+  const groups=new Map();
+  for(const a of animals){
+    const stage=lifeStage(zoo,a);
+    const unit=releaseCost(a.kind,stage);
+    const key=species[a.kind].name+' · '+stage;
+    const entry=groups.get(key)??{count:0,unit};
+    entry.count++;
+    groups.set(key,entry);
+  }
+  return [...groups].map(([label,{count,unit}])=>[label,count+' × '+format.format(unit)+' Zoogeld']);
+}
+
 const confirmedActions = new Set(['demolish', 'release-holding', 'release', 'return']);
 
 function actionConfirmation(action, id) {
@@ -1697,7 +1767,8 @@ function actionConfirmation(action, id) {
     const { animals, cost, tokens } = holdingReleaseQuote();
     if (!animals.length || zoo.cash < cost) return null;
     return { action, id, label: 'Auswahl auswildern', prompt: holdingCount(animals.length) + ' dauerhaft auswildern?',
-      ids: animals.map(item => item.id), cost, tokens };
+      ids: animals.map(item => item.id), breakdown:releaseBreakdown(animals), cost, tokens,
+      ...(animals.some(a=>a.pendingRelease)?{note:'Die Auswahl enthält vorgemerkte Tiere. Manuelles Auswildern verwendet keine Reserve.'}:{}) };
   }
   if (!animal) return null;
   if (action === 'return') {
@@ -1706,12 +1777,13 @@ function actionConfirmation(action, id) {
   }
   const { cost, tokens } = releaseReward(zoo, animal);
   if (zoo.cash < cost) return null;
-  return { action, id, label: 'Tier auswildern', prompt: animal.name + ' dauerhaft auswildern?', cost,
+  return { action, id, label: 'Tier auswildern', prompt: animal.name + ' dauerhaft auswildern?', breakdown:releaseBreakdown([animal]), cost,
     ...(animal.bred ? { tokens } : { note: 'Gekaufte Tiere bringen beim Auswildern keine Belohnung.' }) };
 }
 
-function confirmationView({ action, id, label, prompt, note, cost, tokens }) {
+function confirmationView({ action, id, label, prompt, note, cost, tokens, breakdown=[] }) {
   const values = [
+    ...breakdown,
     ...(cost === undefined ? [] : [['Kosten', money(cost, 'coin', true) + ' Zoogeld']]),
     ...(tokens === undefined ? [] : [[action === 'return' ? 'Erstattung' : 'Belohnung', money(tokens, 'token', true) + ' Tiermünzen']]),
   ];
@@ -1733,6 +1805,7 @@ function returnReportView(report) {
       ...(report.elapsed > report.simulated ? [['Zoo in Betrieb', duration(report.simulated)],
         ['Winterpause', duration(report.elapsed - report.simulated)]] : [])]) + '</dl></section>' +
     woodPanel('Einnahmen und Ausgaben', '<dl>' + rows(earnings) + '</dl>', { heading: 'h3', bodyClass: 'return-finances' }) +
+    (pendingReleases(zoo).length?'<p>Offene Auswilderungen im Übergangslager prüfen · '+pendingReleases(zoo).length+'</p>':'')+
     '<a class="return-diary-link" href="' + diaryRoute + '">' + chromeIcon('diary') + 'Zum Zoo-Tagebuch</a>' +
     '<button type="button" class="primary" data-acknowledge-return>Zum Spiel</button></div>';
 }
@@ -1927,6 +2000,12 @@ function runAction(data) {
     case 'raise': return moveToNursery(zoo, id, data.nurserySlot === undefined ? undefined : Number(data.nurserySlot)) &&
       'Tier ist in der Aufzuchtstation.';
     case 'move': return moveToHolding(zoo, id) && 'Tier ist im Übergangslager.';
+    case 'retry-release': {
+      syncTime();
+      if(retryRelease(zoo,id))return 'Tier ausgewildert.';
+      return animalById(id)?.pendingRelease?.reason??'Vormerkung aufgehoben. Tier oder Regeln haben sich geändert.';
+    }
+    case 'cancel-release': return cancelRelease(zoo,id) && 'Vormerkung storniert.';
     case 'release-holding': {
       const { animals, cost } = holdingReleaseQuote();
       if (!animals.length || zoo.cash < cost) return false;
@@ -2103,6 +2182,7 @@ document.addEventListener('click', event => {
       return;
     }
     if (confirmedActions.has(data.action)) {
+      syncTime();
       const id = data.id === undefined ? null : Number(data.id);
       const confirmation = actionConfirmation(data.action, id);
       if (!confirmation) {
@@ -2253,7 +2333,7 @@ function refresh(returning = false) {
   if (inDiary) updateDiary();
   if (before !== after) {
     const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
-    if (page !== 'wiki' && !['faq', 'konto'].includes(officeSection()) && !editingLayout && !shopping && !inDiary) {
+    if (!app.querySelector('.release-settings[data-dirty]') && page !== 'wiki' && !['faq', 'konto'].includes(officeSection()) && !editingLayout && !shopping && !inDiary) {
       const controls = 'button, select, input';
       const previous = document.activeElement;
       const index = [...app.querySelectorAll(controls)].indexOf(previous);

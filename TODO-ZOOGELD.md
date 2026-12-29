@@ -55,11 +55,15 @@ Geprüft mit 34 Tests. Alte Spielstände behalten fünf Aufzuchtplätze und best
 
 ## ZG-06 · Freiwillige Auswilderung und Geldreserve
 
-- [ ] Kosten für Jungtiere, Erwachsene und Senioren im Einzel- und Sammeldialog anzeigen. Automatik standardmäßig aus.
-- [ ] Bei Geburt getrennte Schwellen für normale Tiere und Albinos. Ab der eingestellten Genqualität behalten. Option „Alle Albinos behalten“. Grenzwerte und Vorrang vor anderen Automatiken testen.
-- [ ] Senioren optional auswildern. Optional nur mit geeignetem Nachfolger. Nachbesetzung mit Verwandtschaftsprüfung auch nach Auswilderung auslösen.
-- [ ] Globale Geldreserve für Automatiken. Vor jeder Buchung Guthaben prüfen. Bei Geldmangel Jungtiere im Lager vormerken, Senioren vorerst im Gehege lassen. Offene Vorgänge mit Kosten anzeigen und stornierbar machen.
-- [ ] Bei erneuter Ausführung Tier, Filter, Kosten und Guthaben erneut prüfen. Kein doppelter Abzug. Testfall mit 1.200 Guthaben, 1.000 Reserve und acht Auswilderungen zu 50 ergibt vier erledigte und vier offene Vorgänge.
+- [x] Kosten für Jungtiere, Erwachsene und Senioren im Einzel- und Sammeldialog anzeigen. Automatik standardmäßig aus.
+- [x] Bei Geburt getrennte Schwellen für normale Tiere und Albinos. Ab der eingestellten Genqualität behalten. Option „Alle Albinos behalten“. Grenzwerte und Vorrang vor anderen Automatiken testen.
+- [x] Senioren optional auswildern. Optional nur mit geeignetem Nachfolger. Nachbesetzung mit Verwandtschaftsprüfung auch nach Auswilderung auslösen.
+- [x] Globale Geldreserve für Automatiken. Vor jeder Buchung Guthaben prüfen. Bei Geldmangel Jungtiere im Lager vormerken, Senioren vorerst im Gehege lassen. Offene Vorgänge mit Kosten anzeigen und stornierbar machen.
+- [x] Bei erneuter Ausführung Tier, Filter, Kosten und Guthaben erneut prüfen. Kein doppelter Abzug. Testfall mit 1.200 Guthaben, 1.000 Reserve und acht Auswilderungen zu 50 ergibt vier erledigte und vier offene Vorgänge.
+
+Geprüft mit 42 Tests. Bei 1.200 Zoogeld und 1.000 Reserve wurden vier von acht Jungtieren zu je 50 ausgewildert und vier vorgemerkt. Beide Automatiken starten ausgeschaltet. Ein erneuter Versuch erfolgt nur auf Wunsch. Die 21 Vergleichsläufe mit ausgeschalteten Automatiken blieben nach ZG-06 identisch.
+
+Für ZG-07 liegt der Zweitagestest mit 100 Gehegen und voller Forschung nach den Preisänderungen bei +477.341,55 Zoogeld nach Auswilderung. 176 Nachkommen warten im Lager, zehn sind in Aufzucht. Die tatsächliche 70/30-Verteilung bleibt zu prüfen.
 
 ## ZG-07 · Abnahme vor Veröffentlichung
 

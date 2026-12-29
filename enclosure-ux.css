@@ -979,3 +979,12 @@
   width: 34px;
   height: 34px;
 }
+.release-settings{display:grid;gap:12px;min-width:0}
+.release-settings label{display:flex;gap:10px;justify-content:space-between;align-items:center;font-size:1rem;min-height:44px;color:#422c1e}
+.release-settings label:has(input[type=checkbox]){justify-content:flex-start}
+.release-settings input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#42612e}
+.release-settings input[type=number]{font:inherit;width:6em;padding:8px 4px;min-height:44px;border:1px solid #977042;border-radius:8px;color:#382819;background:#fff8df;text-align:right}
+.release-settings input[name=reserve]{width:7em}
+.pending-release{padding:10px 0;border-top:1px solid #a87c50}
+.pending-release .detail-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pending-release .chrome-icon,.release-settings .chrome-icon{width:20px;height:20px}

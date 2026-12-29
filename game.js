@@ -272,6 +272,7 @@ export function demolish(zoo, id) {
   const index = zoo.pens.findIndex(pen => pen.id === id);
   if (index === -1 || residents(zoo, id).length > 0) return false;
   const [pen] = zoo.pens.splice(index, 1);
+  for(const a of zoo.animals) if(a.pendingRelease?.pen===id) delete a.pendingRelease;
   log(zoo, penName(zoo, pen) + ' wurde abgerissen.');
   return true;
 }
@@ -318,6 +319,7 @@ export function assign(zoo, id, penId) {
   const animal = zoo.animals.find(item => item.id === id);
   const pen = zoo.pens.find(item => item.id === penId);
   if (!canAssign(zoo, animal, pen)) return false;
+  delete animal.pendingRelease;
   animal.pen = pen.id;
   delete animal.nurseryGraduate;
   if (animal.sex === 'm') animal.nextAttempt = Math.max(zoo.time, animal.born + adultAge(animal)) + MONTH / species[animal.kind].reproduction.attempts;
@@ -383,6 +385,7 @@ export function moveToNursery(zoo, id, slot) {
   const animal = zoo.animals.find(item => item.id === id);
   const targetSlot = availableNurserySlot(zoo, animal, slot);
   if (targetSlot === -1) return false;
+  delete animal.pendingRelease;
   animal.pen = null;
   animal.nursery = true;
   animal.nurserySlot = targetSlot;
@@ -394,6 +397,7 @@ export function moveToNursery(zoo, id, slot) {
 export function moveToHolding(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
   if (!animal || isInHolding(animal)) return false;
+  delete animal.pendingRelease;
   animal.pen = null;
   delete animal.nursery;
   delete animal.nurserySlot;
@@ -421,7 +425,7 @@ export function releaseReward(zoo, animal) {
   };
 }
 
-export function release(zoo, id) {
+export function release(zoo, id, required=false) {
   const animal = zoo.animals.find(item => item.id === id);
   if (!animal) return false;
   const { cost, tokens } = releaseReward(zoo, animal);
@@ -436,6 +440,7 @@ export function release(zoo, id) {
   spend(zoo,cost);
   zoo.tokens += tokens;
   log(zoo, animal.name + ' wurde ausgewildert.');
+  if(stage!=='Jungtier') refill(zoo,animal,required);
   return true;
 }
 
@@ -714,36 +719,131 @@ function pedigree(zoo, animal) {
   return ancestors;
 }
 
-function replaceDeceasedBreeder(zoo, animal) {
-  const pen = zoo.pens.find(item => item.id === animal.pen);
-  if (!pen?.refillBreeders) return;
-  const groupPedigree = new Set(residents(zoo, pen.id).flatMap(member => [...pedigree(zoo, member)]));
-  const candidates = zoo.animals.filter(candidate => candidate.sex === animal.sex &&
-    lifeStage(zoo, candidate) === 'Erwachsen' && canAssign(zoo, candidate, pen))
-    .sort((a, b) => geneQuality(b) - geneQuality(a));
-  const replacement = candidates.find(candidate => ![...pedigree(zoo, candidate)].some(id => groupPedigree.has(id)));
-  if (replacement) assign(zoo, replacement.id, pen.id);
+function successor(zoo,animal,pen) {
+  // Check capacity and sex limits as they will be after this animal leaves.
+  const after={...zoo,animals:zoo.animals.filter(a=>a.id!==animal.id)};
+  const relatives=new Set(residents(after,pen.id).flatMap(a=>[...pedigree(zoo,a)]));
+  return after.animals.filter(a=>a.kind===animal.kind && a.sex===animal.sex && isInHolding(a) &&
+    !a.pendingRelease && lifeStage(zoo,a)==='Erwachsen' && canAssign(after,a,pen) &&
+    ![...pedigree(zoo,a)].some(id=>relatives.has(id)))
+    .sort((a,b)=>geneQuality(b)-geneQuality(a))[0];
 }
 
-function deliver(zoo, mother) {
+function refill(zoo,animal,required=false) {
+  const pen=zoo.pens.find(p=>p.id===animal.pen);
+  if(!pen || !(required || pen.refillBreeders)) return;
+  const next=successor(zoo,animal,pen);
+  if(next) assign(zoo,next.id,pen.id);
+}
+
+export const releaseDefaults=Object.freeze({
+  newborn:false, normal:50, albino:50, keepAlbinos:true, seniors:false, requireSuccessor:true,
+});
+export const reserveOf=zoo=>zoo.releaseReserve??1000;
+export function shouldReleaseBaby(animal,settings) {
+  if(!settings.newborn || (animal.albino && settings.keepAlbinos)) return false;
+  return geneQuality(animal)<(animal.albino?settings.albino:settings.normal);
+}
+
+export function configureRelease(zoo,id,settings,reserve) {
+  const pen=zoo.pens.find(p=>p.id===id);
+  if(!pen || !Number.isSafeInteger(reserve) || reserve<0 ||
+    !['normal','albino'].every(k=>Number.isInteger(settings[k]) && settings[k]>=0 && settings[k]<=100) ||
+    !['newborn','seniors','keepAlbinos','requireSuccessor'].every(k=>typeof settings[k]==='boolean')) return false;
+  pen.autoRelease={...settings};
+  zoo.releaseReserve=reserve;
+  for(const a of zoo.animals) {
+    if(a.pendingRelease?.pen!==id) continue;
+    if(a.pendingRelease.stage==='Jungtier' ? !shouldReleaseBaby(a,settings) : !settings.seniors) delete a.pendingRelease;
+  }
+  return true;
+}
+
+export function pendingReleases(zoo) {
+  return zoo.animals.filter(a=>a.pendingRelease);
+}
+
+export function cancelRelease(zoo,id) {
+  const animal=zoo.animals.find(a=>a.id===id);
+  if(!animal?.pendingRelease) return false;
+  delete animal.pendingRelease;
+  return true;
+}
+
+function settleRelease(zoo,a,report) {
+  const {pen:id,stage}=a.pendingRelease;
+  const pen=zoo.pens.find(p=>p.id===id);
+  const settings=pen?.autoRelease;
+  const baby=stage==='Jungtier';
+  if(!settings || pen.kind!==a.kind || lifeStage(zoo,a)!==stage ||
+      (baby ? !a.bred || !isInHolding(a) || !shouldReleaseBaby(a,settings) :
+        stage!=='Senior' || !settings.seniors || a.pen!==id)) {
+    delete a.pendingRelease;
+    return false;
+  }
+  if(!baby && a.pregnancy) {
+    a.pendingRelease.reason='Trächtigkeit läuft noch';
+    return false;
+  }
+  const required=!baby && settings.requireSuccessor;
+  if(required && !successor(zoo,a,pen)) {
+    a.pendingRelease.reason='Kein passender Nachfolger';
+    return false;
+  }
+  const {cost}=releaseReward(zoo,a);
+  if(zoo.cash-cost<reserveOf(zoo)){
+    a.pendingRelease.reason='Guthaben reicht nach Reserve nicht';
+    return false;
+  }
+  if(!release(zoo,a.id,required)) return false;
+  if(report) report.expenses+=cost;
+  addDiaryEntry(zoo,'release',a.name+' automatisch ausgewildert · '+cost+' Zoogeld',zoo.time);
+  return true;
+}
+
+export function retryRelease(zoo,id) {
+  const animal=zoo.animals.find(a=>a.id===id);
+  return Boolean(animal?.pendingRelease && settleRelease(zoo,animal));
+}
+
+function checkSeniors(zoo,delta,report) {
+  if(!delta || !zoo.pens.some(p=>p.autoRelease?.seniors)) return;
+  for(const a of [...zoo.animals]) {
+    if(a.pen===null || a.pendingRelease) continue;
+    const seniorAt=a.born+a.span*DAY*seniorAgeFraction;
+    if(seniorAt<=zoo.time-delta || seniorAt>zoo.time) continue;
+    const pen=zoo.pens.find(p=>p.id===a.pen);
+    if(!pen?.autoRelease?.seniors) continue;
+    a.pendingRelease={pen:a.pen,stage:'Senior'};
+    settleRelease(zoo,a,report);
+  }
+}
+
+function deliver(zoo, mother, report) {
   const { due, father } = mother.pregnancy;
   if (due > zoo.time) return;
   const pen = zoo.pens.find(item => item.id === mother.pen);
   const { reproduction } = species[mother.kind];
   const count = randomInt(...(mother.pregnancy.litter??reproduction.litter));
-  const free = pen ? Math.max(0, pen.capacity - residents(zoo, pen.id).length) : 0;
-  let stored = 0;
+  let free = pen ? Math.max(0, pen.capacity - residents(zoo, pen.id).length) : 0;
+  let stored = 0, released=0;
   const newborns = [];
   for (let n = 0; n < count; n++) {
-    const destination = pen && n < free ? pen.id : null;
-    if (destination === null) stored++;
-    const baby = addAnimal(zoo, mother.kind, destination, Math.random() < 0.5 ? 'w' : 'm', [mother, father]);
-    baby.born = due;
+    const baby = addAnimal(zoo, mother.kind, null, Math.random() < 0.5 ? 'w' : 'm', [mother, father]);
+    baby.born=due;
     newborns.push(baby.name);
+    if(pen?.autoRelease && shouldReleaseBaby(baby,pen.autoRelease)) {
+      baby.pendingRelease={pen:pen.id,stage:'Jungtier'};
+      if(settleRelease(zoo,baby,report)) released++;
+      else stored++;
+    } else if(free>0) {
+      baby.pen=pen.id;
+      free--;
+    } else stored++;
   }
   delete mother.pregnancy;
   mother.recoveryUntil = due + reproduction.birthInterval - reproduction.gestation;
-  const placement = stored ? ' · ' + stored + ' im Übergangslager' : '';
+  const placement = (stored ? ' · ' + stored + ' im Übergangslager' : '') + (released?' · '+released+' ausgewildert':'');
   log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + placement + '.');
   addDiaryEntry(zoo, 'birth', 'Geburt bei ' + mother.name + ' · ' + newborns.join(', '), due);
 }
@@ -930,7 +1030,7 @@ function simulate(zoo, delta, report) {
       moveToHolding(zoo, animal.id);
     }
   }
-  for (const animal of deceased) replaceDeceasedBreeder(zoo, animal);
+  for (const animal of deceased) refill(zoo, animal);
   if (hadAnimals && !zoo.animals.length) {
     const support = Math.max(0, species.fox.price * 2 - zoo.tokens);
     const construction = Math.max(0, enclosurePlans.fox.basePrice - zoo.cash + (zoo.outstanding??0));
@@ -940,8 +1040,9 @@ function simulate(zoo, delta, report) {
     if (support || construction) log(zoo, 'Dein Zoo hat Starthilfe für eine neue Fuchsgruppe erhalten.');
   }
   for (const animal of [...zoo.animals]) {
-    if (animal.pregnancy) deliver(zoo, animal);
+    if (animal.pregnancy) deliver(zoo, animal, report);
   }
+  checkSeniors(zoo,delta,report);
   const groups = new Map(zoo.pens.map(pen => [pen.id, []]));
   for (const animal of zoo.animals) groups.get(animal.pen)?.push(animal);
   for (const pen of zoo.pens) advanceBreeding(zoo, pen, groups.get(pen.id));
@@ -953,7 +1054,7 @@ export function advance(zoo, elapsed, report) {
     simulate(zoo, step, report);
     elapsed -= step;
   }
-  simulate(zoo, 0);
+  simulate(zoo, 0, report);
 }
 
 export function tick(zoo, now = Date.now(), report) {
