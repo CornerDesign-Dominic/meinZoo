@@ -85,7 +85,6 @@ export const economyRules = Object.freeze({
   firstUpgradePercent: 25, upgradeStepPercent: 10,
   groupSizes: [1,2,1,3,2,1,2,3],
   visitSeconds: { entrance: 42, enclosure: 30, stand: 18 }, startingTokens: 64,
-  donationUnit: 6, donationAmount: 2, firstLimit: .18, firstRate: .045,
-  secondLimit: .10, secondRate: .035,
+  giftChance: .10, gifts: [[.5,1,2],[1,1,3],[1.5,2,4],[2,3,5],[3,4,7],[Infinity,5,10]],
   maxStep: HOUR / 60, offlineLimit: DAY,
 });

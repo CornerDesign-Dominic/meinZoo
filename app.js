@@ -817,7 +817,13 @@ function animalAddView(pen) {
 }
 
 function penManagement(pen, animals) {
-  return woodPanel('Haltungsgrenzen', '<p>Ausgewachsen einschließlich Senioren: ' + adultGroupLabel(species[pen.kind].adultGroup) + '. Jungtiere brauchen nur einen freien Platz.</p>') +
+  const r=zoo.gate.records?.[pen.id];
+  const visitors=woodPanel('Besucher diesen Monat','<dl>'+rows([
+    ['Passanten',r?.passed??0],['Stopps',r?.stops??0],['Spender',r?.donors??0],
+    ['Ø je Spende',money(r?.donors?Math.round(100*r.total/r.donors)/100:0,'coin',true)],
+    ['Spenden gesamt',money(r?.total??0,'coin',true)],
+  ])+'</dl>');
+  return visitors + woodPanel('Haltungsgrenzen', '<p>Ausgewachsen einschließlich Senioren: ' + adultGroupLabel(species[pen.kind].adultGroup) + '. Jungtiere brauchen nur einen freien Platz.</p>') +
     penCapacityPanel(pen) +
     (animals.length === 0 ? '<section class="detail-panel card"><div class="detail-actions">' +
       '<button class="quiet enclosure-remove" data-action="demolish" data-id="' + pen.id +
@@ -1000,7 +1006,7 @@ function animalPage(animal) {
         animal.nursery ? 'Aufzuchtstation · wächst weiter' : 'Übergangslager · Alter pausiert'],
       ['Lebensphase', stage],
       ['Ausgewachsen', adultGroupLabel(info.adultGroup)],
-      ...(pen ? [['Spenden pro Zoo-Monat', money(Math.round(stats(zoo).donationsByAnimal[animal.id] ?? 0))]] : []),
+      ...(pen ? [['Spenden diesen Monat', money(zoo.gate.animals?.[animal.id] ?? 0)]] : []),
     ]) + '</dl><div class="detail-actions">' + locationAction + '</div>') + animalBreedingPanel(animal, stage) +
     woodPanel('Tier verwalten', '<div class="detail-actions">' +
     (!isInHolding(animal) ? '<button class="secondary" data-action="move" data-id="' + animal.id + '">Ins Übergangslager</button>' : '') +

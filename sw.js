@@ -1,6 +1,6 @@
-const cacheName = 'meinzoo-v179';
+const cacheName = 'meinzoo-v180';
 const animalKinds = ['fox', 'lion', 'meerkat', 'wombat', 'bear'];
-const files = ['./', './index.html', './app.js', './game.js', './balance.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
+const files = ['./', './index.html', './app.js', './game.js', './balance.js', './tours.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './tutorial.js', './tutorial-ux.css', './assets/ui-task-book.webp',
   './account-page.js', './firebase-auth.js', './firebase-config.js',
   './assets/pixel-visitor-atlas.webp',

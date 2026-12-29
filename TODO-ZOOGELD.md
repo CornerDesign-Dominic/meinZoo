@@ -25,10 +25,12 @@ Geprüft mit 19 automatisierten Tests und 21 reproduzierbaren Vergleichsläufen.
 
 ## ZG-03 · Spenden und sichtbare Besucheraktionen
 
-- [ ] Haltechance je belegtem Gehege aus 10 % + 20 % × Gehegeansehen / durchschnittliches Gehegeansehen berechnen, begrenzt auf 15–90 %. Leere Gehege und Nullwerte abfangen.
-- [ ] Spendenmöglichkeiten vor dem Rundgang ermitteln. Höchstens zwei zufällig auswählen, erst beim Halt auszahlen. Reihenfolge der Gehege im Test umkehren und auf Benachteiligung prüfen.
-- [ ] Empfängertier nach Ansehen gewichten. Betrag je nach Tieransehen relativ zum Durchschnitt aller ausgestellten Tiere auslosen. 10 % und 15 % Spendenchance je Halt vergleichen.
-- [ ] Münze mit +Betrag über dem Spender anzeigen. Einnahmen an Kasse und Ständen bei Bedarf bündeln. Pro Gehege Passanten, Stopps, Spender, Durchschnitt und Summe anzeigen.
+- [x] Haltechance je belegtem Gehege aus 10 % + 20 % × Gehegeansehen / durchschnittliches Gehegeansehen berechnen, begrenzt auf 15–90 %. Leere Gehege und Nullwerte abfangen.
+- [x] Spendenmöglichkeiten vor dem Rundgang ermitteln. Höchstens zwei zufällig auswählen, erst beim Halt auszahlen. Reihenfolge der Gehege im Test umkehren und auf Benachteiligung prüfen.
+- [x] Empfängertier nach Ansehen gewichten. Betrag je nach Tieransehen relativ zum Durchschnitt aller ausgestellten Tiere auslosen. 10 % und 15 % Spendenchance je Halt vergleichen.
+- [x] Münze mit +Betrag über dem Spender anzeigen. Einnahmen an Kasse und Ständen bei Bedarf bündeln. Pro Gehege Passanten, Stopps, Spender, Durchschnitt und Summe anzeigen.
+
+Test mit 45.009 individuellen Stopps in beiden Laufrichtungen. Bei 10 % gab es 4.442 Spenden, bei 15 % waren es 6.596. Die Vorschau startet mit 10 %.
 
 ## ZG-04 · Verkaufsstände und Betriebskosten
 

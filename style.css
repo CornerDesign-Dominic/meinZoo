@@ -413,3 +413,7 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 @media (prefers-reduced-motion: reduce) {
   .visitor-layer { display:block }
 }
+.visitor-gift{position:absolute;bottom:102%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;color:#fff4ac;background:#492c17;padding:2px 6px;border-radius:12px;font:bold 14px/1.2 sans-serif;white-space:nowrap;box-shadow:0 2px 3px #24130566}
+.visitor-gift:before{content:"";width:16px;height:16px;background:url('./assets/ui-coin.webp') center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){.visitor-gift{animation:gift-rise 1.8s ease-out forwards}}
+@keyframes gift-rise{to{bottom:145%;opacity:0}}

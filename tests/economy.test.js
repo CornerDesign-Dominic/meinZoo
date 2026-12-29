@@ -8,12 +8,12 @@ test('sub-unit income survives uneven ticks and save/load', () => {
   buildEnclosure(z,1);
   const initial = z.cash;
   const copy = structuredClone(z);
-  advance(z,MONTH);
+  const actual = resumeZoo(z,MONTH);
   advance(copy,7777);
   const restored = loadGame(JSON.parse(JSON.stringify(copy)));
   advance(restored,MONTH-7777);
   assert.equal(cashBalance(restored),cashBalance(z));
-  assert.ok(Math.abs(cashBalance(z)-initial-stats(z).net)<1e-8);
+  assert.ok(Math.abs(cashBalance(z)-initial-actual.tickets-actual.donations+actual.feed)<1e-8);
 });
 
 import { assign, buildStand, resumeZoo, visitorCounts, moveToHolding, upgradeEnclosure } from '../game.js';

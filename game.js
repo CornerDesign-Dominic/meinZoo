@@ -1,3 +1,4 @@
+import { attractions, planTour, visitPens } from './tours.js';
 import { HOUR, DAY, MONTH, nurseryCapacity, visitorsPerStand, researchStationCost,
   researchProjects, releaseByStage, concessions, species, enclosurePlans,
   dailyPurchaseLimit, purchaseGeneTotal, purchaseGeneMin, purchaseGeneMax,
@@ -142,29 +143,16 @@ export function stats(zoo) {
     const coverage = guests ? units / (guests * info.demand) : 0;
     return [kind, { perStand, units, coverage, revenue: units * info.price }];
   }));
-  // A guest can donate in two different enclosures.
-  // Six appeal points (a purchased fox) correspond to one donation weight.
-  const byPen = new Map(zoo.pens.map(pen => [pen.id, []]));
-  for (const animal of housed) byPen.get(animal.pen)?.push([animal.id, animalAppeal(animal) / rules.donationUnit]);
-  const groups = [...byPen.values()].map(weights => {
-    return { weights, weight: weights.reduce((sum, [, weight]) => sum + weight, 0) };
-  }).filter(group => group.weight > 0);
-  const totalWeight = groups.reduce((sum, group) => sum + group.weight, 0);
-  const first = Math.min(rules.firstLimit, totalWeight * rules.firstRate);
+  const site=attractions(zoo,housed,animalAppeal);
   const donationsByAnimal = {};
-  const secondRates = groups.map(group => {
-    const remaining = totalWeight - group.weight;
-    return remaining > 0 ? first * group.weight / totalWeight * Math.min(rules.secondLimit, remaining * rules.secondRate) / remaining : 0;
-  });
-  const secondTotal = secondRates.reduce((sum, rate) => sum + rate, 0);
-  for (const [index, group] of groups.entries()) {
-    const extra = (secondTotal - secondRates[index]) * group.weight;
-    const amount = guests * (first * group.weight / totalWeight + extra) * rules.donationAmount;
-    for (const [id, weight] of group.weights) donationsByAnimal[id] = amount * weight / group.weight;
+  const expected=site.sorted.reduce((n,p)=>n+p.chance*rules.giftChance,0);
+  for(const p of site.sorted) for(const a of p.animals) {
+    donationsByAnimal[a.id]=p.weight ? guests*p.chance*rules.giftChance*Math.min(1,2/(expected||1))*
+      a.weight/p.weight*(a.range[0]+a.range[1])/2 : 0;
   }
-  const donations = Math.round(Object.values(donationsByAnimal).reduce((sum, amount) => sum + amount, 0) * scale) / scale;
+  const donations=Object.values(donationsByAnimal).reduce((a,b)=>a+b,0);
   const concessionRevenue = Object.values(sales).reduce((sum, item) => sum + item.revenue, 0);
-  return { reputation, guests, ticketPrice, tickets, sales, donations, donationsByAnimal, feed,
+  return { site, reputation, guests, ticketPrice, tickets, sales, donations, donationsByAnimal, feed,
     net: tickets + concessionRevenue + donations - feed };
 }
 
@@ -782,18 +770,24 @@ function admit(zoo, economy, delta) {
     const start = end - Math.floor(gate.progress / guests);
     const id = ++gate.sequence;
     const until = start + Math.round(stay * (.85 + (id * 73 % 31) / 100));
-    gate.groups.push({ id, size, start, until });
+    const group={ id, size, start, until };
+    planTour(group,economy.site);
+    gate.groups.push(group);
     count += size;
   }
+  const donations=visitPens(zoo,economy.site,end);
   gate.groups = gate.groups.filter(g => g.until > end);
   gate.entered += count;
   const paid = count * ticketPrice;
   gate.tickets += paid;
   if (monthEnd) {
     gate.lastMonth = { entered: gate.entered, tickets: gate.tickets };
+    gate.previousRecords=gate.records;
+    gate.records={};
+    gate.animals={};
     gate.entered = gate.tickets = gate.progress = 0;
   }
-  return { paid, count };
+  return { paid, count, donations };
 }
 
 function simulate(zoo, delta, report) {
@@ -801,12 +795,12 @@ function simulate(zoo, delta, report) {
   const share = delta / MONTH;
   if (share) {
     const economy = stats(zoo);
-    const { paid, count } = admit(zoo, economy, delta);
-    book(zoo, paid, economy.net - economy.tickets, delta);
+    const { paid, count, donations } = admit(zoo, economy, delta);
+    book(zoo, paid+donations, economy.net - economy.tickets - economy.donations, delta);
     if (report) {
       report.tickets += paid;
       report.entries = (report.entries ?? 0) + count;
-      report.donations += economy.donations * share;
+      report.donations += donations;
       report.feed += economy.feed * share;
       for (const [kind, sales] of Object.entries(economy.sales)) report.sales[kind] += sales.revenue * share;
     }
