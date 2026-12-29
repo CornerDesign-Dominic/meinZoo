@@ -1,0 +1,77 @@
+# MeinZoo – Umsetzung Zoogeld und Zucht
+
+Stand 29.12.2026 · Arbeitsliste für die Vorschau. Nach jedem Paket Tests und Ergebnis im zugehörigen Commit festhalten. Erst nach Prüfung abhaken. Tiermünzen separat behandeln.
+
+## Bereits in der Vorschau
+
+- [x] Aufgabenbuch, Tutorial und FAQ. Reguläre Aufgaben und Belohnungen bleiben offen.
+- [x] Haltungsgrenzen, Verwandtschaftsprüfung und Schalter „Zucht pausieren“. Zufriedenheit und manuelle Reparaturen entfernt.
+- [x] Drei Startplätze, Ausbau bis fünf bis dreizehn Plätze je Art. Neue Preise folgen in ZG-02.
+
+## ZG-01 · Rechenmodell und Vergleichstests
+
+- [ ] Preise, Raten und Zeitwerte zentral verwalten. Ein Zoo-Monat dauert zwei Stunden. Bruchteile von Zoogeld ohne Rundungsverluste verbuchen.
+- [ ] Sieben Vergleichszoos mit 1, 3, 5, 10, 20, 50 und 100 belegten Gehegen und 2, 9, 15, 40, 80, 200 und 400 Elterntieren reproduzierbar simulieren. Wiederholte Arten nur im Testmodell.
+- [ ] Jeweils ohne, mit halber und mit voller Forschung testen. Umsatz, Kosten, Geburten, Auswilderungen, Lagerbestand und Restgewinn aus tatsächlichen Vorgängen berechnen. Keine Zielmarge als Gewinn einsetzen.
+
+## ZG-02 · Besucher, Eintritt und Gehegebau
+
+- [ ] Nur ausgestellte Tiere liefern Ansehen. Auch gespeichertes Auswilderungsansehen aus der Berechnung nehmen. Ohne Tiere keine Besucher und keine Grundkosten.
+- [ ] Monatliche Nachfrage auf ganze Besucher runden. Formel 720 + 26 × √Ansehen. Eintritt 1 + 0,25 × (belegte Gehege − 1). Kontrollfall bei 12 Ansehen und einem Gehege ergibt 810 Eintritte und 810 Zoogeld bei konstantem Bestand.
+- [ ] Jede Figur einzeln zählen, auch Familienmitglieder. Eintritt einmal beim Betreten buchen. Besucher über den Monat verteilen. Tatsächliche Eintritte, anwesende Gäste und Prognose getrennt anzeigen.
+- [ ] Startkapital, Bau- und Ausbaupreise zusammen ändern. Alle drei Startarten mit erstem Automaten durchspielen. Vorhandene Plätze erhalten.
+
+## ZG-03 · Spenden und sichtbare Besucheraktionen
+
+- [ ] Haltechance je belegtem Gehege aus 10 % + 20 % × Gehegeansehen / durchschnittliches Gehegeansehen berechnen, begrenzt auf 15–90 %. Leere Gehege und Nullwerte abfangen.
+- [ ] Spendenmöglichkeiten vor dem Rundgang ermitteln. Höchstens zwei zufällig auswählen, erst beim Halt auszahlen. Reihenfolge der Gehege im Test umkehren und auf Benachteiligung prüfen.
+- [ ] Empfängertier nach Ansehen gewichten. Betrag je nach Tieransehen relativ zum Durchschnitt aller ausgestellten Tiere auslosen. 10 % und 15 % Spendenchance je Halt vergleichen.
+- [ ] Münze mit +Betrag über dem Spender anzeigen. Einnahmen an Kasse und Ständen bei Bedarf bündeln. Pro Gehege Passanten, Stopps, Spender, Durchschnitt und Summe anzeigen.
+
+## ZG-04 · Verkaufsstände und Betriebskosten
+
+- [ ] Je eine Verkaufsstelle für Getränke, Essen und Souvenirs mit fünf Stufen vom Automaten bis zum Großgebäude. Vor Migration vorhandener Mehrfachstände Umgang mit Bauwert und Designs festlegen.
+- [ ] Kaufwunsch einmal je Person und Kategorie. Warteschlange, Bedienzeit, Abbruch, Umsatz und Wareneinsatz verknüpfen. Nur abgeschlossene Verkäufe abrechnen.
+- [ ] Freischaltungen über Zoo-Ansehen, Kapazität und Personalkosten so testen, dass sich jede Stufe bei ausreichender Nachfrage lohnt.
+- [ ] Personal, Futter, Tiermedizin, Instandhaltung, Reinigung und Anlagenunterhalt automatisch abrechnen. Leere Gehege kostenfrei halten. Jungtierfutter zum halben Satz testen.
+- [ ] Finanzen und Rückkehrbericht mit Einnahmen, laufenden Kosten, Einmalausgaben und tatsächlichem Saldo abgleichen. Online und offline dieselben Regeln verwenden, Doppelbuchungen beim Neuladen ausschließen.
+
+## ZG-05 · Zucht, Forschung und Aufzucht
+
+- [ ] Testwerte aus der Tabelle übernehmen. Tragzeiten, Erholung und Versuchsintervalle beibehalten. Bereits laufende Trächtigkeiten erhalten.
+- [ ] Forschung mit +1 Prozentpunkt je Stufe, steigenden Preisen und bestehenden Forschungszeiten prüfen.
+- [ ] Aufzuchtstation zum Bauen mit einem Platz und neun einzeln kaufbaren Erweiterungen. Bestehende Belegung und freigeschaltete Plätze bei Migration schützen. Im Übergangslager bleibt das Alter pausiert.
+- [ ] Neue Preise und Regeln in Wiki, Tutorial, FAQ und Kaufdialogen nachführen.
+
+## ZG-06 · Freiwillige Auswilderung und Geldreserve
+
+- [ ] Kosten für Jungtiere, Erwachsene und Senioren im Einzel- und Sammeldialog anzeigen. Automatik standardmäßig aus.
+- [ ] Bei Geburt getrennte Schwellen für normale Tiere und Albinos. Ab der eingestellten Genqualität behalten. Option „Alle Albinos behalten“. Grenzwerte und Vorrang vor anderen Automatiken testen.
+- [ ] Senioren optional auswildern. Optional nur mit geeignetem Nachfolger. Nachbesetzung mit Verwandtschaftsprüfung auch nach Auswilderung auslösen.
+- [ ] Globale Geldreserve für Automatiken. Vor jeder Buchung Guthaben prüfen. Bei Geldmangel Jungtiere im Lager vormerken, Senioren vorerst im Gehege lassen. Offene Vorgänge mit Kosten anzeigen und stornierbar machen.
+- [ ] Bei erneuter Ausführung Tier, Filter, Kosten und Guthaben erneut prüfen. Kein doppelter Abzug. Testfall mit 1.200 Guthaben, 1.000 Reserve und acht Auswilderungen zu 50 ergibt vier erledigte und vier offene Vorgänge.
+
+## ZG-07 · Abnahme vor Veröffentlichung
+
+- [ ] Alle 21 Vergleichsfälle mit 70 % sofortiger und 30 % späterer Auswilderung rechnen. Tatsächlich verfügbare Plätze, Wartezeiten und Rückstände separat ausweisen. Auch weniger aktive Spieler und schwache Genetik testen.
+- [ ] Zielmargen vor Auswilderung und zusätzlichen Aufzuchtkosten für 1–3 / 4–10 / 11–25 / 26–50 / ab 51 Gehege mit 35–40 / 30–35 / 25–30 / 20–25 / 15–20 % vergleichen. Für ab 51 zusätzlich 20–25 % testen. Große Zoos auf dauerhafte Verluste und Geldüberschüsse prüfen.
+- [ ] Kleine Touchscreens, PWA-Offline-Neustart, Rückkehr nach 24 Stunden, alte Spielstände und Leistung bei 100+ Gehegen prüfen. Desktop danach.
+- [ ] Tiermünzen, mögliche Tierfreischaltungen und Aufgabenbelohnungen anschließend separat abstimmen. Veröffentlichung separat freigeben.
+
+## Vorläufige Testwerte, keine endgültigen Preise
+
+| Art | Zuchtchance Basis bis Maximum | Wurf | Bau | Auswilderung erwachsen | Erste Forschung |
+|---|---|---|---:|---:|---:|
+| Erdmännchen | 10–30 % | 2–4 | 3.000 | 100 | 5.000 |
+| Rotfuchs | 10–20 % | 2–4 | 3.500 | 200 | 10.000 |
+| Wombat | 20–35 % | 1 | 6.000 | 400 | 15.000 |
+| Löwe | 5–15 % | 1–4 | 18.000 | 1.000 | 40.000 |
+| Braunbär | 10–25 % | 1–3 | 25.000 | 1.400 | 60.000 |
+
+- Startgeld 8.000. Erster Ausbau 25 % des Baupreises, danach je Stufe 10 Prozentpunkte mehr. Auswilderung jung 50 %, Senior 20 % des Erwachsenenpreises.
+- Forschungsstation 100.000. Folgeprojekte je Stufe um 25 % des ersten Artpreises teurer. Aufzuchtstation inklusive erstem Platz 5.000, danach 5.000 / 10.000 / 15.000 / 20.000 / 30.000 / 40.000 / 50.000 / 75.000 / 100.000.
+- Je Monat 60 Grundpersonal + 30 pro belegtem Gehege. Oberhalb von 1.200 Eintritten zusätzlich 0,13 pro weiterem Gast und belegtem Gehege. Reinigung 0,35 pro Gast, Anlagen 0,10 pro Gast und belegtem Gehege. Tierarzt 5 und Instandhaltung 8 je Tier. Futter in Tabellenreihenfolge 3 / 5 / 7 / 18 / 22.
+- Spenden je nach relativem Tieransehen unter 50 / 100 / 150 / 200 / 300 % und ab 300 % in den Bereichen 1–2 / 1–3 / 2–4 / 3–5 / 4–7 / 5–10.
+- Getränke / Essen / Souvenirs zunächst mit 60 / 35 / 15 % Kaufchance, Verkaufspreis 2 / 4 / 8 und Wareneinsatz 1 / 2 / 3 testen. Ansehensschwellen 0 / 50 / 150 / 400 / 1.000. Kapazitäten und Preise vor Freigabe nachjustieren.
+
+Spätere Live-Ideen bleiben im [Backlog](BACKLOG.md).
