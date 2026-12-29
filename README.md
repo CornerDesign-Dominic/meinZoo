@@ -193,3 +193,26 @@ Bei Rückkehr ins Netz liest der Client die aktuelle Zoo-ID und Revision und for
 Die PWA kann die Übersicht auch beim Offline-Start anzeigen, wenn die App und die öffentlichen Firebase-Anmeldemodule zuvor gespeichert wurden und die lokale Sitzung das Konto eindeutig zuordnet. Andernfalls bleibt das Spiel bis zur Anmeldung gesperrt. Beim ersten Online-Start nach dem Verbindungsabbruch wird der aktuelle Spielstand erneut vom Server geladen.
 
 Für die Abnahme den Kauf nach dem Speichern auf dem Server und vor der Antwort unterbrechen. Die Übersicht muss zuerst den früheren Stand zeigen und nach dem Abgleich genau ein gekauftes Tier. Zusätzlich Offline-Neustart, Kontowechsel, verspätete Befehle und parallele Geräte prüfen.
+
+## FB-07 · Konto und Zoo löschen
+
+In Büro → Spielerkonto können Gäste und registrierte Spieler die Löschung öffnen und abbrechen. Die Bestätigung erfordert die Eingabe LÖSCHEN. Bei einem verknüpften Konto wird zusätzlich das Passwort über Firebase Auth erneut geprüft. Erst „Weiter zum Spiel“ startet im selben Tab nach der Bestätigung wieder eine Spielsitzung.
+
+Im lokalen Modus löscht das Firebase-SDK das aktuelle Anmeldekonto. Der Client entfernt den eigenen lokalen Spielstand, die Übersicht und zugeordnete alte Speicherstände. Lokale Kopien auf anderen Geräten können nicht aus der Ferne entfernt werden. Ein separates Gastkonto bleibt erhalten.
+
+### Cloud-Ablauf
+
+- deletePlayer prüft Auth, App Check, die erwartete UID und bei Passwortkonten eine höchstens fünf Minuten alte Anmeldung. Die UID im Token bestimmt das Ziel. Der Auftrag setzt die Sperre am Spieler und entfernt die Importfreigabe in einer Transaktion. Die App bestätigt den Auftrag und meldet das Konto ab.
+- erasePlayer verarbeitet neue Dokumente unter deletions mit Wiederholungen. Tierakten und Belege werden in Paketen zu höchstens 150 Dokumenten verarbeitet. Anschließend werden Zoo und Unterkollektionen, Auth-Konto, Spielerzeiger und Auftrag entfernt. Die Prüfung beim Anlegen eines Zoos verhindert die Wiederanlage durch ein altes Token. onAccountRemoved stößt den Ablauf bei direkter Auth-Löschung an.
+- lineage enthält nur Tierart, Generation und abgeleitete Elternkennungen. Die Kennungen werden für die Verknüpfung deterministisch abgeleitet und sind als pseudonyme Tierkennungen zu behandeln. Die Zuordnung zu Konto und Zoo entfällt. Bei Tieren anderer Besitzer wird nur der Verweis auf den gelöschten Zoo entfernt. Vor Einführung des Handels auch die zukünftigen Marktbelege und Kopien in fremden Spielständen berücksichtigen.
+- Vor der Cloud-Freigabe den Index für transactions.command.zooId, Regeln, alle Funktionen einschließlich des Auth-Triggers und die Berechtigungen für Firestore und Auth bereitstellen. Auf liegengebliebene Aufträge achten. Nach ausgeschöpften automatischen Wiederholungen kann finishDeletion mit der bestehenden Auftrags-ID durch den Betreiber wiederaufgenommen werden. Aufbewahrung von Protokollen und Backups im Zielprojekt separat prüfen.
+
+### Tests
+
+Für den vollständigen Lauf beide Emulatoren auf localhost starten und im Projektverzeichnis ausführen.
+
+```sh
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8899 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-meinzoo node --test
+```
+
+Der Integrationstest verwendet ausschließlich Emulator-Konten. Die Testaufrufe lösen die Verarbeitung gezielt aus. Die Ereigniszustellung durch Firebase muss bei der Live-Einrichtung mit einem separaten Testkonto geprüft werden.

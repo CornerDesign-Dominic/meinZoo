@@ -1,3 +1,4 @@
+import {removePlayer} from './account-session.js';
 import { cloudEnabled } from './firebase-config.js';
 import { getFirebaseAccount } from './firebase-auth.js';
 import { escapeText } from './zoo-view.js';
@@ -10,6 +11,10 @@ const forms = {
 
 function errorMessage(error) {
   switch (error.code) {
+    case 'auth/requires-recent-login':
+    case 'functions/unauthenticated': return 'Bitte melde dich erneut an und bestätige die Löschung noch einmal.';
+    case 'functions/deadline-exceeded':
+    case 'functions/unavailable': return 'Keine Bestätigung erhalten. Prüfe den Kontostatus nach dem Neuladen.';
     case 'auth/invalid-email': return 'Prüfe deine E-Mail-Adresse.';
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
@@ -45,6 +50,20 @@ function signedInControls(user) {
     '<button type="button" class="quiet" data-account-action="logout">Abmelden</button></div>';
 }
 
+function deletionForm(user){
+  const title=user.isAnonymous?'Gastkonto löschen':'Spielerkonto löschen';
+  const scope=cloudEnabled?
+    'Dein Konto, dein Zoo, alle Tiere und beide Währungen werden dauerhaft gelöscht. Nur die Tierart, Generation und Verwandtschaftsbezüge ohne Kontozuordnung bleiben für die Zucht erhalten.':
+    'Dein Konto und der zugehörige Zoo auf diesem Gerät werden dauerhaft gelöscht. Lokale Kopien auf anderen Geräten musst du dort entfernen.';
+  return '<form class="account-form account-delete" data-delete-form><h3>'+title+'</h3>'+
+    (user.isAnonymous?'':'<strong class="account-email">'+escapeText(user.email)+'</strong>')+
+    '<p>'+scope+' Das kann nicht rückgängig gemacht werden.</p>'+
+    (user.isAnonymous?'':'<label>Aktuelles Passwort<input name="password" type="password" autocomplete="current-password" required></label>')+
+    '<label>Zur Bestätigung LÖSCHEN eingeben<input name="confirm" autocomplete="off" spellcheck="false" required></label>'+
+    '<button type="button" class="secondary" data-account-action="cancel-delete">Abbrechen</button>'+
+    '<button class="primary wide" type="submit" disabled>Endgültig löschen</button></form>';
+}
+
 export function mountAccountPage(container) {
   container.innerHTML = '<section class="office-home account-page"><h1 class="page-title" tabindex="-1">Spielerkonto</h1>' +
     '<div class="wood-panel"><div class="wood-panel-heading"><h2>MeinZoo-Konto</h2></div><div class="wood-panel-body">' +
@@ -65,6 +84,8 @@ export function mountAccountPage(container) {
         'Verknüpfe diesen Zoo mit deiner E-Mail-Adresse. Dein Fortschritt bleibt erhalten.' :
         'Bei der Anmeldung wechselst du zum Zoo dieses Kontos. Dein Gastzoo bleibt auf diesem Gerät getrennt gespeichert.') +
       '</p>' + signedOutForm(mode, email) : signedInControls(user);
+    content.insertAdjacentHTML('beforeend','<button type="button" class="quiet delete-link" data-account-action="delete">'+
+      (user.isAnonymous?'Gastkonto löschen':'Spielerkonto löschen')+'</button>');
   }
 
   async function connect() {
@@ -97,12 +118,42 @@ export function mountAccountPage(container) {
       status.textContent = errorMessage(error);
     } finally {
       busy = false;
-      for (const button of buttons) button.disabled = false;
+      for (const button of buttons) button.disabled = button.matches('[data-delete-form] [type=submit]');
     }
   }
 
+  page.addEventListener('input',event=>{
+    const form=event.target.closest('[data-delete-form]');
+    if(form&&!busy)form.querySelector('[type=submit]').disabled=
+      form.elements.confirm.value.trim().toUpperCase()!=='LÖSCHEN'||!form.checkValidity();
+  });
+
   page.addEventListener('submit', event => {
     const form = event.target;
+    if(form.matches('[data-delete-form]')){
+      event.preventDefault();
+      if(busy||form.elements.confirm.value.trim().toUpperCase()!=='LÖSCHEN'||!form.checkValidity())return;
+      if(!navigator.onLine){status.textContent='Zum Löschen brauchst du eine Internetverbindung.';return;}
+      const password=form.elements.password?.value;
+      form.reset();
+      form.querySelector('[type=submit]').disabled=true;
+      run(async()=>{
+        const sdk=cloudEnabled?await import('https://www.gstatic.com/firebasejs/12.5.0/firebase-functions.js'):null;
+        const queue=sdk?sdk.httpsCallable(sdk.getFunctions(account.auth.app,'europe-west3'),'deletePlayer'):null;
+        try{
+          await removePlayer(account,password,localStorage,queue?()=>queue({confirm:'DELETE',expectedUid:account.uid}):null);
+        }catch(error){
+          if(!account.deleting)throw error;
+          status.textContent='Löschung bestätigt. Prüfe den Gerätespeicher und lade das Spiel neu.';
+          return status.textContent;
+        }
+        try{sessionStorage.setItem('meinzoo-deletion',cloudEnabled?'queued':'done')}catch{}
+        document.body.inert=true;
+        history.replaceState(null,'',location.pathname+location.search);
+        location.reload();
+      });
+      return;
+    }
     if (!form.matches('[data-account-form]')) return;
     event.preventDefault();
     const values = new FormData(form);
@@ -146,6 +197,17 @@ export function mountAccountPage(container) {
     }
     const action = button.dataset.accountAction;
     if (!action) return;
+    if(action==='delete'||action==='cancel-delete'){
+      status.textContent='';
+      if(action==='delete'){
+        content.innerHTML=deletionForm(account.auth.currentUser);
+        content.querySelector('input').focus();
+      }else{
+        render();
+        content.querySelector('[data-account-action=delete]').focus();
+      }
+      return;
+    }
     if (action === 'connect') {
       connect();
       return;

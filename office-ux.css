@@ -536,3 +536,9 @@
 .office-finance-body dl>div:nth-child(6),.office-finance-body dl>div:last-child{font-weight:bold}
 .shop-ledger .gastronomy-build-action{margin-top:8px}
 .shop-ledger dt{overflow-wrap:anywhere}
+
+.account-page .delete-link{color:#8a3026;min-height:44px;margin-top:8px}
+.account-delete{min-width:0}
+.account-delete h3,.account-delete p{margin:0}
+.account-delete [type=submit]{background:#923a2d;color:white;min-height:46px}
+.account-delete [type=submit]:disabled{opacity:.55}

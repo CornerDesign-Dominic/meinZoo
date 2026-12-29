@@ -26,7 +26,7 @@ const nav = document.querySelector('.nav-inner');
 const modal = document.querySelector('#modal');
 const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
-const {store,initialSave,cloud} = await startAccount(app);
+const {store,initialSave,cloud,session} = await startAccount(app);
 let zoo = cloud ? cloud.zoo : loadGame(initialSave);
 let lastPreview=performance.now(),lastConfirmed=lastPreview,cloudBusy=false;
 let connectionEpoch=0;
@@ -50,7 +50,7 @@ function pauseCloud(code){
   connection.show(code,cloudBusy&&cloudBusy!=='resume');
 }
 async function submitCloud(action,args={}){
-  if(cloudBusy||connection.locked)return false;
+  if(session.deleting||cloudBusy||connection.locked)return false;
   if(!navigator.onLine){pauseCloud();return false;}
   const epoch=connectionEpoch;
   cloudBusy=action;
@@ -164,7 +164,7 @@ const animalById = id => zoo.animals.find(animal => animal.id === id);
 
 function save() {
   syncTutorialProgress(zoo);
-  if(cloud)return;
+  if(cloud||session.deleting)return;
   try {
     store.save(zoo);
   } catch {
@@ -2539,7 +2539,7 @@ const initialReport = cloud ? (cloud.created?null:collectReturnReport(zoo,cloud.
 renderPage();
 showReturnReport(initialReport);
 async function refreshSession(returning=false){
-  if(document.hidden||cloudBusy||connection?.locked)return;
+  if(document.hidden||session.deleting||cloudBusy||connection?.locked)return;
   if(cloud&&(returning||performance.now()-lastConfirmed>=120000)){
     const reply=await submitCloud('resume');
     if(!reply)return;

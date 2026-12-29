@@ -44,7 +44,7 @@ export function accountStore(storage,session) {
     return data;
   }
   function save(zoo) {
-    if (!session.current() || (zoo.ownerUid && zoo.ownerUid !== session.uid))
+    if (session.deleting || !session.current() || (zoo.ownerUid && zoo.ownerUid !== session.uid))
       throw new Error('Wrong zoo owner');
     zoo.ownerUid = session.uid;
     storage.setItem(key,JSON.stringify(zoo));
@@ -64,4 +64,51 @@ export function accountStore(storage,session) {
     return null;
   }
   return {read,save,migrate};
+}
+
+// Clear only this account. A different guest can remain signed in on the
+// same device. Unscoped legacy saves belong to their first migration owner.
+export function clearPlayerData(storage,uid){
+  storage.removeItem('meinzoo-save-v3:uid:'+encodeURIComponent(uid));
+  storage.removeItem('meinzoo-overview-v1:'+encodeURIComponent(uid));
+  const claim='meinzoo-legacy-owner',mine=storage.getItem(claim)===uid;
+  for(const key of legacyKeys){
+    const value=storage.getItem(key);
+    if(!value)continue;
+    let owner;
+    try{owner=JSON.parse(value)?.ownerUid}catch{if(!mine)continue}
+    if(owner===uid||(!owner&&mine))storage.removeItem(key);
+  }
+  if(mine)storage.removeItem(claim);
+}
+
+export async function removePlayer(session,password,storage,queue){
+  const {uid,sdk,auth}=session,user=auth.currentUser;
+  const check=()=>{
+    if(!session.current()||user?.uid!==uid||auth.currentUser!==user)throw Error('Account changed');
+  };
+  check();
+  if(session.deleting)throw Error('Deletion pending');
+  session.deleting=true;
+  try{
+    if(!user.isAnonymous){
+      const credential=sdk.EmailAuthProvider.credential(user.email,password);
+      await sdk.reauthenticateWithCredential(user,credential);
+      check();
+    }
+    if(queue){
+      await user.getIdToken(true);
+      check();
+      const result=await queue();
+      if(result?.data?.queued!==true)throw Error('Not confirmed');
+    }else await sdk.deleteUser(user);
+  }catch(error){
+    session.deleting=false;
+    throw error;
+  }
+  try{
+    clearPlayerData(storage,uid);
+  }finally{
+    if(auth.currentUser?.uid===uid)await sdk.signOut(auth);
+  }
 }

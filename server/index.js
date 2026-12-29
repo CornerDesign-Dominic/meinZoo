@@ -7,8 +7,14 @@ import {FirestoreStore} from './firestore-store.js';
 import {firebaseEndpoint} from './engine.js';
 import {CommandError} from './actions.js';
 
+import {getAuth} from 'firebase-admin/auth';
+import {onDocumentCreated} from 'firebase-functions/v2/firestore';
+import * as functions from 'firebase-functions/v1';
+import {activeAccount,requestDeletion,finishDeletion,enqueue} from './deletion.js';
+
 initializeApp();
-const store=new FirestoreStore(getFirestore());
+const db=getFirestore(),auth=getAuth();
+const store=new FirestoreStore(db,uid=>activeAccount(auth,uid));
 // Compress only after commit, outside the Firestore retry loop.
 export const zooAction=firebaseEndpoint({onCall,HttpsError},{
   async transact(...args){
@@ -31,3 +37,24 @@ export const openZoo=onCall(callableOptions,async request=>{
     throw new HttpsError('internal','Zoo konnte nicht geöffnet werden.');
   }
 });
+
+export const deletePlayer=onCall(callableOptions,async request=>{
+  requirePlayer(request,HttpsError);
+  try{return await requestDeletion(db,auth,request)}
+  catch(error){
+    if(error instanceof CommandError)throw new HttpsError(error.code,error.message);
+    throw new HttpsError('internal','Löschauftrag konnte nicht bestätigt werden.');
+  }
+});
+
+export const erasePlayer=onDocumentCreated({
+  document:'deletions/{job}',region:'europe-west3',retry:true,timeoutSeconds:540
+},event=>finishDeletion(db,auth,event.params.job));
+
+// Also cover direct Auth deletion, e.g. from an older local client.
+export const onAccountRemoved=functions.region('europe-west3').runWith({failurePolicy:true})
+  .auth.user().onDelete(async user=>{
+    try{await auth.getUser(user.uid);return}
+    catch(error){if(error.code!=='auth/user-not-found')throw error;}
+    await enqueue(db,user.uid,user.metadata.creationTime,true);
+  });

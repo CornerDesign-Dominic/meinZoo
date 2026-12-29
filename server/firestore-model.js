@@ -59,7 +59,7 @@ export function collectArchives(z,write) {
     id:a.globalId, kind:a.kind, sex:a.sex, parentIds:[...a.parentIds],
     generation:a.generation, breederZooId:a.breederZooId,
     genes:{...a.genes}, lengthMm:a.lengthMm ?? null, albino:!!a.albino,
-    status:reason, ownerZooId:null, enclosureId:null, listingId:null,
+    status:reason, archiveZooId:z.zooId, ownerZooId:null, enclosureId:null, listingId:null,
     born:a.born, endedAt:z.time,
   })));
 }

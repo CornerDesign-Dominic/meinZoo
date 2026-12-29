@@ -89,12 +89,15 @@ async function restore(db,tx,uid,pointer){
 }
 
 export class FirestoreStore {
-  constructor(db){this.db=db}
+  constructor(db,verifyNew){this.db=db;this.verifyNew=verifyNew}
   async open(uid,local,now=Date.now()){
     const db=this.db;
     return db.runTransaction(async tx=>{
       const existing=(await tx.get(db.doc(paths.player(uid)))).data();
+      if(existing?.deleting)fail('cancelled');
       if(existing)return checked(existing);
+      // A still-valid ID token must not restore a deleted account.
+      await this.verifyNew?.(uid);
       if(local===true)return null; // Probe before transmitting any local save.
       let z;
       if(local===null)z=createPlayerZoo(uid,now);
@@ -121,6 +124,7 @@ export class FirestoreStore {
     return db.runTransaction(async tx=>{
       const [old,player]=await tx.getAll(receipt,db.doc(paths.player(uid)));
       if(!player.exists)fail('permission-denied');
+      if(player.data().deleting)fail('cancelled');
       const pointer=checked(player.data());
       const z=await restore(db,tx,uid,pointer);
       if(old.exists){

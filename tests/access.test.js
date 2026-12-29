@@ -56,7 +56,7 @@ test('direct Firestore access is denied even for the owner', {skip:!host}, async
   const env=await initializeTestEnvironment({projectId:'demo-zoo-rules',firestore:{host:hostname,port:Number(port),rules}});
   t.after(()=>env.cleanup());
   const paths=['players/owner','zoos/z1','zoos/z1/simulation/core-0','zoos/z1/enclosures/pen',
-    'animals/a1','transactions/t1','imports/owner','market/listing'];
+    'animals/a1','transactions/t1','imports/owner','market/listing','deletions/job','lineage/ancestor'];
   await env.withSecurityRulesDisabled(async context=>{
     const db=context.firestore();
     for(const path of paths)await setDoc(doc(db,path),{ownerUid:'owner'});

@@ -48,6 +48,11 @@
     },
     {
       "collectionGroup": "transactions",
+      "fieldPath": "command.zooId",
+      "indexes": [{"order":"ASCENDING","queryScope":"COLLECTION"}]
+    },
+    {
+      "collectionGroup": "transactions",
       "fieldPath": "command",
       "indexes": []
     },

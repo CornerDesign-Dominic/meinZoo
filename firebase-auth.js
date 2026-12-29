@@ -29,6 +29,18 @@ export function getFirebaseAccount() {
 }
 
 export async function startAccount(app) {
+  // Do not immediately create another anonymous Firebase account on deletion.
+  let deletion;
+  try{deletion=sessionStorage.getItem('meinzoo-deletion')}catch{}
+  if(deletion){
+    app.innerHTML='<section class="office-home"><h1 class="page-title">Spielerkonto</h1>'+
+      '<p role="status"></p><button class="primary wide" data-after-deletion>Weiter zum Spiel</button></section>';
+    app.querySelector('p').textContent=deletion==='queued'?
+      'Der Löschauftrag ist bestätigt. Dein Zoo ist gesperrt und die Daten werden gelöscht.':
+      'Dein Konto und der zugehörige Spielstand auf diesem Gerät wurden gelöscht.';
+    await new Promise(resolve=>app.querySelector('button').onclick=()=>resolve());
+    sessionStorage.removeItem('meinzoo-deletion');
+  }
   app.innerHTML = '<section class="office-home" role="status"><h1 class="page-title">meinZoo</h1><p>Dein Zoo wird geladen …</p></section>';
   let timer,overview;
   if(cloudEnabled&&'serviceWorker' in navigator){
@@ -55,7 +67,7 @@ export async function startAccount(app) {
     const result = await Promise.race([pending,timeout]);
     let changing = false;
     result.session.watch(()=>{
-      if (changing) return;
+      if (changing||result.session.deleting) return;
       changing = true;
       overview?.clear();
       document.body.inert = true;
