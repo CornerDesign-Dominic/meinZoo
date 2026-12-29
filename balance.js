@@ -18,9 +18,9 @@ export const releaseByStage = {
   Senior: { cost: 200, percent: 20 },
 };
 export const concessions = {
-  drinks: { name: 'Getränkestand', label: 'Getränke', demand: 0.5, price: 2, cost: 450 },
-  food: { name: 'Essensstand', label: 'Essen', demand: 0.25, price: 4, cost: 550 },
-  merch: { name: 'Souvenirshop', label: 'Merch', demand: 0.1, price: 6, cost: 700 },
+  drinks: { name: 'Getränkeautomat', label: 'Getränke', demand: 0.5, price: 2, cost: 1000 },
+  food: { name: 'Snackautomat', label: 'Essen', demand: 0.25, price: 4, cost: 1500 },
+  merch: { name: 'Souvenirautomat', label: 'Merch', demand: 0.1, price: 6, cost: 2000 },
 };
 
 export const climates = {
@@ -67,11 +67,11 @@ export function adultGroupLabel({ m, w }) {
 }
 
 export const enclosurePlans = {
-  fox: { ...enclosureCapacity(species.fox), area: 80, fence: 'wood', basePrice: 480, perSlot: 150 },
-  meerkat: { ...enclosureCapacity(species.meerkat), area: 80, fence: 'mesh', basePrice: 600, perSlot: 135 },
-  lion: { ...enclosureCapacity(species.lion), area: 260, fence: 'steel', basePrice: 1850, perSlot: 480 },
-  wombat: { ...enclosureCapacity(species.wombat), area: 140, fence: 'mesh', basePrice: 920, perSlot: 230 },
-  bear: { ...enclosureCapacity(species.bear), area: 320, fence: 'steel', basePrice: 2200, perSlot: 550 },
+  fox: { ...enclosureCapacity(species.fox), area: 80, fence: 'wood', basePrice: 3500 },
+  meerkat: { ...enclosureCapacity(species.meerkat), area: 80, fence: 'mesh', basePrice: 3000 },
+  lion: { ...enclosureCapacity(species.lion), area: 260, fence: 'steel', basePrice: 18000 },
+  wombat: { ...enclosureCapacity(species.wombat), area: 140, fence: 'mesh', basePrice: 6000 },
+  bear: { ...enclosureCapacity(species.bear), area: 320, fence: 'steel', basePrice: 25000 },
 };
 
 export const dailyPurchaseLimit = 4;
@@ -81,7 +81,10 @@ export const purchaseGeneMax = 65;
 export const seniorAgeFraction = 0.8;
 
 export const economyRules = Object.freeze({
-  startingCash: 2400, startingTokens: 64,
+  startingCash: 8000, baseGuests: 720, appealFactor: 26, baseTicket: 1, extraTicket: .25,
+  firstUpgradePercent: 25, upgradeStepPercent: 10,
+  groupSizes: [1,2,1,3,2,1,2,3],
+  visitSeconds: { entrance: 42, enclosure: 30, stand: 18 }, startingTokens: 64,
   donationUnit: 6, donationAmount: 2, firstLimit: .18, firstRate: .045,
   secondLimit: .10, secondRate: .035,
   maxStep: HOUR / 60, offlineLimit: DAY,

@@ -13,5 +13,78 @@ test('sub-unit income survives uneven ticks and save/load', () => {
   const restored = loadGame(JSON.parse(JSON.stringify(copy)));
   advance(restored,MONTH-7777);
   assert.equal(cashBalance(restored),cashBalance(z));
-  assert.equal(cashBalance(z),initial+stats(z).net);
+  assert.ok(Math.abs(cashBalance(z)-initial-stats(z).net)<1e-8);
+});
+
+import { assign, buildStand, resumeZoo, visitorCounts, moveToHolding, upgradeEnclosure } from '../game.js';
+
+function starter(kind) {
+  const z = newGame(0);
+  buy(z,kind,'m',0);
+  const pen = buildEnclosure(z,1);
+  pen.breedingPaused = true;
+  buy(z,kind,'w',0);
+  assign(z,3,pen.id);
+  assert.equal(z.animals.filter(a=>a.pen === pen.id).length,2);
+  return z;
+}
+
+for (const [kind,price] of Object.entries({meerkat:3000,fox:3500,wombat:6000})) {
+  test(kind + ' starter pair, enclosure and first vending machine', () => {
+    const z = starter(kind);
+    assert.ok(buildStand(z,'drinks'));
+    assert.equal(z.cash,8000-price-1000);
+  });
+}
+
+test('810 individual tickets including families, identical online and offline', () => {
+  const z = starter('fox');
+  assert.equal(stats(z).reputation,12);
+  const copy = structuredClone(z);
+  const report = resumeZoo(z,MONTH);
+  assert.equal(report.entries,810);
+  assert.equal(report.tickets,810);
+  assert.deepEqual(z.gate.lastMonth,{entered:810,tickets:810});
+  assert.equal(visitorCounts(z).entered,0);
+  resumeZoo(copy,30000);
+  assert.deepEqual(visitorCounts(copy),{entered:3,present:3,tickets:3});
+  assert.deepEqual(copy.gate.groups.map(g=>g.size),[1,2]);
+  const loaded = loadGame(JSON.parse(JSON.stringify(copy)));
+  assert.equal(resumeZoo(loaded,30000).tickets,0);
+  for(let t=60000;t<=MONTH;t+=30000) resumeZoo(loaded,t);
+  assert.deepEqual(loaded.gate,z.gate);
+  assert.equal(cashBalance(loaded),cashBalance(z));
+});
+
+test('only occupied pens affect price, and only new arrivals pay the new price', () => {
+  const z = starter('fox');
+  advance(z,30000);
+  z.tokens += 100;
+  buy(z,'meerkat','m',0);
+  const pen = buildEnclosure(z,4);
+  assert.equal(stats(z).ticketPrice,1.25);
+  advance(z,60000);
+  assert.equal(z.gate.tickets,3+(z.gate.entered-3)*1.25);
+  moveToHolding(z,4);
+  assert.equal(stats(z).ticketPrice,1);
+  assert.equal(stats(z).reputation,12);
+  assert.ok(pen);
+});
+
+test('old saves keep expanded slots, ignore release appeal and have no idle costs', () => {
+  const z = starter('fox');
+  upgradeEnclosure(z,2);
+  delete z.gate;
+  z.releaseReputation = 900;
+  moveToHolding(z,1);
+  moveToHolding(z,3);
+  const restored = loadGame(z);
+  assert.equal(restored.pens[0].capacity,4);
+  assert.equal(stats(restored).reputation,0);
+  assert.equal(stats(restored).net,0);
+  assert.equal(resumeZoo(restored,MONTH).entries,0);
+  const old = newGame(0);
+  delete old.gate;
+  old.cash = 2400;
+  assert.equal(loadGame(old).cash,8000);
 });

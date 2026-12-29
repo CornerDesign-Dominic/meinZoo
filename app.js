@@ -1,5 +1,5 @@
 import { mountAccountPage } from './account-page.js';
-import { attachVisitors } from './visitors.js';
+import { attachVisitors, syncVisitors } from './visitors.js';
 import { attachHabitatResidents } from './habitat-motion.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
 import { animalBadge, chromeIcon, escapeText, lifePhaseIcons, sexIcon, sexes } from './zoo-view.js';
@@ -8,8 +8,8 @@ import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-direc
 import { wildlife } from './wildlife.js';
 import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
-import { DAY, HOUR, MONTH, species, concessions, climates, fences,
-  loadGame, stats, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
+import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
+  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
@@ -143,8 +143,27 @@ function woodPanel(title, content, { heading = 'h2', detail = '', bodyClass = ''
     detail + '</div><div class="wood-panel-body' + (bodyClass ? ' ' + bodyClass : '') + '">' + content + '</div></section>';
 }
 
+function visitorsView() {
+  const { entered, present, tickets } = visitorCounts(zoo);
+  const { ticketPrice, guests } = stats(zoo);
+  const last = zoo.gate.lastMonth;
+  return '<dl>' + rows([
+    ['Jetzt im Zoo', format.format(present)],
+    ['Eintritte diesen Monat', format.format(entered)],
+    ['Bisher eingenommen', money(tickets, 'coin', true)],
+    ['Aktueller Eintritt', money(ticketPrice, 'coin', true)],
+    ['Prognose je vollem Monat', format.format(guests)],
+    ...(last ? [['Eintritte im Vormonat', format.format(last.entered)]] : []),
+  ]) + '</dl><p>Jeder Gast zählt einzeln. Das Ansehen der ausgestellten Tiere bestimmt die Nachfrage. Ab dem zweiten belegten Gehege steigt der Eintritt um je ' + economyRules.extraTicket.toLocaleString('de-DE') + ' Zoogeld.</p>';
+}
+
 function updateHeader() {
-  const { reputation, guests } = stats(zoo);
+  const { reputation } = stats(zoo);
+  const { entered } = visitorCounts(zoo);
+  if (view?.key === 'visitors') {
+    const panel = modal.querySelector('.wood-dialog-panel');
+    if (panel) panel.innerHTML = visitorsView();
+  }
   const calendar = Math.floor(zoo.time / MONTH);
   const indicator = (label, value, motif) => '<div class="hud-row" title="' + label + '">' +
     '<span class="sr-only">' + label + ' </span>' + money(value, motif, true) + '</div>';
@@ -152,14 +171,17 @@ function updateHeader() {
   const content = '<div class="hud-values">' +
     indicator('Zoogeld', zoo.cash, 'coin') + indicator('Tiermünzen', zoo.tokens, 'token') +
     '</div><div class="hud-values">' +
-    indicator('Zoo-Ansehen', reputation, 'star') + indicator('Besucher pro Monat', guests, 'guests') +
+    indicator('Zoo-Ansehen', reputation, 'star') + '<button type="button" class="hud-row guest-count" aria-haspopup="dialog" data-open="visitors" aria-label="Besucher diesen Monat: ' + entered + '">' +
+      money(entered, 'guests', true) + '<span aria-hidden="true">›</span></button>' +
     '</div><div class="hud-date">' + chromeIcon('calendar') + '<div class="hud-date-values">' +
     '<div>Jahr ' + format.format(Math.floor(calendar / 12) + 1) + '</div>' +
     '<div>Monat ' + (calendar % 12 + 1) + '</div>' +
     '<div class="hud-month-timer" role="timer" aria-label="Restzeit bis zum nächsten Zoo-Monat" ' +
     'title="Restzeit bis zum nächsten Zoo-Monat"></div></div></div>';
   if (balances.dataset.content !== content) {
+    const focused = document.activeElement?.classList.contains('guest-count');
     balances.innerHTML = content;
+    if (focused) balances.querySelector('.guest-count').focus({preventScroll:true});
     balances.dataset.content = content;
   }
   const elapsed = zoo.time - calendar * MONTH;
@@ -181,7 +203,7 @@ function zooPage() {
     name: zooItemName(item),
     residents: item.area ? residents(zoo, item.id) : [],
   }));
-  return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries, stats(zoo).guests) +
+  return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries) +
     (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
     '<button type="button" class="pixel-entrance-button" data-zoo-jump="entrance" aria-label="Zum Zoo-Eingang springen" title="Zum Zoo-Eingang springen">' +
     chromeIcon('jump-start') + '</button>' +
@@ -630,11 +652,11 @@ function renderPage() {
       updateLayers();
     }
   }
-  attachVisitors(app, stats(zoo).guests);
+  attachVisitors(app, zoo);
   attachHabitatResidents(app);
   renderTutorialGuide();
 }
-window.addEventListener('resize', () => attachVisitors(app, stats(zoo).guests));
+window.addEventListener('resize', () => attachVisitors(app, zoo));
 
 function buildView() {
   const waiting = holding();
@@ -1322,7 +1344,7 @@ function financesPage() {
   const gold = value => money(Math.round(value), 'coin', true);
   const sales = Object.entries(concessions).map(([key, info]) => [info.label, gold(economy.sales[key].revenue)]);
   const earnings = [
-    ['Eintritt', gold(economy.tickets)],
+    ['Eintritt', money(economy.tickets, 'coin', true)],
     ...sales,
     ['Spenden', gold(economy.donations)],
   ];
@@ -1650,17 +1672,16 @@ function actionConfirmation(action, id) {
     return animal.bred ? null : { action, id, label: 'Tier zurückgeben',
       prompt: animal.name + ' an die Tiervermittlung zurückgeben?', tokens: species[animal.kind].price };
   }
-  const { cost, tokens, reputation } = releaseReward(zoo, animal);
+  const { cost, tokens } = releaseReward(zoo, animal);
   if (zoo.cash < cost) return null;
   return { action, id, label: 'Tier auswildern', prompt: animal.name + ' dauerhaft auswildern?', cost,
-    ...(animal.bred ? { tokens, reputation } : { note: 'Gekaufte Tiere bringen beim Auswildern keine Belohnung.' }) };
+    ...(animal.bred ? { tokens } : { note: 'Gekaufte Tiere bringen beim Auswildern keine Belohnung.' }) };
 }
 
-function confirmationView({ action, id, label, prompt, note, cost, tokens, reputation }) {
+function confirmationView({ action, id, label, prompt, note, cost, tokens }) {
   const values = [
     ...(cost === undefined ? [] : [['Kosten', money(cost, 'coin', true) + ' Zoogeld']]),
     ...(tokens === undefined ? [] : [[action === 'return' ? 'Erstattung' : 'Belohnung', money(tokens, 'token', true) + ' Tiermünzen']]),
-    ...(reputation === undefined ? [] : [['Ansehen', money(reputation, 'star', true)]]),
   ];
   return '<div class="wood-dialog-panel"><p><strong>' + escapeText(prompt) + '</strong></p>' +
     (note ? '<p>' + escapeText(note) + '</p>' : '') + (values.length ? '<dl>' + rows(values) + '</dl>' : '') +
@@ -1674,7 +1695,8 @@ function returnReportView(report) {
   const gold = value => money(Math.round(value), 'coin', true);
   const gross = report.tickets + report.donations + Object.values(report.sales).reduce((sum, value) => sum + value, 0);
   const earnings = [
-    ['Eintritt', gold(report.tickets)],
+    ...(report.entries === undefined ? [] : [['Eintritte', format.format(report.entries)]]),
+    ['Eintritt', money(report.tickets, 'coin', true)],
     ...Object.entries(report.sales).map(([kind, value]) => [concessions[kind].name, gold(value)]),
     ['Spenden', gold(report.donations)], ['Einnahmen gesamt', gold(gross)],
     ['Futterkosten', gold(report.feed)], ['Bilanz', gold(gross - report.feed)],
@@ -1740,6 +1762,7 @@ function showView(key, id = null, back = view) {
     'nursery-animals': [officeSection() === 'aufzuchtstation' && species[id?.kind]?.name,
       () => nurseryPicker(id.slot, id.kind)],
     place: [isInHolding(animal) && 'Tier ins Gehege setzen', () => placeView(animal)],
+    visitors: ['Besucher', visitorsView],
     'task-book': ['Aufgabenbuch', taskBookView],
     settings: ['Einstellungen', settingsView],
     'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
@@ -2188,6 +2211,7 @@ function refresh(returning = false) {
   const lastLog = zoo.log[0];
   const report = syncTime(returning);
   const after = snapshot();
+  syncVisitors(zoo);
   updateHeader();
   if (shopping) updateMarket(before !== after);
   const inDiary = page === 'office' && officeSection() === 'tagebuch';

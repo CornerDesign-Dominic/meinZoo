@@ -7,6 +7,7 @@ import { newGame, loadGame, buy, buildEnclosure, assign, canAssign, advance, MON
 function setup(sexes, kind = 'fox') {
   const z = newGame(0);
   z.tokens = 1000;
+  z.cash = 100000;
   let p;
   for (const sex of sexes) {
     assert.ok(buy(z,kind,sex,0));
@@ -147,7 +148,7 @@ test('all enclosure upgrades use increasing prices and have matching resident po
     for (const key of layout.placeOrder) assert.ok(layout.nodes[layout.places[key].access]);
     for (let n=3;n<max;n++) {
       const price=enclosureUpgradePrice(z,p);
-      assert.equal(price,Math.round(plan.perSlot*(5+n-3)/5));
+      assert.equal(price,Math.round(plan.basePrice*(25+(n-3)*10)/100));
       z.cash=price-1;
       assert.equal(upgradeEnclosure(z,p.id),false);
       z.cash=price;

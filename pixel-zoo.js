@@ -116,7 +116,7 @@ export function standScene(stand) {
 
 const walkwaySign = name => '<span class="pixel-plaque" aria-hidden="true">' + escapeText(name) + '</span>';
 
-export function pixelWalkway(zoo, entries, guests) {
+export function pixelWalkway(zoo, entries) {
   const panels = entries.map(({ item, kind, name, residents }) => {
     const action = item.area ? 'pen' : 'stand-detail';
     return '<button class="pixel-panel pixel-' + kind + '" data-open="' + action + '" data-id="' + item.id +

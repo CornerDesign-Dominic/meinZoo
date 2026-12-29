@@ -1,8 +1,9 @@
-// Purely visual simulation; does not modify the economic game state.
+// Project the saved admission ledger onto the visible part of the zoo path.
+import { concessions } from './balance.js';
 export const visitorConfig = Object.freeze({
-  visitorsPerFigure: 10, lanes: 4, speedMin: 15, speedMax: 22, referenceHeight: 75,
+  lanes: 4, referenceHeight: 75,
   pointSpacing: 84, watchMin: 5, watchMax: 15, serviceMin: 3, serviceMax: 5,
-  queueSize: 5, standDepartureDistance: 58, purchase: {drinks:.5, food:.25, merch:.1}
+  queueSize: 5, standDepartureDistance: 58, purchase: Object.fromEntries(Object.entries(concessions).map(([key,v])=>[key,v.demand]))
 });
 const C = visitorConfig;
 // The shared 4×4 atlas contains side, rear three-quarter, front three-quarter and rear idle rows.
@@ -31,7 +32,7 @@ const pick = values => values[Math.floor(Math.random() * values.length)];
 const groupIsStanding = group => group.state === 'watch' || (group.state === 'queue' && group.arrived);
 const visitors = [];
 let buildings = [], width = 0, scale = 1, layer = null, track = null, scroll = null;
-let nextId = 0, last = 0, frame = 0, pathHeight = 1;
+let last = 0, frame = 0, pathHeight = 1;
 const nodes = new Map();
 const reserved = new Map();
 const queues = new Map();
@@ -48,16 +49,16 @@ function release(v) {
   }
   v.point=null; v.queue=null; v.arrived=false;
 }
-function spawn(x, maxSize, minSize = 1) {
-  const options = formationOptions.filter(({ types }) => types.length >= minSize && types.length <= maxSize);
+function spawn(x, {id, size, until}) {
+  const options = formationOptions.filter(({ types }) => types.length === size);
   let roll = random(0, options.reduce((total, option) => total + option.weight, 0));
   const formation = options.find(option => (roll -= option.weight) < 0);
   const members = [];
-  let speed = C.speedMax;
+  let speed = 0;
   for (const [index, type] of formation.types.entries()) {
     const role = type === 'adult' ? pick(['woman', 'man']) : type === 'child' ? pick(['childA', 'childB']) : type;
     const look = pick(looks[role].filter(key => members.every(member => member.look !== key)));
-    speed = Math.min(speed, random(C.speedMin, C.speedMax));
+
     members.push({
       look, shift: index - (formation.types.length - 1) / 2,
       phase: Math.random(), stride: role.startsWith('child') ? random(.76, .95) : random(.92, 1.12),
@@ -65,7 +66,7 @@ function spawn(x, maxSize, minSize = 1) {
   }
   const lane = randomLane();
   return {
-    id: ++nextId, x, y: laneY(lane), lane, speed,
+    id, until, x, y: laneY(lane), lane, speed,
     state: 'walk', direction: 'right', formation: formation.name, members, standingBlend: 0,
     seen: new Set(), bought: new Set(), timer: 0, point: null, queue: null, arrived: false,
   };
@@ -98,8 +99,14 @@ function move(v,x,y,dt) {
   if(distance<=step || distance<.1){v.x=x;v.y=y;return true;}
   v.x+=dx*step/distance;v.y+=dy*step/distance/pathHeight;return false;
 }
+let clock = 0;
 function tick(dt) {
+  clock += dt * 1000;
   for(const v of visitors) {
+    const seconds = Math.max(.1, (v.until-clock)/1000);
+    // Keep scheduled departures even after a stop, rotation or a long queue.
+    if (seconds < 6 && v.state !== 'walk') continueWalk(v);
+    v.speed = Math.max(0, width - v.x) / scale / seconds;
     if(v.state==='watch'){
       v.timer-=dt;if(v.timer<=0)continueWalk(v);
     }else if(v.state==='approach'){
@@ -122,12 +129,7 @@ function tick(dt) {
       const laneStep=Math.min(Math.abs(dy), .65*step/pathHeight);
       move(v,v.x+step,v.y+Math.sign(dy)*laneStep,dt);
       for(const b of buildings){
-        if(!v.seen.has(b.id)&&v.x>=b.start && old<=b.end){choose(v,b);if(v.state!=='walk')break;}
-      }
-      if(v.x>width+45*scale){
-        const size = v.members.length;
-        release(v);
-        Object.assign(v, spawn(-random(45, 105) * scale, size, size));
+        if(seconds>6&&!v.seen.has(b.id)&&v.x>=b.start && old<=b.end){choose(v,b);if(v.state!=='walk')break;}
       }
     }
   }
@@ -205,7 +207,7 @@ function loop(now) {
   draw();
 }
 
-export function attachVisitors(root,guestCount){
+export function attachVisitors(root,zoo){
   const next=root.querySelector('.pixel-track');
   if (!next) {
     track = null;
@@ -247,21 +249,29 @@ export function attachVisitors(root,guestCount){
     if(v.point){const p=b?.points.find(p=>p.key===v.point.key);if(p)v.point=p;else continueWalk(v);}
     if(v.queue&&!current.has(v.queue))continueWalk(v);
   }
-  const target = Math.max(0, Math.floor(guestCount / C.visitorsPerFigure));
-  let people = visitors.reduce((sum, group) => sum + group.members.length, 0);
-  while (people > target) {
-    const group = visitors.pop();
-    people -= group.members.length;
-    release(group);
-  }
-  const initial = visitors.length === 0;
-  while (people < target) {
-    const group = spawn(-random(45, 105) * scale, target - people);
-    if (initial) group.x = width * (people + group.members.length / 2) / target;
-    for (const building of buildings) if (building.end < group.x) group.seen.add(building.id);
-    visitors.push(group);
-    people += group.members.length;
-  }
+  syncVisitors(zoo);
   if (!frame) frame = requestAnimationFrame(loop);
+}
+
+export function syncVisitors(zoo) {
+  if (!track?.isConnected) return;
+  const jump = Math.abs(zoo.time - clock) > 2500;
+  clock = zoo.time;
+  const active = new Map(zoo.gate.groups.map(group => [group.id, group]));
+  for (let i=visitors.length-1;i>=0;i--) {
+    const v = visitors[i];
+    if (jump || !active.has(v.id)) {
+      release(v);
+      visitors.splice(i,1);
+      nodes.get(v.id)?.remove();
+      nodes.delete(v.id);
+    } else active.delete(v.id);
+  }
+  for (const group of active.values()) {
+    const fraction = Math.max(0,(clock-group.start)/(group.until-group.start));
+    const visitor = spawn(24*scale + (width-48*scale)*fraction, group);
+    for (const b of buildings) if (b.end < visitor.x) visitor.seen.add(b.id);
+    visitors.push(visitor);
+  }
   draw();
 }

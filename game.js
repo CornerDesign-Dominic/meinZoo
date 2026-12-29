@@ -11,12 +11,16 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, earned: 0, releaseReputation: 0,
+  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, gate: newGate(),
     research: { unlocked: false, projects: {} }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
   const zoo = restoreGame(saved, now);
+  delete zoo.releaseReputation;
+  // Old starter saves cannot afford any enclosure at the new prices.
+  if (!zoo.gate && !zoo.pens.length && !zoo.stands.length && zoo.cash === 2400) zoo.cash = rules.startingCash;
+  zoo.gate ??= newGate();
   for (const animal of zoo.animals) delete animal.enteredAt;
   for (const stand of zoo.stands) delete stand.condition;
   for (const pen of zoo.pens) {
@@ -117,16 +121,18 @@ export function canBuildEnclosure(zoo, animal) {
 export function enclosureUpgradePrice(zoo, pen) {
   const { kind, capacity, max } = enclosureInfo(zoo, pen);
   if (capacity >= max) return null;
-  const { min, perSlot } = enclosurePlans[kind];
-  return Math.round(perSlot * (1 + (capacity - min) * 0.2));
+  const { min, basePrice } = enclosurePlans[kind];
+  return Math.round(basePrice * (rules.firstUpgradePercent + (capacity - min) * rules.upgradeStepPercent) / 100);
 }
 
 export function stats(zoo) {
   const housed = zoo.animals.filter(animal => animal.pen !== null);
-  const reputation = zoo.releaseReputation + housed.reduce((sum, animal) => sum + animalAppeal(animal), 0);
-  const guests = housed.length ? (12 + Math.floor(reputation * 1.4)) * (MONTH / HOUR) : 0;
+  const reputation = housed.reduce((sum, animal) => sum + animalAppeal(animal), 0);
+  const occupied = new Set(housed.map(a => a.pen)).size;
+  const guests = occupied ? Math.round(rules.baseGuests + rules.appealFactor * Math.sqrt(reputation)) : 0;
+  const ticketPrice = occupied ? rules.baseTicket + rules.extraTicket * (occupied - 1) : 0;
   const feed = housed.reduce((sum, animal) => sum + species[animal.kind].feed, 0) * (MONTH / HOUR);
-  const tickets = guests * 3;
+  const tickets = guests * ticketPrice;
   const sales = Object.fromEntries(Object.entries(concessions).map(([kind, info]) => {
     const stands = zoo.stands.filter(stand => stand.kind === kind);
     const capacity = guests ? Math.min(1, stands.length * visitorsPerStand / guests) : 0;
@@ -158,7 +164,7 @@ export function stats(zoo) {
   }
   const donations = Math.round(Object.values(donationsByAnimal).reduce((sum, amount) => sum + amount, 0) * scale) / scale;
   const concessionRevenue = Object.values(sales).reduce((sum, item) => sum + item.revenue, 0);
-  return { reputation, guests, tickets, sales, donations, donationsByAnimal, feed,
+  return { reputation, guests, ticketPrice, tickets, sales, donations, donationsByAnimal, feed,
     net: tickets + concessionRevenue + donations - feed };
 }
 
@@ -376,18 +382,17 @@ export function releaseReward(zoo, animal) {
   const stage = lifeStage(zoo, animal);
   const { cost } = releaseByStage[stage];
   // Otherwise purchased animals could be cycled through release for profit and reputation.
-  if (!animal.bred) return { cost, tokens: 0, reputation: 0 };
+  if (!animal.bred) return { cost, tokens: 0 };
   return {
     cost,
     tokens: releaseTokens(animal.kind, stage),
-    reputation: Math.floor(Math.ceil(animalAppeal(animal) / 3) * (stage === 'Jungtier' ? 0.5 : 1)),
   };
 }
 
 export function release(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
   if (!animal) return false;
-  const { cost, tokens, reputation } = releaseReward(zoo, animal);
+  const { cost, tokens } = releaseReward(zoo, animal);
   if (zoo.cash < cost) return false;
   const records = animalBookEntry(zoo, animal);
   records.released++;
@@ -398,7 +403,6 @@ export function release(zoo, id) {
   zoo.animals = zoo.animals.filter(item => item.id !== id);
   zoo.cash -= cost;
   zoo.tokens += tokens;
-  zoo.releaseReputation += reputation;
   log(zoo, animal.name + ' wurde ausgewildert.');
   return true;
 }
@@ -747,14 +751,61 @@ export function cashBalance(zoo) {
   return zoo.cash + (zoo.carry === undefined ? zoo.earned ?? 0 : zoo.carry / unit);
 }
 
+function newGate() {
+  return { entered: 0, tickets: 0, progress: 0, sequence: 0, groups: [] };
+}
+
+export function visitorCounts(zoo) {
+  const { entered, tickets, groups } = zoo.gate;
+  return { entered, tickets, present: groups.reduce((sum,g) => sum + g.size, 0) };
+}
+
+// Integrate demand in guest-milliseconds. One paid group is one persisted
+// visual group, independent of screen, frame rate or whether the app is open.
+function admit(zoo, economy, delta) {
+  const gate = zoo.gate;
+  const end = zoo.time + delta;
+  const monthEnd = end % MONTH === 0;
+  const { guests, ticketPrice } = economy;
+  const duration = rules.visitSeconds;
+  const stay = 1000 * (duration.entrance + zoo.pens.length * duration.enclosure +
+    zoo.stands.length * duration.stand);
+  let count = 0;
+  if (!guests) gate.progress = 0;
+  gate.progress += guests * delta;
+  while (guests && gate.progress >= MONTH) {
+    const planned = rules.groupSizes[gate.sequence % rules.groupSizes.length];
+    const available = Math.floor(gate.progress / MONTH);
+    if (!monthEnd && available < planned) break;
+    const size = Math.min(planned,available);
+    gate.progress -= size * MONTH;
+    const start = end - Math.floor(gate.progress / guests);
+    const id = ++gate.sequence;
+    const until = start + Math.round(stay * (.85 + (id * 73 % 31) / 100));
+    gate.groups.push({ id, size, start, until });
+    count += size;
+  }
+  gate.groups = gate.groups.filter(g => g.until > end);
+  gate.entered += count;
+  const paid = count * ticketPrice;
+  gate.tickets += paid;
+  if (monthEnd) {
+    gate.lastMonth = { entered: gate.entered, tickets: gate.tickets };
+    gate.entered = gate.tickets = gate.progress = 0;
+  }
+  return { paid, count };
+}
+
 function simulate(zoo, delta, report) {
   const hadAnimals = zoo.animals.length > 0;
   const share = delta / MONTH;
   if (share) {
     const economy = stats(zoo);
-    book(zoo, 0, economy.net, delta);
+    const { paid, count } = admit(zoo, economy, delta);
+    book(zoo, paid, economy.net - economy.tickets, delta);
     if (report) {
-      report.tickets += economy.tickets * share;
+      report.tickets += paid;
+      report.entries = (report.entries ?? 0) + count;
       report.donations += economy.donations * share;
       report.feed += economy.feed * share;
       for (const [kind, sales] of Object.entries(economy.sales)) report.sales[kind] += sales.revenue * share;
@@ -817,7 +868,7 @@ function simulate(zoo, delta, report) {
 
 export function advance(zoo, elapsed, report) {
   while (elapsed > 0) {
-    const step = Math.min(elapsed, rules.maxStep);
+    const step = Math.min(elapsed, rules.maxStep, MONTH - zoo.time % MONTH);
     simulate(zoo, step, report);
     elapsed -= step;
   }
@@ -835,7 +886,7 @@ export function tick(zoo, now = Date.now(), report) {
 export function resumeZoo(zoo, now = Date.now()) {
   const elapsed = Math.max(0, now - zoo.updated);
   const report = {
-    elapsed, simulated: Math.min(rules.offlineLimit, elapsed), tickets: 0, donations: 0, feed: 0,
+    elapsed, simulated: Math.min(rules.offlineLimit, elapsed), entries: 0, tickets: 0, donations: 0, feed: 0,
     sales: Object.fromEntries(Object.keys(concessions).map(kind => [kind, 0])),
   };
   tick(zoo, now, report);
@@ -846,6 +897,7 @@ export function collectReturnReport(zoo, report) {
   const previous = zoo.pendingReturnReport;
   if (!previous && report.elapsed < 1000) return null;
   if (previous) {
+    report.entries += previous.entries ?? 0;
     for (const key of ['elapsed', 'simulated', 'tickets', 'donations', 'feed']) report[key] += previous[key];
     for (const kind of Object.keys(concessions)) report.sales[kind] += previous.sales[kind];
   }

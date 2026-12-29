@@ -395,4 +395,21 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .sim-visitor[data-look="child-mint"] { --visitor-atlas: url('./assets/pixel-visitor-child-mint.webp'); }
 .sim-visitor[data-look="child-blue"] { --visitor-atlas: url('./assets/pixel-visitor-child-blue.webp'); }
 .sim-visitor[data-look="child-gold"] { --visitor-atlas: url('./assets/pixel-visitor-child-gold.webp'); }
-@media(prefers-reduced-motion:reduce){.visitor-layer{display:none}}
+
+.balances button.guest-count {
+  min-height: 28px;
+  min-width: 52px;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  gap: 5px;
+  color: inherit;
+  font: inherit;
+  background: #35180040;
+  border: 0;
+  border-radius: 7px;
+  box-shadow: none;
+  text-shadow: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .visitor-layer { display:block }
+}

@@ -62,3 +62,9 @@ Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Geh
 Die aktiven Preise, Zeitwerte und Tierparameter stehen in `balance.js`. Mit `npm test` die Logik prüfen. `npm run compare` gibt 21 reproduzierbare JSON-Zeilen für zwei Spieltage aus. Mit `npm run compare -- 5` sind fünf Tage möglich. Alle Werte sind Summen für den gewählten Zeitraum, Lager und Aufzucht sind Endbestände.
 
 Nur das Testmodell wiederholt Tierarten ab zehn Gehegen. Es beginnt mit voll ausgebauten Gehegen, erwachsenen Gründertieren, einem Getränkeverkauf bzw. ab drei Gehegen allen drei Verkaufsarten und ausreichendem Guthaben. Es kauft keine Gebäude während der Messung. Die Zucht folgt den aktuell implementierten Regeln. Der Testspieler versucht stündlich, sieben von zehn Nachkommen jung und die übrigen nach dem Heranwachsen auszuwildern. Die Aufzucht ist durch die tatsächlich verfügbaren Plätze begrenzt. Auswilderungen, Einnahmen und Kosten werden mit dem Kontostand abgeglichen. Die Zielmargen sind keine Eingabe. Bis ZG-03/04 gelten die bisherigen Spenden- und Standraten und nur Futter als laufende Kosten.
+
+## Besucher und Eintritt
+
+Die Zahl oben zählt die Eintritte seit Monatsbeginn. Antippen zeigt zusätzlich die aktuell anwesenden Gäste, die bisherigen Eintrittseinnahmen und die Prognose für einen vollen Monat bei aktuellem Bestand. Ein Zoo-Monat dauert zwei Stunden. Familien betreten den Zoo gemeinsam, jedes Mitglied zahlt einmal. Beim Monatswechsel bleiben laufende Besuche erhalten.
+
+Ältere Spielstände behalten ihre Plätze. Wer noch keine Gehege oder Stände und genau das alte Startguthaben von 2.400 Zoogeld hat, erhält beim Umstieg einmalig das neue Startguthaben von 8.000 Zoogeld.

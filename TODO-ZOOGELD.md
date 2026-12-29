@@ -6,7 +6,7 @@ Stand 29.12.2026 · Arbeitsliste für die Vorschau. Nach jedem Paket Tests und E
 
 - [x] Aufgabenbuch, Tutorial und FAQ. Reguläre Aufgaben und Belohnungen bleiben offen.
 - [x] Haltungsgrenzen, Verwandtschaftsprüfung und Schalter „Zucht pausieren“. Zufriedenheit und manuelle Reparaturen entfernt.
-- [x] Drei Startplätze, Ausbau bis fünf bis dreizehn Plätze je Art. Neue Preise folgen in ZG-02.
+- [x] Drei Startplätze, Ausbau bis fünf bis dreizehn Plätze je Art.
 
 ## ZG-01 · Rechenmodell und Vergleichstests
 
@@ -16,10 +16,12 @@ Stand 29.12.2026 · Arbeitsliste für die Vorschau. Nach jedem Paket Tests und E
 
 ## ZG-02 · Besucher, Eintritt und Gehegebau
 
-- [ ] Nur ausgestellte Tiere liefern Ansehen. Auch gespeichertes Auswilderungsansehen aus der Berechnung nehmen. Ohne Tiere keine Besucher und keine Grundkosten.
-- [ ] Monatliche Nachfrage auf ganze Besucher runden. Formel 720 + 26 × √Ansehen. Eintritt 1 + 0,25 × (belegte Gehege − 1). Kontrollfall bei 12 Ansehen und einem Gehege ergibt 810 Eintritte und 810 Zoogeld bei konstantem Bestand.
-- [ ] Jede Figur einzeln zählen, auch Familienmitglieder. Eintritt einmal beim Betreten buchen. Besucher über den Monat verteilen. Tatsächliche Eintritte, anwesende Gäste und Prognose getrennt anzeigen.
-- [ ] Startkapital, Bau- und Ausbaupreise zusammen ändern. Alle drei Startarten mit erstem Automaten durchspielen. Vorhandene Plätze erhalten.
+- [x] Nur ausgestellte Tiere liefern Ansehen. Auch gespeichertes Auswilderungsansehen aus der Berechnung nehmen. Ohne Tiere keine Besucher und keine Grundkosten.
+- [x] Monatliche Nachfrage auf ganze Besucher runden. Formel 720 + 26 × √Ansehen. Eintritt 1 + 0,25 × (belegte Gehege − 1). Kontrollfall bei 12 Ansehen und einem Gehege ergibt 810 Eintritte und 810 Zoogeld bei konstantem Bestand.
+- [x] Jede Figur einzeln zählen, auch Familienmitglieder. Eintritt einmal beim Betreten buchen. Besucher über den Monat verteilen. Tatsächliche Eintritte, anwesende Gäste und Prognose getrennt anzeigen.
+- [x] Startkapital, Bau- und Ausbaupreise zusammen ändern. Alle drei Startarten mit erstem Automaten durchspielen. Vorhandene Plätze erhalten.
+
+Geprüft mit 19 automatisierten Tests und 21 reproduzierbaren Vergleichsläufen. Besucherfenster bei 320, 390 und 1280 Pixeln mit Platzhaltergrafiken getestet.
 
 ## ZG-03 · Spenden und sichtbare Besucheraktionen
 
