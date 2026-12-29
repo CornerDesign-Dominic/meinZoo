@@ -6,3 +6,6 @@ export const firebaseConfig = {
   messagingSenderId: '377517537952',
   appId: '1:377517537952:web:5c96a6a23cd26eb232a7c5',
 };
+
+// Enable after deploying both callables and approving legacy imports.
+export const cloudEnabled = false;

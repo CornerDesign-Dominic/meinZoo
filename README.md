@@ -134,9 +134,9 @@ Mit node scripts/profile-cloud.js die JSON-Größen und lokalen Projektionszeite
 
 ## FB-03 · Serverseitige Spielaktionen
 
-Mit Node 24 lokal prüfen über `node --test` und `node scripts/profile-server.js`. Der SQLite-Adapter dient lokalen Tests. Bis FB-04 spielt der Browser weiterhin lokal.
+Mit Node 24 lokal prüfen über `node --test` und `node scripts/profile-server.js`. Der SQLite-Adapter dient lokalen Tests. Der Betriebsmodus wird in FB-04 festgelegt.
 
-In FB-04 `firebaseEndpoint({onCall,HttpsError},store)` aus server/engine.js mit firebase-functions/v2/https und Firestore verbinden. Die UID stammt ausschließlich aus dem geprüften request.auth der Callable Function. Im Beispiel für request.data die tatsächliche Zoo-ID und aktuelle Revision (Startwert 0) einsetzen.
+server/index.js verbindet `firebaseEndpoint` mit Firebase Functions und Firestore. Die UID stammt ausschließlich aus dem geprüften request.auth der Callable Function. Im Beispiel für request.data die tatsächliche Zoo-ID und aktuelle Revision (Startwert 0) einsetzen.
 
 ```json
 {"requestId":"buy-123","zooId":"z_123","revision":0,"action":"buy","args":{"kind":"fox","sex":"w"}}
@@ -147,3 +147,28 @@ Der Server bestimmt Preis und Zeit. Für die Rückkehr dient die Aktion resume m
 Bei unklarer Verbindung dieselbe Anfrage unverändert wiederholen. Dieselbe ID mit anderen Daten ergibt already-exists. Bei aborted den Stand neu laden. Ältere Antworten dürfen keinen neueren Kontostand überschreiben.
 
 Der Adapter store.transact(uid,requestId,execute) prüft zuerst den gespeicherten Beleg. Für neue Aktionen lädt er einen isolierten Zoo und speichert Änderungen, Revision, Archiv und Beleg atomar. Bei technischen Fehlern alle Änderungen verwerfen.
+
+## FB-04 · Firestore und Gerätewechsel
+
+Der Entwicklungszweig enthält beide Betriebsarten. Mit `cloudEnabled = false` bleibt die veröffentlichte App lokal, bis die Firebase-Umgebung eingerichtet ist. Nach Bereitstellung der Regeln, Indexe und der beiden Funktionen `openZoo` und `zooAction` in europe-west3 den Schalter in firebase-config.js aktivieren und bei einer Änderung die Cache-Version in sw.js erhöhen. Ein Cloud-Fehler startet keinen leeren lokalen Zoo. Für den Produktivbetrieb sind FB-05 und der Verbindungstest aus FB-06 noch offen.
+
+### Tests
+
+Mit Node 22.13+ oder 24 und `npm ci` die Abhängigkeiten installieren. Den Firestore-Emulator nur auf localhost starten. Bei Port 8080 läuft die komplette Testsuite mit `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 node --test`. Ohne Emulator wird die Firestore-Integration übersprungen. Die Tests verwenden das Projekt demo-meinzoo und zufällige Kontokennungen.
+
+### Erstübernahme
+
+1. Der Browser fragt zuerst nach dem vorhandenen Cloud-Zoo der angemeldeten UID. Dieser hat immer Vorrang. Ein neues Konto ohne lokalen Stand erhält einen serverseitig erzeugten Zoo.
+2. Für den Import eines vorhandenen Entwicklungszoos den lokalen JSON-Spielstand aus dem UID-spezifischen Speicher prüfen. Nur die geprüfte Fassung freigeben. Als Administrator im Dokument `imports/{uid}` das Feld `sha256` mit dem SHA-256-Hexwert der kompakten JSON-Zeichenfolge (UTF-8, ohne abschließenden Zeilenumbruch) setzen. Den Wert aus einer geprüften Datei so berechnen, dass die Reihenfolge der Schlüssel erhalten bleibt.
+
+```sh
+node -e "const data=JSON.parse(require('node:fs').readFileSync(process.argv[1],'utf8'));console.log(require('node:crypto').createHash('sha256').update(JSON.stringify(data)).digest('hex'))" zoo.json
+```
+
+3. Beim Start prüft der Server UID, Version 3 und Freigabe. Die Transaktion übernimmt den Zoo, setzt Serverzeit und Revision 0 und entfernt die Freigabe. Bereits belegte globale IDs brechen die Übernahme ab. Ohne Freigabe bleibt der lokale Stand erhalten. Den alten lokalen Stand nach erfolgreicher Übernahme nicht als aktuellen Stand verwenden. Neue Geräte benötigen dasselbe verknüpfte Firebase-Konto.
+
+### Daten und Aufwand
+
+Die Transaktion prüft den Beleg unter transactions und den Spielerzeiger mit Revision und Prüfsummen. Der private Simulationsstand ist in komprimierte Abschnitte für Kern, Tiere, Besucher und Tagebuch unter zoos/{id}/simulation aufgeteilt. Die einzelnen Blöcke sind maximal 512.000 Bytes groß. Die Funktion vergleicht die Projektionen vor und nach einer Aktion im Speicher. Nur geänderte Blöcke, Tierakten, Übersichten und weitere geänderte Dokumente werden zusammen mit Spielerzeiger und Beleg geschrieben. Wenn eine Transaktion die Firestore-Grenzen überschreitet, scheitert sie vollständig.
+
+Der Client zeigt die Besucher und laufende Wirtschaft zwischen Serverantworten als Vorschau. Bei Aktionen, Rückkehr und alle zwei aktiven Minuten wird der Zustand abgeglichen. Größere Antworten ab 32 KiB enthalten die komprimierte Spielansicht. Die App braucht dafür DecompressionStream. Die Ansicht umfasst noch alle aktiven Tiere. Kosten und Datenvolumen einschließlich der gespeicherten Belege in FB-08 messen. Eine Aufbewahrungsfrist für Belege ist noch festzulegen.

@@ -1,3 +1,5 @@
+import { buttonCommand } from './cloud-client.js';
+import { previewCloud } from './game.js';
 import { mountAccountPage } from './account-page.js';
 import { attachVisitors, syncVisitors } from './visitors.js';
 import { attachHabitatResidents } from './habitat-motion.js';
@@ -23,8 +25,35 @@ const nav = document.querySelector('.nav-inner');
 const modal = document.querySelector('#modal');
 const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
-const {store,initialSave} = await startAccount(app);
-let zoo = loadGame(initialSave);
+const {store,initialSave,cloud} = await startAccount(app);
+let zoo = cloud ? cloud.zoo : loadGame(initialSave);
+let lastPreview=performance.now(),lastConfirmed=lastPreview,cloudBusy=false;
+async function submitCloud(action,args={}){
+  if(cloudBusy)return false;
+  cloudBusy=true;
+  const waiting=setTimeout(()=>{if(cloudBusy===true)toast('Dein Zoo wird synchronisiert …')},900);
+  try{
+    const reply=await cloud.command(zoo,action,args);
+    zoo=reply.zoo;
+    lastConfirmed=lastPreview=performance.now();
+    if(!reply.accepted){
+      renderPage();
+      updateView();
+      toast('Die Aktion ist nicht mehr möglich. Dein Zoo wurde aktualisiert.');
+      return false;
+    }
+    return reply;
+  }catch(error){
+    if(modal.open)modal.close();
+    app.innerHTML='<section class="office-home"><h1 class="page-title">Cloud-Speicherung</h1><p role="alert"></p><button class="primary wide">Zoo neu laden</button></section>';
+    app.querySelector('p').textContent=error.code==='functions/aborted'?
+      'Der Zoo wurde auf einem anderen Gerät geändert. Lade den aktuellen Stand.':
+      'Die Aktion konnte nicht bestätigt werden. Lade den Zoo neu, bevor du weiterspielst.';
+    app.querySelector('button').onclick=()=>location.reload();
+    cloudBusy='blocked';
+    return false;
+  }finally{clearTimeout(waiting);if(cloudBusy===true)cloudBusy=false;}
+}
 // Existing zoos are never interrupted by the onboarding. Their completed
 // actions are still recognized if they choose to resume it from the book.
 ensureTaskBook(zoo, !initialSave);
@@ -112,6 +141,7 @@ const animalById = id => zoo.animals.find(animal => animal.id === id);
 
 function save() {
   syncTutorialProgress(zoo);
+  if(cloud)return;
   try {
     store.save(zoo);
   } catch {
@@ -644,7 +674,8 @@ function renderPage() {
     }
     else if (editingLayout) {
       app.innerHTML = renderZooLayout(zoo, zooItemName, openPlacementGroups);
-      bindZooLayout(app, () => zoo, openPlacementGroups, message => {
+      bindZooLayout(app, () => zoo, openPlacementGroups, async message => {
+        if(cloud&&!await submitCloud('layout',{placement:zoo.zooPlacement}))return;
         save();
         renderPage();
         toast(message);
@@ -956,7 +987,7 @@ app.addEventListener('input',event=>{
   const form=event.target.closest('.release-settings');
   if(form) form.dataset.dirty='yes';
 });
-app.addEventListener('submit',event=>{
+app.addEventListener('submit',async event=>{
   const form=event.target;
   if(!form.matches('.release-settings'))return;
   event.preventDefault();
@@ -964,7 +995,10 @@ app.addEventListener('submit',event=>{
   const settings=Object.fromEntries(Object.keys(releaseDefaults).map(key=>[key,
     typeof releaseDefaults[key]==='number'?Number(values.get(key)):values.has(key)]));
   syncTime();
-  if(!configureRelease(zoo,Number(form.dataset.releasePen),settings,Number(values.get('reserve')))) {
+  if(cloud){
+    if(!await submitCloud('configure-release',{penId:penById(Number(form.dataset.releasePen)).globalId,
+      settings,reserve:Number(values.get('reserve'))}))return;
+  }else if(!configureRelease(zoo,Number(form.dataset.releasePen),settings,Number(values.get('reserve')))) {
     toast('Bitte prüfe die Grenzen und die Geldreserve.');
     return;
   }
@@ -1490,6 +1524,7 @@ function financesPage() {
 }
 
 function settingsView() {
+  if(cloud)return '<div class="office-view"><button class="primary wide" data-action="update">Nach Updates suchen</button></div>';
   return '<div class="office-view"><section><h3>App</h3><button class="primary wide" data-action="update">Nach Updates suchen</button></section>' +
     '<section><h3>Spielzeit vorspulen</h3><div class="office-settings-buttons">' +
     '<button class="secondary" data-action="skip-month">1 Zoo-Monat</button>' +
@@ -2010,12 +2045,13 @@ modal.addEventListener('cancel', event => {
   event.preventDefault();
   backView();
 });
-modal.addEventListener('submit', event => {
+modal.addEventListener('submit', async event => {
   if (event.target.id !== 'config') return;
   event.preventDefault();
   syncTime();
   const { id } = view;
-  const pen = buildEnclosure(zoo, id);
+  if(cloud&&!await submitCloud('build',{animalId:animalById(id)?.globalId}))return;
+  const pen = cloud?penById(animalById(id).pen):buildEnclosure(zoo, id);
   if (!pen) {
     updateConfig(event.target);
     if (event.target.isConnected) toast('Prüfe das verfügbare Zoogeld.');
@@ -2092,7 +2128,8 @@ function runAction(data) {
   }
 }
 
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
+  if(cloudBusy)return;
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
@@ -2100,14 +2137,17 @@ document.addEventListener('click', event => {
       data.tutorialSelect || data.tutorialRead || data.tutorialNavigate || data.tutorialAcknowledge) {
     syncTime();
     if (data.tutorialSkip !== undefined) {
-      skipTutorial(zoo);
+      if(cloud){if(!await submitCloud('tutorial-skip'))return;}
+      else skipTutorial(zoo);
       save();
       if (view?.key === 'task-book') updateView();
       else renderTutorialGuide();
     } else if (data.tutorialRead && tutorialStep(data.tutorialRead)) {
       openTutorialFaq(data.tutorialRead);
     } else if (data.tutorialResume !== undefined || data.tutorialSelect) {
-      const step = activateTutorial(zoo, availableTutorialSelection(data.tutorialSelect));
+      const selection=availableTutorialSelection(data.tutorialSelect)??null;
+      if(cloud&&!await submitCloud('tutorial-select',{step:selection}))return;
+      const step = cloud?currentTutorialStep(zoo):activateTutorial(zoo,selection);
       save();
       closeView();
       if (step) navigateTutorialStep(step.id);
@@ -2116,7 +2156,8 @@ document.addEventListener('click', event => {
     } else if (data.tutorialAcknowledge) {
       const step = currentTutorialStep(zoo);
       if (step?.id === data.tutorialAcknowledge && tutorialContext(step).acknowledge) {
-        acknowledgeTutorialStep(zoo, step.id);
+        if(cloud){if(!await submitCloud('tutorial-read',{step:step.id}))return;}
+        else acknowledgeTutorialStep(zoo, step.id);
         save();
         renderTutorialGuide();
         if (ensureTaskBook(zoo).status === 'completed') toast('Tutorial abgeschlossen. Du kannst alle Erklärungen im FAQ nachlesen.');
@@ -2267,7 +2308,14 @@ document.addEventListener('click', event => {
       }
     }
     const removedAnimal = ['release', 'return'].includes(data.action) ? animalById(Number(data.id)) : null;
-    const message = runAction(data);
+    let message;
+    if(cloud){
+      const command=buttonCommand(zoo,data,view?.id,holdingReleaseQuote);
+      if(!command||!await submitCloud(...command))return;
+      if(data.action==='release-holding')holdingSelection.clear();
+      message=data.action==='buy'?'Tier wartet im Übergangslager.':
+        data.action==='analyze'?traitLabel(animalById(Number(data.id))):'Gespeichert.';
+    }else message=runAction(data);
     if (!message) {
       if (data.action === 'raise' && view?.key === 'nursery-animals') {
         renderPage();
@@ -2333,6 +2381,12 @@ function goToPage(next, hash = next === 'map' ? '#karte' : '', historyState = {}
 }
 
 function syncTime(returning = false) {
+  if(cloud){
+    const now=performance.now();
+    previewCloud(zoo,Math.min(5000,Math.floor(now-lastPreview)));
+    lastPreview=now;
+    return null;
+  }
   let latest;
   try { latest = store.read(); } catch { return null; }
   if (latest?.version === 3 && latest.updated >= zoo.updated) zoo = loadGame(latest);
@@ -2357,6 +2411,7 @@ function enclosureUpgradeShortfall(id) {
 }
 
 function refresh(returning = false) {
+  if(cloudBusy)return;
   const shopping = page === 'office' && officeSection() === 'tierkauf';
   const inNursery = page === 'office' && officeSection() === 'aufzuchtstation';
   const inAnimalDirectory = page === 'office' && !activeAnimalId && managementPage()?.view === 'animals';
@@ -2474,8 +2529,19 @@ async function checkForUpdate(button) {
 }
 
 bindZooDirectory(app, () => zoo);
-const initialReport = syncTime(Boolean(initialSave));
+const initialReport = cloud ? (cloud.created?null:collectReturnReport(zoo,cloud.report)) :
+  syncTime(Boolean(initialSave));
 renderPage();
 showReturnReport(initialReport);
-setInterval(() => { if (!document.hidden) refresh(); }, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(true); });
+async function refreshSession(returning=false){
+  if(document.hidden||cloudBusy)return;
+  if(cloud&&(returning||performance.now()-lastConfirmed>=120000)){
+    const reply=await submitCloud('resume');
+    if(!reply)return;
+    if(!app.querySelector('.release-settings[data-dirty]')&&!['konto','aufbau'].includes(officeSection()))renderPage();
+    if(returning)showReturnReport(collectReturnReport(zoo,reply.report));
+  }
+  refresh(returning);
+}
+setInterval(()=>refreshSession(),1000);
+document.addEventListener('visibilitychange',()=>refreshSession(true));

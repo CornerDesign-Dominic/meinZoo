@@ -1,4 +1,5 @@
-import { firebaseConfig } from './firebase-config.js';
+import { connectCloud } from './cloud-client.js';
+import { firebaseConfig, cloudEnabled } from './firebase-config.js';
 import { openSession, accountStore } from './account-session.js';
 
 let client;
@@ -27,10 +28,12 @@ export async function startAccount(app) {
       const session = await getFirebaseAccount();
       const store = accountStore(localStorage,session);
       const initialSave = store.migrate();
-      return {session,store,initialSave};
+      if(!cloudEnabled)return {session,store,initialSave};
+      const cloud=await connectCloud(session,initialSave);
+      return {session,store,cloud,initialSave:cloud.zoo};
     };
     const pending = navigator.locks ? navigator.locks.request('meinzoo-account',start) : start();
-    const timeout = new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timeout')),15000);});
+    const timeout = new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timeout')),cloudEnabled?90000:15000);});
     const result = await Promise.race([pending,timeout]);
     let changing = false;
     result.session.watch(()=>{
@@ -43,7 +46,9 @@ export async function startAccount(app) {
   } catch (error) {
     app.innerHTML = '<section class="office-home"><h1 class="page-title">Spielerkonto</h1>' +
       '<p role="alert"></p><button class="primary wide">Erneut versuchen</button></section>';
-    app.querySelector('p').textContent = error.code === 'auth/operation-not-allowed' ?
+    app.querySelector('p').textContent = error.code === 'functions/permission-denied' ?
+      'Dieser lokale Zoo ist noch nicht zur Übernahme freigegeben. Dein Spielstand bleibt auf diesem Gerät.' :
+      error.code === 'auth/operation-not-allowed' ?
       'Die Gastanmeldung ist derzeit deaktiviert.' :
       'Dein Zoo konnte nicht geöffnet werden. Prüfe Internetverbindung und Gerätespeicher.';
     app.querySelector('button').onclick = () => location.reload();

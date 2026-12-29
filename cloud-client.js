@@ -1,0 +1,66 @@
+import {globalId} from './identity.js';
+
+export async function connectCloud(session,local){
+  const sdk=await import('https://www.gstatic.com/firebasejs/12.5.0/firebase-functions.js');
+  const functions=sdk.getFunctions(session.auth.app,'europe-west3');
+  const call=name=>sdk.httpsCallable(functions,name,{timeout:60000});
+  const open=call('openZoo'),send=call('zooAction');
+  const check=()=>{if(!session.current())throw new Error('Session changed')};
+  check();
+  let {data:pointer}=await open({local:local?true:null});
+  if(pointer.needsImport){
+    check();
+    pointer=(await open({local:JSON.stringify(local)})).data;
+  }
+  async function command(z,action,args={}){
+    check();
+    const data={requestId:globalId('req'),zooId:z.zooId,revision:z.revision,action,args};
+    let result;
+    try{result=await send(data)}
+    catch(error){
+      if(!['functions/unavailable','functions/deadline-exceeded','functions/internal'].includes(error.code))throw error;
+      check();
+      result=await send(data);
+    }
+    check();
+    const {state,accepted,report,revision}=result.data;
+    const zoo=await decodeZoo(state,result.data.gzip);
+    if(zoo.ownerUid!==session.uid||zoo.zooId!==z.zooId||zoo.revision<revision||revision<=z.revision)
+      throw new Error('Invalid cloud response');
+    return {zoo,accepted,report};
+  }
+  return {...await command(pointer,'resume'),command,created:pointer.created};
+}
+
+export async function decodeZoo(state,gzip){
+  if(state)return JSON.parse(state);
+  const bytes=Uint8Array.from(atob(gzip),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).json();
+}
+
+export function buttonCommand(z,data,selection,holding){
+  const id=Number(data.id);
+  const animalId=z.animals.find(a=>a.id===id)?.globalId;
+  const pen=z.pens.find(p=>p.id===id),penId=pen?.globalId;
+  const standId=z.stands.find(b=>b.id===id)?.globalId;
+  const {action,design,setting,kind,sex}=data;
+  switch(action){
+    case 'buy':return [action,{kind,sex}];
+    case 'stand':return [action,{kind}];
+    case 'stand-upgrade':return [action,{standId}];
+    case 'stand-design':return [action,{standId,design}];
+    case 'entrance-design':return [action,{design}];
+    case 'place':case 'assign':
+      return ['assign',{animalId,penId:z.pens.find(p=>p.id===(action==='place'?Number(data.penId):selection))?.globalId}];
+    case 'nursery-expand':return [action,{expected:id}];
+    case 'raise':return [action,{animalId,slot:data.nurserySlot===undefined?null:Number(data.nurserySlot)}];
+    case 'move':case 'retry-release':case 'cancel-release':case 'release':case 'return':case 'analyze':
+      return [action,{animalId}];
+    case 'release-holding':return [action,{animalIds:holding().animals.map(a=>a.globalId)}];
+    case 'breeding-automation':return [action,{penId,setting,enabled:!pen?.[setting]}];
+    case 'demolish':case 'enclosure-upgrade':case 'start-breeding-research':return [action,{penId}];
+    case 'unlock-research':return [action,{}];
+    default:return null;
+  }
+}

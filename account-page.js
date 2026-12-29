@@ -1,3 +1,4 @@
+import { cloudEnabled } from './firebase-config.js';
 import { getFirebaseAccount } from './firebase-auth.js';
 import { escapeText } from './zoo-view.js';
 
@@ -47,7 +48,7 @@ function signedInControls(user) {
 export function mountAccountPage(container) {
   container.innerHTML = '<section class="office-home account-page"><h1 class="page-title" tabindex="-1">Spielerkonto</h1>' +
     '<div class="wood-panel"><div class="wood-panel-heading"><h2>MeinZoo-Konto</h2></div><div class="wood-panel-body">' +
-    '<p>Dein Zoo ist aktuell nur auf diesem Gerät gespeichert. Es gibt noch keine Cloud-Sicherung.</p><div class="account-content"></div>' +
+    (cloudEnabled?'<p>Dein Zoo wird in der Cloud gespeichert.</p>':'<p>Dein Zoo ist aktuell nur auf diesem Gerät gespeichert. Es gibt noch keine Cloud-Sicherung.</p>')+'<div class="account-content"></div>' +
     '<p class="account-status" role="status"></p></div></div></section>';
   const page = container.querySelector('.account-page');
   const content = page.querySelector('.account-content');

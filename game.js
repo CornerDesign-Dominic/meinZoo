@@ -1092,7 +1092,7 @@ function admit(zoo, economy, delta) {
   return { paid, count, donations, ledger, extra, monthEnd };
 }
 
-function simulate(zoo, delta, report) {
+function simulate(zoo, delta, report, preview=false) {
   const hadAnimals = zoo.animals.length > 0;
   const share = delta / MONTH;
   if (share) {
@@ -1122,6 +1122,10 @@ function simulate(zoo, delta, report) {
   }
   advanceResearch(zoo, delta);
   zoo.time += delta;
+  if(preview){
+    for(const a of zoo.animals)if(isInHolding(a))a.born+=delta;
+    return;
+  }
   const deceased = [];
   const matureTransfers = [];
   zoo.animals = zoo.animals.filter(animal => {
@@ -1181,6 +1185,15 @@ function simulate(zoo, delta, report) {
   const groups = new Map(zoo.pens.map(pen => [pen.id, []]));
   for (const animal of zoo.animals) groups.get(animal.pen)?.push(animal);
   for (const pen of zoo.pens) advanceBreeding(zoo, pen, groups.get(pen.id));
+}
+
+// Visual economy between cloud responses. Never roll births or deaths here.
+export function previewCloud(zoo,elapsed){
+  while(elapsed>0){
+    const step=Math.min(elapsed,rules.maxStep,MONTH-zoo.time%MONTH);
+    simulate(zoo,step,undefined,true);
+    elapsed-=step;
+  }
 }
 
 export function advance(zoo, elapsed, report) {

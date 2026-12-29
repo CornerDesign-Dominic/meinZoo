@@ -1,3 +1,4 @@
+import {getZooLayout} from '../zoo-layout.js';
 import * as game from '../game.js';
 import { entranceDesigns, standDesigns } from '../pixel-zoo.js';
 import { activateTutorial, skipTutorial, acknowledgeTutorialStep, tutorialStep } from '../tutorial.js';
@@ -18,6 +19,13 @@ const animal={animalId:id}, pen={penId:id}, stand={standId:id};
 const settings = Object.fromEntries(Object.entries(game.releaseDefaults).map(([key,v])=>
   [key, typeof v==='boolean' ? b=>typeof b==='boolean' : x=>count(x)&&x<=100]));
 const commands = {
+  layout:{placement:v=>exact(v,{
+    order:items=>Array.isArray(items)&&items.length<=5000&&items.every(x=>count(x)||id(x)),
+    groups:groups=>Array.isArray(groups)&&groups.length<=500&&groups.every(g=>exact(g,{
+      id,name:s=>typeof s==='string'&&s.trim().length>0&&s.length<=40,
+      items:items=>Array.isArray(items)&&items.length<=5000&&items.every(count)
+    }))
+  })},
   resume:{}, buy:{kind:known(game.species),sex:oneOf('m','w')},
   build:animal, assign:{...animal,...pen}, move:animal, raise:{...animal,slot:n=>n===null||count(n)},
   release:animal, 'release-holding':{animalIds:selection}, 'return':animal, analyze:animal,
@@ -45,6 +53,7 @@ export function apply(z,{action,args:a},now) {
   const b = a.standId && z.stands.find(x=>x.globalId===a.standId);
   if((a.animalId&&!subject)||(a.penId&&!p)||(a.standId&&!b))return false;
   switch(action) {
+    case 'layout':z.zooPlacement=getZooLayout({...z,zooPlacement:a.placement});return true;
     case 'resume': return true;
     case 'buy': return game.buy(z,a.kind,a.sex,now);
     case 'build': return !!game.buildEnclosure(z,subject.id);

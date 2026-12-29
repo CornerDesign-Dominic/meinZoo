@@ -1,17 +1,60 @@
 {
   "indexes": [
     {
-      "collectionGroup": "animals", "queryScope": "COLLECTION",
+      "collectionGroup": "animals",
+      "queryScope": "COLLECTION",
       "fields": [
-        {"fieldPath":"ownerZooId","order":"ASCENDING"},
-        {"fieldPath":"enclosureId","order":"ASCENDING"}
+        {
+          "fieldPath": "ownerZooId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "enclosureId",
+          "order": "ASCENDING"
+        }
       ]
     }
   ],
   "fieldOverrides": [
-    {"collectionGroup":"animals","fieldPath":"privateState","indexes":[]},
-    {"collectionGroup":"animals","fieldPath":"parentIds","indexes":[]},
-    {"collectionGroup":"animals","fieldPath":"genes","indexes":[]},
-    {"collectionGroup":"enclosures","fieldPath":"members","indexes":[]}
+    {
+      "collectionGroup": "animals",
+      "fieldPath": "privateState",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "animals",
+      "fieldPath": "parentIds",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "animals",
+      "fieldPath": "genes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "enclosures",
+      "fieldPath": "members",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "simulation",
+      "fieldPath": "bytes",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "transactions",
+      "fieldPath": "reply",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "transactions",
+      "fieldPath": "command",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "players",
+      "fieldPath": "manifest",
+      "indexes": []
+    }
   ]
 }
