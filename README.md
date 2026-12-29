@@ -105,3 +105,27 @@ Die Forschungsstation kostet 100.000 Zoogeld. Jede Stufe verbessert die Art um e
 Unter **Gehege → Automatik** lassen sich Auswilderungen bei Geburt und bei Eintritt ins Seniorenalter getrennt aktivieren. Beide starten ausgeschaltet. Die Werte werden erst mit „Auswilderung speichern“ übernommen. Jungtiere ab dem jeweiligen Gendurchschnitt bleiben im Zoo. Voreingestellt sind 50 % und der Schutz aller Albinos. Bei Senioren ist ein erwachsener, passender und mit dem verbleibenden Bestand nicht verwandter Nachfolger voreingestellt. Er zieht direkt ein. Bestehende Senioren werden beim Einschalten nicht rückwirkend ausgewildert.
 
 Die globale Reserve beträgt anfangs 1.000 Zoogeld. Manuelle Käufe und manuelles Auswildern bleiben frei. Bei fehlendem Geld warten Jungtiere im Lager und Senioren im Gehege. Fehlende Nachfolger und laufende Trächtigkeiten blockieren die automatische Seniorenauswilderung ebenfalls. Offene Vorgänge sind im Übergangslager, in den Finanzen und im jeweiligen Gehege sichtbar. Ein neuer Versuch erfolgt nur nach Antippen und prüft Bestand, Regeln, Preis und Reserve erneut. Stornieren behält das Tier. Ein Umzug hebt die Vormerkung auf.
+
+## FB-01 · Identitäten und Firestore-Modell
+
+Die App speichert weiterhin lokal. Pro Zoo, Gehege, Tier und Verkaufsstelle gibt es zusätzlich zu den lokalen Nummern eine beständige globale ID. Tierarten verwenden die festen Schlüssel in balance.js. Das Herkunftsfeld breederZooId bleibt bei einem Besitzerwechsel unverändert. Offline-Käufe haben keinen Spieler als Züchter. parentIds enthält Mutter und Vater in dieser Reihenfolge. Unvollständige Altstammbäume haben bei Bedarf eine unbekannte Generation.
+
+Der Serververtrag in server/firestore-model.js ist für vertrauenswürdige Serveraktionen vorgesehen. Er enthält keine Zugangsdaten. Die mitgelieferten Firestore-Regeln sperren direkte Clientzugriffe. Regeln und Indizes vor Bereitstellung im Emulator und gegen die bestehende Projektkonfiguration prüfen. Admin-Zugriffe müssen selbst die UID, Eigentümerschaft und Revision prüfen.
+
+| Dokumentpfad | Zweck |
+|---|---|
+| players/{uid} | Verweis auf den Zoo |
+| zoos/{zooId} | Eigentümer, Revision, Spielzeit, Konten, Reserve, Ansehen |
+| zoos/{zooId}/enclosures/{id} | Gruppengrenzen über Art, Belegung, Darstellung, Ansehen, nächstes bekanntes Ereignis |
+| zoos/{zooId}/buildings/{id} | Verkaufsstellen |
+| zoos/{zooId}/research/{kind}, records/{kind} | Projekte und Rekorde pro Art |
+| zoos/{zooId}/missions/book | Tutorial und Aufgabenfortschritt |
+| animals/{id} | Einzelakte oder reduziertes Archiv unter derselben ID |
+| zoos/{zooId}/inventory/{id}, achievements/{id}, simulation/{id} | Reservierte Pfade für spätere Ausbaustufen |
+| market/{id}, transactions/{id} | Reservierte Pfade für Angebote und eindeutige Buchungen |
+
+Die Übersicht benötigt je ein Dokument pro geladenem Gehege sowie die Zoo-Basisdaten. Tierdetails nur über animalDetail aus dem serverseitigen Tierzustand ausgeben. Keine verdeckten Trägerdaten, vollständigen Trächtigkeiten oder internen Tierdokumente an Clients senden. Bei Abgängen collectArchives vor der Aktion registrieren und im finally-Block abmelden. Kein dauerhaftes Archiv in der lokalen App.
+
+initialDocuments dient der einmaligen Projektion der Kernobjekte für FB-04 und ist kein vollständiges Spielstandbackup. Laufende Besucher, Tagebuch, Platzierung und Berichte bleiben bis zur Cloud-Übernahme lokal. lastSimulatedAt beim Import durch validierte Serverzeit ersetzen. Bei laufenden Aktionen betroffene Tierakten, alte und neue Gehegeübersicht sowie Zooänderungen in derselben Transaktion sichern. Keine regelmäßigen Komplettuploads. Bei mehr als einem Schreibpaket neue Version erst nach vollständiger Übernahme freigeben.
+
+Mit node scripts/profile-cloud.js die JSON-Größen und lokalen Projektionszeiten messen. Das ist kein Netzwerktest. Die Testdaten enthalten wiederholte Tierarten und keine realen Konten.

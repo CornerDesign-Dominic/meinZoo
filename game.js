@@ -1,3 +1,4 @@
+import { globalId, founderOrChild, ensureIdentities, departing } from './identity.js';
 import { offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
 import { operating } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
@@ -15,7 +16,7 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, nurseryPlaces:0, ledger:newLedger(), gate: newGate(),
+  return { identityVersion: 1, zooId: globalId('z'), version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, nurseryPlaces:0, ledger:newLedger(), gate: newGate(),
     research: { unlocked: false, projects: {} }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
@@ -87,7 +88,7 @@ export function loadGame(saved, now = Date.now()) {
       }
     }
   }
-  return zoo;
+  return zoo.identityVersion === 1 && zoo.zooId ? zoo : ensureIdentities(zoo);
 }
 
 function restoreGame(saved, now) {
@@ -253,7 +254,7 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
     }
   }
   const born = parents ? zoo.time : zoo.time - info.adult[sex] * DAY;
-  const animal = { id, kind, pen, sex, bred: Boolean(parents), born, name: info.name + ' ' + id, ...traits,
+  const animal = { ...founderOrChild(zoo,parents), id, kind, pen, sex, bred: Boolean(parents), born, name: info.name + ' ' + id, ...traits,
     ...(parents && {
       parentNames: parents.map(parent => parent.name),
       ancestors: [...new Set(parents.flatMap(parent => [...pedigree(zoo, parent)]))],
@@ -267,7 +268,7 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
 }
 
 function openEnclosure(zoo, config) {
-  const pen = { ...config, id: zoo.nextId++ };
+  const pen = { ...config, id: zoo.nextId++, globalId: globalId('pen') };
   zoo.pens.push(pen);
   log(zoo, penName(zoo, pen) + ' eröffnet.');
   return pen;
@@ -459,6 +460,7 @@ export function release(zoo, id, required=false) {
   const { cost, tokens } = releaseReward(zoo, animal);
   if (zoo.cash < cost) return false;
   const records = animalBookEntry(zoo, animal);
+  departing(zoo,animal,'released');
   records.released++;
   const stage = lifeStage(zoo, animal);
   const stages = records.releasedByStage ??= {};
@@ -475,6 +477,7 @@ export function release(zoo, id, required=false) {
 export function returnAnimal(zoo, id) {
   const animal = zoo.animals.find(item => item.id === id);
   if (!animal || animal.bred) return false;
+  departing(zoo,animal,'returned');
   updateRecords(zoo, animal, animalBookEntry(zoo, animal));
   zoo.animals = zoo.animals.filter(item => item.id !== id);
   zoo.tokens += species[animal.kind].price;
@@ -498,7 +501,7 @@ export function buildStand(zoo,kind) {
   const stage=offer(kind,1);
   if(!stage || zoo.cash<stage.cost || zoo.stands.some(s=>s.kind===kind)) return false;
   spend(zoo,stage.cost);
-  zoo.stands.push({id:zoo.nextId++,kind,level:1,invested:stage.cost});
+  zoo.stands.push({globalId:globalId('shop'),id:zoo.nextId++,kind,level:1,invested:stage.cost});
   log(zoo,stage.name+' eröffnet.');
   return true;
 }
@@ -715,6 +718,9 @@ export function lifeStage(zoo, animal) {
 }
 
 export function closeFamily(a, b) {
+  // Transferred animals may receive different local handles.
+  if (a.globalId && b.globalId && (a.parentIds?.includes(b.globalId) ||
+      b.parentIds?.includes(a.globalId) || a.parentIds?.some(id => b.parentIds?.includes(id)))) return true;
   const parents = a.parents ?? [];
   const otherParents = b.parents ?? [];
   return parents.includes(b.id) || otherParents.includes(a.id) || parents.some(id => otherParents.includes(id));
@@ -1008,7 +1014,7 @@ function advanceBreeding(zoo, pen, group) {
     if (Math.random() >= pregnancyRate(rate, mother)) return;
     const { id, name, albino, carrier } = male;
     const genes = { ...animalGenes(male) };
-    mother.pregnancy = { litter:[...reproduction.litter], due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier, ancestors: [...pedigree(zoo, male)] } };
+    mother.pregnancy = { litter:[...reproduction.litter], due: zoo.time + reproduction.gestation, father: { id, globalId: male.globalId, generation: male.generation, name, genes, albino, carrier, ancestors: [...pedigree(zoo, male)] } };
     log(zoo, mother.name + ' ist trächtig.');
   }
 }
@@ -1140,6 +1146,7 @@ function simulate(zoo, delta, report) {
       }
       return true;
     }
+    departing(zoo,animal,'died');
     if (animal.pen !== null) deceased.push(animal);
     const records = animalBookEntry(zoo, animal);
     records.died = (records.died ?? 0) + 1;
