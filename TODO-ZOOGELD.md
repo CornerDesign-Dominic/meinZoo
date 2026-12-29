@@ -82,15 +82,14 @@ Für ZG-07 liegt der Zweitagestest mit 100 Gehegen und voller Forschung nach den
 
 | Art | Zuchtchance Basis bis Maximum | Wurf | Bau | Auswilderung erwachsen | Erste Forschung |
 |---|---|---|---:|---:|---:|
-| Erdmännchen | 10–30 % | 2–4 | 3.000 | 100 | 5.000 |
 | Rotfuchs | 10–20 % | 2–4 | 3.500 | 200 | 10.000 |
-| Wombat | 20–35 % | 1 | 6.000 | 400 | 15.000 |
-| Löwe | 5–15 % | 1–4 | 18.000 | 1.000 | 40.000 |
-| Braunbär | 10–25 % | 1–3 | 25.000 | 1.400 | 60.000 |
+| Wombat | 15–30 % | 1 | 6.000 | 400 | 15.000 |
+| Löwe | 3–13 % | 1–4 | 18.000 | 1.000 | 40.000 |
+| Braunbär | 3–13 % | 1–3 | 25.000 | 1.400 | 60.000 |
 
 - Startgeld 8.000. Erster Ausbau 25 % des Baupreises, danach je Stufe 10 Prozentpunkte mehr. Auswilderung jung 50 %, Senior 20 % des Erwachsenenpreises.
 - Forschungsstation 100.000. Folgeprojekte je Stufe um 25 % des ersten Artpreises teurer. Aufzuchtstation inklusive erstem Platz 5.000, danach 5.000 / 10.000 / 15.000 / 20.000 / 30.000 / 40.000 / 50.000 / 75.000 / 100.000.
-- Je Monat 60 Grundpersonal bei belegten Gehegen. Je belegtem Gehege 130 für Nr. 1–3, 195 für Nr. 4–5, 75 für Nr. 6–10 und 142 ab Nr. 11. Oberhalb von 1.200 Eintritten zusätzlich 0,13 pro weiterem Gast und belegtem Gehege. Reinigung 0,35 pro Gast, Anlagen 0,10 pro Gast und belegtem Gehege. Tierarzt 5 und Instandhaltung 8 je Tier. Futter in Tabellenreihenfolge 3 / 5 / 7 / 18 / 22.
+- Je Monat 60 Grundpersonal bei belegten Gehegen. Je belegtem Gehege 130 für Nr. 1–3, 195 für Nr. 4–5, 75 für Nr. 6–10 und 142 ab Nr. 11. Oberhalb von 1.200 Eintritten zusätzlich 0,13 pro weiterem Gast und belegtem Gehege. Reinigung 0,35 pro Gast, Anlagen 0,10 pro Gast und belegtem Gehege. Tierarzt 5 und Instandhaltung 8 je Tier. Futter in Tabellenreihenfolge 5 / 7 / 18 / 22.
 - Spenden je nach relativem Tieransehen unter 50 / 100 / 150 / 200 / 300 % und ab 300 % in den Bereichen 1–2 / 1–3 / 2–4 / 3–5 / 4–7 / 5–10.
 - Getränke / Essen / Souvenirs zunächst mit 60 / 35 / 15 % Kaufchance, Verkaufspreis 2 / 4 / 8 und Wareneinsatz 1 / 2 / 3 testen. Ansehensschwellen 0 / 50 / 150 / 400 / 1.000. Kapazitäten und Preise vor Freigabe nachjustieren.
 

@@ -1,5 +1,5 @@
-const cacheName = 'meinzoo-v186';
-const animalKinds = ['fox', 'lion', 'meerkat', 'wombat', 'bear'];
+const cacheName = 'meinzoo-v187';
+const animalKinds = ['fox', 'lion', 'wombat', 'bear'];
 const files = ['./', './index.html', './app.js', './game.js', './balance.js', './tours.js', './trading.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './tutorial.js', './tutorial-ux.css', './assets/ui-task-book.webp',
   './account-page.js', './firebase-auth.js', './firebase-config.js',
@@ -27,13 +27,13 @@ const files = ['./', './index.html', './app.js', './game.js', './balance.js', '.
   './assets/ui-animal-market.webp', './assets/ui-animal-holding.webp', './assets/ui-animal-place.webp',
   ...['nursery', 'pens', 'animals', 'stands', 'stand-build', 'finances', 'faq'].map(name => './assets/ui-office-' + name + '.webp'),
   ...['juvenile', 'adult', 'senior', 'pregnant', 'ready', 'recovering'].map(name => './assets/ui-' + name + '.webp'),
-  ...['entrance-lion', 'entrance-fox', 'entrance-meerkat', 'empty', 'lion', 'fox', 'meerkat', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
+  ...['entrance-lion', 'entrance-fox', 'entrance-meerkat', 'empty', 'lion', 'fox', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
   './assets/pixel-stand-vendor.webp',
   ...['plush', 'balloons', 'lemonade', 'coffee', 'bakery', 'grill']
     .map(design => './assets/pixel-stand-european-' + design + '.webp'),
   ...animalKinds.flatMap(kind => ['./assets/' + kind + '-wiki.webp',
     './assets/pixel-' + kind + '-habitat.webp', './assets/pixel-' + kind + '-pose-0.webp']),
-  ...['fox', 'meerkat', 'lion'].flatMap(kind => [1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
+  ...['fox', 'lion'].flatMap(kind => [1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
   ...['lioness', 'lion-cub'].flatMap(kind => [0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
   ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp')];
 

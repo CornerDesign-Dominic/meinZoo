@@ -20,6 +20,15 @@ export function newGame(now = Date.now()) {
 }
 
 export function loadGame(saved, now = Date.now()) {
+  // Exclude retired stock before resolving species data or offline production.
+  if (saved?.animals && saved.pens) {
+    saved = { ...saved, animals: saved.animals.filter(a => a.kind !== 'meerkat'),
+      pens: saved.pens.filter(p => p.kind !== 'meerkat' && (p.kind || p.climate !== 'dry')) };
+    if (saved.research?.projects?.meerkat) {
+      const { meerkat, ...projects } = saved.research.projects;
+      saved.research = { ...saved.research, projects };
+    }
+  }
   const zoo = restoreGame(saved, now);
   delete zoo.releaseReputation;
   // Old starter saves cannot afford any enclosure at the new prices.
@@ -128,8 +137,8 @@ function restoreGame(saved, now) {
       ...pen,
       ...(saved.version === 1 && {
         climate: species[kind].climate,
-        area: { fox: 100, meerkat: 150, lion: 500 }[kind],
-        fence: { fox: 'wood', meerkat: 'mesh', lion: 'steel' }[kind],
+        area: { fox: 100, lion: 500 }[kind],
+        fence: { fox: 'wood', lion: 'steel' }[kind],
       }),
     })),
   }, now);
@@ -378,7 +387,7 @@ function loadNurserySlots(zoo) {
   zoo={...zoo,nurseryPlaces:places};
   if(legacy) {
     // Conceptions before this update retain the original litter distribution.
-    const original={fox:[4,6],meerkat:[3,4]};
+    const original={fox:[4,6]};
     zoo.animals=zoo.animals.map(a=>a.pregnancy && original[a.kind] ?
       {...a,pregnancy:{litter:original[a.kind],...a.pregnancy}} : a);
   }

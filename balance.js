@@ -3,12 +3,11 @@ export const DAY = HOUR * 24;
 export const MONTH = HOUR * 2;
 export const nurseryPrices = [5000,5000,10000,15000,20000,30000,40000,50000,75000,100000];
 export const nurseryCapacity = nurseryPrices.length;
-export const adultReleasePrices = {meerkat:100,fox:200,wombat:400,lion:1000,bear:1400};
+export const adultReleasePrices = {fox:200,wombat:400,lion:1000,bear:1400};
 const realDays = days => Math.round(days * DAY / 365);
 export const researchStationCost = 100000;
 export const researchProjects = {
   fox: { cost: 10000, duration: 12 * HOUR },
-  meerkat: { cost: 5000, duration: 6 * HOUR },
   lion: { cost: 40000, duration: 36 * HOUR },
   wombat: { cost: 15000, duration: 16 * HOUR },
   bear: { cost: 60000, duration: 30 * HOUR },
@@ -55,8 +54,7 @@ export const fences = {
   steel: { label: 'Stahlzaun', cost: 340 },
 };
 export const species = {
-  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 2], w: [2, 6] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [2, 4] }, appeal: 10, releaseBonus: { conservation: 0, breeding: 10 }, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
-  meerkat: { name: 'Erdmännchen', enclosureName: 'Erdmännchengehege', latin: 'Suricata suricatta', region: 'Trockengebiete im südlichen Afrika', climate: 'dry', area: 15, adultGroup: { m: [2, 2], w: [2, 4] }, price: 18, lifespan: [8, 12], bodyLength: [25, 35], adult: { w: 1.5, m: 1.5 }, reproduction: { attempts: 2, base: 10, maxBonus: 15, gestation: realDays(70), birthInterval: 4 * MONTH, litter: [2, 4] }, appeal: 8, releaseBonus: { conservation: 0, breeding: 0 }, feed: 3, fact: 'Erdmännchen leben in Gruppen. Während einige nach Nahrung suchen, halten andere Ausschau nach Gefahr.', food: 'Vor allem Insekten und andere Wirbellose' },
+  fox: { name: 'Rotfuchs', enclosureName: 'Rotfuchsgehege', latin: 'Vulpes vulpes', region: 'Wald & offene Landschaften', climate: 'forest', area: 25, adultGroup: { m: [1, 1], w: [2, 6] }, price: 24, lifespan: [12, 16], bodyLength: [45, 90], adult: { w: 10 / 12, m: 10 / 12 }, reproduction: { attempts: 1, base: 10, maxBonus: 10, gestation: realDays(52), birthInterval: DAY, litter: [2, 4] }, appeal: 10, releaseBonus: { conservation: 0, breeding: 10 }, feed: 5, fact: 'Rotfüchse nutzen ihr feines Gehör, um kleine Beutetiere unter Gras oder Schnee aufzuspüren.', food: 'Kleinsäuger, Insekten und Früchte' },
   lion: { name: 'Löwe', enclosureName: 'Löwengehege', latin: 'Panthera leo', region: 'Savannen und offene Wälder', climate: 'savanna', area: 80, adultGroup: { m: [0, 1], w: [2, 4] }, price: 65, lifespan: [25, 35], bodyLength: [140, 250], adult: { w: 2, m: 2.5 }, reproduction: { attempts: 1, base: 3, maxBonus: 10, gestation: realDays(110), birthInterval: 20 * MONTH, litter: [1, 4] }, appeal: 38, releaseBonus: { conservation: 10, breeding: 30 }, feed: 18, fact: 'Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.', food: 'Vor allem größere Huftiere' },
   wombat: {
     name: 'Wombat', enclosureName: 'Wombatgehege', latin: 'Vombatus ursinus',
@@ -89,7 +87,6 @@ export function adultGroupLabel({ m, w }) {
 
 export const enclosurePlans = {
   fox: { ...enclosureCapacity(species.fox), max: 12, area: 80, fence: 'wood', basePrice: 3500 },
-  meerkat: { ...enclosureCapacity(species.meerkat), max: 11, area: 80, fence: 'mesh', basePrice: 3000 },
   lion: { ...enclosureCapacity(species.lion), area: 260, fence: 'steel', basePrice: 18000 },
   wombat: { ...enclosureCapacity(species.wombat), area: 140, fence: 'mesh', basePrice: 6000 },
   bear: { ...enclosureCapacity(species.bear), area: 320, fence: 'steel', basePrice: 25000 },
@@ -104,7 +101,6 @@ export const purchaseGeneMax = 65;
 // distance that halves the probability of exceeding a given length.
 export const growth = {
   fox:     { means: [60,75],     sigma: 3,  tail: 82.5, half: 0.75 },
-  meerkat: { means: [27.5,32.5], sigma: 1,  tail: 35,   half: 0.25 },
   wombat:  { means: [92.5,107.5],sigma: 3,  tail: 115,  half: 0.75 },
   lion:    { means: [170,210],   sigma: 8,  tail: 230,  half: 2 },
   bear:    { means: [190,240],   sigma: 10, tail: 265,  half: 2.5 },
@@ -116,7 +112,6 @@ export const genetics = {
   wombat:  { senior: [15,19], mortality: 20, fertility: [30,60], analysis: 500 },
   lion:    { senior: [12,15], mortality: 16, fertility: [10,40], analysis: 2000 },
   bear:    { senior: [20,25], mortality: 26, fertility: [10,40], analysis: 3000 },
-  meerkat:{ senior: [8,8],   mortality: 10, fertility: [30,60], analysis: 250 },
 };
 
 export const economyRules = Object.freeze({

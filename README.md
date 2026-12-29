@@ -45,7 +45,7 @@ Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus 
 
 ## Haltungsgrenzen
 
-Die maximale Kapazität entspricht der Summe beider Geschlechtergrenzen und der größten Wurfgröße, begrenzt auf 5 bis 13 Plätze. Jeder Ausbau bringt einen Platz. Der Preis steigt je Stufe um 20 % des ersten Ausbaupreises, auf ganze Zoogeld gerundet.
+Rotfüchse haben 12 Plätze, davon höchstens 1 ausgewachsenes Männchen und 6 ausgewachsene Weibchen. Bei den übrigen Arten entspricht die maximale Kapazität der Summe beider Geschlechtergrenzen und der größten Wurfgröße, begrenzt auf 5 bis 13 Plätze. Jeder Ausbau bringt einen Platz. Der Preis steigt je Stufe um 20 % des ersten Ausbaupreises, auf ganze Zoogeld gerundet.
 
 Je Art gelten getrennte Obergrenzen für ausgewachsene Männchen und Weibchen einschließlich Senioren. Jungtiere brauchen nur einen Platz. Überzählige Tiere gelangen bei Geburt, beim Erwachsenwerden und beim Laden alter Spielstände automatisch ins Übergangslager. Die optionale Einlagerung aller herangewachsenen Jungtiere bleibt verfügbar.
 

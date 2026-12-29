@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { newGame, species, enclosurePlans, concessions, buy, resumeZoo, release, lifeStage,
   moveToNursery, cashBalance, HOUR, DAY, MONTH, isInHolding, nurseryCapacity } from '../game.js';
 
-const kinds = ['fox','meerkat','wombat','lion','bear'];
+const kinds = ['fox','wombat','lion','bear'];
 const groups = {
-  1: ['mw'], 3: ['mww','mmww','mw'], 5: ['mwww','mmww','mw','mww','mw'],
-  repeated: ['mmwwww','mmwwww','mw','mwww','mw'],
+  1: ['mw'], 3: ['mwww','mw','mww'], 5: ['mwww','mw','mww','mw','mwww'],
+  repeated: ['mwwwwww','mw','mwwww','mw'],
 };
 export function setup(n, level) {
   const zoo = newGame(0);
@@ -14,13 +14,13 @@ export function setup(n, level) {
   zoo.cash = 10000000;
   zoo.tokens = 100000;
   for (let i=0; i<n; i++) {
-    const kind = kinds[i%5];
+    const kind = kinds[i%kinds.length];
     const plan = enclosurePlans[kind];
     const pen = { id:zoo.nextId++, kind, capacity:plan.max, area:plan.area, storeMatured:true };
     zoo.pens.push(pen);
     const r = species[kind].reproduction;
     zoo.research.projects[kind] = {bonus:Math.floor(level*r.maxBonus)};
-    for (const sex of (groups[n] ?? groups.repeated)[i%5]) {
+    for (const sex of (groups[n] ?? groups.repeated)[i%kinds.length]) {
       delete zoo.shopPurchases;
       assert.ok(buy(zoo,kind,sex,0));
       const a = zoo.animals.at(-1);
@@ -77,7 +77,7 @@ function compare(n, level, days) {
 }
 const days=Number(process.argv[2]??2);
 if(import.meta.main) assert.ok(Number.isInteger(days)&&days>=1&&days<=5,'Use 1–5 days to retain all founders.');
-if(import.meta.main) for(const [n,parents] of [[1,2],[3,9],[5,15],[10,40],[20,80],[50,200],[100,400]]){
+if(import.meta.main) for(const [n,parents] of [[1,2],[3,9],[5,15],[10,41],[20,80],[50,201],[100,400]]){
   for(const level of [0,.5,1]){
     const result=compare(n,level,days);
     assert.equal(result.parents,parents);

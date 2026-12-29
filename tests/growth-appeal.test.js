@@ -50,6 +50,7 @@ function family(){
   z.animals[1].pregnancy={due:0,litter:[1,1],father:structuredClone(z.animals[0])};
   advance(z,0);
   const baby=z.animals.at(-1);
+  baby.sex='w'; // The father already occupies the only adult male slot.
   assert.equal(baby.lengthMm,undefined);
   assert.equal(animalBodyLength(z,baby),null);
   assert.equal(sizeBonus(baby),0);

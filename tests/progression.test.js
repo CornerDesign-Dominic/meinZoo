@@ -14,7 +14,7 @@ function setup(){
 test('species-specific breeding, release prices and first project',()=>{
   const z=setup();
   for(const [kind,base,max,min,limit,price,first,hours] of [
-    ['fox',10,20,2,4,200,10000,12],['meerkat',10,25,2,4,100,5000,6],
+    ['fox',10,20,2,4,200,10000,12],
     ['wombat',15,30,1,1,400,15000,16],['lion',3,13,1,4,1000,40000,36],['bear',3,13,1,3,1400,60000,30]]){
     const r=species[kind].reproduction;
     assert.deepEqual([r.base,r.base+r.maxBonus,...r.litter],[base,max,min,limit]);

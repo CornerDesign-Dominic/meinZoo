@@ -43,7 +43,16 @@ test('each species accepts a pair and enforces both independent adult caps, incl
   }
 });
 
+// Exercise the general matching algorithm with a hypothetical two-male group.
+function allowTwoMalesForPairingTest(t) {
+  const limits = species.fox.adultGroup.m;
+  const previous = limits[1];
+  t.after(() => { limits[1] = previous; });
+  limits[1] = 2;
+}
+
 test('one female gets one failed attempt per interval, even across reload and staggered arrivals', t => {
+  allowTwoMalesForPairingTest(t);
   let [z,p] = setup('mmw');
   for (const a of z.animals) a.genes.fertility=50;
   t.mock.method(Math,'random',()=>.99);
@@ -59,6 +68,7 @@ test('one female gets one failed attempt per interval, even across reload and st
 });
 
 test('two compatible pairs get two attempts even when one pairing would be siblings', t => {
+  allowTwoMalesForPairingTest(t);
   const [z,p] = setup('mmww');
   for (const a of z.animals) a.genes.fertility=50;
   z.animals[1].parents = z.animals[3].parents = [99,100];
@@ -69,23 +79,23 @@ test('two compatible pairs get two attempts even when one pairing would be sibli
 });
 
 test('overflow moves to holding at birth and on maturity while parents stay', t => {
-  const [z,p] = setup('mmw');
-  assert.ok(upgradeEnclosure(z,p.id));
+  const [z,p] = setup('mw');
+  z.animals[0].genes.fertility=50;
   t.mock.method(Math,'random',()=>0);
   advance(z,MONTH+species.fox.reproduction.gestation+60000);
-  assert.equal(residents(z,p.id).length,4);
+  assert.equal(residents(z,p.id).length,3);
   assert.equal(z.animals.filter(a=>a.pen===null).length,1);
   const a=z.animals.find(a=>a.bred && a.pen===p.id);
   a.sex='m';
   a.born=z.time-species.fox.adult.m*DAY+1000;
   advance(z,60000);
   assert.equal(a.pen,null);
-  assert.equal(adultCount(z,p,'m'),2);
+  assert.equal(adultCount(z,p,'m'),1);
   assert.equal(lifeStage(z,a),'Erwachsen');
 });
 
 test('legacy migration preserves animals, balances and removes obsolete fields', () => {
-  const [z,p]=setup('mmw');
+  const [z,p]=setup('mww');
   z.animals.push({...z.animals[0],id:z.nextId++});
   z.animals[0].enteredAt=0;
   p.condition=42;
@@ -133,7 +143,7 @@ test('pause blocks new attempts across reload, including offline time, without c
 
 test('legacy overflow setting never acts as a pause, even at capacity', () => {
   for (const oldValue of [true,false]) {
-    const [z,p]=setup('mmww');
+    const [z,p]=setup('mwww');
     p.storeYoung=oldValue;
     const saved=loadGame(structuredClone(z));
     assert.ok(breeding(saved,saved.pens[0]).rate);
@@ -142,7 +152,7 @@ test('legacy overflow setting never acts as a pause, even at capacity', () => {
 });
 
 test('all enclosure upgrades use increasing prices and have matching resident positions', () => {
-  for (const [kind,max] of Object.entries({fox:12,meerkat:11,lion:9,wombat:5,bear:5})) {
+  for (const [kind,max] of Object.entries({fox:12,lion:9,wombat:5,bear:5})) {
     const [z,p]=setup('mw',kind);
     const plan=enclosurePlans[kind];
     assert.equal(p.capacity,3);
@@ -166,4 +176,19 @@ test('all enclosure upgrades use increasing prices and have matching resident po
     assert.equal(upgradeEnclosure(z,p.id),false);
   }
   assert.equal(enclosureCapacity({...species.fox,reproduction:{litter:[1,20]}}).max,13);
+});
+
+test('retired species cannot be bought or contribute to a running zoo',()=>{
+  const [z,p]=setup('mw');
+  assert.equal(buy(z,'meerkat','m',0),false);
+  assert.ok(!species.meerkat && !enclosurePlans.meerkat);
+  const before=stats(z).reputation;
+  z.pens.push({...p,id:100,kind:'meerkat'});
+  z.animals.push({...z.animals[0],id:101,kind:'meerkat',pen:100});
+  z.research.projects.meerkat={remaining:100};
+  const loaded=loadGame(z);
+  assert.equal(loaded.pens.length,1);
+  assert.equal(loaded.animals.length,2);
+  assert.equal(loaded.research.projects.meerkat,undefined);
+  assert.equal(stats(loaded).reputation,before);
 });

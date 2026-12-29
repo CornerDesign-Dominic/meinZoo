@@ -33,7 +33,7 @@ function starter(kind) {
   return z;
 }
 
-for (const [kind,price] of Object.entries({meerkat:3000,fox:3500,wombat:6000})) {
+for (const [kind,price] of Object.entries({fox:3500,wombat:6000})) {
   test(kind + ' starter pair, enclosure and first vending machine', () => {
     const z = starter(kind);
     assert.ok(buildStand(z,'drinks'));
@@ -64,7 +64,8 @@ test('only occupied pens affect price, and only new arrivals pay the new price',
   const z = starter('fox');
   advance(z,30000);
   z.tokens += 100;
-  buy(z,'meerkat','m',0);
+  z.cash += 6000;
+  buy(z,'wombat','m',0);
   const pen = buildEnclosure(z,4);
   assert.equal(stats(z).ticketPrice,1.25);
   advance(z,60000);
