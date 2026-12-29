@@ -9,7 +9,7 @@ import { wildlife } from './wildlife.js';
 import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
-  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
+  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, nurserySlots, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, advance, resumeZoo, buildStand, upgradeStand, offer, credit, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, albinoChance, albinoContribution, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
@@ -261,7 +261,7 @@ function officePage() {
       ['zoo-management-' + slug, officeMotif, title, description])],
     ['Tiere', [
       ['market', 'animal-market', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
-      ['nursery', 'office-nursery', 'Aufzuchtstation', nurseryAnimals().length + ' von ' + nurseryCapacity + ' Plätzen belegt.'],
+      ['nursery', 'office-nursery', 'Aufzuchtstation', zoo.nurseryPlaces ? nurseryAnimals().length + ' von ' + zoo.nurseryPlaces + ' Plätzen belegt.' : 'Station mit erstem Platz bauen.'],
       ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
       ['research-station', 'forschung', 'Forschungsstation', 'Zuchtchancen deiner Tierarten verbessern.'],
@@ -363,7 +363,11 @@ function wikiCare(kind) {
       ['Max. ausgewachsen', '<span class="wiki-group-counts">' + group + '</span>'],
     ]) + '</dl><p>Jungtiere belegen nur einen Platz. Senioren zählen zur Grenze ihres Geschlechts.</p>') +
     woodPanel('Alter', wikiAgeChart(info)) +
+    woodPanel('Kosten in Zoogeld','<dl>'+rows([['Gehegebau',gold(plan.basePrice)],
+      ...['Jungtier','Erwachsen','Senior'].map(stage=>['Auswilderung · '+stage,gold(releaseCost(kind,stage))])])+'</dl>') +
     woodPanel('Aufzucht', '<dl>' + rows([
+      ['Zuchtchance',info.reproduction.base+'–'+(info.reproduction.base+info.reproduction.maxBonus)+' %'],
+      ['Erste Forschung',gold(researchProjects[kind].cost)],
       ['Tragzeit', wikiGameDuration(gestation)],
       ['Zuchtpause nach der Geburt', wikiGameDuration(birthInterval - gestation)],
       ['Jungtiere pro Wurf', range(litter)],
@@ -1254,8 +1258,12 @@ function nurseryPage() {
   }).join('');
   return '<article class="nursery-page"><div class="directory-heading">' + chromeIcon('tiere') +
     '<h1 tabindex="-1">Aufzuchtstation</h1></div><div class="nursery-summary"><strong>' +
-    slots.filter(Boolean).length + ' / ' + nurseryCapacity + ' Plätze belegt</strong>' +
+    (slots.length ? slots.filter(Boolean).length + ' / ' + slots.length + ' Plätze belegt' : 'Noch nicht gebaut') + '</strong>' +
     '<p>Nach der Aufzucht ziehen die Tiere automatisch ins Übergangslager.</p></div>' +
+    (slots.length<nurseryCapacity ? woodPanel(slots.length?'Platz '+(slots.length+1)+' von '+nurseryCapacity:'Erster Aufzuchtplatz',
+      '<button class="primary wide" data-action="nursery-expand" data-id="'+slots.length+'"'+
+      (zoo.cash<nurseryPrices[slots.length]?' disabled':'')+'>'+(slots.length?'Platz kaufen':'Station bauen')+' '+gold(nurseryPrices[slots.length])+'</button>'+
+      (zoo.cash<nurseryPrices[slots.length]?'<p>Dir fehlen '+format.format(nurseryPrices[slots.length]-zoo.cash)+' Zoogeld.</p>':'')):'')+
     '<ul class="nursery-slots">' + cards + '</ul></article>';
 }
 
@@ -1579,14 +1587,14 @@ function faqPage() {
       ['Was passiert bei einer Geburt im vollen Gehege?', '<p>Jungtiere belegen zuerst freie Plätze. Alle weiteren ziehen ins Übergangslager. Unter Automatik kannst du mit „Zucht pausieren“ neue Versuche verhindern. Bestehende Trächtigkeiten laufen weiter.</p>'],
       ['Wie erhöhe ich die Zuchtchance?', '<p>Schalte im Büro die Forschungsstation für einmalig ' +
         format.format(researchStationCost) + ' Zoogeld frei. Jedes abgeschlossene Projekt erhöht die Chance der Art dauerhaft um einen Prozentpunkt bis zu ihrem Höchstwert.</p>' +
-        '<p>Für die Forschung muss mindestens ein ausgewachsenes Tier der Art im Gehege leben.</p>' +
+        '<p>Jede weitere Stufe kostet zusätzlich 25 % des ersten Artpreises. Für die Forschung muss mindestens ein ausgewachsenes Tier der Art im Gehege leben.</p>' +
         '<button type="button" class="primary" data-open="research-station">Zur Forschungsstation</button>'],
     ]],
     ['Tierhaltung und Aufzucht', [
       ['Welche Haltungsgrenzen gelten?', '<p>Das Wiki zeigt die Höchstzahlen für ausgewachsene Männchen und Weibchen einschließlich Senioren. Ein festes Verhältnis gibt es nicht. Jungtiere brauchen nur einen Platz. Beim Erwachsenwerden ziehen sie ins Lager, falls ihre Grenze erreicht ist.</p>' +
         '<button type="button" class="primary" data-page="wiki">Zum Tier-Wiki</button>'],
       ['Was ist der Unterschied zwischen Übergangslager und Aufzuchtstation?', '<p>Im Übergangslager pausiert das Alter. ' +
-        'In der Aufzuchtstation können bis zu ' + nurseryCapacity + ' Jungtiere weiter heranwachsen. Sobald sie erwachsen sind, kehren sie automatisch ins Übergangslager zurück.</p>' +
+        'Der Bau kostet 5.000 Zoogeld inklusive eines Platzes. Du kannst einzeln auf bis zu ' + nurseryCapacity + ' Plätze erweitern. Hier wachsen Jungtiere weiter. Sobald sie erwachsen sind, kehren sie automatisch ins Übergangslager zurück.</p>' +
         '<button type="button" class="primary" data-open="nursery">Zur Aufzuchtstation</button>'],
     ]],
     ['Spielalltag', [
@@ -1621,7 +1629,7 @@ function researchStationPage() {
     const pen = zoo.pens.find(pen => enclosureInfo(zoo, pen).kind === kind);
     return woodPanel(info.name, researchProjectPanel(pen, kind));
   }).join('') : woodPanel('Zuchtforschung',
-    '<p>Jedes abgeschlossene Forschungsprojekt erhöht die Zuchtchance einer Tierart dauerhaft um einen Prozentpunkt. Projekte für verschiedene Tierarten können parallel laufen.</p>' +
+    '<p>Jedes abgeschlossene Forschungsprojekt erhöht die Zuchtchance einer Tierart dauerhaft um einen Prozentpunkt. Die Kosten steigen pro Stufe um 25 % des ersten Artpreises. Verschiedene Arten lassen sich parallel erforschen.</p>' +
     '<div class="detail-actions"><button class="primary" data-open="research-unlock">Forschungsstation freischalten</button></div>');
   return '<article class="office-home research-station"><h1 class="page-title" tabindex="-1">Forschungsstation</h1>' +
     '<div class="detail-sections">' + content + '</div></article>';
@@ -1777,7 +1785,7 @@ function showView(key, id = null, back = view) {
     'animal-add': [pen && 'Tier hinzufügen', () => animalAddView(pen)],
     assign: [pen && 'Tiere zuweisen', () => assignView(pen)],
     'nursery-species': [officeSection() === 'aufzuchtstation' && Number.isInteger(id) && id >= 0 &&
-      id < nurseryCapacity && 'Jungtier aufnehmen', () => nurseryPicker(id)],
+      id < zoo.nurseryPlaces && 'Jungtier aufnehmen', () => nurseryPicker(id)],
     'nursery-animals': [officeSection() === 'aufzuchtstation' && species[id?.kind]?.name,
       () => nurseryPicker(id.slot, id.kind)],
     place: [isInHolding(animal) && 'Tier ins Gehege setzen', () => placeView(animal)],
@@ -1915,6 +1923,7 @@ function runAction(data) {
     case 'place':
       syncTime();
       return assign(zoo, id, Number(data.penId)) && 'Das Tier ist eingezogen.';
+    case 'nursery-expand': return expandNursery(zoo,id) && 'Aufzuchtplatz freigeschaltet.';
     case 'raise': return moveToNursery(zoo, id, data.nurserySlot === undefined ? undefined : Number(data.nurserySlot)) &&
       'Tier ist in der Aufzuchtstation.';
     case 'move': return moveToHolding(zoo, id) && 'Tier ist im Übergangslager.';
@@ -2224,6 +2233,7 @@ function refresh(returning = false) {
       selected && [animalAgeLabel(selected), lifePosition(selected), selected.nextAttempt && realDuration(selected.nextAttempt - zoo.time)],
       selected && zoo.cash >= releaseReward(zoo, selected).cost,
       zoo.research.unlocked,
+      inNursery && zoo.cash>=nurseryPrices[zoo.nurseryPlaces],
       shopping && [zoo.tokens, zoo.shopPurchases],
       page === 'office' && officeSection() === 'forschung' && zoo.research.unlocked &&
         wikiSpecies.map(([kind]) => researchDisplayState(kind)),

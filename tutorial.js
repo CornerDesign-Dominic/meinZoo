@@ -24,13 +24,13 @@ export const tutorialSteps = [
   },
   {
     id: 'stand', title: 'Eröffne einen Gastronomiestand',
-    explanation: 'Über Gastronomie bauen im Büro kannst du einen Stand eröffnen. Deine Zoobesucher kaufen dort automatisch ein und bringen dir weitere Einnahmen.',
+    explanation: 'Unter „Gastronomie bauen“ im Büro startest du mit einem Automaten ab 1.000 Zoogeld. Je mehr Ansehen dein Zoo hat, desto weiter kannst du ihn ausbauen.',
     faq: 'Im Büro unter Finanzen siehst du, wie viel deine Stände einnehmen.',
   },
   {
     id: 'breeding', title: 'Lerne die Zucht kennen',
-    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Jedes Tier hat pro Runde höchstens einen Versuch. Mit „Zucht pausieren“ stoppst du neue Versuche in diesem Gehege.',
-    faq: 'Nachwuchs ohne freien Platz zieht immer ins Übergangslager. Trächtigkeit und Zuchtpausen siehst du in den Tierdetails.',
+    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Die Zuchtchance hängt von der Art ab. Forschung erhöht sie um je einen Prozentpunkt. Mit „Zucht pausieren“ stoppst du neue Versuche in diesem Gehege.',
+    faq: 'Im Übergangslager pausiert das Alter. Für 5.000 Zoogeld baust du die Aufzuchtstation mit einem Platz. Sie lässt sich auf zehn Plätze erweitern. Die Forschungsstation kostet 100.000 Zoogeld.',
     manual: true,
   },
 ];

@@ -2,7 +2,7 @@ import { offer, newLedger, runningCosts, sum, mergeLedger, trade } from './tradi
 import { operating } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
 import { attractions, planTour, visitPens } from './tours.js';
-import { HOUR, DAY, MONTH, nurseryCapacity, researchStationCost,
+import { HOUR, DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
   researchProjects, releaseByStage, concessions, species, enclosurePlans,
   dailyPurchaseLimit, purchaseGeneTotal, purchaseGeneMin, purchaseGeneMax,
   seniorAgeFraction, economyRules as rules } from './balance.js';
@@ -15,7 +15,7 @@ function penKind(zoo, pen) {
 export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
-  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, ledger:newLedger(), gate: newGate(),
+  return { version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, nurseryPlaces:0, ledger:newLedger(), gate: newGate(),
     research: { unlocked: false, projects: {} }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
@@ -328,7 +328,7 @@ export function assign(zoo, id, penId) {
 export const isInHolding = animal => animal?.pen === null && !animal.nursery;
 
 export function nurserySlots(zoo) {
-  const slots = Array(nurseryCapacity).fill(null);
+  const slots = Array(zoo.nurseryPlaces).fill(null);
   const unassigned = [];
   for (const animal of zoo.animals) {
     if (!animal.nursery) continue;
@@ -339,7 +339,26 @@ export function nurserySlots(zoo) {
   return slots.map(animal => animal ?? unassigned.shift() ?? null);
 }
 
+export function expandNursery(zoo,expected=zoo.nurseryPlaces) {
+  const price=nurseryPrices[zoo.nurseryPlaces];
+  if(expected!==zoo.nurseryPlaces || price===undefined || zoo.cash<price) return false;
+  spend(zoo,price);
+  zoo.nurseryPlaces++;
+  log(zoo,'Aufzuchtstation · Platz '+zoo.nurseryPlaces+' freigeschaltet.');
+  return true;
+}
+
 function loadNurserySlots(zoo) {
+  const active=zoo.animals.filter(a=>a.nursery);
+  const legacy=zoo.nurseryPlaces===undefined;
+  const places=Math.max(zoo.nurseryPlaces??5,active.length,...active.map(a=>(a.nurserySlot??-1)+1));
+  zoo={...zoo,nurseryPlaces:places};
+  if(legacy) {
+    // Conceptions before this update retain the original litter distribution.
+    const original={fox:[4,6],meerkat:[3,4]};
+    zoo.animals=zoo.animals.map(a=>a.pregnancy && original[a.kind] ?
+      {...a,pregnancy:{litter:original[a.kind],...a.pregnancy}} : a);
+  }
   const changes = new Map();
   nurserySlots(zoo).forEach((animal, slot) => {
     if (animal && animal.nurserySlot !== slot) changes.set(animal.id, slot);
@@ -389,9 +408,11 @@ export function releaseTokens(kind, stage) {
   return Math.floor(price * basePercent * releaseByStage[stage].percent / 10000);
 }
 
+export const releaseCost=(kind,stage)=>adultReleasePrices[kind]*releaseByStage[stage].factor;
+
 export function releaseReward(zoo, animal) {
   const stage = lifeStage(zoo, animal);
-  const { cost } = releaseByStage[stage];
+  const cost = releaseCost(animal.kind,stage);
   // Otherwise purchased animals could be cycled through release for profit and reputation.
   if (!animal.bred) return { cost, tokens: 0 };
   return {
@@ -616,7 +637,8 @@ function researchResidents(zoo, kind) {
 
 export function breedingResearch(zoo, kind) {
   const { bonus, maxBonus } = breedingUpgrade(zoo, kind);
-  const { cost, duration } = researchProjects[kind];
+  const { cost:first, duration } = researchProjects[kind];
+  const cost=first*(1+bonus*.25);
   const remaining = zoo.research.projects[kind]?.remaining ?? null;
   const observable = researchResidents(zoo, kind).length > 0;
   return { cost, duration, remaining, observable, complete: bonus >= maxBonus };
@@ -708,7 +730,7 @@ function deliver(zoo, mother) {
   if (due > zoo.time) return;
   const pen = zoo.pens.find(item => item.id === mother.pen);
   const { reproduction } = species[mother.kind];
-  const count = randomInt(...reproduction.litter);
+  const count = randomInt(...(mother.pregnancy.litter??reproduction.litter));
   const free = pen ? Math.max(0, pen.capacity - residents(zoo, pen.id).length) : 0;
   let stored = 0;
   const newborns = [];
@@ -763,7 +785,7 @@ function advanceBreeding(zoo, pen, group) {
     if (Math.random() >= rate) continue;
     const { id, name, albino, carrier } = male;
     const genes = { ...animalGenes(male) };
-    mother.pregnancy = { due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier, ancestors: [...pedigree(zoo, male)] } };
+    mother.pregnancy = { litter:[...reproduction.litter], due: zoo.time + reproduction.gestation, father: { id, name, genes, albino, carrier, ancestors: [...pedigree(zoo, male)] } };
     log(zoo, mother.name + ' ist trächtig.');
   }
 }

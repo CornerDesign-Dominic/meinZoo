@@ -72,7 +72,7 @@ test('overflow moves to holding at birth and on maturity while parents stay', t 
   t.mock.method(Math,'random',()=>0);
   advance(z,MONTH+species.fox.reproduction.gestation+60000);
   assert.equal(residents(z,p.id).length,4);
-  assert.equal(z.animals.filter(a=>a.pen===null).length,3);
+  assert.equal(z.animals.filter(a=>a.pen===null).length,1);
   const a=z.animals.find(a=>a.bred && a.pen===p.id);
   a.sex='m';
   a.born=z.time-species.fox.adult.m*DAY+1000;
@@ -122,9 +122,9 @@ test('pause blocks new attempts across reload, including offline time, without c
   assert.ok(z.animals[1].pregnancy);
   setBreedingAutomation(p,'breedingPaused');
   advance(z,species.fox.reproduction.gestation+60000);
-  assert.equal(z.animals.length,6);
+  assert.equal(z.animals.length,4);
   assert.equal(residents(z,p.id).length,p.capacity);
-  assert.equal(z.animals.filter(a=>a.pen===null).length,3);
+  assert.equal(z.animals.filter(a=>a.pen===null).length,1);
 });
 
 test('legacy overflow setting never acts as a pause, even at capacity', () => {

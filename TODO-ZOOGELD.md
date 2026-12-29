@@ -46,10 +46,12 @@ Für ZG-05 bis ZG-07 beachten. Im Zweitagestest mit 100 Gehegen und voller Forsc
 
 ## ZG-05 · Zucht, Forschung und Aufzucht
 
-- [ ] Testwerte aus der Tabelle übernehmen. Tragzeiten, Erholung und Versuchsintervalle beibehalten. Bereits laufende Trächtigkeiten erhalten.
-- [ ] Forschung mit +1 Prozentpunkt je Stufe, steigenden Preisen und bestehenden Forschungszeiten prüfen.
-- [ ] Aufzuchtstation zum Bauen mit einem Platz und neun einzeln kaufbaren Erweiterungen. Bestehende Belegung und freigeschaltete Plätze bei Migration schützen. Im Übergangslager bleibt das Alter pausiert.
-- [ ] Neue Preise und Regeln in Wiki, Tutorial, FAQ und Kaufdialogen nachführen.
+- [x] Testwerte aus der Tabelle übernehmen. Tragzeiten, Erholung und Versuchsintervalle beibehalten. Bereits laufende Trächtigkeiten erhalten.
+- [x] Forschung mit +1 Prozentpunkt je Stufe, steigenden Preisen und bestehenden Forschungszeiten prüfen.
+- [x] Aufzuchtstation zum Bauen mit einem Platz und neun einzeln kaufbaren Erweiterungen. Bestehende Belegung und freigeschaltete Plätze bei Migration schützen. Im Übergangslager bleibt das Alter pausiert.
+- [x] Neue Preise und Regeln in Wiki, Tutorial, FAQ und Kaufdialogen nachführen.
+
+Geprüft mit 34 Tests. Alte Spielstände behalten fünf Aufzuchtplätze und bestehende Trächtigkeiten ihre bisherige Wurfspanne. Das Fuchsgehege bleibt bis zwölf Plätze ausbaubar.
 
 ## ZG-06 · Freiwillige Auswilderung und Geldreserve
 

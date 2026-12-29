@@ -10,6 +10,7 @@ const groups = {
 };
 function setup(n, level) {
   const zoo = newGame(0);
+  zoo.nurseryPlaces=nurseryCapacity;
   zoo.cash = 10000000;
   zoo.tokens = 100000;
   for (let i=0; i<n; i++) {
