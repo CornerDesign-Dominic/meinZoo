@@ -9,6 +9,7 @@
 ## Spätere Live-Updates
 
 - Inventar mit Verbrauchsmaterialien. Vorräte anteilig Gehegen zuweisen und zurückholen. Zuchtleckerchen nur bei tatsächlichen Versuchen verbrauchen. Genetik-Leckerchen prüfen.
+- [ ] Zuchtförderung im Forschungslabor als freiwillige, wiederkehrende Zoogeld-Ausgabe für einen Wurf prüfen. Nur bei zwei Nichtträgern steigt die Trägerchance je Jungtier von 5 % auf beispielsweise 7,5 / 10 / 15 % (Preisidee für Braunbären 2.500 / 5.000 / 10.000 ZG). Erst beim Wurf verbrauchen. Keine direkte Albino-Chance, keine dauerhafte Genänderung. Genanalyse bleibt separat. Für später, in der aktuellen Simulation deaktiviert.
 - Zeitlich begrenzte Effekte durch Spielzeug und besonderes Futter. Startidee mit bis zu drei aktiven Verbesserungen je Gehege testen. Zoo-weite Limits offen.
 - Veranstaltungstickets für kurze Aktionen wie kommentierte Fütterungen mit mehr Aufmerksamkeit und Spenden.
 - Monatliche Artenschutzprojekte mit freiwilligen Zoogeldspenden und bleibenden Abzeichen. Optionalen, insgesamt auf 1 % begrenzten Eintrittsbonus prüfen.
