@@ -17,13 +17,13 @@ import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
   dailyPurchaseLimit, nextPurchaseReset, remainingPurchases,
   adulthoodTime, seniorAge, genetics, animalGenes, geneLabels, animalBodyLength } from './game.js';
 
-const storageKey = 'meinzoo-save-v3';
+import { startAccount } from './firebase-auth.js';
 const app = document.querySelector('#app');
 const nav = document.querySelector('.nav-inner');
 const modal = document.querySelector('#modal');
 const notice = document.querySelector('#notice');
 const format = new Intl.NumberFormat('de-DE');
-const initialSave = readSave() ?? readSave('meinzoo-save-v2') ?? readSave('meinzoo-save-v1');
+const {store,initialSave} = await startAccount(app);
 let zoo = loadGame(initialSave);
 // Existing zoos are never interrupted by the onboarding. Their completed
 // actions are still recognized if they choose to resume it from the book.
@@ -110,18 +110,10 @@ const nurseryAnimals = () => zoo.animals.filter(animal => animal.nursery);
 const penById = id => zoo.pens.find(pen => pen.id === id);
 const animalById = id => zoo.animals.find(animal => animal.id === id);
 
-function readSave(key = storageKey) {
-  try {
-    return JSON.parse(localStorage.getItem(key));
-  } catch {
-    return null;
-  }
-}
-
 function save() {
   syncTutorialProgress(zoo);
   try {
-    localStorage.setItem(storageKey, JSON.stringify(zoo));
+    store.save(zoo);
   } catch {
     toast('Der Browser konnte deinen Spielstand nicht speichern.');
   }
@@ -276,7 +268,7 @@ function officePage() {
       ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten, Todesfälle und automatische Auswilderungen.'],
     ]],
     ['Wissen und Einstellungen', [
-      ['account', 'office-animals', 'Spielerkonto', 'Anmelden oder ein Konto erstellen.'],
+      ['account', 'office-animals', 'Spielerkonto', 'Gastzoo verknüpfen oder anmelden.'],
       ['faq', 'office-faq', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
       ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen und Spielzeit vorspulen.'],
     ]],
@@ -2341,7 +2333,8 @@ function goToPage(next, hash = next === 'map' ? '#karte' : '', historyState = {}
 }
 
 function syncTime(returning = false) {
-  const latest = readSave();
+  let latest;
+  try { latest = store.read(); } catch { return null; }
   if (latest?.version === 3 && latest.updated >= zoo.updated) zoo = loadGame(latest);
   if (!Array.isArray(zoo.zooPlacement?.order)) zoo.zooPlacement = getZooLayout(zoo);
   const report = returning ? collectReturnReport(zoo, resumeZoo(zoo)) : null;

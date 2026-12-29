@@ -4,7 +4,7 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 
 ## Lokal starten
 
-`npm start` startet einen lokalen Webserver auf http://localhost:8080. Für Offlinebetrieb und Installation außerhalb von localhost braucht die Website HTTPS.
+`npm start` startet einen lokalen Webserver auf http://localhost:8080. Für die Installation außerhalb von localhost braucht die Website HTTPS. Der erste Firebase-Start erfordert eine Internetverbindung.
 
 ## Neue Tierarten
 
@@ -12,9 +12,11 @@ Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speich
 
 ## Spielerkonto
 
-Unter **Büro → Spielerkonto** sind Registrierung, Anmeldung, E-Mail-Bestätigung und Passwort-Reset über Firebase Authentication erreichbar. Der Zoo wird in dieser Ausbaustufe auf dem Gerät gespeichert.
+Beim Start wartet die App auf Firebase Authentication und öffnet das bestehende Konto oder meldet den Spieler automatisch als Gast an. Im Firebase-Projekt müssen Anonym und E-Mail/Passwort aktiviert sein. Unter **Büro → Spielerkonto** verbindet „Gastzoo verknüpfen“ die bisherige Gast-ID mit E-Mail und Passwort. Die Bestätigungsmail kann erneut angefordert werden.
 
-Bei der späteren Cloud-Anbindung gehört der Zoo zur Firebase-Konto-ID (`uid`). Für iOS und Android dieselbe Firebase-Produktionsumgebung verwenden. Google oder Apple aus einer bestehenden Sitzung heraus mit dem Konto verknüpfen, damit die `uid` und der zugehörige Zoo erhalten bleiben.
+Die Standardinstanz verwaltet die Anmeldung in ein bestehendes Konto. Die zweite Firebase-Instanz meinZooGuest hält den bisherigen Gastzugang auf diesem Gerät getrennt verfügbar. Ein Kontowechsel lädt die App neu. Eine Gastverknüpfung behält die UID bei. Anmelden in ein vorhandenes Konto führt keine Zoos zusammen. Abmelden kehrt zum bisherigen Gast zurück oder startet einen neuen Gast, wenn der vorige Gast bereits verknüpft wurde.
+
+Bis FB-04 liegen die Spielstände ausschließlich lokal unter einem Schlüssel je Firebase-UID. Der erste authentifizierte Zugang übernimmt einmalig den alten gemeinsamen Spielstand. Der ursprüngliche Speicher bleibt als Sicherung erhalten. Bei einem Fehler beim Laden der Identität erscheint ein neuer Versuch. Gerätewechsel, gelöschter Browserspeicher und verlorene Gastzugänge können derzeit zu einem leeren Zoo führen. Die lokale Trennung ersetzt keine serverseitige Berechtigungsprüfung. Google und Apple sind für später vorgesehen.
 
 ## Spielstart
 

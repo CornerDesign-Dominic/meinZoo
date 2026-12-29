@@ -2,8 +2,8 @@ import { getFirebaseAccount } from './firebase-auth.js';
 import { escapeText } from './zoo-view.js';
 
 const forms = {
-  login: { title: 'Anmelden', alternate: 'register', alternateLabel: 'Konto erstellen' },
-  register: { title: 'Konto erstellen', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
+  login: { title: 'Anmelden', alternate: 'register', alternateLabel: 'Gastzoo verknüpfen' },
+  register: { title: 'Gastzoo verknüpfen', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
   reset: { title: 'Link zum Zurücksetzen senden', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
 };
 
@@ -13,6 +13,7 @@ function errorMessage(error) {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found': return 'Prüfe deine E-Mail-Adresse und dein Passwort.';
+    case 'auth/credential-already-in-use':
     case 'auth/email-already-in-use': return 'Für diese E-Mail-Adresse gibt es bereits ein Konto.';
     case 'auth/weak-password': return 'Wähle ein Passwort mit mindestens sechs Zeichen.';
     case 'auth/too-many-requests': return 'Zu viele Versuche. Bitte warte kurz und versuche es erneut.';
@@ -46,18 +47,23 @@ function signedInControls(user) {
 export function mountAccountPage(container) {
   container.innerHTML = '<section class="office-home account-page"><h1 class="page-title" tabindex="-1">Spielerkonto</h1>' +
     '<div class="wood-panel"><div class="wood-panel-heading"><h2>MeinZoo-Konto</h2></div><div class="wood-panel-body">' +
-    '<p>Dein Zoo wird derzeit auf diesem Gerät gespeichert.</p><div class="account-content"></div>' +
+    '<p>Dein Zoo ist aktuell nur auf diesem Gerät gespeichert. Es gibt noch keine Cloud-Sicherung.</p><div class="account-content"></div>' +
     '<p class="account-status" role="status"></p></div></div></section>';
   const page = container.querySelector('.account-page');
   const content = page.querySelector('.account-content');
   const status = page.querySelector('.account-status');
   let account;
-  let mode = 'login';
+  let mode = 'register';
   let email = '';
   let busy = false;
 
   function render() {
-    content.innerHTML = account.auth.currentUser ? signedInControls(account.auth.currentUser) : signedOutForm(mode, email);
+    const user = account.auth.currentUser;
+    content.innerHTML = user.isAnonymous ?
+      '<strong>Du spielst als Gast</strong><p>' + (mode === 'register' ?
+        'Verknüpfe diesen Zoo mit deiner E-Mail-Adresse. Dein Fortschritt bleibt erhalten.' :
+        'Bei der Anmeldung wechselst du zum Zoo dieses Kontos. Dein Gastzoo bleibt auf diesem Gerät getrennt gespeichert.') +
+      '</p>' + signedOutForm(mode, email) : signedInControls(user);
   }
 
   async function connect() {
@@ -82,6 +88,7 @@ export function mountAccountPage(container) {
     status.textContent = 'Einen Moment …';
     try {
       const message = await action();
+      if (!account.current()) return;
       render();
       status.textContent = message;
       content.querySelector('button')?.focus({ preventScroll: true });
@@ -112,10 +119,10 @@ export function mountAccountPage(container) {
       }
       const password = values.get('password');
       if (mode === 'login') {
-        await sdk.signInWithEmailAndPassword(auth, email, password);
+        await account.login(email, password);
         return 'Du bist angemeldet.';
       }
-      const { user } = await sdk.createUserWithEmailAndPassword(auth, email, password);
+      const user = await account.link(email, password);
       try {
         await sdk.sendEmailVerification(user);
         return 'Wir haben dir eine Bestätigungsmail geschickt.';
@@ -145,7 +152,7 @@ export function mountAccountPage(container) {
     const { auth, sdk } = account;
     if (action === 'logout') {
       run(async () => {
-        await sdk.signOut(auth);
+        await account.logout();
         mode = 'login';
         email = '';
         return 'Du bist abgemeldet.';

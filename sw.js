@@ -1,8 +1,8 @@
-const cacheName = 'meinzoo-v189';
+const cacheName = 'meinzoo-v190';
 const animalKinds = ['fox', 'lion', 'wombat', 'bear'];
 const files = ['./', './index.html', './app.js', './game.js', './identity.js', './balance.js', './tours.js', './trading.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './tutorial.js', './tutorial-ux.css', './assets/ui-task-book.webp',
-  './account-page.js', './firebase-auth.js', './firebase-config.js',
+  './account-page.js', './account-session.js', './firebase-auth.js', './firebase-config.js',
   './assets/pixel-visitor-atlas.webp',
   ...[...animalKinds, 'lioness', 'lion-cub'].flatMap(kind => [
     './assets/pixel-' + kind + '-animation.webp', './assets/pixel-' + kind + '-albino-animation.webp',

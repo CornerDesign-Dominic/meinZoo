@@ -93,6 +93,7 @@ export function enclosureDocument(z,pen,group) {
 // Bootstrap / migration only. Normal actions project only touched entities.
 // Firestore does not accept undefined, nonfinite numbers or nested arrays.
 export function initialDocuments(z,uid) {
+  if (z.ownerUid != null && z.ownerUid !== uid) throw new Error('Zoo belongs to another account');
   const docs=new Map(),pens=new Map(),groups=new Map();
   function put(path,data) {
     if(docs.has(path))throw new Error('Duplicate document: '+path);
