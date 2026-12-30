@@ -125,7 +125,8 @@ test('ibex jump is brief with stationary crouch and landing, and the normal gait
   }
   assert.ok(preparation>0&&airborne>0&&landing>0&&play>0);
   assert.deepEqual(layout.speed,[7.4,11]);
-  assert.ok(layout.residentWidth>16.8);
+  assert.equal(layout.residentWidth,16.5);
+  assert.equal(animations.ibex.femaleScale,.9);
   assert.ok(animations.ibex.juvenileScale>.64&&animations.ibex.juvenileScale<1);
 });
 
@@ -165,6 +166,35 @@ test('all 240 ibex frames have clear background alpha outside their silhouettes'
       }
       assert.ok(body>=500,'missing or damaged silhouette '+file+' frame '+(row*4+col));
       assert.ok(haze<=2,'background alpha haze '+file+' frame '+(row*4+col)+': '+haze+' pixels');
+    }
+  }
+});
+
+test('actual visitor and ibex silhouettes fit the approved mobile scale model', {skip:!decoder},()=>{
+  const visibleHeight=(url,width,height)=>{
+    const {status,stdout,stderr}=spawnSync(decoder,[fileURLToPath(url),'-crop',width+'x'+height+'+0+0','+repage','-alpha','extract','-depth','8','gray:-']);
+    assert.equal(status,0,stderr.toString());assert.equal(stdout.length,width*height);
+    let top=height,bottom=-1;
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(stdout[y*width+x]>=128){top=Math.min(top,y);bottom=y;}
+    return bottom-top+1;
+  };
+  const adult=visibleHeight(new URL('../assets/pixel-visitor-man-green.webp',import.meta.url),56,80);
+  const css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
+  assert.match(css,/--human-height:clamp\(48px,11dvh,120px\)/);
+  assert.match(css,/--path-height:18%/);
+  assert.match(css,/\.pixel-panel\{[^}]*aspect-ratio:1\.17/);
+  const depth=.82+(72-48)*.0045;
+  for(const coat of ['', 'albino-'])for(const [prefix,factor,min,max] of [
+    ['',1,.75,.88],['ibex-w-',animations.ibex.femaleScale,.58,.72],['ibex-cub-',animations.ibex.juvenileScale,.40,.52]
+  ]){
+    const height=visibleHeight(new URL('images/'+prefix+coat+'animation.webp',draft),96,72);
+    for(const viewportHeight of [667,844,932]){
+      // Approximate 121px header/navigation and one common meadow depth.
+      const panelWidth=(viewportHeight-121)*.82*1.17;
+      const visitorHeight=Math.min(120,Math.max(48,.11*viewportHeight))*adult/80;
+      const animalHeight=panelWidth*layout.residentWidth/100*depth*factor*1.10*height/96;
+      const ratio=animalHeight/visitorHeight;
+      assert.ok(ratio>=min&&ratio<=max,prefix+coat+' visible ratio '+ratio+' at '+viewportHeight);
     }
   }
 });

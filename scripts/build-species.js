@@ -105,6 +105,7 @@ export function compileSpecies(entries){
     }
     check(animation.pauseChance>=0 && animation.pauseChance<=1,'Pausenwahrscheinlichkeit');
     if(animation.juvenileScale!==undefined)check(positive(animation.juvenileScale)&&animation.juvenileScale<=1,'Jungtiergröße');
+    if(animation.femaleScale!==undefined)check(positive(animation.femaleScale)&&animation.femaleScale<=2,'Weibchengröße');
     if(entry.style)styles.push(entry.style);
     catalog[id]={animal:{...a,reproduction:r},plan,
       adultReleasePrice,growth,genetics};

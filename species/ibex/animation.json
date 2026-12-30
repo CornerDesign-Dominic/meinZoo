@@ -4,5 +4,6 @@
   "female": "ibex-w",
   "juvenile": "ibex-cub",
   "extendedPoses": true,
-  "juvenileScale": 0.8
+  "juvenileScale": 0.8,
+  "femaleScale": 0.9
 }

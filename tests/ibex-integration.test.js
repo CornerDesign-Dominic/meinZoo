@@ -196,6 +196,9 @@ test('all 12 portraits and 6 atlases resolve; interactive scene and wiki markup 
     const atlas=variant+(albino?'albino-':'')+'animation';
     assert.ok(portrait.includes(speciesImage(kind,sex+'-'+stage+(albino?'-albino':''))));
     assert.ok(scene.includes(speciesImage(kind,atlas)));
+    const scale=stage==='juvenile'?.8:sex==='w'?.9:1;
+    assert.ok(scene.includes('--age-scale:'+scale+';'));
+    assert.ok(scene.includes('--resident-width:16.5%'));
     assert.match(scene,/data-open="animal"/);
     assert.match(scene,/data-atlas=/);
     for(const [url] of (portrait+scene).matchAll(/\.\/species\/[^"')]+/g))
