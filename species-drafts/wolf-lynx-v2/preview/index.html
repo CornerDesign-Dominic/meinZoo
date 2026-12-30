@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>meinZoo – Entwurf Wolf und Luchs</title>
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../species/wolf/style.css">
+<link rel="stylesheet" href="../species/lynx/style.css">
+<style>
+body{margin:0;background:#f8f2d9;font-family:system-ui,sans-serif}
+.fixture{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.fixture header{display:flex;flex-flow:row wrap;gap:6px;padding:8px;align-items:center;font-size:.8rem;background:#fff9e7;z-index:5}
+.fixture header strong{font-size:.92rem;margin:0 6px}
+.fixture button{border:1px solid #9a8f69;border-radius:8px;padding:6px 9px;background:#fff9e7;cursor:pointer}
+.fixture button[aria-pressed=true]{background:#507440;color:white}
+.fixture footer{display:flex;justify-content:space-between;gap:4px;padding:9px;font-size:.75rem;background:#fff9e7}
+.fixture .pixel-zoo{height:100%;min-height:0}
+.fixture .pixel-path{min-height:18%}
+.fixture .pixel-resident{border:0;background:none;pointer-events:none}
+.fixture .sim-visitor{transform:translateY(-3%)}
+.fixture .sim-visitor[data-look=child-berry]{transform:scale(.9);transform-origin:top left}
+.fixture .caption-note{font-size:.72rem;color:#52432f}
+.fixture .pixel-panel{aspect-ratio:1.17}
+.fixture .preview-label{display:none}
+.fixture .show-labels .preview-label{display:block;position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:600;background:#fff8df;border-radius:3px;padding:1px 3px;color:#332}
+.route-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:950;display:none}
+.show-routes .route-net{display:block}
+</style>
+</head>
+<body><div class="fixture">
+<header><strong>meinZoo · Entwurfsprüfung</strong><button id="wolf" aria-pressed="true">Wolf</button><button id="lynx" aria-pressed="false">Luchs</button><button id="stand" aria-pressed="true">6 Varianten</button><button id="motion" aria-pressed="false">5 Tiere in Bewegung</button><button id="pose" aria-pressed="false">Ruhe</button><button id="routes" aria-pressed="false">Wege</button></header>
+<div class="pixel-zoo"><div class="pixel-backdrop"></div><div class="pixel-midground"></div><div class="pixel-scroll"><div class="pixel-track"><div class="pixel-panels" id="panels"></div><div class="pixel-path"></div><div class="visitor-layer" aria-hidden="true"><span class="sim-visitor" data-look="man-green" style="left:25%;top:3px;--visitor-atlas:url('../../../assets/pixel-visitor-man-green.webp')"></span><span class="sim-visitor" data-look="child-berry" style="left:40%;top:8px;--visitor-atlas:url('../../../assets/pixel-visitor-child-berry.webp')"></span><span class="sim-visitor" data-look="woman-red" style="left:58%;top:3px;--visitor-atlas:url('../../../assets/pixel-visitor-woman-red.webp')"></span></div></div></div></div>
+<footer><span id="spec"></span><span class="caption-note">Nur Entwurf · kein Spielstand, kein Kauf, kein Live-Update</span></footer>
+</div>
+<script type="module" src="preview.js"></script>
+</body></html>

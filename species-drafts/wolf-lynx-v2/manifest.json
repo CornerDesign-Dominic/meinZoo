@@ -4,26 +4,81 @@
     "habitat": 1,
     "bodyMasters": 6,
     "standPoses": 6,
-    "atlasExports": [
-      "albino-animation.webp",
-      "animation.webp",
-      "wolf-cub-albino-animation.webp",
-      "wolf-cub-animation.webp"
-    ],
+    "atlasExports": {
+      "wolf-w-albino-animation.webp": [
+        64,
+        56,
+        68
+      ],
+      "wolf-w-animation.webp": [
+        64,
+        50,
+        68
+      ],
+      "albino-animation.webp": [
+        65,
+        57,
+        68
+      ],
+      "wolf-cub-albino-animation.webp": [
+        46,
+        36,
+        68
+      ],
+      "wolf-cub-animation.webp": [
+        45,
+        39,
+        68
+      ],
+      "animation.webp": [
+        71,
+        56,
+        68
+      ]
+    },
     "atlasExpected": 6,
-    "status": "DRAFT / not visually accepted; not PWA integrated"
+    "frames": 240,
+    "status": "DRAFT / format+alpha+motion passed, atlas composite visually inspected; browser and physical PWA pending"
   },
   "lynx": {
     "portraits": 12,
     "habitat": 1,
     "bodyMasters": 6,
     "standPoses": 6,
-    "atlasExports": [
-      "animation.webp",
-      "lynx-cub-albino-animation.webp",
-      "lynx-cub-animation.webp"
-    ],
+    "atlasExports": {
+      "lynx-w-albino-animation.webp": [
+        56,
+        48,
+        68
+      ],
+      "lynx-w-animation.webp": [
+        56,
+        53,
+        68
+      ],
+      "albino-animation.webp": [
+        62,
+        53,
+        68
+      ],
+      "lynx-cub-animation.webp": [
+        44,
+        39,
+        68
+      ],
+      "animation.webp": [
+        61,
+        51,
+        68
+      ],
+      "lynx-cub-albino-animation.webp": [
+        44,
+        37,
+        68
+      ]
+    },
     "atlasExpected": 6,
-    "status": "DRAFT / not visually accepted; not PWA integrated"
+    "frames": 240,
+    "status": "DRAFT / format+alpha+motion passed, atlas composite visually inspected; browser and physical PWA pending"
   }
 }

@@ -50,7 +50,9 @@ def pack(file,kind,v):
     targetHeight=box[3]-box[1]
     normal=sprites[20]
     # Avoid independent per-pose stretching and avoid cutting off any cell edge.
-    k=min(targetHeight/normal.height,92/max(s.width for s in sprites),65/max(s.height for s in sprites))
+    targetWidths={"wolf":{"m-adult":71,"w-adult":64,"juvenile":46},"lynx":{"m-adult":62,"w-adult":56,"juvenile":44}}
+    targetWidth=targetWidths[kind][v.removesuffix("-albino")]
+    k=min(targetHeight/normal.height,targetWidth/normal.width,92/max(s.width for s in sprites),65/max(s.height for s in sprites))
     atlas=Image.new('RGBA',(384,720),(0,0,0,0))
     for j,sprite in enumerate(sprites):
         s=sprite.resize((round(sprite.width*k),round(sprite.height*k)),R)
