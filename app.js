@@ -1,3 +1,9 @@
+import { gastronomyBuildPage, standDesignView, standPage } from './gastronomy-page.js';
+import { officePage } from './office-page.js';
+import { financesPage, ledgerRows } from './finance-page.js';
+import { wikiPage, wikiResults, wikiTabKeys, setWikiTab } from './wiki-page.js';
+import { speciesList, findSpecies } from './species-catalog.js';
+import { decimalAge, format, formatBodyLength, gold, icon, money, recordNumber, rows, woodPanel } from './view-helpers.js';
 import { penSections, penFromHash, penSection, animalFromHash, holdingRoute,
   holdingSpeciesRoute, holdingKind, nurseryRoute, gastronomyBuildRoute, faqRoute,
   accountRoute, diaryRoute, marketRoute, marketRouteMatch, managementRoute,
@@ -8,17 +14,17 @@ import { previewCloud } from './game.js';
 import { mountAccountPage } from './account-page.js';
 import { attachVisitors, syncVisitors } from './visitors.js';
 import { attachHabitatResidents } from './habitat-motion.js';
-import { pixelScene, pixelPortrait, pixelWalkway, standScene, standDesigns, activeStandDesign, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
+import { pixelScene, pixelPortrait, pixelWalkway, standDesigns, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
 import { animalBadge, chromeIcon, escapeText, lifePhaseIcons, sexIcon, sexes } from './zoo-view.js';
 import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from './zoo-layout.js';
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
-import { wildlife } from './wildlife.js';
+
 import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
-import { DAY, MONTH, economyRules, species, concessions, climates, fences,
-  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, releaseTokens, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
-  tick, resumeZoo, buildStand, upgradeStand, offer, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
-  geneQuality, animalAppeal, charismaBonus, sizeBonus, growth, breedingBookPage, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
+import { DAY, MONTH, economyRules, species, climates, fences,
+  loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
+  tick, resumeZoo, buildStand, upgradeStand, offer, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
+  geneQuality, animalAppeal, charismaBonus, sizeBonus, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   collectReturnReport,
   dailyPurchaseLimit, nextPurchaseReset, remainingPurchases,
@@ -29,7 +35,7 @@ const app = document.querySelector('#app');
 const nav = document.querySelector('.nav-inner');
 const modal = document.querySelector('#modal');
 const notice = document.querySelector('#notice');
-const format = new Intl.NumberFormat('de-DE');
+
 const {store,initialSave,cloud,session} = await startAccount(app);
 let zoo = cloud ? cloud.zoo : loadGame(initialSave);
 let lastPreview=performance.now(),lastConfirmed=lastPreview,cloudBusy=false;
@@ -97,20 +103,6 @@ let toastTimer;
 let dialogTrigger;
 let zooScroll = 0;
 
-const icons = {
-  zoo: '<path d="M3 20h18M5 20v-8l7-7 7 7v8M9 20v-6h6v6"/>',
-  office: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3m-12 5h18m-9 0v3"/>',
-  wiki: '<path d="M12 6v15m0-15c-2-2-6-3-9-2v14c3-1 7 0 9 3 2-3 6-4 9-3V4c-3-1-7 0-9 2Z"/>',
-  coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8"/>',
-  token: '<path d="m12 3 8 5v8l-8 5-8-5V8zM12 9v6m-3-3h6"/>',
-  star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
-  guests: '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m3 10v-2a6 6 0 0 0-2-4"/>',
-  tools: '<path d="m14 6 4 4m-7-2 5-5 5 5-5 5m-3-3-8 9a2 2 0 0 1-3-3l8-8"/>',
-  lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
-};
-const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
-const money = (value, type = 'coin', illustrated = false) => '<span class="currency ' + type + '">' +
-  (illustrated ? chromeIcon(type) : icon(type)) + (typeof value === 'number' ? format.format(value) : value) + '</span>';
 const img = (kind, variant, decorative = false) => '<img src="./assets/' + kind + '-' + variant + '.webp" alt="' + (decorative ? '' : species[kind].name) + '">';
 const pages = { zoo: 'Zoo', map: 'Karte', wiki: 'Wiki', office: 'Büro' };
 let page = pageFromHistory();
@@ -119,14 +111,13 @@ const breedingStatusLabels = {
   pregnant: 'Trächtig · Geburt in',
   recovering: 'Erholung · wieder zuchtbereit in',
 };
-const decimalAge = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
 const realDuration = ms => {
   const minutes = Math.max(1, Math.ceil(ms / 60000));
   const hours = Math.floor(minutes / 60);
   return [hours && hours + ' Std.', minutes % 60 && minutes % 60 + ' Min.'].filter(Boolean).join(' ');
 };
 const holding = () => zoo.animals.filter(isInHolding);
-const nurseryAnimals = () => zoo.animals.filter(animal => animal.nursery);
 const penById = id => zoo.pens.find(pen => pen.id === id);
 const animalById = id => zoo.animals.find(animal => animal.id === id);
 
@@ -145,15 +136,6 @@ function toast(message) {
   status.textContent = message;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { status.textContent = ''; }, 3600);
-}
-
-function rows(entries) {
-  return entries.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('');
-}
-
-function woodPanel(title, content, { heading = 'h2', detail = '', bodyClass = '' } = {}) {
-  return '<section class="wood-panel"><div class="wood-panel-heading"><' + heading + '>' + title + '</' + heading + '>' +
-    detail + '</div><div class="wood-panel-body' + (bodyClass ? ' ' + bodyClass : '') + '">' + content + '</div></section>';
 }
 
 function visitorsView({ ticketPrice, guests } = stats(zoo), counts = visitorCounts(zoo)) {
@@ -232,33 +214,6 @@ function standById(id) {
   return zoo.stands.find(stand => stand.id === id);
 }
 
-function standPage(stand) {
-  const stage=offer(stand.kind,stand.level);
-  const sold=stand.sold??0;
-  const design = standDesigns[stand.kind][activeStandDesign(stand)];
-  const info = concessions[stand.kind];
-  return '<article class="detail-page enclosure-world shop-detail">' +
-    '<div class="shop-scene">' + standScene(stand) +
-    '<button type="button" class="shop-design-button" data-open="stand-design" data-id="' + stand.id +
-    '" aria-label="Design ändern">' + chromeIcon('shop-design') + '</button></div>' +
-    '<div class="enclosure-fence-controls"><section class="enclosure-plaque shop-sign">' +
-    '<h1 tabindex="-1">'+stage.name+'</h1><p>'+escapeText(design.label)+' · Stufe '+stand.level+'/5</p></section>'+
-    '<section class="detail-panel card shop-ledger"><h2>Dieser Zoo-Monat</h2><dl>'+
-    rows([['Verkäufe',sold],['Abbrüche',stand.lost??0],['In Bedienung & Warteschlange',stand.queue?.length??0],
-      ['Kapazität / Monat',stage.capacity],['Umsatz',gold(sold*info.price)],['Wareneinsatz',gold(sold*info.goods)],
-      ['Personal / Monat',gold(stage.staff)],['Bedienzeit',Math.ceil(stage.service/1000)+' s']])+
-    '</dl>'+standAction(stand.kind,stand,stats(zoo).reputation)+'</section></div></article>';
-}
-
-function standDesignView(stand) {
-  const current = activeStandDesign(stand);
-  return '<div class="stand-design-grid">' + Object.entries(standDesigns[stand.kind]).map(([design, { label, menu }]) => {
-    const active = current === design;
-    return '<button class="secondary stand-design-choice" aria-pressed="' + active + '" data-action="stand-design" data-id="' + stand.id + '" data-design="' + design + '">' +
-      standScene({ ...stand, design }) + '<strong>' + escapeText(label) + '</strong><small>' + escapeText(menu) + '</small>' +
-      '<small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
-  }).join('') + '</div>';
-}
 function entranceDesignView() {
   const current = activeEntranceDesign(zoo.entranceDesign);
   return '<div class="stand-design-grid">' + Object.entries(entranceDesigns).map(([design, { label }]) => {
@@ -266,205 +221,6 @@ function entranceDesignView() {
     return '<button class="secondary stand-design-choice" aria-pressed="' + active + '" data-action="entrance-design" data-design="' + design + '">' +
       entranceScene(design) + '<strong>' + label + '</strong><small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
   }).join('') + '</div>';
-}
-
-function officePage() {
-  const waiting = holding().length;
-  const sections = [
-    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, officeMotif, description }]) =>
-      ['zoo-management-' + slug, officeMotif, title, description])],
-    ['Tiere', [
-      ['market', 'animal-market', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
-      ['nursery', 'office-nursery', 'Aufzuchtstation', zoo.nurseryPlaces ? nurseryAnimals().length + ' von ' + zoo.nurseryPlaces + ' Plätzen belegt.' : 'Station mit erstem Platz bauen.'],
-      ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
-        waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
-      ['research-station', 'forschung', 'Forschungsstation', 'Gene analysieren und Zuchtchancen verbessern.'],
-    ]],
-    ['Bauarbeiten', [
-      ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
-      ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
-      ['zoo-gastronomy-build', 'office-stand-build', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
-    ]],
-    ['Betrieb', [
-      ['finances', 'office-finances', 'Finanzen', 'Monatsbilanz, Einnahmen und laufende Kosten ansehen.'],
-      ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten, Todesfälle und automatische Auswilderungen.'],
-    ]],
-    ['Wissen und Einstellungen', [
-      ['account', 'office-animals', 'Spielerkonto', 'Gastzoo verknüpfen oder anmelden.'],
-      ['faq', 'office-faq', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
-      ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen.'],
-    ]],
-  ];
-  return '<div class="shop-scene">' + entranceScene(zoo.entranceDesign) +
-    '<button type="button" class="shop-design-button" data-open="entrance-design" aria-label="Kassendesign ändern">' +
-    chromeIcon('shop-design') + '</button></div>' +
-    '<div class="office-home office-overview"><h1 class="page-title" tabindex="-1">Büro</h1><div class="office-sections">' +
-    sections.map(([heading, actions]) =>
-      '<section class="office-section"><h2>' + heading + '</h2><div class="office-actions">' +
-      actions.map(([key, symbol, label, description]) =>
-        '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
-        chromeIcon(symbol) +
-        '</span><span><strong>' + label + '</strong><small>' + description +
-        '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
-      ).join('') + '</div></section>'
-    ).join('') + '</div></div>';
-}
-
-const wikiSpecies = Object.entries(species).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'de'));
-const wikiTabs = {
-  care: { label: 'Zoo', icon: 'zoo', render: wikiCare },
-  origin: { label: 'Wildnis', icon: 'shop-area', render: wikiOrigin },
-};
-const wikiTabKeys = Object.keys(wikiTabs);
-const normalizeName = text => text.toLocaleLowerCase('de').normalize('NFD').replace(/\p{Diacritic}/gu, '');
-
-function wikiResults() {
-  const query = normalizeName(wikiState.query.trim());
-  const matches = wikiSpecies.filter(([, info]) =>
-    [info.name, info.latin].some(name => normalizeName(name).includes(query)));
-  const entries = matches.map(([kind, info]) =>
-    '<button type="button" class="wiki-entry" data-wiki-kind="' + kind + '">' +
-    '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="66" height="48">' +
-    '<span><strong>' + info.name + '</strong><small>' + climates[info.climate].label +
-    ' · bis zu ' + enclosurePlans[kind].max + ' Plätze</small></span>' + chromeIcon('map-chevron') + '</button>'
-  ).join('');
-  return entries || '<p class="empty" role="status">Keine passende Tierart gefunden.</p>';
-}
-
-function wikiBadge(iconName, text) {
-  return '<span class="wiki-badge">' + chromeIcon(iconName) + '<span>' + escapeText(text) + '</span></span>';
-}
-
-function wikiGameDuration(ms) {
-  const monthsPerYear = DAY / MONTH;
-  const totalMonths = Math.round(ms / MONTH);
-  const years = Math.floor(totalMonths / monthsPerYear);
-  const months = totalMonths % monthsPerYear;
-  const parts = [];
-  if (years) parts.push(years + (years === 1 ? ' Jahr' : ' Jahre'));
-  if (months || !years) parts.push(months + (months === 1 ? ' Monat' : ' Monate'));
-  return parts.join(' ');
-}
-
-function wikiAgeChart(kind) {
-  const info = species[kind];
-  const { senior: [firstSenior, lastSenior], mortality: maxLifespan } = genetics[kind];
-  const [firstAdult, lastAdult] = Object.values(info.adult).sort((a, b) => a - b);
-  const phases = [
-    ['Jungtier', 0, lastAdult],
-    ['Erwachsen', firstAdult, lastSenior],
-    ['Senior', firstSenior, maxLifespan],
-  ];
-  return '<dl class="wiki-age-chart">' + rows(phases.map(([label, start, end]) =>
-    [label, '<span class="wiki-age-track" aria-hidden="true"><span class="wiki-age-bar wiki-age-' +
-      lifePhaseIcons[label] + '" style="--age-start:' + start / maxLifespan * 100 +
-      '%;--age-width:' + (end - start) / maxLifespan * 100 + '%"></span></span>' +
-      '<span>' + decimalAge.format(start) + '–' + decimalAge.format(end) + (label === 'Senior' ? '+' : '') + '</span>'])) + '</dl>' +
-    '<p>Senior ab ' + firstSenior + (firstSenior === lastSenior ? '' : '–' + lastSenior) + ' Jahren. Ab ' + maxLifespan + ' Jahren steigt das Sterberisiko. Es gibt kein festes Höchstalter.</p>';
-}
-
-function growthPanel(kind) {
-  const {means, tail} = growth[kind];
-  const records = breedingBookPage(zoo,kind);
-  const longest = Math.max(records.normal.length, records.albino.length);
-  return woodPanel('Größe und Ansehen', '<dl>' + rows([
-    ['Basisansehen', species[kind].appeal],
-    ['Neutrale Länge', formatBodyLength((means[0]+means[1])/2)],
-    ['Seltene Größen ab', formatBodyLength(tail)],
-    ['Dein Längenrekord', longest ? formatBodyLength(longest) : 'Noch keiner'],
-  ]) + '</dl><p>Die Endgröße steht erst beim Erwachsenwerden fest. Größere Tiere sind möglich. Der Größenbonus endet bei +15 %.</p>');
-}
-
-function wikiCare(kind) {
-  const info = species[kind];
-  const plan = enclosurePlans[kind];
-  const { attempts, gestation, birthInterval, litter } = info.reproduction;
-  const range = ([min, max]) => min === max ? String(min) : min + '–' + max;
-  const group = [['m', 'Männchen'], ['w', 'Weibchen']].map(([sex, label]) =>
-    '<span>' + info.adultGroup[sex][1] + ' ' + sexIcon(sex) +
-    '<span class="sr-only"> ' + label + '</span></span>').join(' ');
-  return '<div class="wiki-facts">' +
-    woodPanel('Gehege &amp; Gruppe', '<dl>' + rows([
-      ['Klima', wikiBadge('climate-' + info.climate, climates[info.climate].label)],
-      ['Gehegefläche', format.format(plan.area) + ' m²'],
-      ['Gehegeplätze', range([plan.min, plan.max])],
-      ['Max. ausgewachsen', '<span class="wiki-group-counts">' + group + '</span>'],
-    ]) + '</dl><p>Jungtiere belegen nur einen Platz. Senioren zählen zur Grenze ihres Geschlechts.</p>') +
-    woodPanel('Alter', wikiAgeChart(kind)) + growthPanel(kind) +
-    woodPanel('Tiermünzen','<dl>'+rows([['Kauf je Tier',money(info.price,'token')],
-      ...['Jungtier','Erwachsen','Senior'].map(stage=>['Nachzucht · '+stage,money(releaseTokens(kind,stage),'token')])])+
-      '</dl><p>Nur eigene Nachzucht bringt beim Auswildern Tiermünzen.</p>') +
-    woodPanel('Kosten in Zoogeld','<dl>'+rows([['Gehegebau',gold(plan.basePrice)],
-      ...['Jungtier','Erwachsen','Senior'].map(stage=>['Auswilderung · '+stage,gold(releaseCost(kind,stage))])])+'</dl>') +
-    woodPanel('Aufzucht', '<dl>' + rows([
-      ['Basis-Zuchtchance',info.reproduction.base+'–'+(info.reproduction.base+info.reproduction.maxBonus)+' %'],
-      ['Genanalyse',gold(genetics[kind].analysis)],
-      ['Erste Forschung',gold(researchProjects[kind].cost)],
-      ['Tragzeit', wikiGameDuration(gestation)],
-      ['Zuchtpause nach der Geburt', wikiGameDuration(birthInterval - gestation)],
-      ['Jungtiere pro Wurf', range(litter)],
-      ['Zuchtrunden pro Monat', attempts + ' je Männchen'],
-    ]) + '</dl><p>Jungtiere und Senioren können keinen Nachwuchs zeugen. Weibchen können nur als Erwachsene trächtig werden.</p>') + '</div>';
-}
-
-function wikiOrigin(kind) {
-  const info = wildlife[kind];
-  const { label, statusIcon, trend, population, threats, zooBreeding, invasive } = info.conservation;
-  return '<div class="wiki-facts">' +
-    woodPanel('Tierdaten', '<dl class="wiki-wildlife">' + rows([
-      ['Körperlänge', info.length], ['Gewicht', info.weight], ['Alter im Freiland', info.lifespan],
-      ['Nahrung', info.diet], ['Herkunft', info.range], ['Lebensraum', info.habitat], ['Aktivitätszeit', info.activity],
-    ]) + '</dl>') +
-    woodPanel('Fortpflanzung', '<dl class="wiki-wildlife">' + rows([
-      ['Paarung', info.mating], ['Geschlechtsreife', info.maturity], ['Tragzeit', info.gestation], ['Wurfgröße', info.litter],
-    ]) + '</dl>') +
-    woodPanel('Familie', '<dl class="wiki-wildlife">' + rows([
-      ['Lebensweise', info.social], ['Aufbau', info.group], ['Verhalten', info.behavior],
-    ]) + '</dl>') +
-    woodPanel('Artenschutz', '<dl class="wiki-wildlife">' + rows([
-      ['Schutzstatus', wikiBadge(statusIcon, label)],
-      ['Wildbestand', population ?? 'Keine weltweite Schätzung'],
-      ['Bestandstrend', trend], ['Bedroht durch', threats], ['Zucht in Zoos', zooBreeding],
-      ...(invasive ? [['Invasiv', wikiBadge('status-invasive', invasive)]] : []),
-    ]) + '</dl>') + '</div>';
-}
-
-function wikiPage() {
-  if (wikiState.kind) {
-    const { kind, tab } = wikiState;
-    return '<div class="wiki-world"><div class="wiki-species-heading">' +
-      '<div class="wiki-portrait"><img src="./assets/portraits/' + kind + '-m-adult.webp" alt="" width="192" height="192"></div>' +
-      '<div><h1 id="wiki-title" tabindex="-1">' + species[kind].name + '</h1><i>' + species[kind].latin + '</i></div></div>' +
-      '<div class="wiki-tabs" role="tablist" aria-label="Tierdetails">' + Object.entries(wikiTabs).map(([key, { label, icon }]) =>
-        '<button type="button" role="tab" id="wiki-tab-' + key + '" aria-controls="wiki-panel" aria-selected="' + (tab === key) +
-        '" tabindex="' + (tab === key ? 0 : -1) + '" data-wiki-tab="' + key + '">' +
-        chromeIcon(icon) + '<span>' + label + '</span></button>'
-      ).join('') + '</div><div id="wiki-panel" role="tabpanel" tabindex="0" aria-labelledby="wiki-tab-' + tab +
-      '">' + wikiTabs[tab].render(kind) + '</div></div>';
-  }
-
-  return '<div class="wiki-world"><div class="directory-heading wiki-heading">' + chromeIcon('wiki') +
-    '<h1 tabindex="-1">Tier-Wiki</h1></div><div class="wiki-filters" role="search" aria-label="Tierarten finden">' +
-    '<label class="wood-search"><span class="wood-search-icon" aria-hidden="true"></span><span class="sr-only">Tiername</span>' +
-    '<input type="search" id="wiki-search" placeholder="Tierart suchen" autocomplete="off" value="' +
-    escapeText(wikiState.query) + '"></label></div><div id="wiki-results" class="wiki-list">' + wikiResults() + '</div></div>';
-}
-
-function renderWiki() {
-  app.innerHTML = wikiPage();
-}
-
-function setWikiTab(tab) {
-  wikiState.tab = tab;
-  for (const button of app.querySelectorAll('[data-wiki-tab]')) {
-    const selected = button.dataset.wikiTab === tab;
-    button.setAttribute('aria-selected', String(selected));
-    button.tabIndex = selected ? 0 : -1;
-    if (selected) button.focus({ preventScroll: true });
-  }
-  const panel = app.querySelector('#wiki-panel');
-  panel.setAttribute('aria-labelledby', 'wiki-tab-' + tab);
-  panel.innerHTML = wikiTabs[tab].render(wikiState.kind);
 }
 
 app.addEventListener('input', event => {
@@ -501,7 +257,7 @@ app.addEventListener('input', event => {
   }
   if (event.target.id !== 'wiki-search') return;
   wikiState.query = event.target.value;
-  app.querySelector('#wiki-results').innerHTML = wikiResults();
+  app.querySelector('#wiki-results').innerHTML = wikiResults(wikiState);
 });
 app.addEventListener('keydown', event => {
   if (!event.target.dataset.wikiTab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -511,7 +267,7 @@ app.addEventListener('keydown', event => {
   const direction = event.key === 'ArrowLeft' ? -1 : 1;
   const next = event.key === 'Home' ? 0 : event.key === 'End' ? last :
     (current + direction + wikiTabKeys.length) % wikiTabKeys.length;
-  setWikiTab(wikiTabKeys[next]);
+  setWikiTab(app, wikiState, zoo, wikiTabKeys[next]);
 });
 
 function pageFromHistory() {
@@ -624,31 +380,32 @@ function renderPage() {
   if (previous) zooScroll = previous.scrollLeft;
   const pen = penById(activePenId);
   const stand = standById(activeStandId);
-  const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
+  const section = officeSection();
+  const editingLayout = page === 'office' && section === 'aufbau' && !activeAnimalId;
   if (!editingLayout) openPlacementGroups.clear();
   const zooOverview = page === 'zoo' && !pen && !activeAnimalId && !stand;
   document.body.classList.toggle('show-pixel-zoo', zooOverview);
   const atFence = Boolean(pen && !penSection() && !activeAnimalId && !activeStandId && page === 'zoo');
   document.body.classList.toggle('show-enclosure-fence', atFence);
   document.body.classList.toggle('show-shop-detail', Boolean(stand));
-  document.body.classList.toggle('show-office-home', page === 'office' && !officeSection() && !activeAnimalId);
+  document.body.classList.toggle('show-office-home', page === 'office' && !section && !activeAnimalId);
   updateHeader();
   renderNavigation(pen);
   if (activeAnimalId) {
     const animal = animalById(activeAnimalId);
     app.innerHTML = animal ? animalPage(animal) :
       '<p class="empty">Dieses Tier ist nicht mehr in deinem Zoo.</p>';
-  } else if (page === 'wiki') renderWiki();
+  } else if (page === 'wiki') app.innerHTML = wikiPage(wikiState, zoo);
   else {
-    if (stand) app.innerHTML = standPage(stand);
+    if (stand) app.innerHTML = standPage(zoo, stand);
     else if (pen) app.innerHTML = penPage(pen);
     else if (page === 'zoo') app.innerHTML = zooPage();
     else if (page === 'map') app.innerHTML = renderZooMap(zoo);
-    else if (officeSection() === 'verwaltung') app.innerHTML = renderZooManagement(zoo, managementPage());
-    else if (officeSection() === 'forschung') app.innerHTML = researchStationPage();
-    else if (officeSection() === 'finanzen') app.innerHTML = financesPage();
-    else if (officeSection() === 'tagebuch') app.innerHTML = diaryPage();
-    else if (officeSection() === 'uebergangslager') {
+    else if (section === 'verwaltung') app.innerHTML = renderZooManagement(zoo, managementPage());
+    else if (section === 'forschung') app.innerHTML = researchStationPage();
+    else if (section === 'finanzen') app.innerHTML = financesPage(zoo, pendingPanel());
+    else if (section === 'tagebuch') app.innerHTML = diaryPage();
+    else if (section === 'uebergangslager') {
       app.innerHTML = holdingPage(holdingKind()) + '<div class="holding-release" hidden>' +
         '<div class="holding-release-bar"><button type="button" class="primary" data-action="release-holding" ' +
         'aria-describedby="holding-release-cost"></button><div class="holding-release-summary">' +
@@ -656,11 +413,11 @@ function renderPage() {
         '<button type="button" class="quiet" data-holding-clear>Auswahl verwerfen</button></div></div></div>';
       updateHoldingRelease();
     }
-    else if (officeSection() === 'aufzuchtstation') app.innerHTML = nurseryPage();
-    else if (officeSection() === 'gastronomie-bauen') app.innerHTML = gastronomyBuildPage();
-    else if (officeSection() === 'faq') app.innerHTML = faqPage();
-    else if (officeSection() === 'konto') mountAccountPage(app);
-    else if (officeSection() === 'tierkauf') {
+    else if (section === 'aufzuchtstation') app.innerHTML = nurseryPage();
+    else if (section === 'gastronomie-bauen') app.innerHTML = gastronomyBuildPage(zoo);
+    else if (section === 'faq') app.innerHTML = faqPage();
+    else if (section === 'konto') mountAccountPage(app);
+    else if (section === 'tierkauf') {
       app.innerHTML = marketPage();
       updateMarket();
     }
@@ -673,7 +430,7 @@ function renderPage() {
         toast(message);
       });
     }
-    else app.innerHTML = officePage();
+    else app.innerHTML = officePage(zoo);
     const scroll = app.querySelector('.pixel-scroll');
     if (scroll) {
       scroll.scrollLeft = zooScroll;
@@ -887,7 +644,6 @@ function penCapacityPanel(pen) {
       (zoo.cash < price ? '<p class="capacity-cost-note">Dir fehlen ' + format.format(Math.ceil(price - zoo.cash)) + ' Zoogeld.</p>' : '')),
     { bodyClass: 'pen-work-body' });
 }
-
 
 function penBreedingPanel(pen, kind) {
   const upgrade = breedingUpgrade(zoo, kind);
@@ -1174,10 +930,8 @@ function marketPage() {
 }
 
 function marketResults(pen, now) {
-  const query = normalizeName(marketQuery(pen).trim());
   const readyForPen = pen && holding().some(animal => canAssign(zoo, animal, pen));
-  const options = wikiSpecies.filter(([, info]) =>
-    [info.name, info.latin].some(name => normalizeName(name).includes(query)));
+  const options = findSpecies(marketQuery(pen));
   const cards = options.map(([kind, info]) => {
     const slots = remainingPurchases(zoo, kind, now);
     const available = zoo.tokens >= info.price && slots > 0;
@@ -1352,7 +1106,7 @@ function holdingPage(selectedKind) {
     if (!groups.has(animal.kind)) groups.set(animal.kind, []);
     groups.get(animal.kind).push(animal);
   }
-  const entries = wikiSpecies.filter(([kind]) => groups.has(kind)).map(([kind, info]) => {
+  const entries = speciesList.filter(([kind]) => groups.has(kind)).map(([kind, info]) => {
     const group = groups.get(kind);
     return '<button type="button" class="wiki-entry holding-species" data-holding-kind="' + kind + '">' +
       '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="56" height="44">' +
@@ -1414,7 +1168,7 @@ function nurseryPicker(slot, selectedKind) {
   } else {
     const counts = new Map();
     for (const animal of candidates) counts.set(animal.kind, (counts.get(animal.kind) ?? 0) + 1);
-    items = wikiSpecies.filter(([kind]) => counts.has(kind)).map(([kind, info]) => {
+    items = speciesList.filter(([kind]) => counts.has(kind)).map(([kind, info]) => {
       const count = counts.get(kind);
       return pickerRow('data-nursery-kind="' + kind + '"', img(kind, 'wiki', true), escapeText(info.name),
         format.format(count) + (count === 1 ? ' Jungtier' : ' Jungtiere'));
@@ -1462,57 +1216,6 @@ function assignView(pen) {
     '<button class="primary" data-open="market" data-id="' + pen.id + '">' + species[kind].name + ' kaufen</button>';
   return summary + '<p class="flow-intro">Wähle ein Tier aus dem Übergangslager.</p><div class="animal-list">' +
     compatible.map(animal => animalRow(animal, 'assign', 'Einziehen lassen', animal.id)).join('') + '</div>';
-}
-
-function standAction(kind,stand,reputation) {
-  const next=offer(kind,(stand?.level??0)+1);
-  if(!next)return '<p>Maximale Ausbaustufe erreicht.</p>';
-  const locked=reputation<next.reputation;
-  const action=stand?'stand-upgrade':'stand';
-  return '<p>'+next.name+' · bis zu '+format.format(next.capacity)+' Verkäufe pro Monat · '+next.staff+' Zoogeld Personal</p>'+
-    '<button type="button" class="primary wide gastronomy-build-action" data-action="'+action+'" data-kind="'+kind+
-    '" data-id="'+(stand?.id??0)+'"'+(locked||zoo.cash<next.cost?' disabled':'')+'><span>'+(stand?'Ausbauen':'Bauen')+
-    '</span>'+gold(next.cost)+'</button><p class="gastronomy-build-note">'+
-    (locked?'Ab '+format.format(next.reputation)+' Zoo-Ansehen.':'Zu wenig Zoogeld.')+'</p>';
-}
-
-function gastronomyBuildPage() {
-  const {reputation}=stats(zoo);
-  const cards=Object.entries(concessions).map(([kind,info])=>{
-    const stand=zoo.stands.find(s=>s.kind===kind);
-    const status=stand?offer(kind,stand.level).name+' · Stufe '+stand.level+'/5':'Noch nicht gebaut';
-    return woodPanel(info.label,'<div class="gastronomy-build-summary"><span class="shop-thumb">'+
-      standScene(stand??{kind,id:0,level:1})+'</span><div><strong>'+status+'</strong><p>Preis '+info.price+
-      ' · Wareneinsatz '+info.goods+'</p></div></div>'+standAction(kind,stand,reputation));
-  }).join('');
-  return '<article class="office-home gastronomy-build-page"><h1 class="page-title" tabindex="-1">Gastronomie bauen</h1>'+
-    '<div class="detail-sections">'+cards+'</div></article>';
-}
-
-function gold(value) {return money(Math.round(value*100)/100,'coin',true);}
-function ledgerRows(report) {
-  const costs=report.costs??{feed:report.feed};
-  const gross=report.tickets+report.donations+sum(report.sales)+(report.support??0);
-  return [
-    ['Eintritt',gold(report.tickets)],
-    ...Object.entries(report.sales).map(([kind,value])=>[concessions[kind].label,gold(value)]),
-    ['Spenden',gold(report.donations)],
-    ...(report.support?[['Gutschriften',gold(report.support)]]:[]),
-    ['Einnahmen gesamt',gold(gross)],
-    ...Object.entries({personnel:'Personal',feed:'Futter',medical:'Tiermedizin',maintenance:'Instandhaltung',
-      cleaning:'Reinigung',facilities:'Anlagenunterhalt',goods:'Wareneinsatz'}).map(([k,label])=>[label,gold(costs[k]??0)]),
-    ['Laufende Kosten',gold(sum(costs))],['Einmalausgaben',gold(report.expenses??0)],
-    ['Saldo',gold(report.net??gross-sum(costs))],
-  ];
-}
-
-function financesPage() {
-  const projection=stats(zoo);
-  const panel=(name,data)=>woodPanel(name,'<dl>'+rows(ledgerRows(data))+'</dl>',{bodyClass:'office-finance-body'});
-  return '<article class="office-home"><h1 class="page-title" tabindex="-1">Finanzen</h1>'+
-    (zoo.outstanding?'<p>Offene Betriebskosten werden mit den nächsten Einnahmen verrechnet. '+gold(-cashBalance(zoo))+'</p>':'')+
-    pendingPanel()+panel('Dieser Monat · bisher',zoo.ledger)+(zoo.lastLedger?panel('Vormonat',zoo.lastLedger):'')+
-    woodPanel('Prognose pro Zoo-Monat','<p>Bei gleichem Bestand und ohne Einmalausgaben etwa '+gold(projection.net)+'. Wartezeiten und Spenden können den Saldo verändern.</p>')+'</article>';
 }
 
 function settingsView() {
@@ -1752,7 +1455,7 @@ function researchUnlockPanel() {
 }
 
 function researchStationPage() {
-  const content = zoo.research.unlocked ? wikiSpecies.map(([kind, info]) => {
+  const content = zoo.research.unlocked ? speciesList.map(([kind, info]) => {
     const pen = zoo.pens.find(pen => enclosureInfo(zoo, pen).kind === kind);
     return woodPanel(info.name, researchProjectPanel(pen, kind));
   }).join('') : woodPanel('Zuchtforschung',
@@ -1767,10 +1470,6 @@ function researchStationPage() {
   return '<article class="office-home research-station"><h1 class="page-title" tabindex="-1">Forschungsstation</h1>' +
     '<div class="detail-sections">' + lab + content + '</div></article>';
 }
-
-const recordNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const lengthFormat = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const formatBodyLength = cm => cm == null ? 'Im Wachstum' : lengthFormat.format(cm) + ' cm';
 
 const diaryYear = () => Math.floor(zoo.time / MONTH / 12);
 
@@ -1815,7 +1514,6 @@ app.addEventListener('toggle', event => {
   const card = event.target;
   if (card.matches('.diary-year[open]')) updateDiaryYear(card);
 }, true);
-
 
 function releaseBreakdown(animals) {
   const groups=new Map();
@@ -2171,7 +1869,7 @@ document.addEventListener('click', async event => {
       return;
     }
     if (data.wikiTab) {
-      setWikiTab(data.wikiTab);
+      setWikiTab(app, wikiState, zoo, data.wikiTab);
       return;
     }
     if (data.wikiBack !== undefined) {
@@ -2386,16 +2084,19 @@ function enclosureUpgradeShortfall(id) {
 
 function refresh(returning = false) {
   if(cloudBusy||connection?.locked)return;
-  const shopping = page === 'office' && officeSection() === 'tierkauf';
-  const inNursery = page === 'office' && officeSection() === 'aufzuchtstation';
+  const office = page === 'office' ? officeSection() : null;
+  const shopping = office === 'tierkauf';
+  const inNursery = office === 'aufzuchtstation';
   const inAnimalDirectory = page === 'office' && !activeAnimalId && managementPage()?.view === 'animals';
+  // Änderungen an Kontostand oder Tierbestand lösen die gleiche Prüfung wie
+  // beim Öffnen aus. Ein separater Preischeck würde Ausbaustufe und Ansehen übergehen.
   const snapshot = () => {
     const selected = animalById(activeAnimalId);
     const section = penSection();
     const researchPen = section === 'forschung' && penById(activePenId);
     return JSON.stringify([zoo.log[0],
-      page==='office' && officeSection()==='finanzen' && zoo.ledger.net,
-      page==='office' && officeSection()==='gastronomie-bauen' && zoo.cash,
+      office==='finanzen' && zoo.ledger.net,
+      office==='gastronomie-bauen' && zoo.cash,
       activeStandId && [standById(activeStandId)?.sold,standById(activeStandId)?.lost,standById(activeStandId)?.queue?.length,zoo.cash],
       section==='verwaltung' && zoo.gate.records?.[activePenId],
       selected && zoo.gate.animals?.[selected.id],
@@ -2409,8 +2110,8 @@ function refresh(returning = false) {
       zoo.research.unlocked,
       inNursery && zoo.cash>=nurseryPrices[zoo.nurseryPlaces],
       shopping && [zoo.tokens, zoo.shopPurchases],
-      page === 'office' && officeSection() === 'forschung' && zoo.research.unlocked &&
-        wikiSpecies.map(([kind]) => researchDisplayState(kind)),
+      office === 'forschung' && zoo.research.unlocked &&
+        speciesList.map(([kind]) => researchDisplayState(kind)),
       view?.key === 'research-unlock' && Math.max(0, Math.ceil(researchStationCost - zoo.cash)),
       zoo.research.unlocked && researchPen && researchDisplayState(enclosureInfo(zoo, researchPen).kind),
       activePenId && [
@@ -2423,11 +2124,11 @@ function refresh(returning = false) {
   syncVisitors(zoo);
   updateHeader();
   if (shopping) updateMarket(before !== after);
-  const inDiary = page === 'office' && officeSection() === 'tagebuch';
+  const inDiary = office === 'tagebuch';
   if (inDiary) updateDiary();
   if (before !== after) {
-    const editingLayout = page === 'office' && officeSection() === 'aufbau' && !activeAnimalId;
-    if (!app.querySelector('.release-settings[data-dirty]') && page !== 'wiki' && !['faq', 'konto'].includes(officeSection()) && !editingLayout && !shopping && !inDiary) {
+    const editingLayout = office === 'aufbau' && !activeAnimalId;
+    if (!app.querySelector('.release-settings[data-dirty]') && page !== 'wiki' && !['faq', 'konto'].includes(office) && !editingLayout && !shopping && !inDiary) {
       const controls = 'button, select, input';
       const previous = document.activeElement;
       const index = [...app.querySelectorAll(controls)].indexOf(previous);
@@ -2448,11 +2149,6 @@ function refresh(returning = false) {
   updateHoldingRelease();
   const form = modal.querySelector('#config');
   if (form) updateConfig(form);
-  if (page === 'office' && officeSection() === 'gastronomie-bauen') {
-    for (const button of app.querySelectorAll('.gastronomy-build-action')) {
-      button.disabled = zoo.cash < concessions[button.dataset.kind].cost;
-    }
-  }
 }
 
 const worker = 'serviceWorker' in navigator ? navigator.serviceWorker : null;

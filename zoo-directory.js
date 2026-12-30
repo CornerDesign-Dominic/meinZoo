@@ -5,7 +5,7 @@ import { animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-vie
 
 const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const alphabetical = new Intl.Collator('de-DE', { numeric: true, sensitivity: 'base' });
-const normalize = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('de-DE').replace(/ß/g, 'ss');
+import { normalizeName as normalize } from './species-catalog.js';
 const matches = (query, fields) => query.every(term => fields.some(field => normalize(field).includes(term)));
 const terms = input => normalize(input).trim().split(/\s+/).filter(Boolean);
 const icon = name => '<img class="directory-icon" alt="" aria-hidden="true" src="./assets/ui-' + name + '.webp" width="42" height="42">';
