@@ -27,3 +27,9 @@ Verbindliche Notion V5-Spezifikationen, im aktuellen Stand ausgelesen:
 
 ## Integrationssperre
 Vor zentraler Freigabe müssen je Art 6 korrekt zugeordnete 40-Frame-Atlanten vorhanden sein, final in der tatsächlichen PWA visuell gesichtet, der Maßstab gegen Besucher sowie die alpha-freigestellten Kanten geprüft und sämtliche betroffenen Spielregressionen bestanden sein. Erst danach Entwurfsordner als `species/<id>` kopieren, `npm run species` und `npm run species:check` ausführen. Kein Merge auf main/dev, kein Deploy aus diesem Branch.
+
+### Kontrollierte Integration in einer getrennten Testkopie
+- Tatsächliche 6 Arten generiert: `npm run species` und `npm run species:check` jeweils erfolgreich.
+- `node --test tests/species.test.js`: 4/4 Tests bestanden (Registry, Bild-URLs, Speichern/Laden, Compiler und Service Worker).
+- `tests/wolf-lynx-integration.test.js` in die Testkopie unter `tests/` kopiert und ausgeführt: 8/8 bestanden. Exakte V5-Werte, Kauf/Einzug, Ausbau, Maximalgruppen, Futter, Freilassung, Schwangerschaft/Dauer/Wurf/Recovery, 24 Porträtkombinationen, 12 Atlanten, Wiki und 42 Bildassets im simulierten Offline-Cache.
+- Gesamte Regression `npm test`: 164 Tests, 155 bestanden, 3 übersprungen, 6 fehlgeschlagen. Drei fehlgeschlagene Tests vergleichen die Registry mit einer fest eingetragenen Liste von nur vier Arten (`tests/badger-integration.test.js`, `tests/ibex-integration.test.js`, `tests/species-retirement.test.js`). Bei einer späteren bewussten Integration diese Erwartungen aktualisieren. Drei weitere Tests für Access/App-Check/Deletion benötigen lokal nicht installierte Firebase-Abhängigkeiten; Server-Tests müssen im regulären Projektumfeld wiederholt werden. Die Artentests selbst sind grün. Keine vollständige Regression oder reale PWA-Abnahme behauptet.
