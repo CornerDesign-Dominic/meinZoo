@@ -1,0 +1,4 @@
+# Braunbär – neue Gehegetiere
+Die sechs vom Nutzer akzeptierten Körpervarianten sind als verlustfreie WebP-Master (576 × 432) und Standposen (96 × 72) erhalten. Die runtime-Atlanten befinden sich unter species/bear/images: 40 eigenständige Zeichnungen je Variante, 4 Spalten × 10 Reihen, 96 × 72 pro Frame. Bodenanker y=69; Bildzentrum x=48; transparente Freistellung. Normalfell und Albino unterscheiden sich in Farbe, nicht im Maßstab. 
+Der Gehege-Maßstab wurde von 20 auf 16,5 % reduziert; Weibchen 0,88 und Jungtiere 0,64 relativ zum erwachsenen Männchen. Keine zusätzlichen Mobil-Multiplikatoren. Dauer, Kosten, Lebenszyklen, Kauf, Gene und Zuchtwerte unverändert. Eingefügte Schnupperaktion nutzt vorhandene Pfade; Ruhebereiche bleiben erhalten. 
+Die Vorschau (preview.html) enthält ausschließlich synthetische Tiere und dient dem Vergleich der Bewohner mit Besuchern im gleichen Weltmaßstab, ohne einen Spielstand zu verändern.

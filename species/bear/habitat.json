@@ -163,7 +163,7 @@
   ],
   "pauseAction": "sniff",
   "glassTop": 83,
-  "residentWidth": 20,
+  "residentWidth": 16.5,
   "speed": [
     3.8,
     6.8
@@ -177,5 +177,23 @@
       26,
       60
     ]
+  },
+  "nodeActions": {
+    "leftRear": {
+      "action": "sniff",
+      "chance": 0.34,
+      "duration": [
+        1.5,
+        3.8
+      ]
+    },
+    "rightRear": {
+      "action": "sniff",
+      "chance": 0.35,
+      "duration": [
+        1.5,
+        3.8
+      ]
+    }
   }
 }

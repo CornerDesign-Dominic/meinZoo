@@ -13,7 +13,14 @@
   width: min(86%, calc(1.29 * clamp(235px, 75vw, 56dvh)));
 }
 
+/* Same enclosure painting and walkway position; only the bear art/scale changes. */
 .pixel-panel.pixel-bear{aspect-ratio:1.30}
+/* The updated bear atlas contains fully cleaned alpha and finer fur detail.
+   Keep the real sprite free of blur and drop-shadow compositing. */
+.pixel-habitat[data-habitat-kind="bear"] .pixel-animal{
+  filter:none;
+  image-rendering:pixelated;
+}
 
 /* The original 960 × 640 painting ends at y=629 (11 transparent pixels).
    Move the full scene and its path coordinates together down to the walkway. */

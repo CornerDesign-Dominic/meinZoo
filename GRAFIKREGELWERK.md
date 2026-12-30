@@ -71,7 +71,7 @@ Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Geh
 | Alpensteinbock | 16,5 % | Weibchen 0,9; Jungtier 0,8; mobil 1,10 | bei 390 × 844 px Modell: erwachsener Besucher ca. 92 px, Bock inkl. Hörner 76 px, Geiß 59 px, Jungtier 42 px |
 | Dachs | 6,4 % | Weibchen/Jungtier im Atlas skaliert (1/1); mobil 1,10 | Klein, bodennah; Modell seitliche sichtbare Körperlänge etwa 39–43 px |
 | Wombat (Bestand) | 13,4 % | mobil 1,12; Bestand gesondert prüfen | ältere Darstellung, kein neuer Qualitätsstandard |
-| Braunbär (Bestand) | 20 % | altes gemeinsames Erwachsenenmotiv, Jungtier 0,64 | **Überarbeitung vorgesehen**: zunächst Ziel 16,5 %, getrennte männliche, weibliche und juvenile Motive; abschließend gegen Besucher messen |
+| Braunbär | 16,5 % (zuvor 20 %) | Männchen 1,00; Weibchen 0,88; Jungtier 0,64 | Sechs separate Atlanten; Normalfell und Albino gleich groß; am Besuchermaßstab prüfen |
 
 Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen Handy. Bei jeder Art tatsächlichen finalen Atlas vermessen und Größe anhand der finalen Alpha-Silhouette justieren. Braunbär-Männchen, Weibchen und Jungtier müssen sowohl im Ganztier- als auch im Detailmaßstab plausibel wirken. Grafikmaßstab verändert **keine** Spielwerte (Körperlängengen, Kauf, Zucht, Wirtschaft).
 

@@ -1,4 +1,12 @@
 {
-  "stride": 7.6,
-  "pauseChance": 0.46
+  "stride": 6.3,
+  "pauseChance": 0.46,
+  "female": "bear-w",
+  "juvenile": "bear-cub",
+  "extendedPoses": true,
+  "femaleScale": 0.88,
+  "juvenileScale": 0.64,
+  "actionFrames": {
+    "sniff": {"frames": [21, 30, 21, 30], "seconds": 0.45}
+  }
 }
