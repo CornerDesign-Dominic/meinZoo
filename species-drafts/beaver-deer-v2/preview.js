@@ -24,9 +24,15 @@ function render(kind,coat){
   {id:kind+'-j',kind,sex:'m',born:0,name:'Jungtier',albino,seniorAge:14}
  ];
  const panel= (k,name,html)=>'<div class="pixel-panel pixel-'+k+'">'+html+'<span class="pixel-plaque">'+name+'</span></div>';
+ // The atlas variable is expanded within the root style.css stylesheet. A
+ // document-relative URL there resolves at the production root, not here.
+ // Absolutize every draft species asset path before inserting the renderer's
+ // markup (all coat, sex and age atlas variants plus habitat).
+ const assetRoot=new URL('./species/',import.meta.url).href;
+ const scene=pixelScene(kind,residents,{time:0},false,false).replaceAll('./species/',assetRoot);
  const preview=qs('#preview');
  preview.innerHTML='<div class="pixel-backdrop"></div><div class="pixel-midground"></div><div class="pixel-scroll" tabindex="0"><div class="pixel-track"><div class="pixel-panels">'+
-  panel(kind,species[kind].name+(albino?' · Albino':''),pixelScene(kind,residents,{time:0},false,false))+
+  panel(kind,species[kind].name+(albino?' · Albino':''),scene)+
   '</div><div class="pixel-path"></div><div class="visitor-layer"><div class="sim-visitor-group" id="visitor" style="left:37%;top:43%"><span class="sim-visitor" data-look="man-blue" style="background-position:0 66.6667%;transform:translate(-50%,-100%)"></span><span class="sim-visitor" data-look="child-berry" style="background-position:0 66.6667%;transform:translate(31%,-100%)"></span></div></div></div></div>';
  attachHabitatResidents(preview);
  const resident=qs('.pixel-resident'),person=qs('.sim-visitor'),panelEl=qs('.pixel-panel');
