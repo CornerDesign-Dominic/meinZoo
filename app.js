@@ -13,6 +13,7 @@ import {connectionScreen} from './cloud-status.js';
 import { buttonCommand } from './cloud-client.js';
 import { previewCloud } from './game.js';
 import { mountAccountPage } from './account-page.js';
+import { verifyTestCode, applyTestGrant, testGrantAvailable } from './test-grant.js';
 import { attachVisitors, syncVisitors } from './visitors.js';
 import { attachHabitatResidents } from './habitat-motion.js';
 import { pixelScene, pixelPortrait, pixelWalkway, standDesigns, entranceScene, entranceDesigns, activeEntranceDesign } from './pixel-zoo.js';
@@ -122,6 +123,23 @@ const realDuration = ms => {
 const holding = () => zoo.animals.filter(isInHolding);
 const penById = id => zoo.pens.find(pen => pen.id === id);
 const animalById = id => zoo.animals.find(animal => animal.id === id);
+
+async function redeemLocalTestGrant(code) {
+  if(cloud||!initialSave||!session.current()||session.deleting)return 'Nur für deinen bestehenden lokalen Testzoo verfügbar.';
+  if(!await verifyTestCode(code))return 'Testcode ungültig oder abgelaufen.';
+  const redeem=()=>{
+    if(!session.current()||session.deleting)return 'Spielerkonto wurde gewechselt.';
+    syncTime();
+    if(!testGrantAvailable(zoo))return 'Testguthaben bereits eingelöst oder abgelaufen.';
+    const next=structuredClone(zoo);
+    if(!applyTestGrant(next))return 'Testguthaben nicht verfügbar.';
+    store.save(next);
+    zoo=next;
+    updateHeader();
+    return '1.000 TM und 100.000 ZG wurden gutgeschrieben.';
+  };
+  return navigator.locks?navigator.locks.request('meinzoo-test-grant-'+session.uid,redeem):redeem();
+}
 
 function save() {
   syncTutorialProgress(zoo);
@@ -419,7 +437,7 @@ function renderPage() {
     else if (section === 'aufzuchtstation') app.innerHTML = nurseryPage();
     else if (section === 'gastronomie-bauen') app.innerHTML = gastronomyBuildPage(zoo);
     else if (section === 'faq') app.innerHTML = faqPage();
-    else if (section === 'konto') mountAccountPage(app);
+    else if (section === 'konto') mountAccountPage(app, !cloud && initialSave ? {available:()=>testGrantAvailable(zoo),redeem:redeemLocalTestGrant}:null);
     else if (section === 'tierkauf') {
       app.innerHTML = marketPage();
       updateMarket();

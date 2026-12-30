@@ -2,6 +2,8 @@
 
 ## Nächste Balancing-Runde
 
+- [ ] Vor öffentlichem Store-Release: befristeten lokalen Testcode und Einlösemaske entfernen (keine Testguthaben in der regulären Version). Lokale Testkonten nicht unkontrolliert in den Cloud-Release übernehmen.
+
 - Zoogeld getrennt von Tiermünzen simulieren. Eintritt, Besucherzahl, Ansehen und Spenden, Standverkäufe mit Wareneinsatz, Genanalyse, Gehegebau, Erweiterungen und Auswilderungen prüfen.
 - Laufende Kosten für Personal, Futter, tierärztliche Versorgung und automatische Instandhaltung nach Art und Tierzahl festlegen. Leere Gehege bleiben kostenfrei. Standunterhalt nach Nutzung prüfen.
 - Einnahmen und Ausgaben für unterschiedliche Startgruppen und große Zoos über mehrere Wochen vergleichen. Aufgaben und Belohnungen erst danach festlegen.

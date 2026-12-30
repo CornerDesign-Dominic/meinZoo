@@ -64,7 +64,7 @@ function deletionForm(user){
     '<button class="primary wide" type="submit" disabled>Endgültig löschen</button></form>';
 }
 
-export function mountAccountPage(container) {
+export function mountAccountPage(container, localTest=null) {
   container.innerHTML = '<section class="office-home account-page"><h1 class="page-title" tabindex="-1">Spielerkonto</h1>' +
     '<div class="wood-panel"><div class="wood-panel-heading"><h2>MeinZoo-Konto</h2></div><div class="wood-panel-body">' +
     (cloudEnabled?'<p>Dein Zoo wird in der Cloud gespeichert.</p>':'<p>Dein Zoo ist aktuell nur auf diesem Gerät gespeichert. Es gibt noch keine Cloud-Sicherung.</p>')+'<div class="account-content"></div>' +
@@ -84,6 +84,8 @@ export function mountAccountPage(container) {
         'Verknüpfe diesen Zoo mit deiner E-Mail-Adresse. Dein Fortschritt bleibt erhalten.' :
         'Bei der Anmeldung wechselst du zum Zoo dieses Kontos. Dein Gastzoo bleibt auf diesem Gerät getrennt gespeichert.') +
       '</p>' + signedOutForm(mode, email) : signedInControls(user);
+    if(localTest?.available())content.insertAdjacentHTML('beforeend',
+      '<details><summary>Testguthaben einlösen</summary><form class="account-form" data-test-grant><label>Testcode<input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" required></label><button class="secondary" type="submit">Einlösen</button></form></details>');
     content.insertAdjacentHTML('beforeend','<button type="button" class="quiet delete-link" data-account-action="delete">'+
       (user.isAnonymous?'Gastkonto löschen':'Spielerkonto löschen')+'</button>');
   }
@@ -130,6 +132,14 @@ export function mountAccountPage(container) {
 
   page.addEventListener('submit', event => {
     const form = event.target;
+    if(form.matches('[data-test-grant]')){
+      event.preventDefault();
+      if(!localTest||busy||!form.checkValidity())return;
+      const code=form.elements.code.value;
+      form.reset();
+      run(()=>localTest.redeem(code));
+      return;
+    }
     if(form.matches('[data-delete-form]')){
       event.preventDefault();
       if(busy||form.elements.confirm.value.trim().toUpperCase()!=='LÖSCHEN'||!form.checkValidity())return;

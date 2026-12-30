@@ -27,10 +27,16 @@ test('unanalysed carriers and non-carriers have identical visible state',()=>{
   assert.equal(JSON.parse(display(z)).animals[0].carrier,true);
 });
 
-test('release UI has no time or balance controls',async()=>{
+test('release UI has no open time or balance controls; local beta grant is gated',async()=>{
   for(const name of ['app.js','index.html','cloud-client.js']){
     const source=await readFile(new URL('../'+name,import.meta.url),'utf8');
-    assert.doesNotMatch(source,/test-cash|test-tokens|skip-month|skip-year|Testguthaben|vorspulen/i);
+    assert.doesNotMatch(source,/test-cash|test-tokens|skip-month|skip-year|vorspulen/i);
+    if(name!=='app.js')assert.doesNotMatch(source,/Testguthaben/i);
+    else{
+      assert.match(source,/!cloud && initialSave \? \{available:/);
+      assert.match(source,/if\(cloud\|\|!initialSave\|\|!session.current\(\)\|\|session.deleting\)/);
+      assert.match(source,/if\(!await verifyTestCode\(code\)\)/);
+    }
   }
 });
 
