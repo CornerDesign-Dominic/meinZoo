@@ -3,6 +3,7 @@ import { animations } from './habitat-layouts.js';
 // rear, rear diagonal, and front. Later rows hold the stationary poses.
 export const animalAtlasColumns = 4;
 const walkRows = [2, 3, 0, 1, 4];
+export const climbTakeoff = .16, climbLanding = .85;
 
 const quietFrames = [20, 5, 9, 13, 17];
 const standingTiles = [20, 32, 33, 34, 35];
@@ -24,8 +25,8 @@ export function animalAnimationFrame(kind, position) {
   const walkStart = walkRow * animalAtlasColumns;
   // Marked ascent/descent edges: prepare, leap, land. Other species keep their existing walk cycles.
   if (position.climb != null) {
-    if (position.climb < .16) return tile.crouch;
-    if (position.climb < .85) return 28;
+    if (position.climb < climbTakeoff) return tile.crouch;
+    if (position.climb < climbLanding) return 28;
     return tile.stand;
   }
   if (position.play?.kind === 'pounce') {

@@ -10,3 +10,9 @@ Gehege 3, 12 freigegebene Porträts, je 40 Frames in sechs Atlanten. Das Tierlex
 - `node scripts/test-species-scale.js` – 128 Arten, 128 Gehege, 256 Tiere.
 - `node scripts/test-ibex-simulation.js` – 20 unabhängige siebentägige Simulationen mit einer voll besetzten Gruppe, sofortiger Auswilderung aller Jungtiere. Nur lokale Testdaten.
 - Keine Änderung am Live-Zweig. Noch ausstehend: reale mobile PWA-Sichtkontrolle und Firebase-Testlauf mit installierten Dependencies/Emulatoren.
+
+## PWA-Sichtfeedback · 30.12.2026
+- Gehege auf dem Zooweg: 11 Pixel transparenten unteren Rand (960 × 640) per gemeinsamer Szenenverschiebung ausgleichen; keine Änderung der Bilddatei oder Laufkoordinaten.
+- Lauftempo 7,4–11 statt 5–8,6 Szenenprozent/s und kürzere Schrittfolge. Klettersprünge 0,52–0,95 s inkl. Abstoß/Landung; während des Abstoßes und der Landung bleibt das Tier am jeweiligen Felsabsatz stehen. Jungtier-Pounce 0,64 s.
+- Erste zwei Ruheplätze auf der Vorderwiese im Stehen, geänderte Ruheposition an der Hütte. Erwachsene im Gehege breiter, eigenes Jungtieratlas größer eingeblendet. Dezente Kontur und Kontrast für Normalfell und Albinos separat; keine Änderung der Portraits.
+- Weitere automatisierte Prüfungen zu Dauer, Flugphasen, Koordinaten und Sichtbarkeit. Wombat/Braunbär behalten Layout, Tempo und Darstellung.

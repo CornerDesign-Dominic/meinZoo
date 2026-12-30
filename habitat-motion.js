@@ -1,5 +1,5 @@
 import { animations, habitatLayouts } from './habitat-layouts.js';
-import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow } from './animal-animation.js';
+import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow, climbTakeoff, climbLanding } from './animal-animation.js';
 
 for (const layout of Object.values(habitatLayouts)) {
   layout.neighbors = Object.fromEntries(Object.keys(layout.nodes).map(node => [node, []]));
@@ -19,7 +19,8 @@ export function habitatPlace(kind, index) {
     return { x: 34 + (index - placeOrder.length) % 4 * 11, y: 72 + Math.floor((index - placeOrder.length) / 4) % 3 * 3, facing: 1, pose: 2 };
   }
   const [x, y] = place.point;
-  return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose };
+  return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose,
+    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}) };
 }
 
 function pathBetween(neighbors, start, destination) {
@@ -37,7 +38,7 @@ function pathBetween(neighbors, start, destination) {
 }
 
 export function createHabitatMotion(kind, count, random = Math.random) {
-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [] } = habitatLayouts[kind];
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {} } = habitatLayouts[kind];
   const coords = node => places[node]?.point ?? nodes[node];
   const between = (min, max) => min + random() * (max - min);
   const pick = list => list[Math.floor(random() * list.length)];
@@ -48,7 +49,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const animal = { ...position, node: place, place, lastPlace: place, waiting, route: [], leg: null, excursions: 0 };
     if (place) {
       animal.walkDistance = 0;
-      animal.action = position.pose === 1 ? 'sit' : index % 2 ? 'sleep' : 'lie';
+      animal.action = places[place].action ?? (position.pose === 1 ? 'sit' : index % 2 ? 'sleep' : 'lie');
       animal.pauseDuration = waiting + 2;
     }
     return animal;
@@ -93,7 +94,9 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     animal.leg = {
       end, x, y, toX, toY, progress: 0,
       driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
-      duration: climbing ? Math.max(.85, length / (between(...speed) * .78)) : length / between(...speed), length, climbing,
+      duration: climbing && climbSpeed
+        ? Math.max(.52, Math.min(.95, length / between(...climbSpeed) / (climbLanding - climbTakeoff)))
+        : climbing ? Math.max(.85, length / (between(...speed) * .78)) : length / between(...speed), length, climbing,
     };
     animal.facing = Math.sign(dx) || animal.facing;
     animal.pose = 0;
@@ -104,7 +107,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
   function startPlay(animal) {
     const kind = playKinds.length === 1 ? playKinds[0] : pick(playKinds);
     const [x, y] = coords(animal.node);
-    const duration = kind === 'pounce' ? .9 : kind === 'hop' ? .64 : 1.35;
+    const duration = playDurations[kind] ?? (kind === 'pounce' ? .9 : kind === 'hop' ? .64 : 1.35);
     animal.play = { kind, x, y, progress: 0, duration };
     animal.playDelay = between(14, 28);
     animal.pose = 0;
@@ -157,7 +160,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
       animal.lastPlace = animal.place;
       animal.pose = place.pose;
       animal.waiting = between(...pauses[place.pose]);
-      animal.action = place.pose === 1 ? 'sit' : random() < .72 ? 'sleep' : 'lie';
+      animal.action = place.action ?? (place.pose === 1 ? 'sit' : random() < .72 ? 'sleep' : 'lie');
       animal.pauseDuration = animal.waiting;
     } else if (animal.route.length === 0) {
       if (animal.juvenile && animal.playDelay <= 0 && playNodes.includes(animal.node) &&
@@ -193,13 +196,17 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const progress = Math.min(1, leg.progress + seconds / leg.duration);
     animal.walkDistance += (progress - leg.progress) * leg.length;
     leg.progress = progress;
+    let travel = progress;
     if (leg.climbing) {
       animal.climb = progress;
-      animal.lift = 4 * progress * (1 - progress) * 1.8;
+      // Gathering and landing happen on the rock, never sliding along it.
+      // Only the airborne phase travels between the two footholds.
+      travel = Math.max(0, Math.min(1, (progress - climbTakeoff) / (climbLanding - climbTakeoff)));
+      animal.lift = 4 * travel * (1 - travel) * 1.8;
     }
-    const curve = Math.sin(Math.PI * leg.progress);
-    animal.x = leg.x + (leg.toX - leg.x) * leg.progress + leg.driftX * curve;
-    animal.y = leg.y + (leg.toY - leg.y) * leg.progress + leg.driftY * curve;
+    const curve = Math.sin(Math.PI * travel);
+    animal.x = leg.x + (leg.toX - leg.x) * travel + leg.driftX * curve;
+    animal.y = leg.y + (leg.toY - leg.y) * travel + leg.driftY * curve;
     if (leg.progress === 1) arrive(animal, leg);
   }
 

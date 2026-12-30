@@ -73,6 +73,8 @@ export function compileSpecies(entries){
     const coords=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100);
     check(Object.values(h.nodes).every(coords) && h.playNodes.every(node) && range(h.speed)
       && positive(h.residentWidth) && positive(h.glassTop),'Gehegegeometrie');
+    if(h.climbSpeed!==undefined)check(range(h.climbSpeed,.1,100),'Klettertempo');
+    if(h.playDurations!==undefined)check(Object.entries(h.playDurations).every(([k,v])=>h.playKinds.includes(k)&&positive(v)&&v<=3),'Spieldauer');
     const reachable=new Set([Object.keys(h.nodes)[0]]);
     for(const [x,y] of h.connections)check(node(x)&&node(y)&&x!==y,'Unbekannter Wegpunkt');
     if(h.climbEdges!==undefined){
@@ -88,7 +90,8 @@ export function compileSpecies(entries){
     check(reachable.size===Object.keys(h.nodes).length,'Getrennte Wege');
     for(const key of h.placeOrder){
       const p=h.places[key];
-      check(p && coords(p.point) && node(p.access) && range(h.pauses[p.pose]),'Platz '+key);
+      check(p && coords(p.point) && node(p.access) && range(h.pauses[p.pose])
+        && (p.action===undefined||['stand','sit','lie','sleep','sniff','groom','scratch'].includes(p.action)),'Platz '+key);
     }
     const need=name=>check(Boolean(images[name]),'Bild fehlt: '+name+'.webp');
     for(const name of ['wiki','pose-0','habitat',animation.portraitBackground??'habitat'])need(name);
@@ -101,6 +104,7 @@ export function compileSpecies(entries){
       }
     }
     check(animation.pauseChance>=0 && animation.pauseChance<=1,'Pausenwahrscheinlichkeit');
+    if(animation.juvenileScale!==undefined)check(positive(animation.juvenileScale)&&animation.juvenileScale<=1,'Jungtiergröße');
     if(entry.style)styles.push(entry.style);
     catalog[id]={animal:{...a,reproduction:r},plan,
       adultReleasePrice,growth,genetics};

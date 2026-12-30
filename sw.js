@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v202-b053e8e3514d1f26';
+const cacheName = 'meinzoo-v203-8a9210f5f2d9381e';
 const files = ['./', './index.html', './app.js', './game.js', './genetics.js', './routes.js', './identity.js', './balance.js', './tours.js', './trading.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './species.css', './species-data.js', './species-rules.js', './species-images.js', './image-versions.js',
   './species-catalog.js', './wiki-page.js', './office-page.js', './finance-page.js', './gastronomy-page.js', './view-helpers.js',

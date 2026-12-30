@@ -44,7 +44,7 @@ function habitatAnimals(kind, residents, zoo, interactive, defer) {
     const variant = young ? variants.juvenile : animal.sex === 'w' ? variants.female : null;
     const appearance = (variant || kind) + (animal.albino ? '-albino' : '');
     const atlas = speciesImage(kind,(variant ? variant+'-' : '')+(animal.albino?'albino-':'')+'animation');
-    const ageScale = young ? .64 : 1;
+    const ageScale = young ? variants.juvenileScale ?? .64 : 1;
     const tag = interactive ? 'button' : 'span';
     const action = interactive ? ' type="button" data-open="animal" data-id="' + animal.id +
       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';

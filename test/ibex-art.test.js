@@ -102,3 +102,38 @@ test('previous registered species never climb and retain valid frames',()=>{
     }
   }
 });
+
+test('ibex jump is brief with stationary crouch and landing, and the normal gait is faster',()=>{
+  const move=createHabitatMotion('ibex',5,rng(274));
+  let airborne=0,preparation=0,landing=0,play=0;
+  move.animals[2].juvenile=true;
+  for(let i=0;i<30000;i++){
+    move.update(.025);
+    for(const a of move.animals){
+      const leg=a.leg;
+      if(a.play?.kind==='pounce'){
+        assert.equal(a.play.duration,.64);play++;
+      }
+      if(!leg?.climbing)continue;
+      assert.ok(leg.duration>=.52&&leg.duration<=.95);
+      if(leg.progress<.16){assert.equal(a.x,leg.x);assert.equal(a.y,leg.y);assert.equal(a.lift,0);preparation++;}
+      else if(leg.progress>=.85){assert.ok(Math.abs(a.x-leg.toX)<1e-8);assert.ok(Math.abs(a.y-leg.toY)<1e-8);assert.ok(a.lift<1e-8);landing++;}
+      else{assert.ok(a.lift>0&&a.lift<=1.8);airborne++;}
+    }
+  }
+  assert.ok(preparation>0&&airborne>0&&landing>0&&play>0);
+  assert.deepEqual(layout.speed,[7.4,11]);
+  assert.ok(layout.residentWidth>16.8);
+  assert.ok(animations.ibex.juvenileScale>.64&&animations.ibex.juvenileScale<1);
+});
+
+test('first two ibex stand in the visible meadow; rendering aligns original art to path',()=>{
+  const motion=createHabitatMotion('ibex',2,rng(8));
+  for (const a of motion.animals) {
+    assert.equal(a.action,'stand');assert.equal(a.pose,1);assert.ok(a.y>=70&&a.y<=75);
+  }
+  const css=readFileSync(new URL('../species.css',import.meta.url),'utf8');
+  assert.match(css,/\.pixel-panel\.pixel-ibex \s*\.pixel-habitat\{transform:translateY\(1\.71875%\)\}/);
+  assert.match(css,/data-habitat-kind="ibex"\] \.pixel-animal\{/);
+  assert.match(css,/data-habitat-kind="ibex"\] \.pixel-animal\[class\$="-albino"\]/);
+});

@@ -1,7 +1,8 @@
 {
-  "stride": 6.1,
+  "stride": 5.3,
   "pauseChance": 0.57,
   "female": "ibex-w",
   "juvenile": "ibex-cub",
-  "extendedPoses": true
+  "extendedPoses": true,
+  "juvenileScale": 0.8
 }
