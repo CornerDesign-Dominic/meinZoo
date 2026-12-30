@@ -1,0 +1,117 @@
+--- a/animal-animation.js
++++ b/animal-animation.js
+@@ -20,9 +20,18 @@
+ }
+ 
+ export function animalAnimationFrame(kind, position) {
+-  const {stride,extendedPoses,actionFrames = {}} = animations[kind];
++  const {stride,extendedPoses,actionFrames = {},continuousClimb,groundSleepBreath} = animations[kind];
+   const walkRow = position.walkRow ?? 0;
+   const walkStart = walkRow * animalAtlasColumns;
++  if (continuousClimb) {
++    // Opt-in arboreal locomotion: alternate grips continuously; no leap.
++    if (position.climb != null) {
++      const phase = Math.floor((position.walkDistance ?? 0) / continuousClimb.stride * continuousClimb.frames.length);
++      return continuousClimb.frames[phase % continuousClimb.frames.length];
++    }
++    if (position.treeRest) return continuousClimb.rest;
++    if (position.treeHold && position.pose !== 0) return continuousClimb.hold;
++  }
+   // Marked ascent/descent edges: prepare, leap, land. Other species keep their existing walk cycles.
+   if (position.climb != null) {
+     if (position.climb < climbTakeoff) return tile.crouch;
+@@ -66,7 +75,7 @@
+   if (action === 'lie' || elapsed < 1.15 || waiting < .75) return tile.lie;
+   if (!extendedPoses) return tile.sleep;
+   if (elapsed < 1.55 || waiting < 1.05) return tile.curl;
+-  return Math.floor(elapsed / 1.1) % 2 ? tile.sleep : tile.sleepBreath;
++  return Math.floor(elapsed / 1.1) % 2 ? tile.sleep : (groundSleepBreath ?? tile.sleepBreath);
+ }
+ 
+ export function animalFrameFacing(frame, facing) {
+--- a/habitat-motion.js
++++ b/habitat-motion.js
+@@ -22,7 +22,8 @@
+   }
+   const [x, y] = place.point;
+   return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose,
+-    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}) };
++    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}),
++    ...(place.treeRest && {treeRest:true}) };
+ }
+ 
+ function pathBetween(neighbors, start, destination) {
+@@ -40,7 +41,10 @@
+ }
+ 
+ export function createHabitatMotion(kind, count, random = Math.random) {
+-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
++  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
++  const continuous = climbStyle === 'continuous';
++  const climbEdge = (first,second) => climbEdges.some(([a,b]) => (a===first && b===second)||(a===second && b===first));
++  const treeRest = name => continuous && Boolean(places[name]?.treeRest);
+   const coords = node => places[node]?.point ?? nodes[node];
+   const between = (min, max) => min + random() * (max - min);
+   const pick = list => list[Math.floor(random() * list.length)];
+@@ -91,17 +95,21 @@
+     const dy = (toY - y) * 2 / 3;
+     const length = Math.hypot(dx, dy);
+     const spur = places[animal.node] || places[end];
+-    const climbing = climbEdges.some(([a, b]) => (a === animal.node && b === end) || (b === animal.node && a === end));
++    const climbing = climbEdge(animal.node,end) || (continuous && (treeRest(end) || treeRest(animal.node)));
+     const drift = spur || climbing ? 0 : between(.55, 1.45);
+     animal.leg = {
+       end, x, y, toX, toY, progress: 0,
+       driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
+-      duration: climbing && climbSpeed
++      duration: climbing && continuous && climbSpeed
++        ? Math.max(.25,length / between(...climbSpeed))
++        : climbing && climbSpeed
+         ? Math.max(.52, Math.min(.95, length / between(...climbSpeed) / (climbLanding - climbTakeoff)))
+         : climbing ? Math.max(.85, length / (between(...speed) * .78)) : length / between(...speed), length, climbing,
+     };
+     animal.facing = Math.sign(dx) || animal.facing;
+     animal.pose = 0;
++    animal.treeRest = false;
++    animal.treeHold = false;
+     animal.walkRow = animalWalkRow(dx, dy);
+     animal.climb = climbing ? 0 : null;
+   }
+@@ -156,6 +164,8 @@
+     animal.leg = null;
+     animal.climb = null;
+     animal.lift = 0;
++    animal.treeHold = continuous && climbNodes.includes(leg.end);
++    animal.treeRest = treeRest(leg.end);
+     if (places[previous]) {
+       animal.place = null;
+     } else if (place) {
+@@ -204,6 +214,17 @@
+     }
+     if (!animal.leg) {
+       if (!animal.route.length) animal.route = plan(animal);
++      const next = animal.route[0];
++      // There is room for one climber per trunk edge at a time.
++      if (continuous && climbEdge(animal.node,next) &&
++        animals.some(other=>other!==animal && other.leg?.climbing &&
++          ((other.node===animal.node && other.leg.end===next) ||
++           (other.node===next && other.leg.end===animal.node)))) {
++        animal.pose=1;
++        animal.action='stand';
++        animal.waiting=animal.pauseDuration=.45;
++        return;
++      }
+       startLeg(animal, animal.route.shift());
+     }
+     const leg = animal.leg;
+@@ -211,8 +232,8 @@
+     animal.walkDistance += (progress - leg.progress) * leg.length;
+     leg.progress = progress;
+     let travel = progress;
+-    if (leg.climbing) {
+-      animal.climb = progress;
++    if (leg.climbing) animal.climb = progress;
++    if (leg.climbing && !continuous) {
+       // Gathering and landing happen on the rock, never sliding along it.
+       // Only the airborne phase travels between the two footholds.
+       travel = Math.max(0, Math.min(1, (progress - climbTakeoff) / (climbLanding - climbTakeoff)));

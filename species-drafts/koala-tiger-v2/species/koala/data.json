@@ -1,0 +1,39 @@
+{
+  "id": "koala",
+  "order": 10,
+  "updates": ["basis"],
+  "animal": {
+    "name": "Koala",
+    "enclosureName": "Koalagehege",
+    "latin": "Phascolarctos cinereus",
+    "region": "Ost- und Südostaustralien; lichte Eukalyptuswälder",
+    "climate": "forest",
+    "area": 80,
+    "adultGroup": {"m": [1, 1], "w": [1, 1]},
+    "price": 500,
+    "lifespan": [12, 16],
+    "bodyLength": [55, 90],
+    "adult": {"w": 2.5, "m": 3},
+    "reproduction": {
+      "attempts": 1,
+      "base": 10,
+      "litter": [1, 1],
+      "gestationDays": 35,
+      "birthIntervalMonths": 18
+    },
+    "appeal": 65,
+    "adultReward": 180,
+    "feed": 26,
+    "fact": "Koalas sind Beuteltiere und auf Eukalyptus als Nahrung spezialisiert.",
+    "food": "Eukalyptusblätter und -knospen"
+  },
+  "enclosure": {"area": 240, "fence": "mesh", "basePrice": 35000},
+  "adultReleasePrice": 2200,
+  "growth": {"means": [60, 80], "sigma": 4, "tail": 90, "half": 1},
+  "genetics": {
+    "senior": [10, 14],
+    "mortality": 15,
+    "fertility": [10, 35],
+    "analysis": 5000
+  }
+}

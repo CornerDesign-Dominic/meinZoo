@@ -1,0 +1,353 @@
+import { animations, habitatLayouts } from './habitat-layouts.js';
+import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow, climbTakeoff, climbLanding } from './animal-animation.js';
+
+export function prepareHabitatLayout(layout) {
+  layout.neighbors = Object.fromEntries(Object.keys(layout.nodes).map(node => [node, []]));
+  for (const [first, second] of layout.connections) {
+    layout.neighbors[first].push(second);
+    layout.neighbors[second].push(first);
+  }
+  return layout;
+}
+for (const layout of Object.values(habitatLayouts)) prepareHabitatLayout(layout);
+
+export const habitatDepthScale = y => .82 + (y - 48) * .0045;
+
+export function habitatPlace(kind, index) {
+  const { places, placeOrder } = habitatLayouts[kind];
+  const place = places[placeOrder[index]];
+  if (!place) {
+    // Older saves can have more residents than the current enclosure allows.
+    return { x: 34 + (index - placeOrder.length) % 4 * 11, y: 72 + Math.floor((index - placeOrder.length) / 4) % 3 * 3, facing: 1, pose: 2 };
+  }
+  const [x, y] = place.point;
+  return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose,
+    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}),
+    ...(place.treeRest && {treeRest:true}) };
+}
+
+function pathBetween(neighbors, start, destination) {
+  const paths = [[start]];
+  const seen = new Set([start]);
+  for (const path of paths) {
+    const node = path.at(-1);
+    if (node === destination) return path.slice(1);
+    for (const next of neighbors[node]) {
+      if (seen.has(next)) continue;
+      paths.push([...path, next]);
+      seen.add(next);
+    }
+  }
+}
+
+export function createHabitatMotion(kind, count, random = Math.random) {
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
+  const continuous = climbStyle === 'continuous';
+  const climbEdge = (first,second) => climbEdges.some(([a,b]) => (a===first && b===second)||(a===second && b===first));
+  const treeRest = name => continuous && Boolean(places[name]?.treeRest);
+  const coords = node => places[node]?.point ?? nodes[node];
+  const between = (min, max) => min + random() * (max - min);
+  const pick = list => list[Math.floor(random() * list.length)];
+  const animals = Array.from({ length: count }, (_, index) => {
+    const place = placeOrder[index];
+    const waiting = index % 3 === 0 ? between(.1, 1.8) : between(8, 26);
+    const position = habitatPlace(kind, index);
+    const animal = { ...position, node: place, place, lastPlace: place, waiting, route: [], leg: null, excursions: 0 };
+    if (place) {
+      animal.walkDistance = 0;
+      animal.action = places[place].action ?? (position.pose === 1 ? 'sit' : index % 2 ? 'sleep' : 'lie');
+      animal.pauseDuration = waiting + 2;
+    }
+    return animal;
+  });
+
+  function plan(animal) {
+    if (places[animal.node]) {
+      animal.excursions = Math.floor(between(1, 4));
+      return [places[animal.node].access];
+    }
+    if (animal.excursions) {
+      const route = [];
+      const steps = Math.floor(between(1, 4));
+      let from = animal.node;
+      let previous = animal.previousNode;
+      for (let i = 0; i < steps; i++) {
+        const options = neighbors[from].filter(node => node !== previous);
+        previous = from;
+        from = pick(options.length ? options : neighbors[from]);
+        route.push(from);
+      }
+      animal.excursions--;
+      return route;
+    }
+    const free = placeOrder.filter(place => !animals.some(other => other.place === place));
+    const alternatives = free.filter(place => place !== animal.lastPlace);
+    const destination = pick(alternatives.length ? alternatives : free);
+    // Reserve on departure so another animal cannot set out for the same spot.
+    animal.place = destination;
+    return [...pathBetween(neighbors, animal.node, places[destination].access), destination];
+  }
+
+  function startLeg(animal, end) {
+    const [x, y] = coords(animal.node);
+    const [toX, toY] = coords(end);
+    const dx = toX - x;
+    const dy = (toY - y) * 2 / 3;
+    const length = Math.hypot(dx, dy);
+    const spur = places[animal.node] || places[end];
+    const climbing = climbEdge(animal.node,end) || (continuous && (treeRest(end) || treeRest(animal.node)));
+    const drift = spur || climbing ? 0 : between(.55, 1.45);
+    animal.leg = {
+      end, x, y, toX, toY, progress: 0,
+      driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
+      duration: climbing && continuous && climbSpeed
+        ? Math.max(.25,length / between(...climbSpeed))
+        : climbing && climbSpeed
+        ? Math.max(.52, Math.min(.95, length / between(...climbSpeed) / (climbLanding - climbTakeoff)))
+        : climbing ? Math.max(.85, length / (between(...speed) * .78)) : length / between(...speed), length, climbing,
+    };
+    animal.facing = Math.sign(dx) || animal.facing;
+    animal.pose = 0;
+    animal.treeRest = false;
+    animal.treeHold = false;
+    animal.walkRow = animalWalkRow(dx, dy);
+    animal.climb = climbing ? 0 : null;
+  }
+
+  function startPlay(animal) {
+    const kind = playKinds.length === 1 ? playKinds[0] : pick(playKinds);
+    const [x, y] = coords(animal.node);
+    const duration = playDurations[kind] ?? (kind === 'pounce' ? .9 : kind === 'hop' ? .64 : 1.35);
+    animal.play = { kind, x, y, progress: 0, duration };
+    animal.playDelay = between(14, 28);
+    animal.pose = 0;
+  }
+
+  function advancePlay(animal, seconds) {
+    const play = animal.play;
+    play.progress = Math.min(1, play.progress + seconds / play.duration);
+    if (!animal.juvenile || play.progress === 1) {
+      animal.x = play.x;
+      animal.y = play.y;
+      animal.lift = 0;
+      animal.play = null;
+      animal.pose = 1;
+      animal.action = 'stand';
+      animal.waiting = animal.pauseDuration = .3;
+      return;
+    }
+    if (play.kind !== 'circle') {
+      const airborne = play.kind === 'pounce' ? Math.min(1, Math.max(0, (play.progress - .24) / .56)) : play.progress;
+      animal.lift = 4 * airborne * (1 - airborne) * 2.5;
+      return;
+    }
+    const angle = 2 * Math.PI * play.progress;
+    const inward = play.y >= 75 ? -1 : 1;
+    const x = play.x + Math.sin(angle) * 3.6;
+    const y = play.y + (1 - Math.cos(angle)) * 2.4 * inward;
+    const dx = x - animal.x;
+    const dy = (y - animal.y) * 2 / 3;
+    if (dx || dy) {
+      animal.facing = Math.sign(dx) || animal.facing;
+      animal.walkRow = animalWalkRow(dx, dy);
+      animal.walkDistance += Math.hypot(dx, dy);
+    }
+    animal.x = x;
+    animal.y = y;
+  }
+
+  function arrive(animal, leg) {
+    const previous = animal.node;
+    const place = places[leg.end];
+    animal.node = leg.end;
+    animal.previousNode = previous;
+    animal.leg = null;
+    animal.climb = null;
+    animal.lift = 0;
+    animal.treeHold = continuous && climbNodes.includes(leg.end);
+    animal.treeRest = treeRest(leg.end);
+    if (places[previous]) {
+      animal.place = null;
+    } else if (place) {
+      animal.lastPlace = animal.place;
+      animal.pose = place.pose;
+      animal.waiting = between(...pauses[place.pose]);
+      animal.action = place.action ?? (place.pose === 1 ? 'sit' : random() < .72 ? 'sleep' : 'lie');
+      animal.pauseDuration = animal.waiting;
+    }
+    // Activity points are separate from reserved rest places. Animals may stop
+    // mid-route for an optional gesture and then continue the original route.
+    const activity = !place && nodeActions[animal.node];
+    if (activity && !animals.some(other => other !== animal && other.node === animal.node && other.waiting > 0) &&
+        random() < activity.chance) {
+      animal.pose = 1;
+      animal.action = activity.action;
+      animal.walkRow = 0;
+      animal.waiting = animal.pauseDuration = between(...activity.duration);
+      return;
+    }
+    if (!places[previous] && !place && animal.route.length === 0) {
+      if (animal.juvenile && animal.playDelay <= 0 && playNodes.includes(animal.node) &&
+          !animals.some(other => other.play && other.node === animal.node)) {
+        startPlay(animal);
+        return;
+      }
+      animal.pose = 1;
+      animal.waiting = between(.6, 2.8);
+      animal.action = random() < (animations[kind].pauseChance) ? pauseAction : 'stand';
+      // A cub has its own play pose instead of an adult grooming pose.
+      if (animations[kind].skipJuvenileGroom && animal.juvenile && animal.action === 'groom') animal.action = 'stand';
+      animal.pauseDuration = animal.waiting;
+    }
+  }
+
+  function advance(animal, seconds) {
+    if (!animal.node) return;
+    if (animal.play) {
+      advancePlay(animal, seconds);
+      return;
+    }
+    if (animal.juvenile) animal.playDelay = (animal.playDelay ?? between(5, 14)) - seconds;
+    if (animal.waiting > 0) {
+      animal.waiting -= seconds;
+      return;
+    }
+    if (!animal.leg) {
+      if (!animal.route.length) animal.route = plan(animal);
+      const next = animal.route[0];
+      // There is room for one climber per trunk edge at a time.
+      if (continuous && climbEdge(animal.node,next) &&
+        animals.some(other=>other!==animal && other.leg?.climbing &&
+          ((other.node===animal.node && other.leg.end===next) ||
+           (other.node===next && other.leg.end===animal.node)))) {
+        animal.pose=1;
+        animal.action='stand';
+        animal.waiting=animal.pauseDuration=.45;
+        return;
+      }
+      startLeg(animal, animal.route.shift());
+    }
+    const leg = animal.leg;
+    const progress = Math.min(1, leg.progress + seconds / leg.duration);
+    animal.walkDistance += (progress - leg.progress) * leg.length;
+    leg.progress = progress;
+    let travel = progress;
+    if (leg.climbing) animal.climb = progress;
+    if (leg.climbing && !continuous) {
+      // Gathering and landing happen on the rock, never sliding along it.
+      // Only the airborne phase travels between the two footholds.
+      travel = Math.max(0, Math.min(1, (progress - climbTakeoff) / (climbLanding - climbTakeoff)));
+      animal.lift = 4 * travel * (1 - travel) * 1.8;
+    }
+    const curve = Math.sin(Math.PI * travel);
+    animal.x = leg.x + (leg.toX - leg.x) * travel + leg.driftX * curve;
+    animal.y = leg.y + (leg.toY - leg.y) * travel + leg.driftY * curve;
+    if (leg.progress === 1) arrive(animal, leg);
+  }
+
+  return { animals, update(seconds) { for (const animal of animals) advance(animal, seconds); } };
+}
+
+let frame;
+let lastFrame;
+const scenes = new Map();
+let observer;
+const simulations = new Map();
+const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+function paintResident(resident, position, kind) {
+  const { x, y, pose, lift = 0 } = position;
+  const { element, last } = resident;
+  const tile = animalAnimationFrame(kind, position);
+  const facing = animalFrameFacing(tile, position.facing);
+  if (tile !== last.tile) {
+    element.style.setProperty('--animal-column', tile % animalAtlasColumns);
+    element.style.setProperty('--animal-row', Math.floor(tile / animalAtlasColumns));
+    element.dataset.animalFrame = tile;
+    last.tile = tile;
+  }
+  const play = position.play?.kind;
+  if (play !== last.play) {
+    if (play) element.dataset.animalPlay = play;
+    else delete element.dataset.animalPlay;
+    last.play = play;
+  }
+  if (last.x === x && last.y === y && last.lift === lift && last.facing === facing && last.pose === pose) return;
+  element.style.setProperty('--x', x + '%');
+  element.style.setProperty('--y', y - lift + '%');
+  element.style.setProperty('--facing', facing);
+  element.style.setProperty('--depth-scale', habitatDepthScale(y));
+  element.style.zIndex = Math.round(y * 10);
+  element.dataset.pose = pose;
+  Object.assign(last, { x, y, lift, facing, pose });
+}
+
+function updateHabitats(now = performance.now()) {
+  const seconds = lastFrame === undefined ? 0 : Math.min(.1, (now - lastFrame) / 1000);
+  const reduced = motionPreference?.matches;
+  lastFrame = now;
+  for (const { kind, motion, residents } of scenes.values()) {
+    if (!reduced) motion.update(seconds);
+    for (const [index, resident] of residents.entries()) {
+      const position = reduced ? habitatPlace(kind, index) : motion.animals[index];
+      paintResident(resident, position, kind);
+    }
+  }
+  frame = scenes.size && !reduced ? requestAnimationFrame(updateHabitats) : undefined;
+}
+
+function restartAnimation() {
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  lastFrame = undefined;
+  updateHabitats();
+}
+
+// Große Zoos zeichnen nur sichtbare Gehege und einen kleinen Vorlauf.
+// Das pausiert ausschließlich die Grafik. Alterung und Zucht laufen in game.js.
+function activateScene(scene) {
+  if (scenes.has(scene)) return;
+  for (const layer of scene.querySelectorAll('[data-habitat-src]')) {
+    layer.src = layer.dataset.habitatSrc;
+    delete layer.dataset.habitatSrc;
+  }
+  for (const sprite of scene.querySelectorAll('[data-atlas]')) {
+    sprite.style.setProperty('--animal-atlas', 'url(' + sprite.dataset.atlas + ')');
+    delete sprite.dataset.atlas;
+  }
+  const kind = scene.dataset.habitatKind;
+  const elements = [...scene.querySelectorAll('.pixel-resident')];
+  if (!elements.length) {
+    simulations.delete(kind);
+    return;
+  }
+  const ids = elements.map(element => element.dataset.animalId).join(',');
+  if (simulations.get(kind)?.ids !== ids) {
+    simulations.set(kind, { ids, motion: createHabitatMotion(kind, elements.length) });
+  }
+  const { motion } = simulations.get(kind);
+  elements.forEach((element, index) => {
+    motion.animals[index].juvenile = element.hasAttribute('data-juvenile');
+  });
+  scenes.set(scene, { kind, motion, residents: elements.map(element => ({ element, last: {} })) });
+}
+
+export function attachHabitatResidents(root) {
+  observer?.disconnect();
+  scenes.clear();
+  observer = typeof IntersectionObserver === 'undefined' ? null :
+    new IntersectionObserver((entries, source) => {
+      if (source !== observer) return;
+      for (const {target, isIntersecting} of entries) {
+        if (isIntersecting) activateScene(target);
+        else scenes.delete(target);
+      }
+      restartAnimation();
+    }, {root: root.querySelector('.pixel-scroll'), rootMargin:'250px'});
+  for (const scene of root.querySelectorAll('[data-habitat-kind]')) {
+    if (observer && scene.closest('.pixel-scroll')) observer.observe(scene);
+    else activateScene(scene);
+  }
+  restartAnimation();
+}
+
+motionPreference?.addEventListener('change', restartAnimation);

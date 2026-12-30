@@ -1,0 +1,24 @@
+{
+  "length": "Kopf-Rumpf-Länge bis etwa 220 cm, Schwanz etwa 100 cm",
+  "weight": "Männchen etwa 180–300 kg, Weibchen etwa 100–160 kg",
+  "lifespan": "Bis etwa 22 Jahre",
+  "diet": "Fleischfresser: vor allem Huftiere",
+  "range": "Amur- und Ussuri-Gebiet Russlands und Nordostchinas",
+  "habitat": "Waldreiche gemäßigte und kalte Regionen",
+  "activity": "Vielseitige Aktivitätszeiten, häufig in Dämmerung und Nacht",
+  "mating": "Paarungen besonders in den Wintermonaten",
+  "maturity": "Geschlechtsreif nach mehreren Jahren",
+  "gestation": "Etwa 110 Tage",
+  "litter": "Häufig zwei bis drei Junge",
+  "social": "Einzelgängerisch mit eigenen Revieren",
+  "group": "Weibchen ziehen die Jungen auf",
+  "behavior": "Dichtes Winterfell, geschickter Jäger und guter Schwimmer",
+  "conservation": {
+    "label": "Stark gefährdet",
+    "statusIcon": "status-en",
+    "population": "Kleine freilebende Populationen",
+    "trend": "Weiterhin starker Schutzbedarf",
+    "threats": "Lebensraumverlust, Zerschneidung und illegale Bejagung",
+    "zooBreeding": "Europäisches Erhaltungszuchtprogramm; internationales Zuchtbuch"
+  }
+}

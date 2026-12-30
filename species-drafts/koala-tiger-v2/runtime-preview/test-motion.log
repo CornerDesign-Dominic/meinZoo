@@ -1,0 +1,6 @@
+{"species":"koala","runs":8,"secondsEach":1800,"maxResidents":5,"visited":28,"frames":40,"actions":["sleep","stand","sniff","lie","sit"],"climbSteps":57026,"treeRestSteps":109616,"maxLift":0}
+{"species":"tiger","runs":8,"secondsEach":1800,"maxResidents":5,"visited":20,"frames":38,"actions":["lie","sniff","stand","rub","sleep"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.487244897959184}
+{"species":"ibex","runs":8,"secondsEach":1800,"maxResidents":5,"visited":26,"frames":36,"actions":["stand","sniff","sleep","lie"],"climbSteps":14342,"treeRestSteps":0,"maxLift":2.416244818239796}
+{"species":"badger","runs":8,"secondsEach":1800,"maxResidents":5,"visited":21,"frames":39,"actions":["stand","sniff","sleep","lie","dig"],"climbSteps":0,"treeRestSteps":0,"maxLift":0}
+{"species":"wombat","runs":8,"secondsEach":1800,"maxResidents":5,"visited":14,"frames":27,"actions":["lie","sniff","stand","sit","sleep"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.4596875787351977}
+{"species":"bear","runs":8,"secondsEach":1800,"maxResidents":6,"visited":15,"frames":39,"actions":["lie","sniff","sit","sleep","stand"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.4596875787351977}

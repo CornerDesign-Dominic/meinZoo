@@ -1,0 +1,24 @@
+{
+  "length": "Kopf-Rumpf-Länge etwa 60–80 cm",
+  "weight": "Etwa 4–14 kg",
+  "lifespan": "Etwa 12–16 Jahre, in Zoos teils älter",
+  "diet": "Eukalyptusblätter und -knospen",
+  "range": "Östliches und südöstliches Australien",
+  "habitat": "Lichte Eukalyptus- und Hartlaubwälder",
+  "activity": "Ruhen und schlafen einen großen Teil des Tages, oft dämmerungs- und nachtaktiv",
+  "mating": "Jahreszeitlich und regional unterschiedliche Paarungszeit",
+  "maturity": "Geschlechtsreif im Alter von ungefähr zwei bis drei Jahren",
+  "gestation": "Etwa 35 Tage",
+  "litter": "Meist ein Jungtier; zunächst im Beutel",
+  "social": "Überwiegend einzelgängerisch",
+  "group": "Teilweise überlappende Streifgebiete",
+  "behavior": "Klettert geschickt; verbringt viel Zeit auf Bäumen, ernährt sich von ausgewählten Eukalyptusarten",
+  "conservation": {
+    "label": "Gefährdet",
+    "statusIcon": "status-vu",
+    "population": "Regional unterschiedlich",
+    "trend": "Bedroht durch Lebensraumverlust",
+    "threats": "Lebensraumverlust, Brände, Verkehr und verwilderte Hunde",
+    "zooBreeding": "Aufwendige spezialisierte Haltung und europäisches Erhaltungszuchtprogramm"
+  }
+}

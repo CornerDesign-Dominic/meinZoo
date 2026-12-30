@@ -1,0 +1,272 @@
+{
+  "nodes": {
+    "rockTrail": [
+      24,
+      51
+    ],
+    "denTrail": [
+      48,
+      48.5
+    ],
+    "poolTrail": [
+      71,
+      53.8
+    ],
+    "rightRear": [
+      79.5,
+      60
+    ],
+    "middleRight": [
+      70.5,
+      65.8
+    ],
+    "rightFront": [
+      78,
+      76
+    ],
+    "frontRight": [
+      61,
+      78
+    ],
+    "front": [
+      49,
+      77.4
+    ],
+    "frontLeft": [
+      30,
+      77
+    ],
+    "leftEdge": [
+      19,
+      69
+    ],
+    "middleLeft": [
+      33,
+      64
+    ],
+    "center": [
+      49,
+      64
+    ],
+    "rearCenter": [
+      47,
+      55.8
+    ],
+    "rearRight": [
+      60,
+      56.5
+    ],
+    "leftRear": [
+      20.5,
+      59
+    ]
+  },
+  "connections": [
+    [
+      "leftRear",
+      "rockTrail"
+    ],
+    [
+      "rockTrail",
+      "denTrail"
+    ],
+    [
+      "denTrail",
+      "rearCenter"
+    ],
+    [
+      "denTrail",
+      "rearRight"
+    ],
+    [
+      "rearRight",
+      "poolTrail"
+    ],
+    [
+      "poolTrail",
+      "rightRear"
+    ],
+    [
+      "rightRear",
+      "middleRight"
+    ],
+    [
+      "rightRear",
+      "rightFront"
+    ],
+    [
+      "middleRight",
+      "rightFront"
+    ],
+    [
+      "rightFront",
+      "frontRight"
+    ],
+    [
+      "frontRight",
+      "front"
+    ],
+    [
+      "front",
+      "frontLeft"
+    ],
+    [
+      "frontLeft",
+      "leftEdge"
+    ],
+    [
+      "leftEdge",
+      "leftRear"
+    ],
+    [
+      "leftRear",
+      "middleLeft"
+    ],
+    [
+      "middleLeft",
+      "rearCenter"
+    ],
+    [
+      "rearCenter",
+      "center"
+    ],
+    [
+      "rearCenter",
+      "rearRight"
+    ],
+    [
+      "rearRight",
+      "middleRight"
+    ],
+    [
+      "middleRight",
+      "center"
+    ],
+    [
+      "center",
+      "middleLeft"
+    ],
+    [
+      "middleLeft",
+      "frontLeft"
+    ],
+    [
+      "middleRight",
+      "frontRight"
+    ],
+    [
+      "center",
+      "front"
+    ]
+  ],
+  "places": {
+    "den": {
+      "point": [
+        50,
+        44.5
+      ],
+      "access": "denTrail",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "rockRest": {
+      "point": [
+        25,
+        49.5
+      ],
+      "access": "rockTrail",
+      "pose": 2,
+      "action": "lie"
+    },
+    "sunLeft": {
+      "point": [
+        37,
+        72
+      ],
+      "access": "frontLeft",
+      "pose": 2,
+      "action": "lie"
+    },
+    "sunRight": {
+      "point": [
+        67,
+        72.5
+      ],
+      "access": "frontRight",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "shade": {
+      "point": [
+        76.5,
+        57.5
+      ],
+      "access": "rightRear",
+      "pose": 2,
+      "action": "lie"
+    }
+  },
+  "placeOrder": [
+    "sunLeft",
+    "sunRight",
+    "den",
+    "rockRest",
+    "shade"
+  ],
+  "playNodes": [
+    "middleLeft",
+    "center",
+    "middleRight"
+  ],
+  "playKinds": [
+    "pounce",
+    "circle"
+  ],
+  "playDurations": {
+    "pounce": 1.0,
+    "circle": 2.4
+  },
+  "pauseAction": "sniff",
+  "nodeActions": {
+    "rockTrail": {
+      "action": "rub",
+      "chance": 0.4,
+      "duration": [
+        1.4,
+        3.8
+      ]
+    },
+    "poolTrail": {
+      "action": "sniff",
+      "chance": 0.68,
+      "duration": [
+        1.2,
+        2.4
+      ]
+    },
+    "rearCenter": {
+      "action": "sniff",
+      "chance": 0.4,
+      "duration": [
+        1.2,
+        2.6
+      ]
+    }
+  },
+  "glassTop": 82.5,
+  "residentWidth": 18.5,
+  "speed": [
+    5.8,
+    9.0
+  ],
+  "pauses": {
+    "1": [
+      6,
+      14
+    ],
+    "2": [
+      18,
+      48
+    ]
+  }
+}

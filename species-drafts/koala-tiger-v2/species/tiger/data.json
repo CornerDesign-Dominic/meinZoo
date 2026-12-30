@@ -1,0 +1,39 @@
+{
+  "id": "tiger",
+  "order": 11,
+  "updates": ["basis"],
+  "animal": {
+    "name": "Amur-Tiger",
+    "enclosureName": "Amur-Tigergehege",
+    "latin": "Panthera tigris altaica",
+    "region": "Fernost-Russland und Nordostchina; Amur-Ussuri-Mischwälder",
+    "climate": "forest",
+    "area": 133.33333333333334,
+    "adultGroup": {"m": [1, 1], "w": [1, 1]},
+    "price": 700,
+    "lifespan": [16, 22],
+    "bodyLength": [150, 280],
+    "adult": {"w": 3.5, "m": 4},
+    "reproduction": {
+      "attempts": 1,
+      "base": 5,
+      "litter": [2, 3],
+      "gestationDays": 110,
+      "birthIntervalMonths": 24
+    },
+    "appeal": 80,
+    "adultReward": 220,
+    "feed": 30,
+    "fact": "Das dichte Fell schützt Amur-Tiger auch in sehr kalten Wintern.",
+    "food": "Hirsche, Wildschweine und weitere Huftiere"
+  },
+  "enclosure": {"area": 400, "fence": "steel", "basePrice": 45000},
+  "adultReleasePrice": 2800,
+  "growth": {"means": [190, 230], "sigma": 8, "tail": 250, "half": 2},
+  "genetics": {
+    "senior": [14, 18],
+    "mortality": 19,
+    "fertility": [10, 30],
+    "analysis": 7000
+  }
+}

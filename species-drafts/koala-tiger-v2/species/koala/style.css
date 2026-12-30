@@ -1,0 +1,6 @@
+/* The foreground wall reaches the artwork's lower edge. No scene offset. */
+.pixel-panel.pixel-koala{overflow:visible}
+.pixel-habitat[data-habitat-kind="koala"] .pixel-animal{filter:none;image-rendering:pixelated}
+@media (max-width:600px), (max-height:600px) and (pointer:coarse){
+  .pixel-habitat[data-habitat-kind="koala"]{--resident-display-scale:1.10}
+}

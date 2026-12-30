@@ -1,0 +1,342 @@
+{
+  "nodes": {
+    "leftRear": [
+      19,
+      66
+    ],
+    "logFoot": [
+      40,
+      66
+    ],
+    "rearCenter": [
+      53,
+      61
+    ],
+    "rightRear": [
+      75,
+      62
+    ],
+    "rightEdge": [
+      86,
+      70
+    ],
+    "frontRight": [
+      75,
+      79
+    ],
+    "front": [
+      52,
+      79
+    ],
+    "frontLeft": [
+      27,
+      79
+    ],
+    "leftEdge": [
+      14,
+      70
+    ],
+    "middleLeft": [
+      32,
+      69
+    ],
+    "center": [
+      53,
+      70
+    ],
+    "middleRight": [
+      71,
+      69
+    ],
+    "leftTreeFoot": [
+      28.5,
+      57.8
+    ],
+    "leftTrunkLow": [
+      17,
+      45.5
+    ],
+    "leftTrunkHigh": [
+      20,
+      35.5
+    ],
+    "leftFork": [
+      22,
+      26.8
+    ],
+    "branchLeft": [
+      35,
+      28.3
+    ],
+    "branchMiddle": [
+      48,
+      29.5
+    ],
+    "branchRight": [
+      62,
+      26.7
+    ],
+    "rightFork": [
+      78,
+      26.5
+    ],
+    "rightTrunkHigh": [
+      81,
+      36.5
+    ],
+    "rightTrunkLow": [
+      79.5,
+      46.6
+    ],
+    "rightTreeFoot": [
+      78.5,
+      55
+    ]
+  },
+  "connections": [
+    [
+      "leftRear",
+      "logFoot"
+    ],
+    [
+      "logFoot",
+      "rearCenter"
+    ],
+    [
+      "rearCenter",
+      "rightRear"
+    ],
+    [
+      "rightRear",
+      "rightEdge"
+    ],
+    [
+      "rightEdge",
+      "frontRight"
+    ],
+    [
+      "frontRight",
+      "front"
+    ],
+    [
+      "front",
+      "frontLeft"
+    ],
+    [
+      "frontLeft",
+      "leftEdge"
+    ],
+    [
+      "leftEdge",
+      "leftRear"
+    ],
+    [
+      "leftRear",
+      "middleLeft"
+    ],
+    [
+      "middleLeft",
+      "logFoot"
+    ],
+    [
+      "middleLeft",
+      "frontLeft"
+    ],
+    [
+      "middleLeft",
+      "center"
+    ],
+    [
+      "rearCenter",
+      "center"
+    ],
+    [
+      "center",
+      "front"
+    ],
+    [
+      "center",
+      "middleRight"
+    ],
+    [
+      "middleRight",
+      "rightRear"
+    ],
+    [
+      "middleRight",
+      "frontRight"
+    ],
+    [
+      "leftTreeFoot",
+      "leftTrunkLow"
+    ],
+    [
+      "leftTrunkLow",
+      "leftTrunkHigh"
+    ],
+    [
+      "leftTrunkHigh",
+      "leftFork"
+    ],
+    [
+      "leftFork",
+      "branchLeft"
+    ],
+    [
+      "branchLeft",
+      "branchMiddle"
+    ],
+    [
+      "branchMiddle",
+      "branchRight"
+    ],
+    [
+      "branchRight",
+      "rightFork"
+    ],
+    [
+      "rightFork",
+      "rightTrunkHigh"
+    ],
+    [
+      "rightTrunkHigh",
+      "rightTrunkLow"
+    ],
+    [
+      "rightTrunkLow",
+      "rightTreeFoot"
+    ],
+    [
+      "rightTreeFoot",
+      "rightRear"
+    ],
+    [
+      "logFoot",
+      "leftTreeFoot"
+    ]
+  ],
+  "climbStyle": "continuous",
+  "climbEdges": [
+    [
+      "leftTreeFoot",
+      "leftTrunkLow"
+    ],
+    [
+      "leftTrunkLow",
+      "leftTrunkHigh"
+    ],
+    [
+      "leftTrunkHigh",
+      "leftFork"
+    ],
+    [
+      "rightFork",
+      "rightTrunkHigh"
+    ],
+    [
+      "rightTrunkHigh",
+      "rightTrunkLow"
+    ],
+    [
+      "rightTrunkLow",
+      "rightTreeFoot"
+    ],
+    [
+      "logFoot",
+      "leftTreeFoot"
+    ]
+  ],
+  "climbNodes": [
+    "leftTrunkLow",
+    "leftTrunkHigh",
+    "leftFork",
+    "rightFork",
+    "rightTrunkHigh",
+    "rightTrunkLow",
+    "leftTreeFoot"
+  ],
+  "places": {
+    "leftCanopy": {
+      "point": [
+        21,
+        28.8
+      ],
+      "access": "leftFork",
+      "pose": 2,
+      "action": "sleep",
+      "treeRest": true
+    },
+    "rightCanopy": {
+      "point": [
+        80.5,
+        29
+      ],
+      "access": "rightFork",
+      "pose": 2,
+      "action": "sleep",
+      "treeRest": true
+    },
+    "shadyGround": {
+      "point": [
+        33,
+        72.5
+      ],
+      "access": "middleLeft",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "meadow": {
+      "point": [
+        68,
+        75
+      ],
+      "access": "frontRight",
+      "pose": 2,
+      "action": "lie"
+    },
+    "branchRest": {
+      "point": [
+        49,
+        30.2
+      ],
+      "access": "branchMiddle",
+      "pose": 1,
+      "action": "sit"
+    }
+  },
+  "placeOrder": [
+    "leftCanopy",
+    "rightCanopy",
+    "shadyGround",
+    "meadow",
+    "branchRest"
+  ],
+  "playNodes": [],
+  "playKinds": [
+    "circle"
+  ],
+  "playDurations": {
+    "circle": 2.4
+  },
+  "pauseAction": "sniff",
+  "glassTop": 82.5,
+  "residentWidth": 7.6,
+  "speed": [
+    2.8,
+    4.7
+  ],
+  "climbSpeed": [
+    2.1,
+    3.1
+  ],
+  "pauses": {
+    "1": [
+      10,
+      32
+    ],
+    "2": [
+      40,
+      85
+    ]
+  }
+}
