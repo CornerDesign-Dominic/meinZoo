@@ -1,0 +1,139 @@
+# meinZoo · Grafikregelwerk für neue und überarbeitete Tierarten
+**Version 1.0 · 30.12.2026 · verbindlicher Produktionsstandard**
+
+Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Gehege und Animationen – auch bei paralleler Entwicklung durch mehrere Agenten. Es konkretisiert die bisherige [Notion-Gestaltungsrichtlinie](https://www.notion.so/4460f5e95a34817f909ccb05a8fd74d6). Die freigegebenen Alpensteinbock- und Dachsgrafiken sind die Referenz für Detailqualität, Ausrichtung, Fellfarben, Kontrast, Kanten und Figurengröße. Die bestehenden Dateien [TIERGRAFIKEN.md](TIERGRAFIKEN.md) und [TIERANIMATIONEN.md](TIERANIMATIONEN.md) enthalten ergänzende historische und technische Erläuterungen; bei Widersprüchen hat dieses Regelwerk Vorrang. Spielwerte stammen aus der aktuellen [V5-Balancing-Spezifikation](https://www.notion.so/4460f5e95a3481a6a66aea1e3594d5e7), nicht aus grafischen Größenangaben.
+
+## 1. Einheitliche Bildsprache
+
+- Natürliche, freundlich wirkende Tierdarstellung mit glaubwürdiger Anatomie, materialgerechter Fell-, Feder-, Haut- und Hornstruktur. Detailreiche **malerische Pixeloptik** wie beim Dachs/Alpensteinbock; keine groben Pixelblöcke, künstliche Weichzeichnung, fotorealistischen Fotos, dicken Cartoonkonturen oder stark glänzenden 3D-Effekte.
+- Farben in matten, natürlich abgestuften Tönen. Licht weich und konsistent von oben/vorne, keine wechselnden Lichtreflexe beim Animationswechsel. Konturen klar, Feinzeichnung auch nach Verkleinerung erhalten.
+- Tierart, Geschlecht und Lebensphase müssen in der kleinen Spielansicht erkennbar sein. Charakteristische Merkmale (z. B. Geweih, Ohren, Schnauze, Krallen, Schwanz, Schulterbuckel) korrekt darstellen. Keine abgeschnittenen Artmerkmale.
+- Kontrast zum freigegebenen Gehege ausdrücklich prüfen: Tiere sollen sich vor Boden, Wiese, Felsen und Schatten abheben. Nicht künstlich übergroß skalieren, nur um sie leichter zu sehen.
+- Alle neuen Grafiken als transparentes Originalmaterial erzeugen und mit den bestehenden freigegebenen Grafiken vergleichen. Eine gestalterische Freigabe erfolgt vor den aufwändigen Animationsarbeiten.
+
+## 2. Dateiformate und Zielgrößen
+
+| Element | Anzahl pro Art | Produktionsformat | Aktuelle Spielgröße |
+| --- | ---: | --- | --- |
+| Kopf-/Brustporträt | 12 | hochauflösende Vorlage | WebP RGBA, 192 × 192 px |
+| Ganzkörper-Master (neutral stehend) | 6 | mindestens 576 × 432 px (4:3), möglichst detailreich und transparent | auf gemeinsamen Zellrahmen abgeleitet |
+| Einzelne Standpose | 6 | aus Master abgeleitet | WebP RGBA, 96 × 72 px |
+| Gehege | 1 | hochauflösend, 3:2 | WebP RGBA, 960 × 640 px |
+| Bewegungsatlas | 6 | 40 sauber ausgerichtete Frames pro Körper-/Fellform | WebP RGBA, 384 × 720 px (4 × 10 Felder, je 96 × 72 px) |
+| Spiel-Wiki-Bild | 1 | freigegebenes Motiv | WebP, 192 × 192 px |
+| Statische Vorschau-Pose | 1 | neutraler erwachsener Körper | WebP RGBA, 96 × 72 px |
+
+- Pixelmaße sind die **derzeitigen technischen Zielformate** und müssen beim Export exakt stimmen. Höhere Master-Auflösung ist erwünscht. Ein Raster anderer Zellgröße oder höherer finaler Auflösung ist kein stiller Standardwechsel: erst Renderpipeline, Ladezeit, Cache, mobile Klarheit und Tests prüfen und freigeben lassen.
+- Grafiken für Tiere, Porträts und Gehege haben echten Alpha-Kanal; kein eingebrannter Schachbrett-, Grau-, Weiß- oder Farbhintergrund. Bei freigestellten Bildern Verlustfrei-WebP bevorzugen, insbesondere für Bewegungsatlanten. Transparente Ränder müssen bei der tatsächlichen Hintergrundfarbe sauber sein.
+- Quellmaster bleiben in einem getrennten Artentwurf erhalten; laufende PWA nutzt nur die finalen benötigten Artassets. Vorschauen mit sechs Motiven sind noch keine Laufatlanten und kein finales Spielasset. Kein unnötiges Duplikat im Produktionsordner.
+
+## 3. Porträts (12)
+
+- Kopf und Brust, leichte Dreiviertelansicht nach rechts, freundlicher natürlicher Ausdruck. Alle zwölf derselben Art besitzen dieselbe Perspektive und vergleichbaren Bildausschnitt.
+- Kombination: Geschlecht **m / w** × Lebensphase **juvenile / adult / senior** × Fell **normal / albino**.
+- Jungtiere mit runderen Proportionen; Erwachsene klar arttypisch; Senioren mit glaubwürdiger altersbedingter Zeichnung (nicht pauschal grau). Geschlechtsspezifische Anatomie, z. B. Hörner/Geweih, soweit sichtbar.
+- Dateinamen unter `species/<id>/images/`: `m-adult.webp`, `m-adult-albino.webp`, `w-juvenile.webp` usw.; alle übrigen Kombinationen entsprechend. Das Spiel wählt Lebensphase und Fell automatisch; keine Sonderlogik pro Art in der Oberfläche.
+- Die Porträts werden in Tiermarkt, Tiertafel, Tierakte, Aufzuchtstation, Lager, Bau-/Umzugsauswahl und Wiki geprüft.
+
+## 4. Albino-Regeln (verbindlich)
+
+- **Art-Erkennbarkeit vor maximaler Helligkeit.** Der Albino muss unmittelbar als Albino, nicht lediglich als cremefarbenes Tier erkennbar sein, ohne die arttypische Silhouette zu verlieren.
+- Fell heller in natürlichen Elfenbein-/Cremetönen; dunklere warme Beige-/Taupe-/Grautöne für Mitteltöne und Schatten. Kein flächiges Weiß, keine überstrahlten Kanten, keine unsichtbaren Formen.
+- Augen sichtbar natürlich rötlich/rosa, nicht braun oder übertrieben leuchtend rot. Nase, Ohrinnenseite und sichtbare pigmentarme Haut dezent rosafarben, sofern arttypisch.
+- Normale und Albino-Gegenform haben gleiche Anatomie, Lebensphase, Körpermaßstab, Ausrichtung, Bodenanker und Bewegungsfolge. Strukturen wie Hornrillen und Fellrelief bleiben auch im Albino deutlich.
+- Artabhängige Muster müssen biologisch nachvollziehbar sein; eine natürliche weiße Farbmutation nicht automatisch als Albino behandeln.
+
+## 5. Sechs Ganzkörperformen
+
+| Normalfarbe | Albino |
+| --- | --- |
+| Männchen erwachsen | Männchen erwachsen – Albino |
+| Weibchen erwachsen | Weibchen erwachsen – Albino |
+| Jungtier | Jungtier – Albino |
+
+- Pro Form zunächst eine neutrale Vierbein-Standpose (bei anderen Körperformen arttypischer Neutralstand), Kopf nach rechts, leicht dreiviertel bis seitlich, Kamera sanft von oben entsprechend Gehegeperspektive.
+- Natürliche Geschlechts- und Jungtierproportionen, **keine reine Verkleinerung des erwachsenen Männchens**. Jungtier beider Geschlechter darf dieselbe gemeinsame Körperform verwenden. Senioren nutzen bis auf Weiteres die geschlechtsspezifische erwachsene Körperform; Seniorenporträts bleiben separat.
+- Produktionsmaster in gemeinsamem 4:3-Rahmen. Kein Anschnitt, keine Bodenlinie oder Schlagschatten. Die Fuß-/Körperauflage aller Varianten muss auf demselben neutralen Bodenanker liegen.
+- Größenunterschiede können im gemeinsamen Atlasrahmen oder durch artspezifische CSS-Skalierungsfaktoren abgebildet werden. **Nicht doppelt anwenden.** Wenn Größen schon in den Zellen eingebaut sind: `femaleScale:1`, `juvenileScale:1`. Bei gleich großen Zellenmotiven explizite Faktoren bestimmen.
+- Vorschau immer als Gruppe mit beiden Fellfarben, drei Körperformen und einem erwachsenen Besucher als Referenz prüfen. Schwarze/helle Konturfehler auf hellem und dunklem Gehegehintergrund kontrollieren.
+
+## 6. Größenmaßstab – Besucher als verbindliche Referenz
+
+- Erwachsener Besucher (nicht Kind, Gehegebreite oder transparentes Sprite-Rechteck) ist die gemeinsame Größenreferenz. Miss **sichtbare Alpha-Silhouette** in neutraler seitlicher Pose; Schulterhöhe, Kopf-Rumpf-Länge, Gesamthöhe und bei Hörnern/Geweihen die zusätzliche Höhe separat vergleichen.
+- Berücksichtige natürliche Körpergröße, Geschlechtsdimorphismus, Jungtierproportionen und Perspektive. Tiere hinten sind perspektivisch kleiner. Keine anatomische Überhöhung für Lesbarkeit.
+- Technisch: `residentWidth` in `species/<id>/habitat.json` ist der Prozentwert der Gehegebildbreite für den vollständigen 96×72-Rahmen; optional `--resident-display-scale` in der Art-CSS für Mobilgeräte. `habitatDepthScale(y) = 0.82 + (y - 48) * 0.0045`. Der sichtbare Teil ist der Anteil des Alpha-Motivs am Rahmen, **nicht** der komplette 96px-Rahmen.
+- Berechnung: Rahmenbreite = gerenderte Gehegebreite × residentWidth/100 × Perspektivfaktor × Alters-/Geschlechtsfaktor × optionaler Mobilfaktor. Sichtbare Länge/Höhe = Rahmenbreite × sichtbare Alpha-Breite/-Höhe der Zelle / 96. Messung bei vergleichbarer Tiefe; aufgerichtete und liegende Posen separat.
+- Besucherhöhe im Zoo: CSS `clamp(48px, 11dvh, 120px)` für den ganzen Besucherrahmen; auch hier zählt die sichtbare Silhouette. Keine pauschale Skalierung aller Arten über denselben Prozentwert.
+- Verbindliche Referenz aus dem vorhandenen Spiel und genehmigte Modelle:
+
+| Tierart | residentWidth | Zusätzliche Faktoren | Visueller Bezug |
+| --- | ---: | --- | --- |
+| Alpensteinbock | 16,5 % | Weibchen 0,9; Jungtier 0,8; mobil 1,10 | bei 390 × 844 px Modell: erwachsener Besucher ca. 92 px, Bock inkl. Hörner 76 px, Geiß 59 px, Jungtier 42 px |
+| Dachs | 6,4 % | Weibchen/Jungtier im Atlas skaliert (1/1); mobil 1,10 | Klein, bodennah; Modell seitliche sichtbare Körperlänge etwa 39–43 px |
+| Wombat (Bestand) | 13,4 % | mobil 1,12; Bestand gesondert prüfen | ältere Darstellung, kein neuer Qualitätsstandard |
+| Braunbär (Bestand) | 20 % | altes gemeinsames Erwachsenenmotiv, Jungtier 0,64 | **Überarbeitung vorgesehen**: zunächst Ziel 16,5 %, getrennte männliche, weibliche und juvenile Motive; abschließend gegen Besucher messen |
+
+Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen Handy. Bei jeder Art tatsächlichen finalen Atlas vermessen und Größe anhand der finalen Alpha-Silhouette justieren. Braunbär-Männchen, Weibchen und Jungtier müssen sowohl im Ganztier- als auch im Detailmaßstab plausibel wirken. Grafikmaßstab verändert **keine** Spielwerte (Körperlängengen, Kauf, Zucht, Wirtschaft).
+
+### 6.1 Pflichtprüfung Mobil, Desktop und Detailansicht
+
+1. 390 × 844 px (Smartphone-Referenz), zusätzliche schmale und hohe Viewports, z. B. 360 × 800 und 430 × 932. Querformat ergänzend, Desktop zweitrangig.
+2. Zooübersicht mit einem erwachsenen Besucher am Weg, Kind und mindestens einer bereits freigegebenen Art; Gehege-Detailansicht und Tiertafel.
+3. Je neutraler Stand, Bewegung, Ruhe; sichtbare Länge/Höhe dokumentieren. Männchen, Weibchen, Jungtier, beide Fellfarben in gleicher Tiefe vergleichen.
+4. Transparente Unterkante des Geheges prüfen und **gesamte Szene samt Wegpunkten** ggf. korrigieren, damit Zaun unmittelbar am Gehweg endet. Kein Spalt, kein Sprung der relativen Tierposition.
+5. Mobile PWA am echten Gerät nach technischer Prüfung separat sichten. Nicht als bestanden melden, wenn nur Desktop-Browser oder Größenmodell vorliegt.
+
+## 7. Gehege und Wege
+
+- 960 × 640 px, 3:2, gleiche leicht erhöhte Frontperspektive wie bestehende Gehege. Durchgängige transparente Außenkontur, frontseitige Glasdarstellung vor Tieren (Spielzauntyp separat aus Balancing). Zaunkante geradlinig, am Gehweg ausgerichtet.
+- Im Vorder-/Mittelgrund zusammenhängende freie Lauffläche, im Hintergrund artgerechte Strukturen, Bäume, Schutzräume und Deko. Keine sichtbaren Tiere im Gehegemotiv, keine eingebauten Schatten für animierte Tiere. Wasser nur dort, wo zur Art passend; Wasser und Gelände als separate Bewegungszonen planen.
+- Zeichnung auf kontrastreichen, lesbaren Bodenflächen; keine stark kleinteilige Wiese als dominierendes Muster. Gehegeperspektive und Bodenanker müssen zusammenpassen.
+- `habitat.json`: pro Art verbundene Laufknoten und Kanten in Bildprozent, feste Ruheplätze mindestens entsprechend der maximalen Tierkapazität, Zugänge zu den Ruheplätzen, Spielpunkte für Jungtiere und erlaubte artgerechte Aktionspunkte. Bei Bedarf reservierbare Kletter-/Schwimmwege, keine generische Sprunglogik für Tiere ohne Kletterverhalten.
+- Tiere müssen in sämtlichen Zuständen innerhalb der sichtbaren Gehegefläche bleiben, dürfen Glasfront, Felsen, Stämme und Wassergrenzen nicht unplausibel durchlaufen. Z-Reihenfolge folgt Bodentiefe, Glasfront über Tieren. Belegte Ruhe-/Aktionsplätze werden nicht gleichzeitig neu reserviert.
+- Optische Gestaltung und Spielgehegegröße/Flächenwert aus Notion getrennt behandeln.
+
+## 8. Bewegungsatlanten: 6 × 40 = 240 Frames
+
+- Vier Spalten, zehn Reihen, Zelle exakt 96 × 72 px (Index nullbasiert). Die Grafik muss den folgenden aktuellen Runtime-Index einhalten. Dateien nicht nur nach Aussehen, sondern nach korrekt zugeordneten Zellen prüfen.
+- Reihen 1–5: fünf Laufansichten mit je vier vollständigen zyklischen Schritten. Seitlich/schräg rechts gespiegelt links; Hinter- und Frontalansicht nicht spiegeln. Bei asymmetrischen arttypischen Merkmalen gesonderte Logik/Assets einplanen.
+
+| Reihe | Frame-Indizes | Inhalt |
+| ---: | --- | --- |
+| 1 | 0–3 | Seite nach rechts |
+| 2 | 4–7 | schräg vorne rechts |
+| 3 | 8–11 | direkt hinten |
+| 4 | 12–15 | schräg hinten rechts |
+| 5 | 16–19 | direkt frontal |
+| 6 | 20–23 | Neutralstand, Geste, Zwischenpose, Sitzen/Ruhe |
+| 7 | 24–27 | Hocke/Übergang, wach liegen, eingerollt, Schlaf |
+| 8 | 28–31 | artspezifische Aktion/Spiel, Schlafatmung, weitere Aktionsframes |
+| 9 | 32–35 | ruhige Richtungsposen (schräg vorne, hinten, schräg hinten, frontal) |
+| 10 | 36–39 | Umschau-/artabhängige Posen |
+
+- Die genaue Zuordnung von Sonderaktionen muss mit `animal-animation.js` und artbezogenem `actionFrames` übereinstimmen. Dachs z. B. Schnuppern 21/30, Graben 22/28/31/28; nicht jede Art benötigt Graben, Klettern oder Springen. Keine optionalen Spezialframes neu belegen, wenn sie noch von aktivem Standardverhalten genutzt werden.
+- Schrittfolge mit glaubwürdigem Abrollen/Umsetzen der Pfoten, Geschwindigkeit und Schrittlänge passend zum Tier (kein Gleiten, Hüpfen ohne Grund, Schritt in Zeitlupe). Tiere starten/stoppen unabhängig. Neutrale Zwischenposen und echte Artenhandlungen: z. B. Schnuppern/Graben, Weiden, Schwimmen, Klettern, Ruhen.
+- Alle Frames einer Fellform identischer Maßstab, matte Palette, konsistenter Bodenanker, keine Größen- oder Helligkeitssprünge. Bei Ruhebewegungen Ort stabil halten. Normal und Albino synchron; bei gleicher Körperform identische sichtbare Größe.
+- Artabhängige Eigenbewegung: Pause auf Weg, reservierter Ruheplatz und eigene spezifische Aktion an geeignetem Punkt. Reduzierte Bewegung respektieren (ruhiger Stand/Liegen/Sitzen).
+- Integrierte Animationen heißen `animation.webp`, `albino-animation.webp`, `<id>-w-animation.webp`, `<id>-w-albino-animation.webp`, `<id>-cub-animation.webp`, `<id>-cub-albino-animation.webp`. In `animation.json` entsprechende Präfixe `female`, `juvenile`; `extendedPoses`, `stride`, `pauseChance`, optional `actionFrames` gemäß Runtime.
+
+## 9. Technische Abnahme und Ablage
+
+- Artverzeichnis: `species/<id>/{data.json,habitat.json,animation.json,wiki.json,style.css,images/}`. Vorübergehende Konzepte/Master und Bewegungsvorschau unter `species-drafts/<id>/` oder einem getrennten Entwurfszweig, nicht im aktiven Artenbestand. Freigegebene Quellen sind Git-Versionen, nicht lose Vorschau-Dateien.
+- Quelldaten, abgeleitete Bildformate und generierte Registrierungen getrennt. `npm run species` aktualisiert generierte Kataloge, Layouts, CSS, Bildversionen und Service Worker; danach `npm run species:check`. Neue Bilder korrekt versionieren und bei Bedarf offline cachen.
+- Keine Schattenfilter oder Weichzeichner am Tier-Sprite; saubere Alpha-Kanten im Asset selbst. `image-rendering:pixelated` aktueller Spielstandard, Abschlusstest auf kleinen Displays erforderlich. Ein dunkles oder helles Rechteck hinter einem Tier ist ein Fehler, kein zulässiger Schatten.
+- Dateiabnahme: alle erwarteten Namen, Auflösung/RGBA, Atlasraster, 240 nichtleere bewegungsrelevante Felder, freigestellte Kanten, Bodenanker, gleiche Variantenproportionen, kein sichtbarer quadratischer Hintergrund. Dateien in der tatsächlichen PWA-Vorschau kontrollieren.
+- Bewegungstest: Einzeltier und voll besetztes Gehege, alle Wegknoten/Verbindungen erreichbar, Platzreservierung, Aktion vollständig, Blickrichtung, Lauf-/Ruhewechsel, keine Glasüberschreitung; mehrere reproduzierbare Durchläufe. Zusätzliche Regressionstests der bestehenden Tierarten.
+- Funktionstest: Porträts in Markt/Tiertafel/Wiki, Kauf/Einzug/Ausbau, Alters- und Fellvarianten, Speichern/Laden, Bildversion/Offline-Cache. Grafikwechsel verändert kein Savegame und keine Balancing-Daten.
+- Testprotokoll mit tatsächlichem Testumfang und ausstehenden Prüfungen pro Art; Entwurfsbilder allein sind kein Beleg einer erfolgreichen PWA-Integration.
+
+## 10. Gemeinsamer Freigabeworkflow
+
+1. V5-Planwerte und Grafikregelwerk lesen; vorhandene Referenzen entsprechend prüfen.
+2. Drei Porträtkonzepte, eine Auswahl; 12 finale Porträts mit Albino- und Lebensphasenprüfung.
+3. Drei Gehegekonzepte, eine Auswahl; einzelnes finales Gehegebild.
+4. Sechs Ganzkörpermaster in gemeinsamer neutraler Pose, Größenvergleich und Freigabe.
+5. Sechs Bewegungsatlanten, artspezifisches Wegnetz, simulierte Bewegungen und visuelle Vorschau.
+6. Werte/API-Integration, automatisierte Regression, echter Browser und mobile Größenprüfung.
+7. Entwicklungszweig zusammenführen und PWA-Teststand nur nach Prüfung/Freigabe aktualisieren; keine offizielle Veröffentlichung ohne gesonderte Anweisung.
+
+Agenten arbeiten in getrennten Verzeichnissen und Branches. Jeder Agent dokumentiert Quelle, Stand (Konzept/ausgewählt/Assets fertig/integriert), Tests, offene Punkte und eventuelle Abweichungen. Notion hält die verbindlichen Spielwerte und die Freigabehistorie; dieses Repository enthält das technische Regelwerk. Keine stillen Änderungen von Live-Stand oder Spielwerten.

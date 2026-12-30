@@ -1,5 +1,7 @@
 # Tiergrafiken in MeinZoo
 
+> Verbindlicher neuer Produktionsstandard: [GRAFIKREGELWERK.md](GRAFIKREGELWERK.md). Die nachfolgenden historischen Beispiele und Dateipfade sind nicht maßgeblich, sofern sie davon abweichen.
+
 Diese Doku beschreibt, wie Gehege, Tieranimationen und Porträts zusammenspielen. Erdmännchen, Rotfuchs und Löwe sind die vorhandenen Beispiele für den Einbau neuer Tierarten.
 
 ## Gehege und Maßstab

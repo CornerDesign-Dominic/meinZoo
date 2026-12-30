@@ -1,5 +1,7 @@
 # Tieranimationen in MeinZoo
 
+> Verbindlicher neuer Produktionsstandard: [GRAFIKREGELWERK.md](GRAFIKREGELWERK.md). Die nachfolgenden historischen Beispiele und Dateipfade sind nicht maßgeblich, sofern sie davon abweichen.
+
 Das Gehege wird von vorn und leicht von oben gezeigt. Im Bild bedeutet unten zur Glasfront und oben weiter nach hinten. Die Blickrichtung eines laufenden Tiers richtet sich nach seiner Bewegung auf dem Bildschirm. Wenn das Tier kurz innehält und sich umsieht, bleibt seine letzte Blickrichtung erhalten.
 
 ## Laufansichten für neue Landtiere
