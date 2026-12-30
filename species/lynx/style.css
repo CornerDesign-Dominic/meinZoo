@@ -1,0 +1,3 @@
+.pixel-panel.pixel-lynx{overflow:visible}
+.pixel-panel.pixel-lynx .pixel-habitat{transform:translateY(4.0625%)}
+.pixel-habitat[data-habitat-kind="lynx"] .pixel-animal{filter:none;image-rendering:pixelated}

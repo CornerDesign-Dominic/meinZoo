@@ -41,7 +41,7 @@ test('Notion V5 values, exact timings, species registration and active release c
   assert.deepEqual(enclosurePlans.ibex,{min:3,max:5,area:120,fence:'mesh',basePrice:3500});
   assert.deepEqual(genetics.ibex,{senior:[11,14],mortality:15,fertility:[30,60],analysis:250});
   assert.deepEqual(growth.ibex,{means:[105,135],sigma:6,tail:150,half:1.5});
-  assert.deepEqual(Object.keys(species),['wombat','bear','ibex','badger']);
+  assert.deepEqual(Object.keys(species),['wombat','bear','ibex','badger','beaver','deer','wolf','lynx','koala','tiger']);
   assert.ok(speciesUpdates.basis.includes(kind));
   assert.equal(holdingKind(holdingSpeciesRoute(kind)),kind);
   assert.equal(findSpecies('Capra ibex')[0][0],kind);

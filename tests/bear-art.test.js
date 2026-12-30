@@ -27,7 +27,7 @@ test('bear art refresh changes no species or enclosure game balance and uses sep
   assert.equal(layout.placeOrder.length,6);assert.equal(new Set(layout.placeOrder).size,6);
   assert.equal(Object.keys(layout.nodeActions).length,2);
 });
-test('all six atlas files are distinct lossless 384×720 WebP images',()=>{
+test('all six atlas files are distinct lossless 768×1440 WebP images',()=>{
   const hashes=new Set();
   for(const name of atlasNames){
     const b=readFileSync(asset(name));assert.equal(b.toString('ascii',0,4),'RIFF');
@@ -42,7 +42,7 @@ test('all six atlas files are distinct lossless 384×720 WebP images',()=>{
       }
       i+=8+n+(n%2);
     }
-    assert.ok(lossless);assert.deepEqual(dimensions,[384,720]);hashes.add(createHash('sha256').update(b).digest('hex'));
+    assert.ok(lossless);assert.deepEqual(dimensions,[768,1440]);hashes.add(createHash('sha256').update(b).digest('hex'));
   }
   assert.equal(hashes.size,6);
 });
@@ -50,7 +50,7 @@ const decoder=['magick','convert'].find(cmd=>spawnSync(cmd,['-version']).status=
 test('all 240 frames have isolated alpha, intact ground anchors, five real four-step cycles and consistent body scale',{skip:!decoder},()=>{
   const sizes={};
   for(const name of atlasNames){
-    const b=spawnSync(decoder,[asset(name),'-depth','8','rgba:-'],{maxBuffer:2e6});
+    const b=spawnSync(decoder,[asset(name),'-sample','384x720!','-depth','8','rgba:-'],{maxBuffer:2e6});
     assert.equal(b.status,0,b.stderr.toString());assert.equal(b.stdout.length,384*720*4);
     const frames=[];
     for(let i=0;i<40;i++){

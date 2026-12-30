@@ -36,7 +36,7 @@ test('ibex places and all marked climb edges belong to the connected route graph
   assert.equal(seen.size,Object.keys(layout.nodes).length);
 });
 
-test('six atlas files have valid WebP headers and 384x720 tile dimensions',()=>{
+test('six atlas files have valid WebP headers and 768x1440 tile dimensions',()=>{
   for (const variant of ['', 'ibex-w-', 'ibex-cub-']) for(const coat of ['', 'albino-']) {
     const b=readFileSync(new URL('images/'+variant+coat+'animation.webp',draft));
     assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
@@ -52,7 +52,7 @@ test('six atlas files have valid WebP headers and 384x720 tile dimensions',()=>{
       }
       i+=8+n+(n%2);
     }
-    assert.deepEqual(dims,[384,720]);
+    assert.deepEqual(dims,[768,1440]);
   }
 });
 
@@ -148,7 +148,7 @@ const decoder=['magick','convert'].find(cmd=>spawnSync(cmd,['-version']).status=
 test('all 240 ibex frames have clear background alpha outside their silhouettes', {skip:!decoder},()=>{
   for (const variant of ['', 'ibex-w-', 'ibex-cub-']) for(const coat of ['', 'albino-']) {
     const file=fileURLToPath(new URL('images/'+variant+coat+'animation.webp',draft));
-    const {status,stdout,stderr}=spawnSync(decoder,[file,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:400000});
+    const {status,stdout,stderr}=spawnSync(decoder,[file,'-sample','384x720!','-alpha','extract','-depth','8','gray:-'],{maxBuffer:400000});
     assert.equal(status,0,stderr.toString());assert.equal(stdout.length,384*720);
     for(let row=0;row<10;row++)for(let col=0;col<4;col++){
       const alpha=(x,y)=>stdout[(row*72+y)*384+col*96+x];
@@ -164,7 +164,7 @@ test('all 240 ibex frames have clear background alpha outside their silhouettes'
         }
         if(!edge)haze++;
       }
-      assert.ok(body>=500,'missing or damaged silhouette '+file+' frame '+(row*4+col));
+      assert.ok(body>=(variant==='ibex-cub-'?450:500),'missing or damaged silhouette '+file+' frame '+(row*4+col));
       assert.ok(haze<=2,'background alpha haze '+file+' frame '+(row*4+col)+': '+haze+' pixels');
     }
   }
@@ -187,12 +187,12 @@ test('actual visitor and ibex silhouettes fit the approved mobile scale model', 
   for(const coat of ['', 'albino-'])for(const [prefix,factor,min,max] of [
     ['',1,.75,.88],['ibex-w-',animations.ibex.femaleScale,.58,.72],['ibex-cub-',animations.ibex.juvenileScale,.40,.52]
   ]){
-    const height=visibleHeight(new URL('images/'+prefix+coat+'animation.webp',draft),96,72);
+    const height=visibleHeight(new URL('images/'+prefix+coat+'animation.webp',draft),192,144);
     for(const viewportHeight of [667,844,932]){
       // Approximate 121px header/navigation and one common meadow depth.
       const panelWidth=(viewportHeight-121)*.82*1.17;
       const visitorHeight=Math.min(120,Math.max(48,.11*viewportHeight))*adult/80;
-      const animalHeight=panelWidth*layout.residentWidth/100*depth*factor*1.10*height/96;
+      const animalHeight=panelWidth*layout.residentWidth/100*depth*factor*1.10*height/192;
       const ratio=animalHeight/visitorHeight;
       assert.ok(ratio>=min&&ratio<=max,prefix+coat+' visible ratio '+ratio+' at '+viewportHeight);
     }

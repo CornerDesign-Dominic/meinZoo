@@ -25,7 +25,7 @@ test('Artordner und Laufzeitdaten stimmen überein',()=>{
       const animal={...a,sex,albino,born};
       const html=pixelPortrait(zoo,animal)+pixelScene(entry.id,[animal],zoo);
       const urls=[...html.matchAll(/\.\/species\/[^"')]+/g)];
-      assert.equal(urls.length,5);
+      assert.equal(urls.length,entry.animation.swimming?7:5);
       for(const [url] of urls)assert.ok(existsSync(new URL('../'+url,import.meta.url)),url);
     }
   }

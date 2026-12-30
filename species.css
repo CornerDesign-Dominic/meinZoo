@@ -48,3 +48,44 @@
 @media (max-width:600px), (max-height:600px) and (pointer:coarse){
   .pixel-habitat[data-habitat-kind="badger"]{--resident-display-scale:1.10}
 }
+
+/* Translate the full scene and its path anchors together to close the bottom gap. */
+.pixel-panel.pixel-beaver{overflow:visible}
+.pixel-panel.pixel-beaver .pixel-habitat{transform:translateY(.625%)}
+.pixel-habitat[data-habitat-kind="beaver"] .pixel-animal{
+ filter:none;
+ image-rendering:pixelated;
+}
+/* A single measured display width is used at all viewport sizes. */
+
+/* Translate the full scene and its path anchors together to close the bottom gap. */
+.pixel-panel.pixel-deer{overflow:visible}
+.pixel-panel.pixel-deer .pixel-habitat{transform:translateY(.78125%)}
+.pixel-habitat[data-habitat-kind="deer"] .pixel-animal{
+ filter:none;
+ image-rendering:pixelated;
+}
+/* A single measured display width is used at all viewport sizes. */
+
+.pixel-panel.pixel-wolf{overflow:visible}
+.pixel-panel.pixel-wolf .pixel-habitat{transform:translateY(1.875%)}
+.pixel-habitat[data-habitat-kind="wolf"] .pixel-animal{filter:none;image-rendering:pixelated}
+
+.pixel-panel.pixel-lynx{overflow:visible}
+.pixel-panel.pixel-lynx .pixel-habitat{transform:translateY(4.0625%)}
+.pixel-habitat[data-habitat-kind="lynx"] .pixel-animal{filter:none;image-rendering:pixelated}
+
+/* The foreground wall reaches the artwork's lower edge. No scene offset. */
+.pixel-panel.pixel-koala{overflow:visible}
+.pixel-habitat[data-habitat-kind="koala"] .pixel-animal{filter:none;image-rendering:pixelated}
+@media (max-width:600px), (max-height:600px) and (pointer:coarse){
+  .pixel-habitat[data-habitat-kind="koala"]{--resident-display-scale:1.10}
+}
+
+/* The habitat alpha bbox ends three pixels above bottom in the original 960x640 game frame. */
+.pixel-panel.pixel-tiger{overflow:visible}
+.pixel-panel.pixel-tiger .pixel-habitat{transform:translateY(.46875%)}
+.pixel-habitat[data-habitat-kind="tiger"] .pixel-animal{filter:none;image-rendering:pixelated}
+@media (max-width:600px), (max-height:600px) and (pointer:coarse){
+  .pixel-habitat[data-habitat-kind="tiger"]{--resident-display-scale:1.10}
+}

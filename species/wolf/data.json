@@ -1,0 +1,28 @@
+{
+  "id": "wolf",
+  "order": 8,
+  "updates": ["basis"],
+  "animal": {
+    "name": "Wolf",
+    "enclosureName": "Wolfgehege",
+    "latin": "Canis lupus",
+    "region": "Europa, Asien und Nordamerika; strukturreiche Wälder",
+    "climate": "forest",
+    "area": 80,
+    "adultGroup": {"m": [1, 1], "w": [1, 1]},
+    "price": 120,
+    "lifespan": [8, 20],
+    "bodyLength": [90, 170],
+    "adult": {"w": 2, "m": 2},
+    "reproduction": {"attempts": 1, "base": 8, "litter": [2,3], "gestationDays": 63, "birthIntervalMonths": 12},
+    "appeal": 32,
+    "adultReward": 40,
+    "feed": 14,
+    "fact": "Wölfe leben häufig in Familienverbänden. Durch Heulen halten sie auch auf größere Entfernungen Kontakt.",
+    "food": "Huftiere, Kleinsäuger und gelegentlich Beeren"
+  },
+  "enclosure": {"area": 240, "fence": "steel", "basePrice": 15000},
+  "adultReleasePrice": 800,
+  "growth": {"means": [105,145], "sigma": 8, "tail": 165, "half": 2},
+  "genetics": {"senior": [9,12], "mortality": 13, "fertility": [20,50], "analysis": 1250}
+}

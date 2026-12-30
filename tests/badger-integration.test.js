@@ -22,7 +22,7 @@ function pair(){
   return {zoo,pen,male:zoo.animals[0],female:zoo.animals[1]};
 }
 test('Badger matches Notion V5 and is available across all active species registrations',()=>{
-  const a=species[kind];assert.deepEqual(Object.keys(species).sort(),['badger','bear','ibex','wombat']);
+  const a=species[kind];assert.deepEqual(Object.keys(species).sort(),['badger','bear','beaver','deer','ibex','koala','lynx','tiger','wolf','wombat']);
   assert.equal(a.name,'Dachs');assert.equal(a.climate,'forest');assert.equal(a.price,32);
   assert.deepEqual(a.adultGroup,{m:[1,1],w:[1,2]});assert.deepEqual(a.adult,{m:1.5,w:1.5});
   assert.deepEqual(a.reproduction,{attempts:1,base:14,litter:[1,2],gestation:Math.round(180*DAY/365),birthInterval:12*MONTH});

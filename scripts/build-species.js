@@ -13,6 +13,25 @@ const range=(values,min=0,max=Infinity)=>Array.isArray(values) && values.length=
   values.every(Number.isFinite) && min<=values[0] && values[0]<=values[1] && values[1]<=max;
 const revision=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16);
 
+// Lossless native HD frame grid is required for every resident animation.
+export function checkHdSprite(bytes,file,label){
+  const atlas=/(?:^|-)animation\.webp$/.test(file);
+  if(!atlas&&file!=='pose-0.webp')return;
+  let dims=null,lossless=false;
+  for(let off=12;off+8<=bytes.length;){
+    const tag=bytes.toString('ascii',off,off+4),size=bytes.readUInt32LE(off+4),start=off+8;
+    if(start+size>bytes.length)break;
+    if(tag==='VP8L'&&size>=5&&bytes[start]===0x2f){
+      const bits=bytes.readUInt32LE(start+1);
+      dims=[1+(bits&0x3fff),1+((bits>>>14)&0x3fff)];lossless=true;
+    }
+    off=start+size+(size&1);
+  }
+  const expected=atlas?[768,1440]:[192,144];
+  if(!lossless||!dims||dims[0]!==expected[0]||dims[1]!==expected[1])
+    throw Error(label+': HD-Raster oder verlustfreies WebP fehlt: '+file);
+}
+
 export function readSpecies(dir=join(root,'species')) {
   return readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory()).map(({name})=>{
     const folder=join(dir,name);
@@ -23,6 +42,7 @@ export function readSpecies(dir=join(root,'species')) {
       const bytes=readFileSync(join(folder,'images',file));
       if(bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP'||
         bytes.readUInt32LE(4)+8!==bytes.length)throw Error(name+': ungültiges WebP '+file);
+      checkHdSprite(bytes,file,name);
       images[file.slice(0,-5)]=revision(bytes);
     }
     const css=join(folder,'style.css');
@@ -81,6 +101,25 @@ export function compileSpecies(entries){
       node(n)&&Object.hasOwn(animation.actionFrames??{},a.action)&&Number.isFinite(a.chance)&&
       a.chance>=0&&a.chance<=1&&range(a.duration,.3,30)),'Aktionspunkte');
     if(h.playDurations!==undefined)check(Object.entries(h.playDurations).every(([k,v])=>h.playKinds.includes(k)&&positive(v)&&v<=3),'Spieldauer');
+    if(h.waterNodes!==undefined||h.swimEdges!==undefined||animation.swimming!==undefined){
+      const wet=new Set(h.waterNodes??[]);
+      const edge=([x,y])=>JSON.stringify([x,y].sort());
+      const links=new Set(h.connections.map(edge));
+      const swims=new Set((h.swimEdges??[]).map(edge));
+      check(Array.isArray(h.waterNodes)&&wet.size>0&&wet.size===h.waterNodes.length&&h.waterNodes.every(node)
+        && Array.isArray(h.swimEdges)&&h.swimEdges.length===swims.size&&h.swimEdges.every(([x,y])=>links.has(edge([x,y]))&&(wet.has(x)||wet.has(y)))
+        && h.connections.every(([x,y])=>swims.has(edge([x,y]))===(wet.has(x)||wet.has(y)))
+        && range(h.swimSpeed,.1,100)&&Number.isFinite(h.swimChance)&&h.swimChance>=0&&h.swimChance<=1
+        && positive(animation.swimming?.stride)&&animation.swimming?.frames===40,'Schwimmwege');
+      const gates=new Set(h.swimEdges.filter(([x,y])=>wet.has(x)!==wet.has(y)).map(([x,y])=>wet.has(x)?y:x));
+      check(gates.size>=2,'Schwimmeinstiege');
+      const connected=new Set([h.waterNodes[0]]);
+      for(const n of connected)for(const [x,y] of h.swimEdges){
+        if(n===x&&wet.has(y))connected.add(y);if(n===y&&wet.has(x))connected.add(x);
+      }
+      check(connected.size===wet.size,'Schwimmwege getrennt');
+      check(h.playNodes.every(n=>!wet.has(n))&&Object.values(h.places).every(p=>!wet.has(p.access))&&Object.keys(h.nodeActions??{}).every(n=>!wet.has(n)),'Landplätze im Wasser');
+    }
     const reachable=new Set([Object.keys(h.nodes)[0]]);
     for(const [x,y] of h.connections)check(node(x)&&node(y)&&x!==y,'Unbekannter Wegpunkt');
     if(h.climbEdges!==undefined){
@@ -107,6 +146,7 @@ export function compileSpecies(entries){
         if(variant===undefined)continue;
         check(!variant || slug.test(variant),'Animationsvariante');
         need((variant?variant+'-':'')+(coat?'albino-':'')+'animation');
+        if(animation.swimming)need((variant?variant+'-':'')+(coat?'albino-':'')+'swim-animation');
       }
     }
     check(animation.pauseChance>=0 && animation.pauseChance<=1,'Pausenwahrscheinlichkeit');

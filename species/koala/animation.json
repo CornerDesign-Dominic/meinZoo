@@ -1,0 +1,11 @@
+{
+  "stride":2.5,
+  "pauseChance":0.32,
+  "female":"koala-w",
+  "juvenile":"koala-cub",
+  "extendedPoses":true,
+  "femaleScale":0.86,
+  "juvenileScale":0.64,
+  "groundSleepBreath":27,
+  "continuousClimb":{"frames":[28,30,31,30],"stride":2.0,"hold":28,"rest":29}
+}

@@ -1,0 +1,24 @@
+{
+  "length": "Kopf-Rumpf-Länge etwa 70–130 cm, kurzer Stummelschwanz",
+  "weight": "Etwa 18–36 kg",
+  "lifespan": "In menschlicher Obhut kann ein Luchs über 15 Jahre alt werden",
+  "diet": "Kleine und mittelgroße Huftiere, Hasen, Kleinsäuger und Vögel",
+  "range": "Europa und große Teile Nordasiens",
+  "habitat": "Strukturreiche Wälder mit Felsen, Deckung und Beutetieren",
+  "activity": "Vor allem dämmerungs- und nachtaktiv",
+  "mating": "Spätwinter bis Frühjahr",
+  "maturity": "Häufig mit etwa zwei Jahren, Männchen teilweise später",
+  "gestation": "Etwa 68–74 Tage",
+  "litter": "Meist 1–4 Jungtiere",
+  "social": "Außerhalb der Paarungszeit überwiegend einzelgängerisch",
+  "group": "Weibchen ziehen ihre Jungen allein auf",
+  "behavior": "Leiser Pirschjäger mit ausgezeichnetem Gehör; nutzt erhöhte Plätze als Ausblick",
+  "conservation": {
+    "label": "Weltweit nicht gefährdet",
+    "statusIcon": "status-lc",
+    "population": "Regional sehr unterschiedlich, teils isolierte Teilbestände",
+    "trend": "In Teilen Europas durch Wiederansiedlung zurückgekehrt",
+    "threats": "Fehlende Vernetzung der Lebensräume, Straßenverkehr und illegale Tötung",
+    "zooBreeding": "Haltung mit mehreren separaten Rückzugsmöglichkeiten und abwechslungsreicher Struktur"
+  }
+}

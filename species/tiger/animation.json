@@ -1,0 +1,13 @@
+{
+  "stride":5.7,
+  "pauseChance":0.54,
+  "female":"tiger-w",
+  "juvenile":"tiger-cub",
+  "extendedPoses":true,
+  "femaleScale":0.86,
+  "juvenileScale":0.62,
+  "actionFrames":{
+    "sniff":{"frames":[21,30,21,30],"seconds":0.5},
+    "rub":{"frames":[31,21,31,20],"seconds":0.6}
+  }
+}

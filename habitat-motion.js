@@ -22,7 +22,9 @@ export function habitatPlace(kind, index) {
   }
   const [x, y] = place.point;
   return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose,
-    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}) };
+    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}),
+    ...(place.treeRest && {treeRest:true}),
+    ...(place.depthY!==undefined && {depthY:place.depthY}) };
 }
 
 function pathBetween(neighbors, start, destination) {
@@ -40,8 +42,19 @@ function pathBetween(neighbors, start, destination) {
 }
 
 export function createHabitatMotion(kind, count, random = Math.random) {
-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], surfaceDepth={}, playDurations = {}, nodeActions = {}, waterNodes = [], swimEdges = [], swimSpeed, swimChance = 0 } = habitatLayouts[kind];
+  const continuous = climbStyle === 'continuous';
+  const climbEdge = (first,second) => climbEdges.some(([a,b]) => (a===first && b===second)||(a===second && b===first));
+  const treeRest = name => continuous && Boolean(places[name]?.treeRest);
   const coords = node => places[node]?.point ?? nodes[node];
+  const surfaceY = name => places[name]?.depthY ?? surfaceDepth[name] ?? coords(name)[1];
+  const wet=new Set(waterNodes);
+  const swimmingEnabled=wet.size>0;
+  const landNeighbors=swimmingEnabled?Object.fromEntries(Object.entries(neighbors)
+    .filter(([node])=>!wet.has(node)).map(([node,others])=>[node,others.filter(n=>!wet.has(n))])):neighbors;
+  const waterNeighbors=Object.fromEntries(waterNodes.map(n=>[n,neighbors[n].filter(m=>wet.has(m))]));
+  const gates=Object.keys(landNeighbors).filter(n=>neighbors[n].some(m=>wet.has(m)));
+  const isSwimEdge=(a,b)=>swimEdges.some(([x,y])=>x===a&&y===b||x===b&&y===a);
   const between = (min, max) => min + random() * (max - min);
   const pick = list => list[Math.floor(random() * list.length)];
   const animals = Array.from({ length: count }, (_, index) => {
@@ -62,15 +75,33 @@ export function createHabitatMotion(kind, count, random = Math.random) {
       animal.excursions = Math.floor(between(1, 4));
       return [places[animal.node].access];
     }
+    // Swimming is opt-in. Ordinary land excursions and rest-place
+    // routes never use water as a shortcut. Plan a full bank-to-bank swim.
+    if (swimmingEnabled && !wet.has(animal.node) && animal.excursions &&
+        gates.length >= 2 && (animal.swimDelay ?? 0) <= 0 && random()<swimChance) {
+      const enter=pick(gates),exit=pick(gates.filter(n=>n!==enter));
+      const entryWet=pick(neighbors[enter].filter(n=>wet.has(n)));
+      const exitWet=pick(neighbors[exit].filter(n=>wet.has(n)));
+      const via=pick(waterNodes.filter(n=>n!==entryWet&&n!==exitWet));
+      animal.excursions--;
+      animal.swimDelay=between(22,42);
+      return [...pathBetween(landNeighbors,animal.node,enter),entryWet,
+        ...pathBetween(waterNeighbors,entryWet,via),...pathBetween(waterNeighbors,via,exitWet),exit];
+    }
+    // A wet resident interrupted after a route must return via a valid gate.
+    if(swimmingEnabled && wet.has(animal.node)){
+      const gate=pick(gates),destination=pick(neighbors[gate].filter(n=>wet.has(n)));
+      return [...pathBetween(waterNeighbors,animal.node,destination),gate];
+    }
     if (animal.excursions) {
       const route = [];
       const steps = Math.floor(between(1, 4));
       let from = animal.node;
       let previous = animal.previousNode;
       for (let i = 0; i < steps; i++) {
-        const options = neighbors[from].filter(node => node !== previous);
+        const options = landNeighbors[from].filter(node => node !== previous);
         previous = from;
-        from = pick(options.length ? options : neighbors[from]);
+        from = pick(options.length ? options : landNeighbors[from]);
         route.push(from);
       }
       animal.excursions--;
@@ -81,7 +112,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const destination = pick(alternatives.length ? alternatives : free);
     // Reserve on departure so another animal cannot set out for the same spot.
     animal.place = destination;
-    return [...pathBetween(neighbors, animal.node, places[destination].access), destination];
+    return [...pathBetween(landNeighbors, animal.node, places[destination].access), destination];
   }
 
   function startLeg(animal, end) {
@@ -91,19 +122,31 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const dy = (toY - y) * 2 / 3;
     const length = Math.hypot(dx, dy);
     const spur = places[animal.node] || places[end];
-    const climbing = climbEdges.some(([a, b]) => (a === animal.node && b === end) || (b === animal.node && a === end));
-    const drift = spur || climbing ? 0 : between(.55, 1.45);
+    const climbing = climbEdge(animal.node,end) || (continuous && (treeRest(end) || treeRest(animal.node)));
+    const swimming=swimmingEnabled && isSwimEdge(animal.node,end);
+    const transition=swimming?(wet.has(end)?(wet.has(animal.node)?'swim':'enter'):'exit'):null;
+    const drift = spur || climbing || swimming ? 0 : between(.55, 1.45);
     animal.leg = {
       end, x, y, toX, toY, progress: 0,
+      ...(continuous && {depthFrom:surfaceY(animal.node),depthTo:surfaceY(end)}),
       driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
-      duration: climbing && climbSpeed
+      duration: climbing && continuous && climbSpeed
+        ? Math.max(.25,length / between(...climbSpeed))
+        : climbing && climbSpeed
         ? Math.max(.52, Math.min(.95, length / between(...climbSpeed) / (climbLanding - climbTakeoff)))
-        : climbing ? Math.max(.85, length / (between(...speed) * .78)) : length / between(...speed), length, climbing,
+        : climbing ? Math.max(.85, length / (between(...speed) * .78))
+        : swimming ? Math.max(transition==='swim'?.45:.65,length/between(...swimSpeed))
+        : length / between(...speed), length, climbing,
+      ...(swimming?{swimming,transition}:{}),
     };
     animal.facing = Math.sign(dx) || animal.facing;
     animal.pose = 0;
+    animal.treeRest = false;
+    animal.treeHold = false;
     animal.walkRow = animalWalkRow(dx, dy);
     animal.climb = climbing ? 0 : null;
+    if(swimming)animal.swim={phase:transition,progress:0,elapsed:0};
+    else if(swimmingEnabled)delete animal.swim;
   }
 
   function startPlay(animal) {
@@ -156,6 +199,15 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     animal.leg = null;
     animal.climb = null;
     animal.lift = 0;
+    animal.treeHold = continuous && climbNodes.includes(leg.end);
+    animal.treeRest = treeRest(leg.end);
+    if(swimmingEnabled&&wet.has(animal.node)){
+      animal.pose=0;
+      animal.swim={phase:'float',progress:1,elapsed:0};
+      if(random()<.30)animal.waiting=animal.pauseDuration=between(.7,1.8);
+      return;
+    }
+    if(swimmingEnabled)delete animal.swim;
     if (places[previous]) {
       animal.place = null;
     } else if (place) {
@@ -198,21 +250,35 @@ export function createHabitatMotion(kind, count, random = Math.random) {
       return;
     }
     if (animal.juvenile) animal.playDelay = (animal.playDelay ?? between(5, 14)) - seconds;
+    if(swimmingEnabled)animal.swimDelay=(animal.swimDelay??0)-seconds;
+    if(animal.swim)animal.swim.elapsed+=seconds;
     if (animal.waiting > 0) {
       animal.waiting -= seconds;
       return;
     }
     if (!animal.leg) {
       if (!animal.route.length) animal.route = plan(animal);
+      const next = animal.route[0];
+      // There is room for one climber per trunk edge at a time.
+      if (continuous && climbEdge(animal.node,next) &&
+        animals.some(other=>other!==animal && other.leg?.climbing &&
+          ((other.node===animal.node && other.leg.end===next) ||
+           (other.node===next && other.leg.end===animal.node)))) {
+        animal.pose=1;
+        animal.action='stand';
+        animal.waiting=animal.pauseDuration=.45;
+        return;
+      }
       startLeg(animal, animal.route.shift());
     }
     const leg = animal.leg;
     const progress = Math.min(1, leg.progress + seconds / leg.duration);
     animal.walkDistance += (progress - leg.progress) * leg.length;
     leg.progress = progress;
+    if(leg.swimming&&animal.swim)animal.swim.progress=progress;
     let travel = progress;
-    if (leg.climbing) {
-      animal.climb = progress;
+    if (leg.climbing) animal.climb = progress;
+    if (leg.climbing && !continuous) {
       // Gathering and landing happen on the rock, never sliding along it.
       // Only the airborne phase travels between the two footholds.
       travel = Math.max(0, Math.min(1, (progress - climbTakeoff) / (climbLanding - climbTakeoff)));
@@ -221,6 +287,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const curve = Math.sin(Math.PI * travel);
     animal.x = leg.x + (leg.toX - leg.x) * travel + leg.driftX * curve;
     animal.y = leg.y + (leg.toY - leg.y) * travel + leg.driftY * curve;
+    if (continuous) animal.depthY = leg.depthFrom + (leg.depthTo - leg.depthFrom) * travel;
     if (leg.progress === 1) arrive(animal, leg);
   }
 
@@ -235,10 +302,20 @@ const simulations = new Map();
 const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 function paintResident(resident, position, kind) {
-  const { x, y, pose, lift = 0 } = position;
+  const { x, y, pose, lift = 0, depthY = y } = position;
   const { element, last } = resident;
   const tile = animalAnimationFrame(kind, position);
-  const facing = animalFrameFacing(tile, position.facing);
+  const swimming=Boolean(position.swim);
+  const facing = animalFrameFacing(tile, position.facing, swimming);
+  if(animations[kind].swimming&&last.swimming!==swimming){
+    const sprite=element.querySelector('.pixel-animal');
+    if(sprite?.dataset.swimAtlas){
+      const atlas=swimming?sprite.dataset.swimAtlas:sprite.dataset.landAtlas;
+      sprite.style.setProperty('--animal-atlas','url('+atlas+')');
+      if(swimming)element.dataset.swim='true';else delete element.dataset.swim;
+    }
+    last.swimming=swimming;
+  }
   if (tile !== last.tile) {
     element.style.setProperty('--animal-column', tile % animalAtlasColumns);
     element.style.setProperty('--animal-row', Math.floor(tile / animalAtlasColumns));
@@ -251,14 +328,14 @@ function paintResident(resident, position, kind) {
     else delete element.dataset.animalPlay;
     last.play = play;
   }
-  if (last.x === x && last.y === y && last.lift === lift && last.facing === facing && last.pose === pose) return;
+  if (last.x === x && last.y === y && last.depthY === depthY && last.lift === lift && last.facing === facing && last.pose === pose) return;
   element.style.setProperty('--x', x + '%');
   element.style.setProperty('--y', y - lift + '%');
   element.style.setProperty('--facing', facing);
-  element.style.setProperty('--depth-scale', habitatDepthScale(y));
+  element.style.setProperty('--depth-scale', habitatDepthScale(depthY));
   element.style.zIndex = Math.round(y * 10);
   element.dataset.pose = pose;
-  Object.assign(last, { x, y, lift, facing, pose });
+  Object.assign(last, { x, y, depthY, lift, facing, pose });
 }
 
 function updateHabitats(now = performance.now()) {

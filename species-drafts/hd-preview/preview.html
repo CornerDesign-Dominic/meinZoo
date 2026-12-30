@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base href="../../"><title>MeinZoo – HD-Grafikprüfung</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="species.css"><link rel="stylesheet" href="enclosure-ux.css">
+<style>
+body{display:block;height:auto;overflow:auto;background:#ede9d9;color:#3f3021;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1060px,100%);margin:0 auto;padding:16px;overflow:visible}
+h1{font-size:1.55rem;margin:0 0 4px}p{margin:0 0 14px}h2{font-size:1.1rem;margin:20px 0 8px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.controls button{font:inherit;padding:8px 12px;color:#3f3021;background:#fff;border:1px solid #a48e75;border-radius:6px;min-height:44px}
+.controls button[aria-pressed=true]{color:white;background:#345a42}
+#walkway{height:540px;--human-height:92px;border:1px solid #bcae93;border-radius:7px;isolation:isolate}
+#walkway.mobile{height:650px;width:min(390px,100%);margin-inline:auto}
+#walkway .pixel-track{min-width:100%}#walkway .pixel-panel{pointer-events:none}
+#walkway .pixel-panel .pixel-art{pointer-events:none}
+#walkway .sim-visitor{left:28px;top:3px}
+#walkway .pixel-resident{border:0}
+#standings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.figure{min-width:0;background:#f8ecd1;border:1px solid #c9b797;border-radius:7px;text-align:center;padding:8px}
+.frame{height:110px;position:relative;display:grid;align-items:end;justify-content:center;isolation:isolate}
+.frame .sprite{position:relative;width:var(--frame-width);aspect-ratio:4/3;background-image:var(--atlas);background-size:400% 1000%;background-position:0 calc(5 * 100% / 9);image-rendering:pixelated}
+.frame .human{width:64.4px;height:92px;background:url('assets/pixel-visitor-atlas.webp') 0 0/400% 400%;image-rendering:pixelated}
+.figure p{font-size:.85rem;margin:4px 0 0}
+#detail{height:clamp(235px,75vw,470px);border-radius:8px}
+#detail .pixel-habitat{inset:auto 0 0;width:min(100%,705px);margin:auto}
+@media(max-width:600px){main{padding:10px}#walkway{height:620px}#standings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<h1>HD-Grafikprüfung · alle zehn Tierarten</h1>
+<p>Sechs Körper- und Fellvarianten. Regler verändern nur die isolierte Vorschau, keinen Spielstand.</p>
+<div class="controls"><label>Tierart <select id="species-choice" style="font:inherit;padding:8px"></select></label><button id="desktop" aria-pressed="true">Zooansicht</button><button id="mobile" aria-pressed="false">390-px-Ansicht</button><button id="poses" aria-pressed="false">Standvergleich</button></div>
+<div class="pixel-zoo" id="walkway"><div class="pixel-backdrop"></div><div class="pixel-midground"></div><div class="pixel-scroll"><div class="pixel-track"><div class="pixel-panels"><div class="pixel-panel pixel-bear" id="bearpanel"></div></div><div class="pixel-path"></div><div class="visitor-layer"><div class="sim-visitor"></div></div></div></div></div>
+<h2>Vergleich auf gleicher Referenztiefe</h2><p>Modell eines 390 × 844 px Viewports: erwachsener Besucherrahmen 92 px, Gehegebreite 720 px, Vorderwiese y=75 %. Die sichtbare Silhouette ist etwas kleiner als der Rahmen.</p>
+<div id="standings"></div>
+<h2>Gehege-Detailbild</h2><div class="enclosure-scene"><div id="detail" class="pixel-preview"></div></div>
+</main><script type="module" src="species-drafts/hd-preview/preview.js"></script></body></html>

@@ -1,5 +1,5 @@
 # meinZoo · Grafikregelwerk für neue und überarbeitete Tierarten
-**Version 1.0 · 30.12.2026 · verbindlicher Produktionsstandard**
+**Version 2.0 · 31.12.2026 · verbindlicher Produktionsstandard**
 
 Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Gehege und Animationen – auch bei paralleler Entwicklung durch mehrere Agenten. Es konkretisiert die bisherige [Notion-Gestaltungsrichtlinie](https://www.notion.so/4460f5e95a34817f909ccb05a8fd74d6). Die freigegebenen Alpensteinbock- und Dachsgrafiken sind die Referenz für Detailqualität, Ausrichtung, Fellfarben, Kontrast, Kanten und Figurengröße. Die bestehenden Dateien [TIERGRAFIKEN.md](TIERGRAFIKEN.md) und [TIERANIMATIONEN.md](TIERANIMATIONEN.md) enthalten ergänzende historische und technische Erläuterungen; bei Widersprüchen hat dieses Regelwerk Vorrang. Spielwerte stammen aus der aktuellen [V5-Balancing-Spezifikation](https://www.notion.so/4460f5e95a3481a6a66aea1e3594d5e7), nicht aus grafischen Größenangaben.
 
@@ -17,12 +17,13 @@ Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Geh
 | --- | ---: | --- | --- |
 | Kopf-/Brustporträt | 12 | hochauflösende Vorlage | WebP RGBA, 192 × 192 px |
 | Ganzkörper-Master (neutral stehend) | 6 | mindestens 576 × 432 px (4:3), möglichst detailreich und transparent | auf gemeinsamen Zellrahmen abgeleitet |
-| Einzelne Standpose | 6 | aus Master abgeleitet | WebP RGBA, 96 × 72 px |
+| Einzelne Standpose | 6 | aus Master abgeleitet | WebP RGBA, 192 × 144 px |
 | Gehege | 1 | hochauflösend, 3:2 | WebP RGBA, 960 × 640 px |
-| Bewegungsatlas | 6 | 40 sauber ausgerichtete Frames pro Körper-/Fellform | WebP RGBA, 384 × 720 px (4 × 10 Felder, je 96 × 72 px) |
+| Bewegungsatlas | 6 | 40 sauber ausgerichtete Frames pro Körper-/Fellform | WebP RGBA, 768 × 1440 px (4 × 10 Felder, je 192 × 144 px) |
 | Spiel-Wiki-Bild | 1 | freigegebenes Motiv | WebP, 192 × 192 px |
-| Statische Vorschau-Pose | 1 | neutraler erwachsener Körper | WebP RGBA, 96 × 72 px |
+| Statische Vorschau-Pose | 1 | neutraler erwachsener Körper | WebP RGBA, 192 × 144 px |
 
+- **HD-Standard seit 31.12.2026:** echte 192 × 144 px pro Frame, 768 × 1440 px pro Atlas (vierfache Pixelzahl gegenüber 96 × 72 px). Aus hochauflösenden transparenten Originalen exportieren; alte kleine Raster nicht einfach hochskalieren. Fehlende Master werden neu gezeichnet. CSS-Gehegegröße, `residentWidth`, Alters-/Geschlechtsfaktoren und Bodenanker bleiben beim HD-Wechsel unverändert. Kein globaler Schärfefilter.
 - Pixelmaße sind die **derzeitigen technischen Zielformate** und müssen beim Export exakt stimmen. Höhere Master-Auflösung ist erwünscht. Ein Raster anderer Zellgröße oder höherer finaler Auflösung ist kein stiller Standardwechsel: erst Renderpipeline, Ladezeit, Cache, mobile Klarheit und Tests prüfen und freigeben lassen.
 - Grafiken für Tiere, Porträts und Gehege haben echten Alpha-Kanal; kein eingebrannter Schachbrett-, Grau-, Weiß- oder Farbhintergrund. Bei freigestellten Bildern Verlustfrei-WebP bevorzugen, insbesondere für Bewegungsatlanten. Transparente Ränder müssen bei der tatsächlichen Hintergrundfarbe sauber sein.
 - Quellmaster bleiben in einem getrennten Artentwurf erhalten; laufende PWA nutzt nur die finalen benötigten Artassets. Vorschauen mit sechs Motiven sind noch keine Laufatlanten und kein finales Spielasset. Kein unnötiges Duplikat im Produktionsordner.
@@ -61,8 +62,8 @@ Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Geh
 
 - Erwachsener Besucher (nicht Kind, Gehegebreite oder transparentes Sprite-Rechteck) ist die gemeinsame Größenreferenz. Miss **sichtbare Alpha-Silhouette** in neutraler seitlicher Pose; Schulterhöhe, Kopf-Rumpf-Länge, Gesamthöhe und bei Hörnern/Geweihen die zusätzliche Höhe separat vergleichen.
 - Berücksichtige natürliche Körpergröße, Geschlechtsdimorphismus, Jungtierproportionen und Perspektive. Tiere hinten sind perspektivisch kleiner. Keine anatomische Überhöhung für Lesbarkeit.
-- Technisch: `residentWidth` in `species/<id>/habitat.json` ist der Prozentwert der Gehegebildbreite für den vollständigen 96×72-Rahmen; optional `--resident-display-scale` in der Art-CSS für Mobilgeräte. `habitatDepthScale(y) = 0.82 + (y - 48) * 0.0045`. Der sichtbare Teil ist der Anteil des Alpha-Motivs am Rahmen, **nicht** der komplette 96px-Rahmen.
-- Berechnung: Rahmenbreite = gerenderte Gehegebreite × residentWidth/100 × Perspektivfaktor × Alters-/Geschlechtsfaktor × optionaler Mobilfaktor. Sichtbare Länge/Höhe = Rahmenbreite × sichtbare Alpha-Breite/-Höhe der Zelle / 96. Messung bei vergleichbarer Tiefe; aufgerichtete und liegende Posen separat.
+- Technisch: `residentWidth` in `species/<id>/habitat.json` ist der Prozentwert der Gehegebildbreite für den vollständigen 192×144-Rahmen; optional `--resident-display-scale` in der Art-CSS für Mobilgeräte. `habitatDepthScale(y) = 0.82 + (y - 48) * 0.0045`. Der sichtbare Teil ist der Anteil des Alpha-Motivs am Rahmen, **nicht** der komplette 192px-Rahmen.
+- Berechnung: Rahmenbreite = gerenderte Gehegebreite × residentWidth/100 × Perspektivfaktor × Alters-/Geschlechtsfaktor × optionaler Mobilfaktor. Sichtbare Länge/Höhe = Rahmenbreite × sichtbare Alpha-Breite/-Höhe der Zelle / 192. Messung bei vergleichbarer Tiefe; aufgerichtete und liegende Posen separat.
 - Besucherhöhe im Zoo: CSS `clamp(48px, 11dvh, 120px)` für den ganzen Besucherrahmen; auch hier zählt die sichtbare Silhouette. Keine pauschale Skalierung aller Arten über denselben Prozentwert.
 - Verbindliche Referenz aus dem vorhandenen Spiel und genehmigte Modelle:
 
@@ -70,7 +71,7 @@ Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Geh
 | --- | ---: | --- | --- |
 | Alpensteinbock | 16,5 % | Weibchen 0,9; Jungtier 0,8; mobil 1,10 | bei 390 × 844 px Modell: erwachsener Besucher ca. 92 px, Bock inkl. Hörner 76 px, Geiß 59 px, Jungtier 42 px |
 | Dachs | 6,4 % | Weibchen/Jungtier im Atlas skaliert (1/1); mobil 1,10 | Klein, bodennah; Modell seitliche sichtbare Körperlänge etwa 39–43 px |
-| Wombat (Bestand) | 13,4 % | mobil 1,12; Bestand gesondert prüfen | ältere Darstellung, kein neuer Qualitätsstandard |
+| Wombat (Bestand) | 13,4 % | mobil 1,12; Bestand gesondert prüfen | neu gezeichnete HD-Atlanten; bestehende zwei gemeinsame Körperatlanten je Fellfarbe bleiben erhalten |
 | Braunbär | 16,5 % (zuvor 20 %) | Männchen 1,00; Weibchen 0,88; Jungtier 0,64 | Sechs separate Atlanten; Normalfell und Albino gleich groß; am Besuchermaßstab prüfen |
 
 Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen Handy. Bei jeder Art tatsächlichen finalen Atlas vermessen und Größe anhand der finalen Alpha-Silhouette justieren. Braunbär-Männchen, Weibchen und Jungtier müssen sowohl im Ganztier- als auch im Detailmaßstab plausibel wirken. Grafikmaßstab verändert **keine** Spielwerte (Körperlängengen, Kauf, Zucht, Wirtschaft).
@@ -94,7 +95,9 @@ Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen 
 
 ## 8. Bewegungsatlanten: 6 × 40 = 240 Frames
 
-- Vier Spalten, zehn Reihen, Zelle exakt 96 × 72 px (Index nullbasiert). Die Grafik muss den folgenden aktuellen Runtime-Index einhalten. Dateien nicht nur nach Aussehen, sondern nach korrekt zugeordneten Zellen prüfen.
+- Biber: zusätzlich sechs Schwimmatlanten mit identischem Raster und eigenem Schwimmwegnetz. Koala: sitzende, laufende und kontinuierliche Kletterbewegung, stabile Tiefensortierung. Wombat (Bestand): zwei gemeinsame Atlanten (Normal/Albino), bisherige Geschlechts- und Jungtier-Skalierung bleibt bestehen.
+
+- Vier Spalten, zehn Reihen, Zelle exakt 192 × 144 px (Index nullbasiert). Die Grafik muss den folgenden aktuellen Runtime-Index einhalten. Dateien nicht nur nach Aussehen, sondern nach korrekt zugeordneten Zellen prüfen.
 - Reihen 1–5: fünf Laufansichten mit je vier vollständigen zyklischen Schritten. Seitlich/schräg rechts gespiegelt links; Hinter- und Frontalansicht nicht spiegeln. Bei asymmetrischen arttypischen Merkmalen gesonderte Logik/Assets einplanen.
 
 | Reihe | Frame-Indizes | Inhalt |
@@ -119,9 +122,9 @@ Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen 
 ## 9. Technische Abnahme und Ablage
 
 - Artverzeichnis: `species/<id>/{data.json,habitat.json,animation.json,wiki.json,style.css,images/}`. Vorübergehende Konzepte/Master und Bewegungsvorschau unter `species-drafts/<id>/` oder einem getrennten Entwurfszweig, nicht im aktiven Artenbestand. Freigegebene Quellen sind Git-Versionen, nicht lose Vorschau-Dateien.
-- Quelldaten, abgeleitete Bildformate und generierte Registrierungen getrennt. `npm run species` aktualisiert generierte Kataloge, Layouts, CSS, Bildversionen und Service Worker; danach `npm run species:check`. Neue Bilder korrekt versionieren und bei Bedarf offline cachen.
+- Quelldaten, abgeleitete Bildformate und generierte Registrierungen getrennt. `npm run species` aktualisiert generierte Kataloge, Layouts, CSS, Bildversionen und Service Worker; danach `npm run species:check`. Neue Bilder korrekt versionieren und bei Bedarf offline cachen. HD-Atlanten erst bei sichtbarem Gehege bzw. Bedarf laden (kein vollständiger Atlas-Precache); Transfergröße und dekodierten Speicherbedarf prüfen.
 - Keine Schattenfilter oder Weichzeichner am Tier-Sprite; saubere Alpha-Kanten im Asset selbst. `image-rendering:pixelated` aktueller Spielstandard, Abschlusstest auf kleinen Displays erforderlich. Ein dunkles oder helles Rechteck hinter einem Tier ist ein Fehler, kein zulässiger Schatten.
-- Dateiabnahme: alle erwarteten Namen, Auflösung/RGBA, Atlasraster, 240 nichtleere bewegungsrelevante Felder, freigestellte Kanten, Bodenanker, gleiche Variantenproportionen, kein sichtbarer quadratischer Hintergrund. Dateien in der tatsächlichen PWA-Vorschau kontrollieren.
+- Dateiabnahme: alle erwarteten Namen, verlustfreies WebP, exakte HD-Auflösung/RGBA, Atlasraster, 40 nichtleere und separat gezeichnete Frames je Atlas, freigestellte Kanten, Bodenanker, gleiche Variantenproportionen, kein sichtbarer quadratischer Hintergrund. Dateien in der tatsächlichen PWA-Vorschau kontrollieren.
 - Bewegungstest: Einzeltier und voll besetztes Gehege, alle Wegknoten/Verbindungen erreichbar, Platzreservierung, Aktion vollständig, Blickrichtung, Lauf-/Ruhewechsel, keine Glasüberschreitung; mehrere reproduzierbare Durchläufe. Zusätzliche Regressionstests der bestehenden Tierarten.
 - Funktionstest: Porträts in Markt/Tiertafel/Wiki, Kauf/Einzug/Ausbau, Alters- und Fellvarianten, Speichern/Laden, Bildversion/Offline-Cache. Grafikwechsel verändert kein Savegame und keine Balancing-Daten.
 - Testprotokoll mit tatsächlichem Testumfang und ausstehenden Prüfungen pro Art; Entwurfsbilder allein sind kein Beleg einer erfolgreichen PWA-Integration.

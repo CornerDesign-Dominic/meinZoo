@@ -28,7 +28,7 @@ test('all paths connected; five resting places, two dig sites and one sniff site
   for(const p of [...Object.values(layout.nodes),...Object.values(layout.places).map(p=>p.point)])
     assert.ok(p[0]>=12&&p[0]<=88&&p[1]>=55&&p[1]<layout.glassTop-3);
 });
-test('all six 40-frame atlases are valid 384x720 WebP',()=>{
+test('all six 40-frame atlases are valid 768x1440 WebP',()=>{
   for(const name of atlasNames){
     const b=readFileSync(new URL('images/'+name+'.webp',draft));
     assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
@@ -40,7 +40,7 @@ test('all six 40-frame atlases are valid 384x720 WebP',()=>{
       if(tag==='VP8L'){assert.equal(b[i+8],0x2f);const bits=b.readUInt32LE(i+9);dims=[1+(bits&0x3fff),1+((bits>>>14)&0x3fff)]}
       i+=8+n+(n%2);
     }
-    assert.deepEqual(dims,[384,720]);
+    assert.deepEqual(dims,[768,1440]);
   }
 });
 test('five animals walk, rest, sniff, dig and juveniles play without climbing over glass or double-booking a rest place',()=>{
@@ -101,7 +101,7 @@ test('decoded 240 frames contain colored art, clean edges, consistent ground anc
   const widths={};
   for(const name of atlasNames){
     const file=fileURLToPath(new URL('images/'+name+'.webp',draft));
-    const {status,stdout,stderr}=spawnSync(decoder,[file,'-depth','8','rgba:-'],{maxBuffer:2e6});
+    const {status,stdout,stderr}=spawnSync(decoder,[file,'-sample','384x720!','-depth','8','rgba:-'],{maxBuffer:2e6});
     assert.equal(status,0,stderr.toString());assert.equal(stdout.length,384*720*4);
     widths[name]=[];
     for(let r=0;r<10;r++)for(let c=0;c<4;c++){

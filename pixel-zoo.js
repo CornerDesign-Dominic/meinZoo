@@ -51,10 +51,12 @@ function habitatAnimals(kind, residents, zoo, interactive, defer) {
       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
     const frame = animalAnimationFrame(kind, position);
     const frameStyle = ';--animal-column:' + (frame % animalAtlasColumns) + ';--animal-row:' + Math.floor(frame / animalAtlasColumns);
-    const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" ' + (defer ? 'data-atlas="'+atlas+'"' : 'style="--animal-atlas:url('+atlas+')"') + ' aria-hidden="true"></span>';
+    const swimAtlas=variants.swimming?speciesImage(kind,(variant?variant+'-':'')+(animal.albino?'albino-':'')+'swim-animation'):null;
+    const swimAttributes=swimAtlas?' data-land-atlas="'+atlas+'" data-swim-atlas="'+swimAtlas+'"':'';
+    const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" ' + (defer ? 'data-atlas="'+atlas+'"' : 'style="--animal-atlas:url('+atlas+')"') + swimAttributes + ' aria-hidden="true"></span>';
     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
       ' data-pose="' + pose + '" data-animal-frame="' + frame + '"' + (young ? ' data-juvenile' : '') + ' style="--x:' + x +
-      '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing +
+      '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(position.depthY ?? y) + ';--facing:' + facing +
       ';z-index:' + Math.round(y * 10) + frameStyle + '">' + artwork + '</' + tag + '>';
   }).join('');
 }

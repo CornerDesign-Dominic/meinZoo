@@ -43,8 +43,8 @@ function oldZoo(z=newGame(0)){
   z.nextId=30;
   return z;
 }
-test('only the four ready release species are in the market, wiki, art and action registries',()=>{
-  const keys=['badger','bear','ibex','wombat'];
+test('only the ten approved release species are in the market, wiki, art and action registries',()=>{
+  const keys=['badger','bear','beaver','deer','ibex','koala','lynx','tiger','wolf','wombat'];
   for(const registry of [species,enclosurePlans,genetics,growth,wildlife,habitatLayouts,animations,imageVersions])
     assert.deepEqual(Object.keys(registry).sort(),keys);
   assert.deepEqual([...speciesUpdates.basis].sort(),keys);

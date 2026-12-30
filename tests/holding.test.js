@@ -6,7 +6,7 @@ import { newGame, loadGame, buy, buildEnclosure, assign, canAssign, advance, MON
 
 function setup(sexes, kind = 'ibex') {
   const z = newGame(0);
-  z.tokens = 1000;
+  z.tokens = Math.max(1000, sexes.length * species[kind].price);
   z.cash = 100000;
   let p;
   for (const sex of sexes) {

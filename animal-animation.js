@@ -20,9 +20,29 @@ export function animalWalkRow(dx, dy) {
 }
 
 export function animalAnimationFrame(kind, position) {
-  const {stride,extendedPoses,actionFrames = {}} = animations[kind];
+  const {stride,extendedPoses,actionFrames = {},swimming,continuousClimb,groundSleepBreath} = animations[kind];
   const walkRow = position.walkRow ?? 0;
   const walkStart = walkRow * animalAtlasColumns;
+  if(swimming&&position.swim){
+    const {phase,progress,elapsed}=position.swim;
+    if(phase==='enter'||phase==='exit'){
+      // Transition rows: side, front diagonal, rear diagonal, rear, front.
+      const start=[20,24,32,28,36][walkRow];
+      const step=Math.min(3,Math.floor(progress*4));
+      return start+(phase==='exit'?3-step:step);
+    }
+    if(phase==='float')return walkStart+Math.floor(elapsed*3)%4;
+    return walkStart+Math.floor((position.walkDistance??0)/swimming.stride*4)%4;
+  }
+  if (continuousClimb) {
+    // Opt-in arboreal locomotion: alternate grips continuously; no leap.
+    if (position.climb != null) {
+      const phase = Math.floor((position.walkDistance ?? 0) / continuousClimb.stride * continuousClimb.frames.length);
+      return continuousClimb.frames[phase % continuousClimb.frames.length];
+    }
+    if (position.treeRest) return continuousClimb.rest;
+    if (position.treeHold && position.pose !== 0) return continuousClimb.hold;
+  }
   // Marked ascent/descent edges: prepare, leap, land. Other species keep their existing walk cycles.
   if (position.climb != null) {
     if (position.climb < climbTakeoff) return tile.crouch;
@@ -66,10 +86,11 @@ export function animalAnimationFrame(kind, position) {
   if (action === 'lie' || elapsed < 1.15 || waiting < .75) return tile.lie;
   if (!extendedPoses) return tile.sleep;
   if (elapsed < 1.55 || waiting < 1.05) return tile.curl;
-  return Math.floor(elapsed / 1.1) % 2 ? tile.sleep : tile.sleepBreath;
+  return Math.floor(elapsed / 1.1) % 2 ? tile.sleep : (groundSleepBreath ?? tile.sleepBreath);
 }
 
-export function animalFrameFacing(frame, facing) {
+export function animalFrameFacing(frame, facing, swimming = false) {
   const row = Math.floor(frame / animalAtlasColumns);
+  if(swimming)return [2,4,8,9].includes(row)?1:facing;
   return row === 2 || row === 4 || frame === 33 || frame === 35 || frame === 39 ? 1 : facing;
 }

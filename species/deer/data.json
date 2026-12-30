@@ -1,0 +1,19 @@
+{
+  "id":"deer",
+  "order":7,
+  "updates":["basis"],
+  "animal":{
+    "name":"Rothirsch","enclosureName":"Rothirschgehege","latin":"Cervus elaphus",
+    "region":"Europa und Westasien; Mischwälder und offene Landschaften",
+    "climate":"forest","area":73.33333333333333,"adultGroup":{"m":[1,1],"w":[1,2]},
+    "price":100,"lifespan":[15,20],"bodyLength":[150,250],"adult":{"m":2,"w":2},
+    "reproduction":{"attempts":1,"base":15,"litter":[1,1],"gestationDays":235,"birthIntervalMonths":12},
+    "appeal":26,"adultReward":36,"feed":11,
+    "fact":"Rothirschmännchen wechseln ihr Geweih jährlich.",
+    "food":"Gräser, Kräuter, Blätter und Zweige"
+  },
+  "enclosure":{"area":220,"fence":"mesh","basePrice":12000},
+  "adultReleasePrice":700,
+  "growth":{"means":[175,215],"sigma":8,"tail":235,"half":2},
+  "genetics":{"senior":[14,18],"mortality":19,"fertility":[25,55],"analysis":900}
+}
