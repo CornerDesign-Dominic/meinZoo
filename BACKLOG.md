@@ -8,6 +8,8 @@
 
 ## Spätere Live-Updates
 
+- [ ] Rotfuchs und Löwe: als spielbare Arten aus dem ersten gemäßigten Artenkatalog entfernt; eine mögliche Rückkehr in späteren Paketen neu ausbalancieren. Artgrafiken sind in der Git-Historie erhalten. Bestehende Spielstände erhalten eine einmalige Erstattung für Tiere, Gehege, Ausbaustufen und bezahlte artspezifische Forschung.
+
 - [ ] Artspezifische Zuchtforschung erst nach Release erneut bewerten. Vor einer Rückkehr Nachwuchs, Tiermünzen, Bedienaufwand und Vorteile im Handel simulieren. Im Genlabor bleibt zur Veröffentlichung nur die Trägeranalyse.
 
 - Inventar mit Verbrauchsmaterialien. Vorräte anteilig Gehegen zuweisen und zurückholen. Zuchtleckerchen nur bei tatsächlichen Versuchen verbrauchen. Genetik-Leckerchen prüfen.

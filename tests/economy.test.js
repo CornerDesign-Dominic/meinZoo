@@ -4,7 +4,7 @@ import { releaseTokens, releaseReward, returnAnimal, newGame, buy, buildEnclosur
 
 test('sub-unit income survives uneven ticks and save/load', () => {
   const z = newGame(0);
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   buildEnclosure(z,1);
   const initial = z.cash;
   const copy = structuredClone(z);
@@ -26,14 +26,14 @@ function starter(kind) {
   buy(z,kind,'w',0);
   assign(z,3,pen.id);
   assert.equal(z.animals.filter(a=>a.pen === pen.id).length,2);
-  if (kind === 'fox') for (const animal of z.animals) {
+  if (kind === 'ibex') for (const animal of z.animals) {
     animal.genes.charisma = 25;
-    animal.lengthMm = 675;
+    animal.lengthMm = 1200;
   }
   return z;
 }
 
-for (const [kind,price] of Object.entries({fox:3500})) {
+for (const [kind,price] of Object.entries({ibex:3500})) {
   test(kind + ' starter pair, enclosure and first vending machine', () => {
     const z = starter(kind);
     assert.ok(buildStand(z,'drinks'));
@@ -41,14 +41,14 @@ for (const [kind,price] of Object.entries({fox:3500})) {
   });
 }
 
-test('836 individual tickets including families, identical online and offline', () => {
-  const z = starter('fox');
-  assert.equal(stats(z).reputation,20);
+test('847 individual tickets including families, identical online and offline', () => {
+  const z = starter('ibex');
+  assert.equal(stats(z).reputation,24);
   const copy = structuredClone(z);
   const report = resumeZoo(z,MONTH);
-  assert.equal(report.entries,836);
-  assert.equal(report.tickets,836);
-  assert.deepEqual(z.gate.lastMonth,{entered:836,tickets:836});
+  assert.equal(report.entries,847);
+  assert.equal(report.tickets,847);
+  assert.deepEqual(z.gate.lastMonth,{entered:847,tickets:847});
   assert.equal(visitorCounts(z).entered,0);
   resumeZoo(copy,30000);
   assert.deepEqual(visitorCounts(copy),{entered:3,present:3,tickets:3});
@@ -61,7 +61,7 @@ test('836 individual tickets including families, identical online and offline', 
 });
 
 test('only occupied pens affect price, and only new arrivals pay the new price', () => {
-  const z = starter('fox');
+  const z = starter('ibex');
   advance(z,30000);
   z.tokens += 100;
   z.cash += 6000;
@@ -72,12 +72,12 @@ test('only occupied pens affect price, and only new arrivals pay the new price',
   assert.equal(z.gate.tickets,3+(z.gate.entered-3)*1.25);
   moveToHolding(z,4);
   assert.equal(stats(z).ticketPrice,1);
-  assert.equal(stats(z).reputation,20);
+  assert.equal(stats(z).reputation,24);
   assert.ok(pen);
 });
 
 test('old saves keep expanded slots, ignore release appeal and have no idle costs', () => {
-  const z = starter('fox');
+  const z = starter('ibex');
   upgradeEnclosure(z,2);
   delete z.gate;
   z.releaseReputation = 900;
@@ -95,7 +95,7 @@ test('old saves keep expanded slots, ignore release appeal and have no idle cost
 });
 
 test('market prices, purchase refunds, and independent release payouts',()=>{
-  for(const [kind,price,...payout] of [['fox',24,3,6,1],['wombat',40,10,20,4],['lion',160,9,18,3],['bear',270,40,80,16]]){
+  for(const [kind,price,...payout] of [['ibex',24,5,10,2],['wombat',40,10,20,4],['bear',270,40,80,16]]){
     const z=newGame(0);
     z.tokens=price;
     assert.ok(buy(z,kind,'m',0));
@@ -106,7 +106,7 @@ test('market prices, purchase refunds, and independent release payouts',()=>{
     assert.deepEqual(['Jungtier','Erwachsen','Senior'].map(stage=>releaseTokens(kind,stage)),payout);
   }
 });
-test('starter balance buys a fox pair or a single wombat',()=>{
+test('starter balance buys an ibex pair or a single wombat',()=>{
   const z=newGame(0);
   assert.ok(buy(z,'wombat','w',0));
   assert.equal(buy(z,'wombat','m',0),false);

@@ -1,6 +1,4 @@
 /* Automatisch erstellt mit npm run species. */
-.pixel-panel.pixel-lion{aspect-ratio:1.25}
-
 .pixel-panel.pixel-wombat{
   --habitat-width:min(90vw,54dvh,500px);
   width:var(--habitat-width);aspect-ratio:auto;overflow:visible;

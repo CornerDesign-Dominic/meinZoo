@@ -6,14 +6,14 @@ import {newGame,loadGame,buildEnclosure,buy,assign,advance,expandNursery,nursery
 function setup(){
   const z=newGame(0);
   z.cash=500000;
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   buildEnclosure(z,1);
   z.pens[0].breedingPaused=true;
   return z;
 }
 test('Fixed species chances, litters and release fees',()=>{
   for(const [kind,base,min,limit,price] of [
-    ['fox',12,2,4,200],['wombat',14,1,1,400],['lion',5,1,3,1000],['bear',7,2,3,1400]]){
+    ['ibex',27,1,1,200],['wombat',14,1,1,400],['bear',7,2,3,1400]]){
     const r=species[kind].reproduction;
     assert.deepEqual([r.base,...r.litter],[base,min,limit]);
     assert.deepEqual(['Jungtier','Erwachsen','Senior'].map(s=>releaseCost(kind,s)),[price/2,price,price/5]);
@@ -23,13 +23,13 @@ test('Lab access survives reload, legacy projects never affect fertility',()=>{
   const z=setup();
   assert.ok(unlockResearch(z));
   assert.equal(unlockResearch(z),false);
-  buy(z,'fox','w',0);
+  buy(z,'ibex','w',0);
   assign(z,3,2);
   z.pens[0].breedingPaused=false;
-  z.research.projects={fox:{bonus:10,remaining:1}};
+  z.research.projects={ibex:{bonus:10,remaining:1}};
   const loaded=loadGame(z,0);
   assert.deepEqual(loaded.research,{unlocked:true});
-  assert.equal(breeding(loaded,loaded.pens[0]).rate,.12);
+  assert.equal(breeding(loaded,loaded.pens[0]).rate,.27);
   advance(loaded,MONTH);
   assert.deepEqual(loaded.research,{unlocked:true});
 });
@@ -57,10 +57,10 @@ test('ten individual slots, insufficient funds, holding age and existing slots',
   assert.equal(nurserySlots(old).length,5);
   assert.equal(nurserySlots(old)[4].id,a.id);
 });
-test('existing pregnancies retain due date, parent and original litter range',t=>{
+test('existing pregnancies retain due date, parent and saved litter range',t=>{
   const z=setup();
-  buy(z,'fox','w',0);assign(z,3,2);
-  z.animals[1].pregnancy={father:structuredClone(z.animals[0]),due:2000};
+  buy(z,'ibex','w',0);assign(z,3,2);
+  z.animals[1].pregnancy={father:structuredClone(z.animals[0]),due:2000,litter:[4,4]};
   delete z.nurseryPlaces;
   const restored=loadGame(z);
   t.mock.method(Math,'random',()=>0);

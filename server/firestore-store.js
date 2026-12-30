@@ -5,7 +5,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {initialDocuments,paths,schemaVersion} from './firestore-model.js';
 import {CommandError} from './actions.js';
 import {createPlayerZoo} from './engine.js';
-import {loadGame,applyHoldingLimits} from '../game.js';
+import {loadGame,applyHoldingLimits,prepareSpeciesRetirement,migrateRetiredSpecies} from '../game.js';
 import {ensureTaskBook} from '../tutorial.js';
 
 const fail=code=>{throw new CommandError(code)};
@@ -131,18 +131,29 @@ export class FirestoreStore {
       if(player.data().deleting)fail('cancelled');
       const pointer=checked(player.data());
       const z=await restore(db,tx,uid,pointer);
-      // Nur alte Checkpoints enthalten Projekte. Beim nächsten Schreibvorgang
-      // ihre Projektdokumente im selben Commit wie den Spielstand entfernen.
-      const retired = z.research?.projects;
-      if(retired) delete z.research.projects;
+      // Never project an obsolete animal using the new species catalog.
+      // Preserve its old document path for atomic deletion in the same commit.
+      const legacyProjects=z.research?.projects;
+      const cleanState=prepareSpeciesRetirement(z).state;
+      const before=project(cleanState);
+      const animalIds=new Set(cleanState.animals.map(a=>a.id));
+      const oldLocations=new Map(z.animals.map(a=>[a.id,a.pen]));
+      const penIds=new Set(cleanState.pens.map(p=>p.id));
+      for(const a of z.animals)if(!animalIds.has(a.id))before.set(paths.animal(a.globalId),{});
+      for(const p of z.pens)if(!penIds.has(p.id))before.set(paths.enclosures(z.zooId,p.globalId),{});
+      for(const kind of Object.keys(z.breedingBook??{}))if(!Object.hasOwn(cleanState.breedingBook??{},kind))before.set(paths.records(z.zooId,kind),{});
+      // A surviving animal that was in an obsolete enclosure must also be rewritten.
+      for(const a of cleanState.animals)if(oldLocations.get(a.id)!==a.pen)before.set(paths.animal(a.globalId),{});
+      for(const kind of Object.keys(legacyProjects??{}))before.set(paths.research(z.zooId,kind),legacyProjects[kind]);
       if(old.exists){
         const {reply}=execute({previous:checked(old.data())});
+        if(cleanState!==z||legacyProjects){
+          migrateRetiredSpecies(z);
+          if(z.research?.projects){delete z.research.projects;applyHoldingLimits(z);}
+          write(db,tx,z,before,pointer);
+        }
         return {...reply,state:display(z)};
       }
-      const before=project(z);
-      for(const kind of Object.keys(retired ?? {}))
-        before.set(paths.research(z.zooId,kind),retired[kind]);
-      if(retired) applyHoldingLimits(z);
       const {archives,command,reply}=execute({zoo:z});
       write(db,tx,z,before,pointer,archives);
       tx.create(receipt,clean({command,reply,schemaVersion}));

@@ -7,9 +7,9 @@ import {processOrder,trade,runningCosts,enclosureStaff} from '../trading.js';
 function setup(){
   const z=newGame(0);
   z.cash=100000;
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   buildEnclosure(z,1);
-  buy(z,'fox','w',0);
+  buy(z,'ibex','w',0);
   assign(z,3,2);
   z.pens[0].breedingPaused=true;
   for(const kind in concessions)assert.ok(buildStand(z,kind));
@@ -84,9 +84,9 @@ for(const [kind,info] of Object.entries(concessions))test(kind+' improves after 
 
 test('adult and juvenile operating rates, thresholds and idle pens',()=>{
   const z=setup();
-  assert.equal(stats(z).feed,10);
+  assert.equal(stats(z).feed,12);
   z.animals[0].born=0;
-  assert.equal(stats(z).feed,7.5);
+  assert.equal(stats(z).feed,9);
   assert.deepEqual(runningCosts(2,3,1300,11,25,100),
     {feed:11,personnel:371,medical:15,maintenance:24,cleaning:455,facilities:260});
   moveToHolding(z,1);moveToHolding(z,3);

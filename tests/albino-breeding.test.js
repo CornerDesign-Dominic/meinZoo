@@ -6,9 +6,9 @@ import {inheritGene,newGame,loadGame,buy,buildEnclosure,assign,advance,inheritTr
 
 function setup() {
   const z = newGame(0);
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   buildEnclosure(z,1);
-  buy(z,'fox','w',0);
+  buy(z,'ibex','w',0);
   assign(z,3,2);
   return z;
 }
@@ -74,7 +74,7 @@ test('visible birth identifies mother and real father even after pregnancy was s
 });
 
 test('fertility affects attempts and conception independently of carrier status',()=>{
-  const a={kind:'lion',genes:80};
+  const a={kind:'ibex',genes:80};
   assert.equal(attemptCount(a,.2999),2);
   assert.equal(attemptCount(a,.30),1);
   assert.equal(attemptCount({genes:0},.50),0);
@@ -82,8 +82,8 @@ test('fertility affects attempts and conception independently of carrier status'
   assert.equal(attemptCount({genes:100},.499),2);
   assert.ok(Math.abs(pregnancyRate(.1,a)-.115)<1e-10);
   assert.equal(pregnancyRate(.2,{genes:100}),.25);
-  assert.equal(seniorAge(a),14.4);
-  assert.equal(deathRisk(a,12,16),0);
+  assert.equal(seniorAge(a),13.4);
+  assert.equal(deathRisk(a,12,15),0);
   assert.ok(deathRisk(a,16,17)<deathRisk(a,19,20));
   assert.ok(deathRisk(a,16,17)<deathRisk({...a,genes:10},16,17));
   assert.ok(Math.abs(1-deathRisk(a,16,20)-(1-deathRisk(a,16,18))*(1-deathRisk(a,18,20)))<1e-10);
@@ -106,11 +106,11 @@ test('a second attempt may succeed after a failure with a single eligible female
 
 test('maximum group sizes and repeat attempts respect pregnancy and family constraints',t=>{
   assert.ok(Object.values(species).every(s=>s.adultGroup.m[1]===1));
-  assert.equal(species.fox.adultGroup.w[1],6);
+  assert.equal(species.ibex.adultGroup.w[1],2);
   const z=setup();
   z.animals[0].genes.fertility=100;
   z.tokens=100;
-  buy(z,'fox','w',0);
+  buy(z,'ibex','w',0);
   assign(z,4,2);
   t.mock.method(Math,'random',()=>0);
   advance(z,MONTH);
@@ -120,7 +120,7 @@ test('maximum group sizes and repeat attempts respect pregnancy and family const
 
 test('holding pauses age and mortality even for very old animals',t=>{
   const z=newGame(0);
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   z.animals[0].born=-40*DAY;
   t.mock.method(Math,'random',()=>0);
   advance(z,1000);

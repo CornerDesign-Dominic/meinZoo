@@ -3,11 +3,7 @@ import assert from 'node:assert/strict';
 import { newGame, species, enclosurePlans, concessions, buy, resumeZoo, release, lifeStage,
   moveToNursery, cashBalance, HOUR, DAY, MONTH, isInHolding, nurseryCapacity } from '../game.js';
 
-const kinds = ['fox','wombat','lion','bear'];
-const groups = {
-  1: ['mw'], 3: ['mwww','mw','mww'], 5: ['mwww','mw','mww','mw','mwww'],
-  repeated: ['mwwwwww','mww','mwwww','mww'],
-};
+const kinds = ['ibex','wombat','bear'];
 export function setup(n) {
   const zoo = newGame(0);
   zoo.nurseryPlaces=nurseryCapacity;
@@ -19,7 +15,7 @@ export function setup(n) {
     const pen = { id:zoo.nextId++, kind, capacity:plan.max, area:plan.area, storeMatured:true };
     zoo.pens.push(pen);
     const r = species[kind].reproduction;
-    for (const sex of (groups[n] ?? groups.repeated)[i%kinds.length]) {
+    for (const sex of (n===1?'mw':'m'+'w'.repeat(species[kind].adultGroup.w[1]))) {
       delete zoo.shopPurchases;
       assert.ok(buy(zoo,kind,sex,0));
       const a = zoo.animals.at(-1);
@@ -76,8 +72,8 @@ function compare(n, days) {
 }
 const days=Number(process.argv[2]??2);
 if(import.meta.main) assert.ok(Number.isInteger(days)&&days>=1&&days<=5,'Use 1–5 days to retain all founders.');
-if(import.meta.main) for(const [n,parents] of [[1,2],[3,9],[5,15],[10,46],[20,90],[50,226],[100,450]]){
+if(import.meta.main) for(const n of [1,3,5,10,20,50,100]){
   const result=compare(n,days);
-  assert.equal(result.parents,parents);
+  assert.equal(result.parents,n===1?2:n*3);
   console.log(JSON.stringify(result));
 }

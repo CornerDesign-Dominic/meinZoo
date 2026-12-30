@@ -8,7 +8,7 @@ import {firebaseConfig} from '../firebase-config.js';
 
 test('unanalysed carriers and non-carriers have identical visible state',()=>{
   const z=createPlayerZoo('player');
-  buy(z,'fox','w');
+  buy(z,'ibex','w');
   const a=z.animals[0];
   Object.assign(a,{bred:true,traitKnown:false,carrier:true,privateState:{secret:true},
     pregnancy:{due:123,father:{name:'Fox',carrier:true,genes:{secret:true}},litter:[1,4]}});

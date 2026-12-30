@@ -49,7 +49,8 @@ test('Fehlerhafte Art, Bild, Wege, Gene oder Kosten werden beim Erstellen abgele
 test('128 Arten können mehreren thematischen Updates und demselben Klima angehören',()=>{
   const many=Array.from({length:128},(_,i)=>{
     const id='test-'+i;
-    return {...entries[i%entries.length],folder:id,id,order:i,updates:['wasser','nachtrag-'+(i%4)]};
+    const source=entries[i%entries.length];
+    return {...source,animal:{...source.animal,climate:i%2?'forest':'savanna'},folder:id,id,order:i,updates:['wasser','nachtrag-'+(i%4)]};
   });
   const result=compileSpecies(many);
   assert.equal(result.updates.wasser.length,128);
@@ -72,6 +73,6 @@ test('Service Worker lädt nur benötigte Bilder und nutzt bei Wiederholung den 
     assert.equal((await result).status,200);
   }
   assert.equal(hits.length,0);
-  await load('fox'); await load('fox'); await load('bear');
+  await load('ibex'); await load('ibex'); await load('bear');
   assert.equal(hits.length,2);
 });

@@ -5,9 +5,9 @@ import {initialDocuments,paths,animalDetail,collectArchives,enclosureDocument} f
 
 function family(){
   const z=newGame(0);
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   const p=buildEnclosure(z,1);
-  buy(z,'fox','w',0);
+  buy(z,'ibex','w',0);
   assign(z,3,p.id);
   return z;
 }
@@ -35,7 +35,7 @@ test('father identity survives departure, migration and birth, archive observes 
   configureRelease(loaded,2,{...releaseDefaults,newborn:true,normal:100},0);
   advance(loaded,mother.pregnancy.due-loaded.time);
   stop();
-  assert.equal(archived.size,2);
+  assert.equal(archived.size,1);
   for(const [path,a] of archived){
     assert.equal(path,paths.animal(a.id));
     assert.deepEqual(a.parentIds,[mother.globalId,father.globalId]);
@@ -77,7 +77,7 @@ test('global pedigree excludes family after local handles change',()=>{
 
 test('holding preserves age across ticks and assignment restores the birth timestamp',()=>{
   const z=newGame(0);
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   const animal=z.animals[0],path=paths.animal(animal.globalId);
   const read=()=>initialDocuments(z,'tester').get(path);
   const first=read();

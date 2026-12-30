@@ -26,16 +26,125 @@ export function newGame(now = Date.now()) {
     research: { unlocked: false }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
-export function loadGame(saved, now = Date.now()) {
-  // Exclude retired stock before resolving species data or offline production.
-  if (saved?.animals && saved.pens) {
-    saved = { ...saved, animals: saved.animals.filter(a => a.kind !== 'meerkat'),
-      pens: saved.pens.filter(p => p.kind !== 'meerkat' && (p.kind || p.climate !== 'dry')) };
+// Last playable prices (v197), retained solely for refunding historical saves.
+const retired = Object.freeze({
+  fox: {price:24,base:3500,max:12,adultAge:{m:10/12,w:10/12},senior:7,rewards:[3,6,1],research:10000,researchMax:10},
+  lion:{price:160,base:18000,max:9,adultAge:{m:2.5,w:2},senior:12,rewards:[9,18,3],research:40000,researchMax:7},
+});
+export const isRetiredSpecies = kind => Object.hasOwn(retired,kind) || kind==='meerkat';
+const omitKeys=(obj,keys)=>Object.fromEntries(Object.entries(obj).filter(([key])=>!keys.has(key)));
+const legacyPenKind=(pen,animals)=>pen.kind ?? animals.find(a=>a.pen===pen.id)?.kind ??
+  (pen.climate==='dry'?'meerkat':pen.climate==='savanna'?'lion':
+    pen.climate==='forest'&&(pen.fence==='wood'||[80,100].includes(pen.area))?'fox':undefined);
+
+// Strip old stock before any art lookup, age calculation or simulation.
+// This is a pure transformation: a reload of the already migrated save
+// finds no retired stock or projects and cannot credit the refund twice.
+export function prepareSpeciesRetirement(saved) {
+  const report={animals:0,purchased:0,offspring:0,pens:0,tokens:0,construction:0,research:0};
+  if(!Array.isArray(saved?.animals)||!Array.isArray(saved?.pens))return {state:saved,report};
+  const removedAnimals=saved.animals.filter(a=>isRetiredSpecies(a.kind));
+  const removedPens=saved.pens.filter(p=>isRetiredSpecies(legacyPenKind(p,saved.animals)));
+  const oldProjects=saved.research?.projects??{};
+  const keys=new Set(['fox','lion','meerkat']);
+  const hasRecords=[saved.breedingBook,saved.shopPurchases?.bySpecies,oldProjects].some(o=>o&&Object.keys(o).some(k=>keys.has(k)));
+  if(!removedAnimals.length&&!removedPens.length&&!hasRecords)return {state:saved,report};
+  const animalIds=new Set(removedAnimals.map(a=>String(a.id)));
+  const penIds=new Set(removedPens.map(p=>String(p.id)));
+  for(const a of removedAnimals) {
+    const rule=Object.hasOwn(retired,a.kind)?retired[a.kind]:null;
+    if(!rule)continue; // previously retired meerkats retain their migration policy
+    report.animals++;
+    if(!a.bred){report.purchased++;report.tokens+=rule.price;}
+    else {
+      report.offspring++;
+      const age=Math.max(0,((saved.time??0)-(a.born??0))/DAY);
+      const stage=age<rule.adultAge[a.sex]?0:age>=(a.seniorAge??rule.senior)?2:1;
+      report.tokens+=rule.rewards[stage]; // compensation without a release charge
+    }
   }
+  for(const p of removedPens){
+    const kind=legacyPenKind(p,saved.animals);
+    const rule=Object.hasOwn(retired,kind)?retired[kind]:null;
+    if(!rule)continue;
+    report.pens++;report.construction+=rule.base;
+    // Old versions did not record individual enclosure payments; reconstruct
+    // the paid upgrade levels from the stored capacity, never from occupancy.
+    const max=Math.min(rule.max,Math.max(3,Number.isInteger(p.capacity)?p.capacity:3));
+    for(let n=3;n<max;n++)report.construction+=Math.round(rule.base*(25+(n-3)*10)/100);
+  }
+  for(const [kind,rule] of Object.entries(retired)){
+    const project=oldProjects[kind];
+    if(!project)continue;
+    const complete=Math.max(0,Math.min(rule.researchMax,Math.floor(Number(project.bonus)||0)));
+    const paid=complete+Number(project.remaining!=null&&complete<rule.researchMax);
+    for(let level=0;level<paid;level++)report.research+=rule.research*(1+level*.25);
+  }
+  const state={...saved,
+    pens:saved.pens.filter(p=>!penIds.has(String(p.id))),
+    animals:saved.animals.filter(a=>!animalIds.has(String(a.id))).map(a=>{
+      if(!penIds.has(String(a.pen))&&!penIds.has(String(a.pendingRelease?.pen)))return a;
+      const copy={...a};
+      if(penIds.has(String(copy.pen))){copy.pen=null;delete copy.nextAttempt;}
+      if(penIds.has(String(copy.pendingRelease?.pen)))delete copy.pendingRelease;
+      return copy;
+    })
+  };
+  if(saved.breedingBook)state.breedingBook=omitKeys(saved.breedingBook,keys);
+  if(saved.shopPurchases?.bySpecies)state.shopPurchases={...saved.shopPurchases,bySpecies:omitKeys(saved.shopPurchases.bySpecies,keys)};
+  if(saved.research?.projects)state.research={...saved.research,projects:omitKeys(oldProjects,keys)};
+  if(saved.zooPlacement){
+    const keep=id=>!penIds.has(String(id));
+    const {groups,order,ungrouped}=saved.zooPlacement;
+    state.zooPlacement={...saved.zooPlacement,
+      ...(Array.isArray(groups)&&{groups:groups.map(g=>({...g,items:g.items?.filter(keep)??[]}))}),
+      ...(Array.isArray(order)&&{order:order.filter(keep)}),
+      ...(Array.isArray(ungrouped)&&{ungrouped:ungrouped.filter(keep)})};
+  }
+  if(saved.gate){
+    const {records,previousRecords,animals,groups}=saved.gate;
+    state.gate={...saved.gate,
+      ...(records&&{records:omitKeys(records,penIds)}),
+      ...(previousRecords&&{previousRecords:omitKeys(previousRecords,penIds)}),
+      ...(animals&&{animals:omitKeys(animals,animalIds)}),
+      // Existing paid visitors keep their time schedule; removed stops/gifts
+      // are discarded, and the empty route positions expire with the tours.
+      ...(Array.isArray(groups)&&{groups:groups.map(g=>({...g,
+        ...(g.stops&&{stops:omitKeys(g.stops,penIds)}),
+        ...(g.gifts&&{gifts:g.gifts.filter(gift=>!penIds.has(String(gift.pen)))})}))})
+    };
+  }
+  return {state:structuredClone(state),report};
+}
+
+function creditRetirement(zoo,refund){
+  const cash=refund.construction+refund.research;
+  if(!refund.animals&&!refund.pens&&!cash)return;
+  zoo.tokens+=refund.tokens;
+  if(cash)credit(zoo,cash);
+  log(zoo,'Tierartenwechsel: Rotfüchse und Löwen entfernt. '+refund.tokens+' Tiermünzen und '+cash+' Zoogeld erstattet.');
+  addDiaryEntry(zoo,'refund','Tierartenwechsel · '+refund.animals+' Tiere, '+refund.pens+' Gehege · '+refund.tokens+' TM / '+cash+' ZG erstattet.',zoo.time);
+}
+
+// Normalized server checkpoints use the same retirement/refund calculation.
+export function migrateRetiredSpecies(zoo) {
+  const {state,report}=prepareSpeciesRetirement(zoo);
+  if(state!==zoo){
+    Object.assign(zoo,state);
+    zoo.ledger??=newLedger();
+    zoo.diary??={};
+    creditRetirement(zoo,report);
+  }
+  return report;
+}
+
+export function loadGame(saved, now = Date.now()) {
+  const migration=prepareSpeciesRetirement(saved);
+  saved=migration.state;
   const zoo = restoreGame(saved, now);
   delete zoo.releaseReputation;
   // Old starter saves cannot afford any enclosure at the new prices.
-  if (!zoo.gate && !zoo.pens.length && !zoo.stands.length && zoo.cash === 2400) zoo.cash = rules.startingCash;
+  if (!migration.report.pens && !migration.report.animals && !zoo.gate && !zoo.pens.length && !zoo.stands.length && zoo.cash === 2400) zoo.cash = rules.startingCash;
   zoo.ledger??=newLedger();
   const byKind=new Map();
   let refund=0;
@@ -71,6 +180,7 @@ export function loadGame(saved, now = Date.now()) {
   }
   for (const stand of zoo.stands) delete stand.condition;
   applyHoldingLimits(zoo);
+  creditRetirement(zoo,migration.report);
   return zoo.identityVersion === 1 && zoo.zooId ? zoo : ensureIdentities(zoo);
 }
 
@@ -148,8 +258,8 @@ function restoreGame(saved, now) {
       ...pen,
       ...(saved.version === 1 && {
         climate: species[kind].climate,
-        area: { fox: 100, lion: 500 }[kind],
-        fence: { fox: 'wood', lion: 'steel' }[kind],
+        area: pen.area ?? enclosurePlans[kind].area,
+        fence: pen.fence ?? enclosurePlans[kind].fence,
       }),
     })),
   }, now);
@@ -411,15 +521,8 @@ export function expandNursery(zoo,expected=zoo.nurseryPlaces) {
 
 function loadNurserySlots(zoo) {
   const active=zoo.animals.filter(a=>a.nursery);
-  const legacy=zoo.nurseryPlaces===undefined;
   const places=Math.max(zoo.nurseryPlaces??5,active.length,...active.map(a=>(a.nurserySlot??-1)+1));
   zoo={...zoo,nurseryPlaces:places};
-  if(legacy) {
-    // Conceptions before this update retain the original litter distribution.
-    const original={fox:[4,6]};
-    zoo.animals=zoo.animals.map(a=>a.pregnancy && original[a.kind] ?
-      {...a,pregnancy:{litter:original[a.kind],...a.pregnancy}} : a);
-  }
   const changes = new Map();
   nurserySlots(zoo).forEach((animal, slot) => {
     if (animal && animal.nurserySlot !== slot) changes.set(animal.id, slot);
@@ -1013,12 +1116,13 @@ function simulate(zoo, delta, report, preview=false) {
   }
   for (const animal of deceased) refill(zoo, animal);
   if (hadAnimals && !zoo.animals.length) {
-    const support = Math.max(0, species.fox.price * 2 - zoo.tokens);
-    const construction = Math.max(0, enclosurePlans.fox.basePrice - zoo.cash + (zoo.outstanding??0));
+    const starter=Object.keys(species).sort((a,b)=>species[a].price-species[b].price)[0];
+    const support = Math.max(0, species[starter].price * 2 - zoo.tokens);
+    const construction = Math.max(0, enclosurePlans[starter].basePrice - zoo.cash + (zoo.outstanding??0));
     zoo.tokens += support;
     credit(zoo,construction);
     if(report) report.support+=construction;
-    if (support || construction) log(zoo, 'Dein Zoo hat Starthilfe für eine neue Fuchsgruppe erhalten.');
+    if (support || construction) log(zoo, 'Dein Zoo hat Starthilfe für eine neue Zuchtgruppe erhalten.');
   }
   for (const animal of [...zoo.animals]) {
     if (animal.pregnancy) deliver(zoo, animal, report);

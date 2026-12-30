@@ -16,7 +16,7 @@ test('Detailseiten unterscheiden Gehege, Tier und Verkaufsstand', () => {
 test('Büro erkennt direkte Links und begrenzt die Auswahl auf bekannte Ziele', () => {
   assert.equal(officeSection('#buero/tierkauf/12'),'tierkauf');
   assert.equal(officeSection('#buero/konto'),'konto');
-  assert.equal(holdingKind(holdingSpeciesRoute('fox')),'fox');
+  assert.equal(holdingKind(holdingSpeciesRoute('ibex')),'ibex');
   assert.equal(holdingKind(holdingSpeciesRoute('meerkat')),null);
   assert.equal(managementPage(managementRoute).view,'pens');
   assert.equal(managementPage(managementRoute+'/tiere').view,'animals');

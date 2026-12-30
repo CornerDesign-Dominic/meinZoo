@@ -1,6 +1,6 @@
 import {callableOptions,requirePlayer} from './access.js';
 import { isDeepStrictEqual } from 'node:util';
-import { cashBalance, newGame, resumeZoo, DAY } from '../game.js';
+import { cashBalance, newGame, resumeZoo, migrateRetiredSpecies, applyHoldingLimits, DAY } from '../game.js';
 import { ensureTaskBook, syncTutorialProgress } from '../tutorial.js';
 import { collectArchives, schemaVersion } from './firestore-model.js';
 import { CommandError, apply, validate } from './actions.js';
@@ -35,8 +35,15 @@ export function createCommandHandler(store,clock=Date.now) {
       const stop=collectArchives(z,(path,value)=>archives.set(path,value));
       try {
         const startTokens=z.tokens;
+        const refund=migrateRetiredSpecies(z);
+        if(z.research?.projects){
+          delete z.research.projects;
+          applyHoldingLimits(z);
+        }
         const serverTime=Math.max(z.updated,now);
         const report=resumeZoo(z,serverTime);
+        report.support+=refund.construction+refund.research;
+        report.net+=refund.construction+refund.research;
         const before=cashBalance(z),tokens=z.tokens;
         // A state-dependent rejection still checkpoints elapsed time. It
         // cannot be used to reroll births or skip expenses on the next call.

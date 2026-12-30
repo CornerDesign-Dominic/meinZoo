@@ -33,11 +33,14 @@ test('FB-04 Firestore', {skip:!host}, async t=>{
     await project.create(core.research.projects.fox);
     const next=state(await send(a,cmd(pointer),user));
     assert.deepEqual(next.research,{unlocked:true});
+    assert.equal(next.cash,8000+97500);
     assert.equal((await project.get()).exists,false);
-    assert.deepEqual(state(await send(b,cmd(next),user)).research,{unlocked:true});
+    const again=state(await send(b,cmd(next),user));
+    assert.deepEqual(again.research,{unlocked:true});
+    assert.equal(again.cash,next.cash);
   });
   const z=createPlayerZoo(uid,1);
-  buy(z,'fox','m',1);buildEnclosure(z,1);
+  buy(z,'ibex','m',1);buildEnclosure(z,1);
   z.animals[0].carrier=true;z.animals[0].traitKnown=false;
   z.zooPlacement={groups:[],order:[2]};
   const raw=JSON.stringify(z);
@@ -59,7 +62,7 @@ test('FB-04 Firestore', {skip:!host}, async t=>{
   await t.test('two devices, one purchase, stale writes rejected, unchanged animal untouched',async()=>{
     const ref=db.doc(paths.animal(z.animals[0].globalId));
     const before=(await ref.get()).updateTime;
-    const purchase=cmd(await b.open(uid,null),'buy',{kind:'fox',sex:'w'});
+    const purchase=cmd(await b.open(uid,null),'buy',{kind:'ibex',sex:'w'});
     const [one,two]=await Promise.all([send(a,purchase),send(b,purchase)]);
     assert.deepEqual(one,two);
     assert.equal(state(one).animals.length,2);
@@ -76,11 +79,11 @@ test('FB-04 Firestore', {skip:!host}, async t=>{
   await t.test('reconnect resolves a lost confirmation and fences delayed purchases',async()=>{
     const user=randomUUID();
     const pointer=await a.open(user,null,time);
-    const purchase=cmd(pointer,'buy',{kind:'fox',sex:'m'});
+    const purchase=cmd(pointer,'buy',{kind:'ibex',sex:'m'});
     await send(a,purchase,user); // Commit succeeded but the device missed the reply.
     const sync=state(await send(b,cmd(await b.open(user,true)),user));
     assert.equal(sync.animals.length,1);
-    const late=cmd(sync,'buy',{kind:'fox',sex:'w'});
+    const late=cmd(sync,'buy',{kind:'ibex',sex:'w'});
     const fresh=state(await send(b,cmd(await b.open(user,true)),user));
     await assert.rejects(send(a,late,user),{code:'aborted'});
     const final=state(await send(a,cmd(await a.open(user,true)),user));

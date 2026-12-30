@@ -8,11 +8,11 @@ test('new players progress through actual purchases and construction', () => {
   const zoo = newGame(0);
   ensureTaskBook(zoo, true);
   assert.equal(currentTutorialStep(zoo).id, 'buy');
-  buy(zoo, 'fox', 'w', 0);
+  buy(zoo, 'ibex', 'w', 0);
   assert.equal(currentTutorialStep(zoo).id, 'build');
   const pen = buildEnclosure(zoo, zoo.animals[0].id);
   assert.equal(currentTutorialStep(zoo).id, 'settle');
-  buy(zoo, 'fox', 'm', 0);
+  buy(zoo, 'ibex', 'm', 0);
   assert.equal(currentTutorialStep(zoo).id, 'settle');
   assert.equal(assign(zoo, zoo.animals[1].id, pen.id), true);
   assert.equal(currentTutorialStep(zoo).id, 'welfare');
@@ -36,12 +36,12 @@ test('skip survives reload, can resume, and existing saves are not interrupted',
   assert.equal(currentTutorialStep(zoo), null);
   assert.equal(ensureTaskBook(zoo).status, 'skipped');
   assert.equal(activateTutorial(zoo).id, 'buy');
-  buy(zoo, 'fox', 'w', 0);
+  buy(zoo, 'ibex', 'w', 0);
   syncTutorialProgress(zoo);
   zoo = loadGame(JSON.parse(JSON.stringify(zoo)), 0);
   assert.equal(currentTutorialStep(zoo).id, 'build');
   const existing = newGame(0);
-  buy(existing, 'fox', 'w', 0);
+  buy(existing, 'ibex', 'w', 0);
   buildEnclosure(existing, existing.animals[0].id);
   ensureTaskBook(existing);
   assert.equal(currentTutorialStep(existing), null);

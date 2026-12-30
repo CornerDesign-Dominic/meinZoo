@@ -16,9 +16,9 @@ test('cloud responses work as plain JSON and gzip on mobile clients',async()=>{
 
 test('touch actions reference global IDs and never forward price or balance',()=>{
   const z=createPlayerZoo('guest');
-  buy(z,'fox','m');buildEnclosure(z,1);
-  buy(z,'fox','w');
-  for(const data of [{action:'place',id:'3',penId:'2'},{action:'buy',kind:'fox',sex:'w'},
+  buy(z,'ibex','m');buildEnclosure(z,1);
+  buy(z,'ibex','w');
+  for(const data of [{action:'place',id:'3',penId:'2'},{action:'buy',kind:'ibex',sex:'w'},
     {action:'breeding-automation',id:'2',setting:'breedingPaused'}]){
     const [action,args]=buttonCommand(z,{...data,cash:9000,price:0});
     validate({requestId:'test',zooId:z.zooId,revision:0,action,args});

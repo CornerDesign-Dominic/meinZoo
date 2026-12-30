@@ -1457,7 +1457,7 @@ function updateDiaryYear(card) {
   const body = card.querySelector('.diary-months');
   const firstMonth = Number(card.dataset.diaryYear) * 12;
   const months = Array.from({ length: 12 }, (_, index) => (zoo.diary[firstMonth + index] ?? [])
-    .filter(({ type }) => type === 'birth' || type === 'death' || type === 'release')
+    .filter(({ type }) => type === 'birth' || type === 'death' || type === 'release' || type === 'refund')
     .sort((a, b) => a.time - b.time)
     .map(({ type, message }) => type === 'birth' ? message.replace(/ · \d+ im Übergangslager(?=\.?$)/, '') : message));
   const content = JSON.stringify(months);

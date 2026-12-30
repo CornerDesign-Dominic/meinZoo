@@ -23,8 +23,8 @@ function setup(t,configure=()=>{},file){
   return {z,db,request,handle,send,state:()=>db.load('uid'),at:v=>now=v};
 }
 function pair(z){
-  buy(z,'fox','m',0);buildEnclosure(z,1);
-  buy(z,'fox','w',0);assign(z,3,2);
+  buy(z,'ibex','m',0);buildEnclosure(z,1);
+  buy(z,'ibex','w',0);assign(z,3,2);
 }
 test('only authenticated owners and exact commands reach the simulation',async t=>{
   const {request,handle,state}=setup(t);
@@ -32,7 +32,7 @@ test('only authenticated owners and exact commands reach the simulation',async t
   await assert.rejects(handle({data:req.data}),{code:'unauthenticated'});
   await assert.rejects(handle({...req,auth:{uid:'other'}}),{code:'permission-denied'});
   for(const extra of [{now:1},{ownerUid:'uid'},{cash:1},{action:'skip-year'},{action:'test-tokens'},
-    {action:'test-cash'},{action:'constructor'},{revision:-1},{action:'buy',args:{kind:'fox',sex:'m',price:0}},
+    {action:'test-cash'},{action:'constructor'},{revision:-1},{action:'buy',args:{kind:'ibex',sex:'m',price:0}},
     {action:'configure-release',args:{penId:'pen',reserve:0,settings:{...releaseDefaults,normal:101}}},
     {action:'release-holding',args:{animalIds:['a','a']}}]){
     await assert.rejects(handle({...req,data:{...req.data,...extra}}),{code:'invalid-argument'});
@@ -42,7 +42,7 @@ test('only authenticated owners and exact commands reach the simulation',async t
 });
 test('parallel purchases, changed retries and conflicting revisions cannot double charge',async t=>{
   const {request,handle,state,at}=setup(t);
-  const req=request('buy',{kind:'fox',sex:'w'}),stale=request('buy',{kind:'fox',sex:'m'});
+  const req=request('buy',{kind:'ibex',sex:'w'}),stale=request('buy',{kind:'ibex',sex:'m'});
   const [a,b]=await Promise.all([handle(req),handle(req)]);
   assert.deepEqual(a,b);
   assert.equal(a.actionDelta.tokens,-24);
@@ -99,18 +99,18 @@ test('invalidated purchase after catch-up still checkpoints a birth exactly once
   const req=request('buy',{kind:'bear',sex:'w'});
   const result=await handle(req);
   assert.equal(result.accepted,false);
-  assert.equal(result.report.tokenDelta,6);
+  assert.equal(result.report.tokenDelta,10);
   assert.equal(result.report.expenses,200);
   assert.equal(state().animals.length,2);
-  assert.equal(state().tokens,22);
+  assert.equal(state().tokens,26);
   assert.equal(state().time,500);
   assert.deepEqual(await handle(req),result);
-  assert.equal(db.load('uid').tokens,22);
+  assert.equal(db.load('uid').tokens,26);
   assert.doesNotMatch(JSON.stringify(result),/carrier|father|traitKnown|genes/);
 });
 test('IDs, occupancy, explicit automation settings, research and server budget',async t=>{
   const {state,send,at}=setup(t,z=>{z.cash=500000;});
-  await send('buy',{kind:'fox',sex:'w'});
+  await send('buy',{kind:'ibex',sex:'w'});
   const animalId=state().animals[0].globalId;
   assert.ok((await send('build',{animalId})).accepted);
   const penId=state().pens[0].globalId;
@@ -165,19 +165,19 @@ test('daily limits use the clock of the server even after a return or clock roll
   const midnight=new Date(2026,11,30).getTime();
   // Start the server clock immediately before the local server day changes.
   at(midnight-1);
-  for(let i=0;i<4;i++)assert.ok((await send('buy',{kind:'fox',sex:'w'})).accepted);
+  for(let i=0;i<4;i++)assert.ok((await send('buy',{kind:'ibex',sex:'w'})).accepted);
   const animalId=state().animals[0].globalId;
   assert.ok((await send('return',{animalId})).accepted);
   at(midnight-DAY-1);
-  assert.equal((await send('buy',{kind:'fox',sex:'m'})).accepted,false);
+  assert.equal((await send('buy',{kind:'ibex',sex:'m'})).accepted,false);
   at(midnight);
-  assert.ok((await send('buy',{kind:'fox',sex:'m'})).accepted);
+  assert.ok((await send('buy',{kind:'ibex',sex:'m'})).accepted);
 });
 
 test('same request ID is scoped to the authenticated player',async t=>{
   const {db,handle,request}=setup(t);
   const z=createPlayerZoo('other',0);db.seed(z);
-  const req=request('buy',{kind:'fox',sex:'w'});
+  const req=request('buy',{kind:'ibex',sex:'w'});
   await handle(req);
   await assert.rejects(handle({...req,auth:{uid:'other'}}),{code:'permission-denied'});
   const other=await handle({auth:{uid:'other'},data:{...req.data,zooId:z.zooId}});

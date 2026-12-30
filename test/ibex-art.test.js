@@ -90,7 +90,7 @@ test('climbing uses crouch, leap and land frames independent of gait',()=>{
 });
 
 test('previous registered species never climb and retain valid frames',()=>{
-  for(const kind of ['fox','lion','wombat','bear']){
+  for(const kind of ['wombat','bear']){
     const motion=createHabitatMotion(kind,3,rng(211));
     for(let i=0;i<6000;i++){
       motion.update(.1);

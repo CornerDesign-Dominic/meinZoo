@@ -23,7 +23,8 @@ test('Jede aktive Tierart hat vollständige Wiki-Seiten, Genanalyse und ein Gehe
       assert.doesNotMatch(html,/undefined|NaN|\[object Object\]/);
     }
   }
-  assert.ok(findSpecies('  lowe ').some(([id])=>id==='lion'));
+  assert.equal(findSpecies('  lowe ').length,0);
+  assert.ok(findSpecies('  alpensteinbock ').some(([id])=>id==='ibex'));
   assert.ok(findSpecies('braunbar').some(([id])=>id==='bear'));
 });
 

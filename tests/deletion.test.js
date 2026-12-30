@@ -43,7 +43,7 @@ test('FB-07 Auth and Firestore deletion with interruption and retries',{skip:!fs
   const pointer=db.doc('players/'+uid);
   const request={auth:{uid,token:{...registered,auth_time:Math.floor(Date.now()/1000)}},data:{...confirm,expectedUid:uid}};
   const action=createCommandHandler(store);
-  const buy=()=>action({auth:{uid},data:{zooId:p.zooId,revision:p.revision,action:'buy',args:{kind:'fox',sex:'w'},requestId:randomUUID()}});
+  const buy=()=>action({auth:{uid},data:{zooId:p.zooId,revision:p.revision,action:'buy',args:{kind:'ibex',sex:'w'},requestId:randomUUID()}});
   const first=await buy();
   const id=JSON.parse(first.state).animals[0].globalId;
   const receipts=db.collection('transactions').where('command.zooId','==',p.zooId);
@@ -52,9 +52,9 @@ test('FB-07 Auth and Firestore deletion with interruption and retries',{skip:!fs
   const unrelated=db.doc('animals/'+randomUUID());
   const batch=db.batch();
   batch.set(db.doc('imports/'+uid),{sha256:'pending'});
-  batch.set(archive,{kind:'fox',parentIds:[id],breederZooId:p.zooId,name:'personal',privateState:{carrier:true}});
-  batch.set(unrelated,{kind:'fox',ownerZooId:foreign.zooId,breederZooId:p.zooId,name:'kept'});
-  for(let i=0;i<151;i++)batch.set(db.doc('animals/'+randomUUID()),{kind:'fox',archiveZooId:p.zooId});
+  batch.set(archive,{kind:'ibex',parentIds:[id],breederZooId:p.zooId,name:'personal',privateState:{carrier:true}});
+  batch.set(unrelated,{kind:'ibex',ownerZooId:foreign.zooId,breederZooId:p.zooId,name:'kept'});
+  for(let i=0;i<151;i++)batch.set(db.doc('animals/'+randomUUID()),{kind:'ibex',archiveZooId:p.zooId});
   await batch.commit();
   await requestDeletion(db,auth,request);
   const job=(await pointer.get()).data().deleting;
@@ -77,7 +77,7 @@ test('FB-07 Auth and Firestore deletion with interruption and retries',{skip:!fs
   assert.ok(records.some(a=>a.parentIds.some(parent=>lineage.docs.some(d=>d.id===parent))));
   for(const a of records)assert.deepEqual(Object.keys(a).sort(),['generation','kind','parentIds']);
   assert.ok(!JSON.stringify(records).includes(p.zooId));
-  assert.deepEqual((await unrelated.get()).data(),{kind:'fox',ownerZooId:foreign.zooId,breederZooId:null,name:'kept'});
+  assert.deepEqual((await unrelated.get()).data(),{kind:'ibex',ownerZooId:foreign.zooId,breederZooId:null,name:'kept'});
   assert.equal((await store.open(other.uid,null)).zooId,foreign.zooId);
   await auth.deleteUser(other.uid);
   await enqueue(db,other.uid,other.metadata.creationTime,true);

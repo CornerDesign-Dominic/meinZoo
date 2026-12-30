@@ -7,10 +7,10 @@ import {newGame,loadGame,buy,buildEnclosure,assign,advance,releaseDefaults,relea
 function setup(){
   const z=newGame(0);
   z.tokens=500;
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   const p=buildEnclosure(z,1);
   p.breedingPaused=true;
-  buy(z,'fox','w',0);
+  buy(z,'ibex','w',0);
   assign(z,3,p.id);
   return z;
 }
@@ -20,7 +20,7 @@ function expectLitter(z,a,due=0){
 const all={...releaseDefaults,newborn:true,normal:100};
 function twins(){
   const z=setup();
-  buy(z,'fox','w',0);
+  buy(z,'ibex','w',0);
   assert.ok(assign(z,4,2));
   expectLitter(z,z.animals[1]);
   expectLitter(z,z.animals[2]);
@@ -110,12 +110,12 @@ function ageSoon(z){
 test('senior waits for unrelated replacement and funds, cancellation survives later ticks',()=>{
   const z=setup();
   ageSoon(z);
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   z.animals.at(-1).parents=[3];
   advance(z,2000);
   assert.equal(pendingReleases(z)[0].pen,2);
   assert.ok(!retryRelease(z,1));
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   const next=z.animals.at(-1);
   z.cash=1039;
   assert.ok(!retryRelease(z,1));
@@ -135,7 +135,7 @@ test('senior waits for unrelated replacement and funds, cancellation survives la
 test('manual release refills when enabled, moving out cancels pending action',()=>{
   const z=setup();
   z.pens[0].refillBreeders=true;
-  buy(z,'fox','m',0);
+  buy(z,'ibex','m',0);
   const next=z.animals.at(-1);
   assert.ok(release(z,1));
   assert.equal(next.pen,2);

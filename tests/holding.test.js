@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { newGame, loadGame, buy, buildEnclosure, assign, canAssign, advance, MONTH, DAY,
   enclosureCapacity, enclosureUpgradePrice, enclosurePlans, upgradeEnclosure, breeding, setBreedingAutomation, stats, species, lifeStage, adultCount, residents, moveToHolding } from '../game.js';
 
-function setup(sexes, kind = 'fox') {
+function setup(sexes, kind = 'ibex') {
   const z = newGame(0);
   z.tokens = 1000;
   z.cash = 100000;
@@ -45,7 +45,7 @@ test('each species accepts a pair and enforces both independent adult caps, incl
 
 // Exercise the general matching algorithm with a hypothetical two-male group.
 function allowTwoMalesForPairingTest(t) {
-  const limits = species.fox.adultGroup.m;
+  const limits = species.ibex.adultGroup.m;
   const previous = limits[1];
   t.after(() => { limits[1] = previous; });
   limits[1] = 2;
@@ -81,13 +81,16 @@ test('two compatible pairs get two attempts even when one pairing would be sibli
 test('overflow moves to holding at birth and on maturity while parents stay', t => {
   const [z,p] = setup('mw');
   z.animals[0].genes.fertility=50;
+  const litter=species.ibex.reproduction.litter;
+  species.ibex.reproduction.litter=[2,2];
+  t.after(()=>{species.ibex.reproduction.litter=litter});
   t.mock.method(Math,'random',()=>0);
-  advance(z,MONTH+species.fox.reproduction.gestation+60000);
+  advance(z,MONTH+species.ibex.reproduction.gestation+60000);
   assert.equal(residents(z,p.id).length,3);
   assert.equal(z.animals.filter(a=>a.pen===null).length,1);
   const a=z.animals.find(a=>a.bred && a.pen===p.id);
   a.sex='m';
-  a.born=z.time-species.fox.adult.m*DAY+1000;
+  a.born=z.time-species.ibex.adult.m*DAY+1000;
   advance(z,60000);
   assert.equal(a.pen,null);
   assert.equal(adultCount(z,p,'m'),1);
@@ -135,15 +138,15 @@ test('pause blocks new attempts across reload, including offline time, without c
   advance(z,MONTH);
   assert.ok(z.animals[1].pregnancy);
   setBreedingAutomation(p,'breedingPaused');
-  advance(z,species.fox.reproduction.gestation+60000);
-  assert.equal(z.animals.length,4);
+  advance(z,species.ibex.reproduction.gestation+60000);
+  assert.equal(z.animals.length,3);
   assert.equal(residents(z,p.id).length,p.capacity);
-  assert.equal(z.animals.filter(a=>a.pen===null).length,1);
+  assert.equal(z.animals.filter(a=>a.pen===null).length,0);
 });
 
 test('legacy overflow setting never acts as a pause, even at capacity', () => {
   for (const oldValue of [true,false]) {
-    const [z,p]=setup('mwww');
+    const [z,p]=setup('mww');
     p.storeYoung=oldValue;
     const saved=loadGame(structuredClone(z));
     assert.ok(breeding(saved,saved.pens[0]).rate);
@@ -152,7 +155,7 @@ test('legacy overflow setting never acts as a pause, even at capacity', () => {
 });
 
 test('all enclosure upgrades use increasing prices and have matching resident positions', () => {
-  for (const [kind,max] of Object.entries({fox:12,lion:9,wombat:5,bear:6})) {
+  for (const [kind,max] of Object.entries({ibex:5,wombat:5,bear:6})) {
     const [z,p]=setup('mw',kind);
     const plan=enclosurePlans[kind];
     assert.equal(p.capacity,3);
@@ -175,7 +178,7 @@ test('all enclosure upgrades use increasing prices and have matching resident po
     assert.equal(enclosureUpgradePrice(z,p),null);
     assert.equal(upgradeEnclosure(z,p.id),false);
   }
-  assert.equal(enclosureCapacity({...species.fox,reproduction:{litter:[1,20]}}).max,13);
+  assert.equal(enclosureCapacity({...species.ibex,reproduction:{litter:[1,20]}}).max,13);
 });
 
 test('retired species cannot be bought or contribute to a running zoo',()=>{
