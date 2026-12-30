@@ -91,7 +91,7 @@ Bei 25 % Charisma und neutraler Größe gilt das Basisansehen. Charisma und Kör
 
 ## Zucht, Aufzucht und Auswilderung
 
-Jedes der vier Gene wird unabhängig um den gerundeten Elternmittelwert gezogen. Verbesserungen ab 80, 90 und 95 % erhalten vor der Normierung das Gewicht 0,85, 0,65 und 0,40. Bei Mittelwert 100 bleiben 5 % Chance auf 100 pro Gen. Albinos verwenden dieselbe Verteilung.
+Jedes der vier Gene wird unabhängig um den gerundeten Elternmittelwert gezogen. Bis einschließlich 24, 39, 49, 59 und 69 Punkten sind maximal +20, +16, +14, +12 bzw. +9 Punkte möglich. Ab 70 bleibt die bisherige Staffel bestehen. Verbesserungen ab 80, 90 und 95 % erhalten vor der Normierung das Gewicht 0,85, 0,65 und 0,40. Bei Mittelwert 100 bleiben 5 % Chance auf 100 pro Gen. Albinos verwenden dieselbe Verteilung.
 
 | Art | Max. ♂ / ♀ | Kauf TM | Nachzucht TM jung / erwachsen / Senior |
 |---|---|---:|---|

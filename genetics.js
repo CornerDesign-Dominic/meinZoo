@@ -93,7 +93,7 @@ export function animalAppeal(animal) {
 // Pro Gen zählt das gerundete Elternmittel. Die Tabelle begrenzt den Zugewinn
 // je Stufe, ab 80 sinkt zusätzlich das Gewicht positiver Abweichungen.
 // Die kumulierten Gewichte werden einmal für alle 101 möglichen Mittelwerte berechnet.
-const gains = [[24,15],[49,10],[59,9],[69,8],[79,7],[84,6],[89,5],[94,4],[97,3],[99,2]];
+const gains = [[24,20],[39,16],[49,14],[59,12],[69,9],[79,7],[84,6],[89,5],[94,4],[97,3],[99,2]];
 const geneDistributions = Array.from({length:101}, (_, mean) => {
   const minimum = Math.max(0, mean - 10);
   const weights = [];

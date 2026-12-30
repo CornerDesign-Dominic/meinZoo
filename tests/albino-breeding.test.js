@@ -143,15 +143,15 @@ test('mixed litter from two albinos has four free, permanent results',t=>{
 });
 
 test('weighted inheritance respects all gain limits, caps and the perfect distribution',()=>{
-  for(const [mean,limit] of [[0,15],[24,39],[25,35],[49,59],[50,59],[60,68],[70,77],[80,86],[85,90],[90,94],[95,98],[98,100],[99,100],[100,100]]){
+  for(const [mean,limit] of [[0,20],[24,44],[25,41],[39,55],[40,54],[49,63],[50,62],[59,71],[60,69],[69,78],[70,77],[80,86],[85,90],[90,94],[95,98],[98,100],[99,100],[100,100]]){
     assert.equal(inheritGene(mean,mean,0),Math.max(0,mean-10));
     assert.equal(inheritGene(mean,mean,.99999999),limit);
   }
-  assert.equal(inheritGene(95,20,.999999),67);
+  assert.equal(inheritGene(95,20,.999999),70);
   const counts=Array(11).fill(0);
   for(let i=0;i<100;i++)counts[inheritGene(100,100,(i+.5)/100)-90]++;
   assert.deepEqual(counts,[4,4,4,4,4,12,18,20,15,10,5]);
-  for(const [x,gain,factor] of [[79,7,1],[80,6,.85],[90,4,.65],[95,3,.4]]){
+  for(const [x,gain,factor] of [[24,20,1],[25,16,1],[40,14,1],[50,12,1],[60,9,1],[79,7,1],[80,6,.85],[90,4,.65],[95,3,.4]]){
     const p=6/(6+gain*factor/2);
     assert.equal(inheritGene(x,x,p-.00001),x);
     assert.equal(inheritGene(x,x,p+.00001),x+1);

@@ -1,6 +1,6 @@
 // Planwerte aus Notion, Release 1. Keine Registrierung im Spielkatalog.
 // Name, Kauf, Weibchen, Wurf min/max, Tragzeit, Zyklus in Monaten, TM und ZG
-// erwachsen, Kauf-Fruchtbarkeit min/max, V3 unten, V4 fest, V3 oben.
+// erwachsen, Kauf-Fruchtbarkeit min/max, V3 unten, V5 fest, V3 oben.
 import { attemptCount, pregnancyRate, releaseByStage } from '../game.js';
 const plans=[
   ["Alpensteinbock",24,2,1,1,170,12,10,200,30,60,25,27,33],
@@ -11,7 +11,7 @@ const plans=[
   ["Wolf",120,1,2,3,63,12,40,800,20,50,8,8,14],
   ["Eurasischer Luchs",180,1,1,2,70,14,54,1000,15,45,7,11,13],
   ["Braunbär",270,2,2,3,210,30,80,1400,10,40,5,7,11],
-  ["Koala",500,1,1,1,35,18,180,2200,10,35,5,7,10],
+  ["Koala",500,1,1,1,35,18,180,2200,10,35,5,10,10],
   ["Amur-Tiger",700,1,2,3,110,24,220,2800,10,30,4,5,9]
 ];
 const days=30, zoos=10000;
