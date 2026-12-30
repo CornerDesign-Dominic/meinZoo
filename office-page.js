@@ -14,7 +14,7 @@ export function officePage(zoo) {
       ['nursery', 'office-nursery', 'Aufzuchtstation', zoo.nurseryPlaces ? zoo.animals.filter(a => a.nursery).length + ' von ' + zoo.nurseryPlaces + ' Plätzen belegt.' : 'Station mit erstem Platz bauen.'],
       ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
         waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
-      ['research-station', 'forschung', 'Forschungsstation', 'Gene analysieren und Zuchtchancen verbessern.'],
+      ['genlabor', 'forschung', 'Genlabor', 'Tiere auf die Albino-Anlage untersuchen.'],
     ]],
     ['Bauarbeiten', [
       ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],

@@ -151,8 +151,7 @@
     "shore",
     "sun",
     "backGrass",
-    "leftBank",
-    "rightBank"
+    "leftBank"
   ],
   "playNodes": [
     "center",

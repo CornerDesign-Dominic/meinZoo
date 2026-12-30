@@ -36,7 +36,7 @@ function tracked(m){
   });
 }
 async function seed(n){
-  const z=ensureIdentities(setup(n,1)),uid=randomUUID();
+  const z=ensureIdentities(setup(n)),uid=randomUUID();
   z.ownerUid=uid;
   const raw=JSON.stringify(z);
   await db.doc('imports/'+uid).create({sha256:createHash('sha256').update(raw).digest('hex')});

@@ -29,8 +29,8 @@ export const tutorialSteps = [
   },
   {
     id: 'breeding', title: 'Lerne die Zucht kennen',
-    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Die Art bestimmt die Basis, Fruchtbarkeit beeinflusst Versuche und Chance. Forschung erhöht sie um je einen Prozentpunkt. Mit „Zucht pausieren“ stoppst du neue Versuche in diesem Gehege.',
-    faq: 'Im Übergangslager pausiert das Alter. Für 5.000 Zoogeld baust du die Aufzuchtstation mit einem Platz. Sie lässt sich auf zehn Plätze erweitern. Die Forschungsstation kostet 100.000 Zoogeld.',
+    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Die Art bestimmt die Basis, Fruchtbarkeit beeinflusst Versuche und Chance. Mit „Zucht pausieren“ stoppst du neue Versuche in diesem Gehege.',
+    faq: 'Im Übergangslager pausiert das Alter. Für 5.000 Zoogeld baust du die Aufzuchtstation mit einem Platz. Sie lässt sich auf zehn Plätze erweitern. Das Genlabor zeigt dir, welche Tiere die Albino-Anlage tragen.',
     manual: true,
   },
 ];

@@ -25,8 +25,8 @@ import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialPr
 import { DAY, MONTH, economyRules, species, climates, fences,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, resumeZoo, buildStand, upgradeStand, offer, lifeStage, residentsByPen, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
-  geneQuality, animalAppeal, charismaBonus, sizeBonus, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
-  researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
+  geneQuality, animalAppeal, charismaBonus, sizeBonus, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breeding,
+  researchStationCost, unlockResearch, setBreedingAutomation,
   collectReturnReport,
   dailyPurchaseLimit, nextPurchaseReset, remainingPurchases,
   adulthoodTime, seniorAge, genetics, animalGenes, geneLabels, animalBodyLength } from './game.js';
@@ -405,7 +405,7 @@ function renderPage() {
     else if (page === 'zoo') app.innerHTML = zooPage();
     else if (page === 'map') app.innerHTML = renderZooMap(zoo);
     else if (section === 'verwaltung') app.innerHTML = renderZooManagement(zoo, managementPage());
-    else if (section === 'forschung') app.innerHTML = researchStationPage();
+    else if (section === 'genlabor') app.innerHTML = genLabPage();
     else if (section === 'finanzen') app.innerHTML = financesPage(zoo, pendingPanel());
     else if (section === 'tagebuch') app.innerHTML = diaryPage();
     else if (section === 'uebergangslager') {
@@ -543,7 +543,7 @@ function enclosurePlaque(title, subtitle) {
 }
 
 function enclosureSectionButton(section, label) {
-  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + chromeIcon(section) +
+  return '<button class="enclosure-section-button" data-pen-section="' + section + '">' + chromeIcon(section === 'zucht' ? 'forschung' : section) +
     '<strong>' + label + '</strong></button>';
 }
 
@@ -567,7 +567,7 @@ function penPage(pen) {
     ['Tiere', animals.length + ' / ' + capacity],
     ['Männchen', adultCount(zoo, pen, 'm') + ' / ' + limits.m[1]],
     ['Weibchen', adultCount(zoo, pen, 'w') + ' / ' + limits.w[1]],
-    pen.breedingPaused ? ['Zucht', 'Pausiert'] : ['Basis-Zuchtchance', breedingUpgrade(zoo, kind).chance + ' %'],
+    pen.breedingPaused ? ['Zucht', 'Pausiert'] : ['Basis-Zuchtchance', species[kind].reproduction.base + ' %'],
     ...(pregnant ? [['Trächtig', pregnant]] : []),
   ]) + '</dl>';
   return start + '<div class="detail-heading sr-only"><h1 tabindex="-1">' + escapeText(name) + '</h1></div>' +
@@ -576,7 +576,7 @@ function penPage(pen) {
     '<div class="enclosure-choices" role="group" aria-label="Gehege erkunden">' +
     enclosureSectionButton('verwaltung', 'Verwaltung') +
     enclosureSectionButton('tiere', 'Tiertafel') +
-    enclosureSectionButton('forschung', 'Forschung') + enclosureSectionButton('automatik', 'Automatik') +
+    enclosureSectionButton('zucht', 'Zucht') + enclosureSectionButton('automatik', 'Automatik') +
     '</div></div></article>';
 }
 
@@ -649,40 +649,13 @@ function penCapacityPanel(pen) {
 }
 
 function penBreedingPanel(pen, kind) {
-  const upgrade = breedingUpgrade(zoo, kind);
+  const { base } = species[kind].reproduction;
   return woodPanel(icon('lab') + 'Zuchtchance',
-    '<div class="research-chance"><strong>' + upgrade.chance + ' %</strong><span>vor Anpassung durch Fruchtbarkeit</span></div>' +
-    '<dl>' + rows([
-      ['Basis der Tierart', upgrade.base + ' %'],
-      ['Forschungsbonus', '+' + upgrade.bonus + ' / ' + upgrade.maxBonus + ' Prozentpunkte'],
-    ]) + '</dl>') +
-    (zoo.research.unlocked ? woodPanel('Zuchtforschung', researchProjectPanel(pen, kind)) :
-      '<button class="primary" data-open="research-station">Forschungsstation freischalten</button>');
+    '<div class="breeding-chance"><strong>' + base + ' %</strong><span>Basis pro Versuch</span></div>' +
+    '<p>' + breeding(zoo, pen).message + '</p>' +
+    '<p>Die Fruchtbarkeit des Männchens bestimmt die Anzahl der Versuche. Die des Weibchens verändert die Chance pro Versuch um bis zu ±25 %.</p>');
 }
 
-function researchProjectPanel(pen, kind) {
-  const project = breedingResearch(zoo, kind);
-  if (project.complete) return '<p>Alle Forschungsstufen abgeschlossen.</p>';
-  const { chance } = breedingUpgrade(zoo, kind);
-  const nextChance = ['Nächste Zuchtchance', chance + ' % → ' + (chance + 1) + ' %'];
-  if (project.remaining !== null) {
-    const status = project.observable ? 'Forschungsprojekt läuft.' :
-      pen ? 'Pausiert · Im Gehege fehlt ein ausgewachsenes Tier.' : 'Pausiert · Das Gehege dieser Art fehlt.';
-    return '<p>' + status + '</p>' +
-      '<progress aria-label="Projektfortschritt" value="' + (project.duration - project.remaining) + '" max="' + project.duration + '"></progress>' +
-      '<dl>' + rows([nextChance, ['Verbleibende Forschungszeit', realDuration(project.remaining)]]) + '</dl>';
-  }
-  const details = '<dl>' + rows([
-    nextChance, ['Forschungszeit', realDuration(project.duration)],
-    ['Einmalige Projektkosten', money(project.cost, 'coin', true)],
-  ]) + '</dl>';
-  if (!pen) return details + '<p>Baue ein Gehege, um diese Art zu erforschen.</p>';
-  return details +
-    '<div class="detail-actions"><button class="primary" data-action="start-breeding-research" data-id="' + pen.id + '"' +
-    (!project.observable || zoo.cash < project.cost ? ' disabled' : '') + '>Forschungsprojekt starten</button></div>' +
-    (!project.observable ? '<p>Im Gehege muss mindestens ein ausgewachsenes Tier leben.</p>' : '') +
-    (zoo.cash < project.cost ? '<p>Dir fehlen ' + format.format(Math.ceil(project.cost - zoo.cash)) + ' Zoogeld.</p>' : '');
-}
 
 const automationRules = [
   { key: 'breedingPaused', label: 'Zucht pausieren',
@@ -813,7 +786,7 @@ const traitLabel = animal => traitLabels[traitStatus(animal)];
 
 function analysisButton(animal) {
   if (traitStatus(animal) !== 'unknown') return '';
-  if (!zoo.research.unlocked) return '<button class="secondary" data-open="research-station">Zur Forschungsstation</button>';
+  if (!zoo.research.unlocked) return '<button class="secondary" data-open="genlabor">Zum Genlabor</button>';
   const price = genetics[animal.kind].analysis;
   return '<button class="primary" data-action="analyze" data-id="' + animal.id + '"' +
     (zoo.cash < price ? ' disabled' : '') + '>Genanalyse ' + money(price,'coin',true) + '</button>' +
@@ -823,7 +796,7 @@ function analysisButton(animal) {
 function fertilityEffect(animal) {
   const fertility = animalGenes(animal).fertility;
   if (animal.sex === 'w') {
-    const rate = pregnancyRate(breedingUpgrade(zoo,animal.kind).chance / 100, animal);
+    const rate = pregnancyRate(species[animal.kind].reproduction.base / 100, animal);
     return ['Trächtigkeit je Versuch', recordNumber.format(rate * 100) + ' %'];
   }
   const value = 50 + fertility;
@@ -1414,10 +1387,7 @@ function faqPage() {
       ['Was kostet die Auswilderung?', '<p>Im Tier-Wiki stehen die Kosten je Art. Jungtiere kosten die Hälfte des Erwachsenenpreises, Senioren ein Fünftel. Die Reserve gilt nur für die Automatik.</p>'],
       ['Wie schütze ich Zuchttiere?', '<p>Unter Gehege → Automatik legst du getrennte Grenzen für normale Jungtiere und Albinos fest. Ab der Grenze bleibt das Tier. „Alle Albinos behalten“ hat Vorrang. Senioren können auf einen passenden, nicht verwandten Nachfolger warten. Offene Vorgänge findest du im Übergangslager und in den Finanzen.</p>'],
       ['Was passiert bei einer Geburt im vollen Gehege?', '<p>Die freiwillige Auswilderung prüft neue Jungtiere zuerst. Verbleibende Jungtiere belegen freie Plätze. Alle weiteren ziehen ins Übergangslager. Unter Automatik kannst du mit „Zucht pausieren“ neue Versuche verhindern. Bestehende Trächtigkeiten laufen weiter.</p>'],
-      ['Wie erhöhe ich die Zuchtchance?', '<p>Schalte im Büro die Forschungsstation für einmalig ' +
-        format.format(researchStationCost) + ' Zoogeld frei. Jedes abgeschlossene Projekt erhöht die Chance der Art dauerhaft um einen Prozentpunkt bis zu ihrem Höchstwert.</p>' +
-        '<p>Jede weitere Stufe kostet zusätzlich 25 % des ersten Artpreises. Für die Forschung muss mindestens ein ausgewachsenes Tier der Art im Gehege leben.</p>' +
-        '<button type="button" class="primary" data-open="research-station">Zur Forschungsstation</button>'],
+      ['Wie wirkt sich Fruchtbarkeit aus?', '<p>Jede Tierart hat eine feste Basis-Chance. Bei 50 % Fruchtbarkeit hat das Männchen einen Versuch pro Runde. Bei 100 % bekommt es mit 50 % Wahrscheinlichkeit einen zweiten Versuch. Die Fruchtbarkeit des Weibchens verändert die Basis-Chance um bis zu ±25 %. Aus 20 % werden so 15 bis 25 %.</p>'],
     ]],
     ['Tierhaltung und Aufzucht', [
       ['Welche Haltungsgrenzen gelten?', '<p>Das Wiki zeigt die Höchstzahlen für ausgewachsene Männchen und Weibchen einschließlich Senioren. Ein festes Verhältnis gibt es nicht. Jungtiere brauchen nur einen Platz. Beim Erwachsenwerden ziehen sie ins Lager, falls ihre Grenze erreicht ist.</p>' +
@@ -1435,7 +1405,7 @@ function faqPage() {
       ['Wie wirkt Fruchtbarkeit?', '<p>Beim Männchen kommen zum Gen 50 Prozentpunkte hinzu. 80 % ergeben einen sicheren Versuch und 30 % Chance auf einen zweiten. Beim Weibchen ändert sich die Schwangerschaftschance relativ um bis zu ±25 %. 80 % erhöhen eine Basis von 10 % auf 11,5 %.</p><p>Mit besserer Lebensdauer bleibt ein Tier länger zuchtfähig. Die Gene ändern die Albino-Chance je Jungtier nicht.</p>'],
       ['Wie entstehen Albinos?', '<p>Tiere aus dem Offline-Markt sind bestätigte Nichtträger. Zwei Nichtträger bekommen mit 5 % Chance einen Träger. Mit einem Träger sind es 25 %, mit einem Albino 50 %. Sobald ein Elternteil kein Träger und kein Albino ist, sind sichtbare Albinos ausgeschlossen.</p>' +
         '<p>Je Jungtier wird einzeln gewürfelt. Zwei Träger haben 10 % Albino-Chance, Träger mit Albino 20 %, zwei Albinos 30 %. Alle anderen Jungen aus zwei Albinos sind bestätigte Träger.</p>'],
-      ['Was verrät die Genanalyse?', '<p>Die Forschungsstation bestimmt einmalig für Zoogeld, ob ein Tier die Anlage trägt. Der Befund bleibt gespeichert. Nach der Geburt eines Albinos sind seine Eltern automatisch bekannt. Bei allen anderen unklaren Fällen steht „Unbekannt“.</p><button class="primary" data-open="research-station">Zur Forschungsstation</button>'],
+      ['Was verrät die Genanalyse?', '<p>Das Genlabor bestimmt einmalig für Zoogeld, ob ein Tier die Anlage trägt. Der Befund bleibt gespeichert. Nach der Geburt eines Albinos sind seine Eltern automatisch bekannt. Bei allen anderen unklaren Fällen steht „Unbekannt“.</p><button class="primary" data-open="genlabor">Zum Genlabor</button>'],
       ['Was passiert, wenn ich länger nicht spiele?', '<p>Dein Zoo läuft bis zu 24 Stunden weiter. Danach beginnt die Winterpause, bis du wieder spielst.</p>' +
         '<p>Welche Todesfälle, Geburten und Trächtigkeiten du bei der Rückkehr im Bericht siehst, stellst du je Gehege unter <strong>Automatik</strong> ein.</p>'],
     ]],
@@ -1451,27 +1421,21 @@ function faqPage() {
 function researchUnlockPanel() {
   const shortfall = Math.max(0, Math.ceil(researchStationCost - zoo.cash));
   return '<div class="wood-dialog-panel">' +
-    '<p>Forschungsstation jetzt für einmalig ' + format.format(researchStationCost) + ' Zoogeld freischalten?</p>' +
+    '<p>Genlabor jetzt für einmalig ' + format.format(researchStationCost) + ' Zoogeld freischalten?</p>' +
     '<button type="button" class="primary wide" data-action="unlock-research"' + (shortfall ? ' disabled' : '') +
     '><span>Jetzt freischalten</span>' + money(researchStationCost, 'coin', true) + '</button>' +
     (shortfall ? '<p class="research-unlock-shortfall">Dir fehlen ' + format.format(shortfall) + ' Zoogeld.</p>' : '') + '</div>';
 }
 
-function researchStationPage() {
-  const content = zoo.research.unlocked ? speciesList.map(([kind, info]) => {
-    const pen = zoo.pens.find(pen => enclosureInfo(zoo, pen).kind === kind);
-    return woodPanel(info.name, researchProjectPanel(pen, kind));
-  }).join('') : woodPanel('Zuchtforschung',
-    '<p>Jedes abgeschlossene Forschungsprojekt erhöht die Zuchtchance einer Tierart dauerhaft um einen Prozentpunkt. Die Kosten steigen pro Stufe um 25 % des ersten Artpreises. Verschiedene Arten lassen sich parallel erforschen.</p>' +
-    '<div class="detail-actions"><button class="primary" data-open="research-unlock">Forschungsstation freischalten</button></div>');
+function genLabPage() {
   const unknown = zoo.animals.filter(a => traitStatus(a) === 'unknown');
-  const lab = woodPanel('Genanalyse', '<p>Der Befund bleibt beim Tier. Käufe im Offline-Markt sind immer Nichtträger.</p>' +
+  const lab = woodPanel('Genanalyse', '<p>Die Analyse zeigt, ob dein Tier die Albino-Anlage trägt. Der Befund bleibt beim Tier. Käufe im Offline-Markt sind immer Nichtträger.</p>' +
     (zoo.research.unlocked ? (unknown.length ? unknown.map(a =>
       '<div class="detail-actions"><button class="secondary" data-open="animal" data-id="' + a.id + '">' +
       escapeText(a.name) + '</button>' + analysisButton(a) + '</div>').join('') :
-      '<p>Alle Befunde sind bekannt.</p>') : '<p>Schalte die Station für die Analyse frei.</p>'));
-  return '<article class="office-home research-station"><h1 class="page-title" tabindex="-1">Forschungsstation</h1>' +
-    '<div class="detail-sections">' + lab + content + '</div></article>';
+      '<p>Alle Befunde sind bekannt.</p>') : '<p>Schalte das Genlabor für die Analyse frei.</p><button class="primary" data-open="research-unlock">Genlabor freischalten</button>'));
+  return '<article class="office-home genlabor"><h1 class="page-title" tabindex="-1">Genlabor</h1>' +
+    '<div class="detail-sections">' + lab + '</div></article>';
 }
 
 const diaryYear = () => Math.floor(zoo.time / MONTH / 12);
@@ -1649,7 +1613,7 @@ function showView(key, id = null, back = view) {
     visitors: ['Besucher', visitorsView],
     'task-book': ['Aufgabenbuch', taskBookView],
     settings: ['Einstellungen', settingsView],
-    'research-unlock': [!zoo.research.unlocked && 'Forschungsstation freischalten', researchUnlockPanel],
+    'research-unlock': [!zoo.research.unlocked && 'Genlabor freischalten', researchUnlockPanel],
   };
   const [title, content] = views[key] ?? [];
   if (!title && key === 'build-config' && view) {
@@ -1796,8 +1760,7 @@ function runAction(data) {
     }
     case 'enclosure-upgrade': return upgradeEnclosure(zoo, id) && 'Ein Tierplatz freigeschaltet.';
     case 'analyze': return analyzeAnimal(zoo,id) && animalById(id).name + ' · ' + traitLabel(animalById(id));
-    case 'unlock-research': return unlockResearch(zoo) && 'Forschungsstation freigeschaltet.';
-    case 'start-breeding-research': return startBreedingResearch(zoo, penById(id)) && 'Forschungsprojekt gestartet.';
+    case 'unlock-research': return unlockResearch(zoo) && 'Genlabor freigeschaltet.';
     default: return false;
   }
 }
@@ -1926,8 +1889,8 @@ document.addEventListener('click', async event => {
     goToPage('office', '#buero/finanzen');
   } else if (data.open === 'diary') {
     goToPage('office', diaryRoute);
-  } else if (data.open === 'research-station') {
-    goToPage('office', '#buero/forschung');
+  } else if (data.open === 'genlabor') {
+    goToPage('office', '#buero/genlabor');
   } else if (data.open === 'holding') {
     goToPage('office', holdingRoute);
   } else if (data.holdingBack !== undefined && holdingKind()) {
@@ -2026,7 +1989,7 @@ document.addEventListener('click', async event => {
       closeView();
     } else if (data.action === 'unlock-research' && view?.key === 'research-unlock') {
       closeView();
-      app.querySelector('.research-station h1')?.focus({ preventScroll: true });
+      app.querySelector('.genlabor h1')?.focus({ preventScroll: true });
     } else if (data.action === 'place') {
       backView();
     } else if (data.action === 'raise' && view?.key === 'nursery-animals') {
@@ -2073,12 +2036,6 @@ function syncTime(returning = false) {
   return report;
 }
 
-function researchDisplayState(kind) {
-  const project = breedingResearch(zoo, kind);
-  return [project.observable, project.complete, project.remaining === null ? null : realDuration(project.remaining),
-    project.remaining === null && !project.complete && Math.max(0, Math.ceil(project.cost - zoo.cash))];
-}
-
 function enclosureUpgradeShortfall(id) {
   const pen = penById(id);
   const price = pen && enclosureUpgradePrice(zoo, pen);
@@ -2096,7 +2053,6 @@ function refresh(returning = false) {
   const snapshot = () => {
     const selected = animalById(activeAnimalId);
     const section = penSection();
-    const researchPen = section === 'forschung' && penById(activePenId);
     return JSON.stringify([zoo.log[0],
       office==='finanzen' && zoo.ledger.net,
       office==='gastronomie-bauen' && zoo.cash,
@@ -2113,10 +2069,9 @@ function refresh(returning = false) {
       zoo.research.unlocked,
       inNursery && zoo.cash>=nurseryPrices[zoo.nurseryPlaces],
       shopping && [zoo.tokens, zoo.shopPurchases],
-      office === 'forschung' && zoo.research.unlocked &&
-        speciesList.map(([kind]) => researchDisplayState(kind)),
+      office === 'genlabor' && zoo.research.unlocked &&
+        zoo.animals.filter(a => traitStatus(a) === 'unknown').map(a => zoo.cash >= genetics[a.kind].analysis),
       view?.key === 'research-unlock' && Math.max(0, Math.ceil(researchStationCost - zoo.cash)),
-      zoo.research.unlocked && researchPen && researchDisplayState(enclosureInfo(zoo, researchPen).kind),
       activePenId && [
         penSection() === 'verwaltung' && enclosureUpgradeShortfall(activePenId)], zoo.cash > 0]);
   };

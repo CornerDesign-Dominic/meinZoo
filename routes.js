@@ -2,8 +2,8 @@ import { species } from './balance.js';
 
 // Nur die Adresse auswerten. Ob das Ziel im Spielstand existiert und wohin
 // „Zurück“ führt, entscheidet app.js anhand von Zoo und Browserverlauf.
-export const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', forschung: 'Forschung', automatik: 'Automatik' };
-const penRoute = (hash = window.location.hash) => hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|forschung|automatik))?$/);
+export const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', zucht: 'Zucht', automatik: 'Automatik' };
+const penRoute = (hash = window.location.hash) => hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|zucht|automatik))?$/);
 export const penFromHash = (hash = window.location.hash) => Number(penRoute(hash)?.[1]) || null;
 export const penSection = (hash = window.location.hash) => penRoute(hash)?.[2] ?? '';
 export const animalFromHash = (hash = window.location.hash) => Number(hash.match(/^#tier-(\d+)$/)?.[1]) || null;
@@ -35,5 +35,5 @@ export const managementPage = (hash = window.location.hash) => {
 export const officeSection = (hash = window.location.hash) => marketRouteMatch(hash) ? 'tierkauf' :
   holdingRouteMatch(hash) ? 'uebergangslager' :
   managementPage(hash) ? 'verwaltung' :
-    hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen|faq|finanzen|tagebuch|konto)$/)?.[1];
+    hash.match(/^#buero\/(aufbau|genlabor|aufzuchtstation|gastronomie-bauen|faq|finanzen|tagebuch|konto)$/)?.[1];
 export const standFromHash = (hash = window.location.hash) => Number(hash.match(/^#stand-(\d+)$/)?.[1]) || null;

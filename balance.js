@@ -1,6 +1,6 @@
 import { HOUR, DAY } from './species-rules.js';
 export * from './species-rules.js';
-export { species, enclosurePlans, adultReleasePrices, researchProjects, growth, genetics } from './species-data.js';
+export { species, enclosurePlans, adultReleasePrices, growth, genetics } from './species-data.js';
 
 export const nurseryPrices = [5000,5000,10000,15000,20000,30000,40000,50000,75000,100000];
 export const nurseryCapacity = nurseryPrices.length;

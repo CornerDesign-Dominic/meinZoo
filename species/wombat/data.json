@@ -14,7 +14,7 @@
     "adultGroup": {
       "m": [
         1,
-        2
+        1
       ],
       "w": [
         1,
@@ -36,8 +36,7 @@
     },
     "reproduction": {
       "attempts": 1,
-      "base": 15,
-      "maxBonus": 15,
+      "base": 14,
       "litter": [
         1,
         1
@@ -46,7 +45,7 @@
       "birthIntervalMonths": 8
     },
     "appeal": 17,
-    "adultReward": 24,
+    "adultReward": 20,
     "feed": 7,
     "fact": "Wombats graben unterirdische Baue. Die Öffnung ihres Beutels zeigt nach hinten.",
     "food": "Gräser, Kräuter und Seggen"
@@ -55,10 +54,6 @@
     "area": 140,
     "fence": "mesh",
     "basePrice": 6000
-  },
-  "research": {
-    "cost": 15000,
-    "hours": 16
   },
   "adultReleasePrice": 400,
   "growth": {

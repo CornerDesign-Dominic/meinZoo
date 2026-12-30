@@ -29,7 +29,7 @@ Ein erwachsenes, nicht eng verwandtes Paar reicht für die Zucht. Die männliche
 
 Zoogeld deckt Bau und Betrieb. Einnahmen und laufende Kosten werden fortlaufend berechnet. Ein angerechneter echter Tag entspricht einem Zoo-Jahr fürs Tieralter. Pro Abwesenheit werden bis zu 24 Stunden nachgeholt. Die Arten haben eigene Lebensspannen und Fortpflanzungsrhythmen.
 
-Die Forschung im Büro enthält Hinweise zur Haltung und Fortpflanzung. Onlinehandel, Festpreisangebote, Auktionen und gezielte Verpaarung sind für spätere Versionen vorgesehen.
+Das Genlabor im Büro prüft die Albino-Anlage. Onlinehandel, Festpreisangebote, Auktionen und gezielte Verpaarung sind für spätere Versionen vorgesehen.
 
 ## Aufgabenbuch und Tutorial
 
@@ -47,7 +47,7 @@ Jede Tierart bewohnt im Zoo höchstens ein Gehege. Bereits vorhandene Tiere aus 
 
 ## Haltungsgrenzen
 
-Rotfüchse haben 12 Plätze, davon höchstens 1 ausgewachsenes Männchen und 6 ausgewachsene Weibchen. Löwen behalten 9 Plätze. Bei den übrigen Arten entspricht die maximale Kapazität der Summe beider Geschlechtergrenzen und der größten Wurfgröße, begrenzt auf 5 bis 13 Plätze. Jeder Ausbau bringt einen Platz. Der Preis steigt je Stufe um 20 % des ersten Ausbaupreises, auf ganze Zoogeld gerundet.
+Rotfüchse haben 12 Plätze, davon höchstens 1 ausgewachsenes Männchen und 6 ausgewachsene Weibchen. Löwen behalten 9 Plätze. Bei den übrigen Arten entspricht die maximale Kapazität der Summe beider Geschlechtergrenzen und der größten Wurfgröße, begrenzt auf 5 bis 13 Plätze. Jeder Ausbau bringt einen Platz. Der Preis steigt je Stufe um 10 % des Baupreises, auf ganze Zoogeld gerundet.
 
 Je Art gelten getrennte Obergrenzen für ausgewachsene Männchen und Weibchen einschließlich Senioren. Jungtiere brauchen nur einen Platz. Überzählige Tiere gelangen bei Geburt, beim Erwachsenwerden und beim Laden alter Spielstände automatisch ins Übergangslager. Die optionale Einlagerung aller herangewachsenen Jungtiere bleibt verfügbar.
 
@@ -61,7 +61,9 @@ Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Geh
 
 ## Vergleichsrechnung
 
-Die globalen Werte stehen in `balance.js` und `species-rules.js`, die Artwerte in `species/<id>/data.json`. Nach Änderungen `npm run species` ausführen. Mit `npm test` die Logik prüfen. `npm run compare` gibt 21 reproduzierbare JSON-Zeilen für zwei Spieltage aus. Mit `npm run compare -- 5` sind fünf Tage möglich. Alle Werte sind Summen für den gewählten Zeitraum, Lager und Aufzucht sind Endbestände.
+`node scripts/release-balance.js` simuliert den Zehnerplan aus Notion unabhängig vom aktiven Katalog. Je Szenario starten 10.000 Zoos mit unverwandten erwachsenen Zuchttieren. Feste Besetzung, ein Versuchstermin pro Monat, keine Alterung der Eltern. Die 70/30-Erlöse sind erwartete Bruttowerte je Geburtstag ohne Wartezeit, Platz- oder Budgetgrenzen. Spalte 12 ist der feste Planwert, 11 und 13 sind die historischen V3-Grenzen.
+
+Die globalen Werte stehen in `balance.js` und `species-rules.js`, die Artwerte in `species/<id>/data.json`. Nach Änderungen `npm run species` ausführen. Mit `npm test` die Logik prüfen. `npm run compare` gibt sieben reproduzierbare JSON-Zeilen für zwei Spieltage aus. Mit `npm run compare -- 5` sind fünf Tage möglich. Alle Werte sind Summen für den gewählten Zeitraum, Lager und Aufzucht sind Endbestände.
 
 Nur das Testmodell wiederholt Tierarten ab fünf Gehegen. Es beginnt mit zehn Aufzuchtplätzen, voll ausgebauten Gehegen, erwachsenen Gründertieren, einem Getränkeverkauf bzw. ab drei Gehegen allen drei Verkaufsarten und ausreichendem Guthaben. Es kauft keine Gebäude während der Messung. Die Zucht folgt den aktuell implementierten Regeln. Der Testspieler versucht stündlich, sieben von zehn Nachkommen jung und die übrigen nach dem Heranwachsen auszuwildern. Die Aufzucht ist durch die tatsächlich verfügbaren Plätze begrenzt. Auswilderungen, Einnahmen und Kosten werden mit dem Kontostand abgeglichen. Die Zielmargen sind keine Eingabe. Die Vergleichszoos behalten ihre Verkaufsstellen auf Stufe 1. Der Wert operating enthält alle laufenden Kosten inklusive Futter und Wareneinsatz.
 
@@ -94,15 +96,15 @@ Jedes der vier Gene wird unabhängig um den gerundeten Elternmittelwert gezogen.
 | Art | Max. ♂ / ♀ | Kauf TM | Nachzucht TM jung / erwachsen / Senior |
 |---|---|---:|---|
 | Rotfuchs | 1 / 6 | 24 | 3 / 6 / 1 |
-| Wombat | 2 / 2 | 40 | 12 / 24 / 4 |
+| Wombat | 1 / 2 | 40 | 10 / 20 / 4 |
 | Löwe | 1 / 4 | 160 | 9 / 18 / 3 |
-| Braunbär | 1 / 3 | 270 | 45 / 90 / 18 |
+| Braunbär | 1 / 2 | 270 | 40 / 80 / 16 |
 
-Käufe im Offline-Markt sind bestätigte Nichtträger. Bei zwei Nichtträgern beträgt die Trägerchance 5 % je Jungtier. Ein Nichtträger schließt sichtbare Albinos im Wurf aus. Zwei Träger haben 10 %, Träger mit Albino 20 % und zwei Albinos 30 % Chance je Jungtier. Die Genanalyse in der Forschungsstation oder Tierakte zeigt den Befund einmalig gegen Zoogeld. Eindeutige Befunde sind kostenlos.
+Käufe im Offline-Markt sind bestätigte Nichtträger. Bei zwei Nichtträgern beträgt die Trägerchance 5 % je Jungtier. Ein Nichtträger schließt sichtbare Albinos im Wurf aus. Zwei Träger haben 10 %, Träger mit Albino 20 % und zwei Albinos 30 % Chance je Jungtier. Die Genanalyse im Genlabor oder Tierakte zeigt den Befund einmalig gegen Zoogeld. Eindeutige Befunde sind kostenlos.
 
 Beim Laden älterer Spielstände bleiben bekannte Befunde erhalten. Das vierte Gen erhält bei fehlendem Wert 50 %. Das Seniorenalter folgt der Lebensdauerveranlagung. Nach der artspezifischen Altersgrenze steigt das Sterberisiko fortlaufend. Im Übergangslager ruht die Alterung.
 
-Die Forschungsstation kostet 100.000 Zoogeld. Jede Stufe verbessert die Art um einen Prozentpunkt. Der Preis steigt jeweils um ein Viertel des ersten Projektpreises. Ein Neubau der Aufzuchtstation kostet 5.000 Zoogeld inklusive eines Platzes. Neun weitere Plätze sind einzeln kaufbar. Spielstände von vor der Umstellung behalten ihre fünf Plätze. Laufende Trächtigkeiten behalten ihren Termin und die bisherige Wurfspanne.
+Das Genlabor kostet einmalig 100.000 Zoogeld. Die Basis pro Versuch steht in animal.reproduction.base. Die Fruchtbarkeit bestimmt beim Männchen die Versuche und beim Weibchen den Faktor 0,75 bis 1,25. Ein Neubau der Aufzuchtstation kostet 5.000 Zoogeld inklusive eines Platzes. Neun weitere Plätze sind einzeln kaufbar. Spielstände von vor der Umstellung behalten ihre fünf Plätze. Laufende Trächtigkeiten behalten ihren Termin und die bisherige Wurfspanne.
 
 Unter **Gehege → Automatik** lassen sich Auswilderungen bei Geburt und bei Eintritt ins Seniorenalter getrennt aktivieren. Beide starten ausgeschaltet. Die Werte werden erst mit „Auswilderung speichern“ übernommen. Jungtiere ab dem jeweiligen Gendurchschnitt bleiben im Zoo. Voreingestellt sind 50 % und der Schutz aller Albinos. Bei Senioren ist ein erwachsener, passender und mit dem verbleibenden Bestand nicht verwandter Nachfolger voreingestellt. Er zieht direkt ein. Bestehende Senioren werden beim Einschalten nicht rückwirkend ausgewildert.
 
@@ -120,7 +122,7 @@ Der Serververtrag in server/firestore-model.js ist für vertrauenswürdige Serve
 | zoos/{zooId} | Eigentümer, Revision, Spielzeit, Konten, Reserve, Ansehen |
 | zoos/{zooId}/enclosures/{id} | Gruppengrenzen über Art, Belegung, Darstellung, Ansehen, nächstes bekanntes Ereignis |
 | zoos/{zooId}/buildings/{id} | Verkaufsstellen |
-| zoos/{zooId}/research/{kind}, records/{kind} | Projekte und Rekorde pro Art |
+| zoos/{zooId}/records/{kind} | Rekorde pro Art |
 | zoos/{zooId}/missions/book | Tutorial und Aufgabenfortschritt |
 | animals/{id} | Einzelakte oder reduziertes Archiv unter derselben ID |
 | zoos/{zooId}/inventory/{id}, achievements/{id}, simulation/{id} | Reservierte Pfade für spätere Ausbaustufen |

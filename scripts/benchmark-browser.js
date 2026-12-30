@@ -23,7 +23,7 @@ const sdk={
  'firebase-config.js':"export const cloudEnabled=true,appCheckSiteKey='fixture',firebaseConfig={};"
 };
 async function trial(n,width,absent){
- const user=randomUUID(),z=ensureIdentities(setup(n,1));
+ const user=randomUUID(),z=ensureIdentities(setup(n));
  z.ownerUid=user;
  const raw=JSON.stringify(z);
  await db.doc('imports/'+user).create({sha256:createHash('sha256').update(raw).digest('hex')});

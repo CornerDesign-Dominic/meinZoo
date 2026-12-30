@@ -72,7 +72,7 @@ export function buttonCommand(z,data,selection,holding){
       return [action,{animalId}];
     case 'release-holding':return [action,{animalIds:holding().animals.map(a=>a.globalId)}];
     case 'breeding-automation':return [action,{penId,setting,enabled:!pen?.[setting]}];
-    case 'demolish':case 'enclosure-upgrade':case 'start-breeding-research':return [action,{penId}];
+    case 'demolish':case 'enclosure-upgrade':return [action,{penId}];
     case 'unlock-research':return [action,{}];
     default:return null;
   }

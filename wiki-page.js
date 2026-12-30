@@ -1,6 +1,6 @@
 import { speciesImage } from './species-images.js';
 import { DAY, MONTH, breedingBookPage, climates, enclosurePlans, genetics, growth,
-  releaseCost, releaseTokens, researchProjects, species } from './game.js';
+  releaseCost, releaseTokens, species } from './game.js';
 import { wildlife } from './wildlife.js';
 import { findSpecies } from './species-catalog.js';
 import { chromeIcon, escapeText, lifePhaseIcons, sexIcon } from './zoo-view.js';
@@ -90,9 +90,8 @@ function wikiCare(kind, zoo) {
     woodPanel('Kosten in Zoogeld','<dl>'+rows([['Gehegebau',gold(plan.basePrice)],
       ...['Jungtier','Erwachsen','Senior'].map(stage=>['Auswilderung · '+stage,gold(releaseCost(kind,stage))])])+'</dl>') +
     woodPanel('Aufzucht', '<dl>' + rows([
-      ['Basis-Zuchtchance',info.reproduction.base+'–'+(info.reproduction.base+info.reproduction.maxBonus)+' %'],
+      ['Basis-Zuchtchance',info.reproduction.base+' %'],
       ['Genanalyse',gold(genetics[kind].analysis)],
-      ['Erste Forschung',gold(researchProjects[kind].cost)],
       ['Tragzeit', wikiGameDuration(gestation)],
       ['Zuchtpause nach der Geburt', wikiGameDuration(birthInterval - gestation)],
       ['Jungtiere pro Wurf', range(litter)],

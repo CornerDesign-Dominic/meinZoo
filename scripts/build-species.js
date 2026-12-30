@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { climates, fences, enclosureCapacity, DAY, MONTH, HOUR } from '../species-rules.js';
+import { climates, fences, enclosureCapacity, DAY, MONTH } from '../species-rules.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const slug=/^[a-z][a-z0-9_-]{0,62}$/;
@@ -35,7 +35,7 @@ export function compileSpecies(entries){
   const catalog={},layouts={},wildlife={},animations={},versions={},updates=new Map();
   if(!entries.length)throw Error('Keine Tierarten');
   for(const entry of [...entries].sort((a,b)=>a.order-b.order || a.id.localeCompare(b.id,'en'))){
-    const {id,animal:a,enclosure,research,adultReleasePrice,growth,genetics,wiki,habitat:h,animation,images}=entry;
+    const {id,animal:a,enclosure,adultReleasePrice,growth,genetics,wiki,habitat:h,animation,images}=entry;
     function check(ok,label){if(!ok)throw Error(entry.folder+': '+label)}
     check(id===entry.folder && slug.test(id) && !(id in catalog),'ID fehlt, ungültig oder doppelt');
     check(Number.isSafeInteger(entry.order),'Sortierung');
@@ -49,7 +49,7 @@ export function compileSpecies(entries){
     check(fields(a,'name latin enclosureName region fact food') && Object.hasOwn(climates,a.climate),'Stammdaten/Klima');
     check(fields(wiki,'length weight lifespan diet range habitat activity mating maturity gestation litter social group behavior')
       && fields(wiki.conservation,'label statusIcon trend threats zooBreeding'),'Wiki');
-    check([a.price,a.area,a.appeal,a.feed,a.adultReward,adultReleasePrice,research.cost,research.hours,
+    check([a.price,a.area,a.appeal,a.feed,a.adultReward,adultReleasePrice,
       enclosure.basePrice,enclosure.area,genetics.analysis,growth.sigma,growth.half,animation.stride].every(positive),'Kosten oder Artwerte');
     check(range(genetics.fertility,0,100) && range(genetics.senior) && genetics.mortality>=genetics.senior[1] &&
       range(growth.means) && growth.tail>growth.means[1] && range(a.bodyLength) && range(a.lifespan),'Genetik und Wachstum');
@@ -58,12 +58,13 @@ export function compileSpecies(entries){
       check(positive(a.adult[sex]) && a.adult[sex]<genetics.senior[0] && range(group,0,sex==='m'?2:6)
         && group.every(Number.isInteger) && group[1]>=1,'Haltungsgrenze '+sex);
     }
-    const {gestationDays,birthIntervalMonths,...r}=a.reproduction;
+    const {gestationDays,birthIntervalMonths,attempts,base,litter}=a.reproduction;
+    const r={attempts,base,litter};
     r.gestation=Math.round(gestationDays*DAY/365);
     r.birthInterval=birthIntervalMonths*MONTH;
     check(range(r.litter,1) && r.litter.every(Number.isInteger) && positive(r.attempts) &&
       positive(r.gestation) && positive(r.birthInterval) && r.birthInterval>=r.gestation &&
-      r.base>=0 && r.maxBonus>=0 && r.base+r.maxBonus<=100,'Fortpflanzung');
+      Number.isFinite(r.base) && r.base>=0 && r.base<=100,'Fortpflanzung');
     const plan={...enclosureCapacity(a),...enclosure};
     check(Object.hasOwn(fences,plan.fence) && plan.min===3 && Number.isInteger(plan.max) &&
       plan.max>=5 && plan.max<=13,'Gehege');
@@ -95,7 +96,7 @@ export function compileSpecies(entries){
     }
     check(animation.pauseChance>=0 && animation.pauseChance<=1,'Pausenwahrscheinlichkeit');
     if(entry.style)styles.push(entry.style);
-    catalog[id]={animal:{...a,reproduction:r},plan,research:{cost:research.cost,duration:research.hours*HOUR},
+    catalog[id]={animal:{...a,reproduction:r},plan,
       adultReleasePrice,growth,genetics};
     layouts[id]=h;
     wildlife[id]=wiki;
@@ -119,7 +120,6 @@ const select=key=>Object.fromEntries(Object.entries(registry).map(([id,data])=>[
 export const species=select('animal');
 export const enclosurePlans=select('plan');
 export const adultReleasePrices=select('adultReleasePrice');
-export const researchProjects=select('research');
 export const growth=select('growth');
 export const genetics=select('genetics');
 `,

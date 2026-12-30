@@ -795,7 +795,7 @@
   text-underline-offset: 3px;
 }
 
-.research-chance {
+.breeding-chance {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -803,14 +803,9 @@
   color: #3f572f;
 }
 
-.research-chance strong {
+.breeding-chance strong {
   font-size: 2rem;
   line-height: 1.25;
-}
-
-:is(.enclosure-forschung, .research-station) progress {
-  width: 100%;
-  accent-color: #546a43;
 }
 
 .animal-file .enclosure-plaque {
@@ -878,25 +873,25 @@
 }
 
 .animal-file-partners .enclosure-verwaltung .detail-sections,
-.enclosure-forschung .detail-sections,
-.research-station .detail-sections {
+.enclosure-zucht .detail-sections,
+.genlabor .detail-sections {
   gap: 9px;
 }
 
-:is(.enclosure-forschung, .research-station) .wood-panel-body > * + :is(p, dl) {
+:is(.enclosure-zucht, .genlabor) .wood-panel-body > * + :is(p, dl) {
   margin-top: 4px;
 }
 
-:is(.enclosure-forschung, .research-station) dl > div {
+:is(.enclosure-zucht, .genlabor) dl > div {
   gap: 8px;
   border-color: #aa855969;
 }
 
-:is(.enclosure-forschung, .research-station) dl > div:first-child {
+:is(.enclosure-zucht, .genlabor) dl > div:first-child {
   border-top: 0;
 }
 
-:is(.enclosure-forschung, .research-station) .currency .chrome-icon {
+:is(.enclosure-zucht, .genlabor) .currency .chrome-icon {
   width: 23px;
   height: 23px;
 }

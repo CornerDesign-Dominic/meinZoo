@@ -30,7 +30,7 @@ const commands = {
   build:animal, assign:{...animal,...pen}, move:animal, raise:{...animal,slot:n=>n===null||count(n)},
   release:animal, 'release-holding':{animalIds:selection}, 'return':animal, analyze:animal,
   'cancel-release':animal, 'retry-release':animal, 'enclosure-upgrade':pen, demolish:pen,
-  'nursery-expand':{expected:count}, 'unlock-research':{}, 'start-breeding-research':pen,
+  'nursery-expand':{expected:count}, 'unlock-research':{},
   'breeding-automation':{...pen,setting:oneOf('breedingPaused','storeMatured','refillBreeders'),enabled:v=>typeof v==='boolean'},
   'configure-release':{...pen,reserve:count,settings:v=>exact(v,settings)},
   stand:{kind:known(game.concessions)}, 'stand-upgrade':stand,
@@ -76,7 +76,6 @@ export function apply(z,{action,args:a},now) {
     case 'enclosure-upgrade': return game.upgradeEnclosure(z,p.id);
     case 'demolish': return game.demolish(z,p.id);
     case 'unlock-research': return game.unlockResearch(z);
-    case 'start-breeding-research': return game.startBreedingResearch(z,p);
     case 'analyze': return game.analyzeAnimal(z,subject.id);
     case 'breeding-automation': return !!p[a.setting]===a.enabled || game.setBreedingAutomation(p,a.setting);
     case 'stand': return game.buildStand(z,a.kind);

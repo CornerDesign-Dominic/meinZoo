@@ -23,7 +23,7 @@ const amount=(key)=>sum(s=>s.day[key]);
 const gib=2**30, positive=x=>Math.max(0,x);
 const dailySec=sum(s=>s.day.ms.reduce((acc,t)=>acc+Math.ceil(t/100)*.1,0));
 const baseBytes=sum(s=>{
-  const z=ensureIdentities(setup(s.n,1));
+  const z=ensureIdentities(setup(s.n));
   const docs=initialDocuments(z,'benchmark');
   return s.checkpoint+[...docs].reduce((n,d)=>n+Buffer.byteLength(JSON.stringify(d)),0);
 });

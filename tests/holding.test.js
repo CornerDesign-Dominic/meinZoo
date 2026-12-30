@@ -152,7 +152,7 @@ test('legacy overflow setting never acts as a pause, even at capacity', () => {
 });
 
 test('all enclosure upgrades use increasing prices and have matching resident positions', () => {
-  for (const [kind,max] of Object.entries({fox:12,lion:9,wombat:5,bear:7})) {
+  for (const [kind,max] of Object.entries({fox:12,lion:9,wombat:5,bear:6})) {
     const [z,p]=setup('mw',kind);
     const plan=enclosurePlans[kind];
     assert.equal(p.capacity,3);
@@ -185,10 +185,10 @@ test('retired species cannot be bought or contribute to a running zoo',()=>{
   const before=stats(z).reputation;
   z.pens.push({...p,id:100,kind:'meerkat'});
   z.animals.push({...z.animals[0],id:101,kind:'meerkat',pen:100});
-  z.research.projects.meerkat={remaining:100};
+  z.research.projects={meerkat:{remaining:100}};
   const loaded=loadGame(z);
   assert.equal(loaded.pens.length,1);
   assert.equal(loaded.animals.length,2);
-  assert.equal(loaded.research.projects.meerkat,undefined);
+  assert.equal(loaded.research.projects,undefined);
   assert.equal(stats(loaded).reputation,before);
 });

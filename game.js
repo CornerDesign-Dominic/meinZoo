@@ -4,7 +4,7 @@ import { operating } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
 import { attractions, planTour, visitPens } from './tours.js';
 import { DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
-  researchProjects, releaseByStage, concessions, species, enclosurePlans,
+  releaseByStage, concessions, species, enclosurePlans,
   dailyPurchaseLimit, genetics, economyRules as rules } from './balance.js';
 import { animalGenes, animalAppeal, attemptCount, deathRisk, geneQuality, inheritTraits,
   pregnancyRate, rollLengthMm, rollPurchaseGenes, seniorAge, traitStatus } from './genetics.js';
@@ -23,7 +23,7 @@ export const penName = (zoo, pen) => species[penKind(zoo, pen)].enclosureName;
 
 export function newGame(now = Date.now()) {
   return { identityVersion: 1, zooId: globalId('z'), version: 3, cash: rules.startingCash, tokens: rules.startingTokens, time: 0, updated: now, carry: 0, nurseryPlaces:0, ledger:newLedger(), gate: newGate(),
-    research: { unlocked: false, projects: {} }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
+    research: { unlocked: false }, breedingBook: {}, diary: {}, pens: [], animals: [], log: [], nextId: 1, stands: [] };
 }
 
 export function loadGame(saved, now = Date.now()) {
@@ -31,10 +31,6 @@ export function loadGame(saved, now = Date.now()) {
   if (saved?.animals && saved.pens) {
     saved = { ...saved, animals: saved.animals.filter(a => a.kind !== 'meerkat'),
       pens: saved.pens.filter(p => p.kind !== 'meerkat' && (p.kind || p.climate !== 'dry')) };
-    if (saved.research?.projects?.meerkat) {
-      const { meerkat, ...projects } = saved.research.projects;
-      saved.research = { ...saved.research, projects };
-    }
   }
   const zoo = restoreGame(saved, now);
   delete zoo.releaseReputation;
@@ -74,6 +70,12 @@ export function loadGame(saved, now = Date.now()) {
     }
   }
   for (const stand of zoo.stands) delete stand.condition;
+  applyHoldingLimits(zoo);
+  return zoo.identityVersion === 1 && zoo.zooId ? zoo : ensureIdentities(zoo);
+}
+
+// Auch nach Änderungen der Artgrenzen bleiben überzählige Tiere im Lager erhalten.
+export function applyHoldingLimits(zoo) {
   const groups = residentsByPen(zoo);
   for (const pen of zoo.pens) {
     pen.capacity = Math.max(pen.capacity, enclosurePlans[pen.kind].min);
@@ -95,12 +97,13 @@ export function loadGame(saved, now = Date.now()) {
       }
     }
   }
-  return zoo.identityVersion === 1 && zoo.zooId ? zoo : ensureIdentities(zoo);
 }
 
 function restoreGame(saved, now) {
   if (saved?.version === 3) {
-    const { research = { unlocked: false, projects: {} }, breedingUpgrades, ...game } = loadNurserySlots(saved);
+    // Alte Projekte verfallen. Der einmal bezahlte Laborzugang bleibt erhalten.
+    const { research: legacy, breedingUpgrades, ...game } = loadNurserySlots(saved);
+    const research = { unlocked: Boolean(legacy?.unlocked) };
     const hasBreeding = Boolean(saved.research || breedingUpgrades);
     if (hasBreeding && !Object.hasOwn(saved, 'keeper') && saved.pens.every(pen =>
       pen.kind && pen.capacity !== undefined && !Object.hasOwn(pen, 'clean'))) return loadDiary(loadBreedingBook({ ...game, research }));
@@ -626,56 +629,11 @@ export function breedingPartners(zoo, animal) {
 
 const readyToConceive = (zoo, animal) => !animal.pregnancy && Math.max(animal.recoveryUntil ?? 0, animal.retryAt ?? 0) <= zoo.time;
 
-export function breedingUpgrade(zoo, kind) {
-  const { base, maxBonus } = species[kind].reproduction;
-  const bonus = Math.min(maxBonus, zoo.research.projects[kind]?.bonus ?? 0);
-  return { base, bonus, maxBonus, chance: base + bonus };
-}
-
-function researchResidents(zoo, kind) {
-  const pen = zoo.pens.find(pen => penKind(zoo, pen) === kind);
-  return pen ? residents(zoo, pen.id).filter(animal => animal.kind === kind &&
-    zoo.time >= adulthoodTime(animal)) : [];
-}
-
-export function breedingResearch(zoo, kind) {
-  const { bonus, maxBonus } = breedingUpgrade(zoo, kind);
-  const { cost:first, duration } = researchProjects[kind];
-  const cost=first*(1+bonus*.25);
-  const remaining = zoo.research.projects[kind]?.remaining ?? null;
-  const observable = researchResidents(zoo, kind).length > 0;
-  return { cost, duration, remaining, observable, complete: bonus >= maxBonus };
-}
-
 export function unlockResearch(zoo) {
   if (zoo.research.unlocked || zoo.cash < researchStationCost) return false;
   spend(zoo,researchStationCost);
   zoo.research.unlocked = true;
   return true;
-}
-
-export function startBreedingResearch(zoo, pen) {
-  if (!zoo.research.unlocked || !pen) return false;
-  const kind = penKind(zoo, pen);
-  const { cost, duration, remaining, observable, complete } = breedingResearch(zoo, kind);
-  if (complete || remaining !== null || !observable || zoo.cash < cost) return false;
-  spend(zoo,cost);
-  const project = zoo.research.projects[kind] ??= { bonus: 0 };
-  project.remaining = duration;
-  return true;
-}
-
-function advanceResearch(zoo, delta) {
-  if (delta <= 0) return;
-  for (const [kind, project] of Object.entries(zoo.research.projects)) {
-    if (project.remaining == null) continue;
-    if (!researchResidents(zoo, kind).length) continue;
-    project.remaining -= delta;
-    if (project.remaining > 0) continue;
-    delete project.remaining;
-    project.bonus++;
-    log(zoo, 'Zuchtforschung abgeschlossen · ' + species[kind].name + ' · Zuchtchance jetzt ' + breedingUpgrade(zoo, kind).chance + ' %.');
-  }
 }
 
 export function setBreedingAutomation(pen, setting) {
@@ -698,7 +656,7 @@ export function breeding(zoo, pen) {
   if (!pairs.some(pair => pair.partners.some(female => readyToConceive(zoo, female)))) {
     return { rate: 0, message: 'Aktuell ist kein Weibchen zuchtbereit.' };
   }
-  return { rate: breedingUpgrade(zoo, kind).chance / 100, message: 'Zuchtversuche laufen automatisch.' };
+  return { rate: species[kind].reproduction.base / 100, message: 'Zuchtversuche laufen automatisch.' };
 }
 
 function pedigree(zoo, animal) {
@@ -1005,7 +963,6 @@ function simulate(zoo, delta, report, preview=false) {
       }
     }
   }
-  advanceResearch(zoo, delta);
   zoo.time += delta;
   if(preview){
     for(const a of zoo.animals)if(isInHolding(a))a.born+=delta;

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import {createPlayerZoo,createCommandHandler} from '../server/engine.js';
@@ -19,6 +20,22 @@ test('FB-04 Firestore', {skip:!host}, async t=>{
   const send=(store,data,user=uid)=>createCommandHandler(store,()=>time)({auth:{uid:user},data});
   const cmd=(z,action='resume',args={})=>({requestId:randomUUID(),revision:z.revision,zooId:z.zooId,action,args});
   const state=r=>JSON.parse(r.state);
+  await t.test('legacy project is removed once and paid lab access survives',async()=>{
+    const user=randomUUID();
+    const pointer=await a.open(user,null,start);
+    const ref=db.doc(paths.simulation(pointer.zooId,'core-0'));
+    const project=db.doc(paths.research(pointer.zooId,'fox'));
+    const core=JSON.parse(gunzipSync((await ref.get()).data().bytes));
+    core.research={unlocked:true,projects:{fox:{bonus:5,remaining:1000}}};
+    const bytes=gzipSync(JSON.stringify(core));
+    await ref.update({bytes});
+    await db.doc(paths.player(user)).update({'manifest.core':[createHash('sha256').update(bytes).digest('hex')]});
+    await project.create(core.research.projects.fox);
+    const next=state(await send(a,cmd(pointer),user));
+    assert.deepEqual(next.research,{unlocked:true});
+    assert.equal((await project.get()).exists,false);
+    assert.deepEqual(state(await send(b,cmd(next),user)).research,{unlocked:true});
+  });
   const z=createPlayerZoo(uid,1);
   buy(z,'fox','m',1);buildEnclosure(z,1);
   z.animals[0].carrier=true;z.animals[0].traitKnown=false;

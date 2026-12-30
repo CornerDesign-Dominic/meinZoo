@@ -4,7 +4,7 @@ import { ensureIdentities } from '../identity.js';
 import { initialDocuments,enclosureDocument } from '../server/firestore-model.js';
 
 for(const size of [1,10,50,100]){
-  const z=ensureIdentities(setup(size,.5));
+  const z=ensureIdentities(setup(size));
   const pen=z.pens[0], group=z.animals.filter(a=>a.pen===pen.id);
   const docs=initialDocuments(z,'benchmark');
   const overview=[],animals=[];

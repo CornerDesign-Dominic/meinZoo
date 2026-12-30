@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-import { newGame, species, buildStand, levels, offer, researchProjects } from '../game.js';
+import { newGame, species, buildStand, levels, offer, genetics } from '../game.js';
 import { speciesList, findSpecies } from '../species-catalog.js';
 import { habitatLayouts } from '../habitat-layouts.js';
 import { wikiPage, wikiTabKeys } from '../wiki-page.js';
@@ -10,13 +10,13 @@ import { gastronomyBuildPage, standPage } from '../gastronomy-page.js';
 import { financesPage } from '../finance-page.js';
 import { officePage } from '../office-page.js';
 
-test('Jede aktive Tierart hat vollständige Wiki-Seiten, Forschung und ein Gehege',()=>{
+test('Jede aktive Tierart hat vollständige Wiki-Seiten, Genanalyse und ein Gehege',()=>{
   const zoo = newGame(0);
   assert.equal(speciesList.length,Object.keys(species).length);
   for (const [kind,info] of speciesList) {
     assert.ok(findSpecies(info.latin).some(([id])=>id===kind));
     assert.ok(habitatLayouts[kind]?.nodes,kind);
-    assert.ok(researchProjects[kind]?.cost>0,kind);
+    assert.ok(genetics[kind]?.analysis>0,kind);
     for(const tab of wikiTabKeys){
       const html=wikiPage({kind,tab},zoo);
       assert.ok(html.includes(info.name));

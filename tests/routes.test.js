@@ -4,9 +4,9 @@ import { penFromHash, penSection, animalFromHash, standFromHash, officeSection,
   holdingSpeciesRoute, holdingKind, managementPage, managementRoute } from '../routes.js';
 
 test('Detailseiten unterscheiden Gehege, Tier und Verkaufsstand', () => {
-  const hash='#gehege-42/forschung';
+  const hash='#gehege-42/zucht';
   assert.equal(penFromHash(hash),42);
-  assert.equal(penSection(hash),'forschung');
+  assert.equal(penSection(hash),'zucht');
   assert.equal(penFromHash('#gehege-42/unbekannt'),null);
   assert.equal(animalFromHash('#tier-3'),3);
   assert.equal(standFromHash('#stand-3'),3);

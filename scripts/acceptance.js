@@ -6,8 +6,8 @@ import {DAY,HOUR,MONTH,lifeStage,moveToNursery,isInHolding,resumeZoo,release,sta
 const sizes=[1,3,5,10,20,50,100];
 const round=n=>Math.round(n*100)/100;
 const total=(list,fn)=>list.reduce((s,x)=>s+fn(x),0);
-export function fixture(n,level,profile) {
-  const z=setup(n,level),i=sizes.indexOf(n);
+export function fixture(n,profile) {
+  const z=setup(n),i=sizes.indexOf(n);
   const grown=['grown','shops','compact'].includes(profile);
   const strong=profile==='extreme'||profile.startsWith('fixed');
   const quality=strong?90:grown?[30,35,40,50,60,70,75][i]:profile==='weak'?15:0;
@@ -38,10 +38,10 @@ export function fixture(n,level,profile) {
   }
   return z;
 }
-function run(n,research,profile,days,replicate=0){
+function run(n,profile,days,replicate=0){
   let seed=1931+n+7919*replicate;
   Math.random=()=> (seed=seed*16807%2147483647)/2147483647;
-  const z=fixture(n,research/100,profile);
+  const z=fixture(n,profile);
   const initial=z.animals.slice(),parents=initial.length;
   const target=n<=3?35:n<=10?30:n<=25?25:n<=50?20:15;
   const start=cashBalance(z),opening=stats(z).reputation;
@@ -95,7 +95,7 @@ function run(n,research,profile,days,replicate=0){
   assert.equal(times.size,young+adult+inPen+nursery+waiting.size);
   assert.equal(young,Math.round(times.size*.7));
   const margin=(revenue-costs)/revenue*100;
-  const answer={profile,n,research,days,parents,replicate,capacity:total(z.pens,p=>p.capacity),shop:z.stands[0].level??1,extra:operating.extra,genes:total(initial,geneQuality)/parents,
+  const answer={profile,n,days,parents,replicate,capacity:total(z.pens,p=>p.capacity),shop:z.stands[0].level??1,extra:operating.extra,genes:total(initial,geneQuality)/parents,
     albinos:initial.filter(a=>a.albino).length,opening,appeal:appeal/z.time,youngAppeal:youngAppeal/z.time,
     entries,tickets,donations,sales,revenue,costs,margin,target,fees,profit,
     born:times.size,young,adult,inPen,nursery,free:z.nurseryPlaces-nursery,peak,
@@ -107,16 +107,16 @@ function run(n,research,profile,days,replicate=0){
 if(import.meta.main){
   const profile=process.argv[2]??'base';
   if(profile==='seeds'){
-    for(let i=1;i<=9;i++)for(const n of [1,3])for(const research of [0,50,100])run(n,research,'base',2,i);
+    for(let i=1;i<=9;i++)for(const n of [1,3])run(n,'base',2,i);
   }else if(['alternative','moderate','strict'].includes(profile)){
     // Sandbox only. The live rate stays at 0.13.
     operating.extra={alternative:.175,moderate:.167,strict:.195}[profile];
-    for(const mode of ['base','grown','extreme'])run(100,100,mode,2);
+    for(const mode of ['base','grown','extreme'])run(100,mode,2);
   }else if(profile==='long'){
-    for(const n of [50,100])for(const mode of ['base','extreme'])run(n,100,mode,5);
+    for(const n of [50,100])for(const mode of ['base','extreme'])run(n,mode,5);
   }else if(profile==='fixed'){
     for(const n of [50,100])for(const mode of ['fixedGenes','fixedHalf','fixedFull']){
-      const z=fixture(n,1,mode);
+      const z=fixture(n,mode);
       assert.ok(z.animals.every(a=>geneQuality(a)>80));
       if(mode!=='fixedGenes')assert.equal(z.animals.filter(a=>a.albino).length,z.animals.length/2);
       resumeZoo(z,MONTH*2);
@@ -125,5 +125,5 @@ if(import.meta.main){
         entries:r.entries,tickets:r.tickets,donations:r.donations,sales:sum(r.sales),costs:round(sum(r.costs)),
         profit:round(r.net),margin:round(r.net/revenue*100)}));
     }
-  }else for(const n of sizes)for(const level of [0,50,100])run(n,level,profile,2);
+  }else for(const n of sizes)run(n,profile,2);
 }

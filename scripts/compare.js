@@ -6,9 +6,9 @@ import { newGame, species, enclosurePlans, concessions, buy, resumeZoo, release,
 const kinds = ['fox','wombat','lion','bear'];
 const groups = {
   1: ['mw'], 3: ['mwww','mw','mww'], 5: ['mwww','mw','mww','mw','mwww'],
-  repeated: ['mwwwwww','mmww','mwwww','mwww'],
+  repeated: ['mwwwwww','mww','mwwww','mww'],
 };
-export function setup(n, level) {
+export function setup(n) {
   const zoo = newGame(0);
   zoo.nurseryPlaces=nurseryCapacity;
   zoo.cash = 10000000;
@@ -19,7 +19,6 @@ export function setup(n, level) {
     const pen = { id:zoo.nextId++, kind, capacity:plan.max, area:plan.area, storeMatured:true };
     zoo.pens.push(pen);
     const r = species[kind].reproduction;
-    zoo.research.projects[kind] = {bonus:Math.floor(level*r.maxBonus)};
     for (const sex of (groups[n] ?? groups.repeated)[i%kinds.length]) {
       delete zoo.shopPurchases;
       assert.ok(buy(zoo,kind,sex,0));
@@ -32,12 +31,12 @@ export function setup(n, level) {
   return zoo;
 }
 const round = value=>Math.round(value*100)/100;
-function compare(n, level, days) {
+function compare(n, days) {
   let seed = 1931+n;
   const original = Math.random;
   Math.random = () => (seed = seed*16807%2147483647)/2147483647;
   try {
-    const z=setup(n,level), start=cashBalance(z), parents=z.animals.length;
+    const z=setup(n), start=cashBalance(z), parents=z.animals.length;
     const seen=new Set(), pending=new Set();
     let revenue=0, operating=0, feed=0, fees=0, young=0, adult=0;
     for(let time=HOUR;time<=days*DAY;time+=HOUR){
@@ -70,17 +69,15 @@ function compare(n, level, days) {
     const profit=cashBalance(z)-start;
     assert.ok(Math.abs(profit-(revenue-operating-fees)) < .01*days);
     assert.equal(seen.size,young+adult+z.animals.filter(a=>a.bred).length);
-    return {pens:n,parents,research:level*100,days,revenue:round(revenue),feed:round(feed),operating:round(operating),fees,
+    return {pens:n,parents,days,revenue:round(revenue),feed:round(feed),operating:round(operating),fees,
       born:seen.size,young,adult,holding:z.animals.filter(isInHolding).length,
       nursery:z.animals.filter(a=>a.nursery).length,profit:round(profit)};
   } finally { Math.random=original; }
 }
 const days=Number(process.argv[2]??2);
 if(import.meta.main) assert.ok(Number.isInteger(days)&&days>=1&&days<=5,'Use 1–5 days to retain all founders.');
-if(import.meta.main) for(const [n,parents] of [[1,2],[3,9],[5,15],[10,51],[20,100],[50,251],[100,500]]){
-  for(const level of [0,.5,1]){
-    const result=compare(n,level,days);
-    assert.equal(result.parents,parents);
-    console.log(JSON.stringify(result));
-  }
+if(import.meta.main) for(const [n,parents] of [[1,2],[3,9],[5,15],[10,46],[20,90],[50,226],[100,450]]){
+  const result=compare(n,days);
+  assert.equal(result.parents,parents);
+  console.log(JSON.stringify(result));
 }

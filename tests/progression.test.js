@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,loadGame,buildEnclosure,buy,assign,advance,expandNursery,nurserySlots,moveToNursery,
-  species,unlockResearch,breedingUpgrade,breedingResearch,startBreedingResearch,releaseCost,HOUR} from '../game.js';
+  species,unlockResearch,breeding,releaseCost,MONTH} from '../game.js';
 
 function setup(){
   const z=newGame(0);
@@ -11,32 +11,27 @@ function setup(){
   z.pens[0].breedingPaused=true;
   return z;
 }
-test('species-specific breeding, release prices and first project',()=>{
-  const z=setup();
-  for(const [kind,base,max,min,limit,price,first,hours] of [
-    ['fox',10,20,2,4,200,10000,12],
-    ['wombat',15,30,1,1,400,15000,16],['lion',3,10,1,3,1000,40000,36],['bear',6,16,2,3,1400,60000,30]]){
+test('Fixed species chances, litters and release fees',()=>{
+  for(const [kind,base,min,limit,price] of [
+    ['fox',12,2,4,200],['wombat',14,1,1,400],['lion',5,1,3,1000],['bear',7,2,3,1400]]){
     const r=species[kind].reproduction;
-    assert.deepEqual([r.base,r.base+r.maxBonus,...r.litter],[base,max,min,limit]);
+    assert.deepEqual([r.base,...r.litter],[base,min,limit]);
     assert.deepEqual(['Jungtier','Erwachsen','Senior'].map(s=>releaseCost(kind,s)),[price/2,price,price/5]);
-    assert.equal(breedingResearch(z,kind).cost,first);
-    assert.equal(breedingResearch(z,kind).duration,hours*HOUR);
   }
 });
-test('research price increases linearly, existing progress survives reload',()=>{
-  let z=setup();
+test('Lab access survives reload, legacy projects never affect fertility',()=>{
+  const z=setup();
   assert.ok(unlockResearch(z));
-  assert.equal(z.cash,396500);
-  assert.ok(startBreedingResearch(z,z.pens[0]));
-  assert.equal(z.cash,386500);
-  advance(z,HOUR);
-  z=loadGame(JSON.parse(JSON.stringify(z)));
-  assert.equal(breedingResearch(z,'fox').remaining,11*HOUR);
-  advance(z,11*HOUR);
-  assert.equal(breedingUpgrade(z,'fox').chance,11);
-  assert.equal(breedingResearch(z,'fox').cost,12500);
-  z.research.projects.fox.bonus=10;
-  assert.ok(!startBreedingResearch(z,z.pens[0]));
+  assert.equal(unlockResearch(z),false);
+  buy(z,'fox','w',0);
+  assign(z,3,2);
+  z.pens[0].breedingPaused=false;
+  z.research.projects={fox:{bonus:10,remaining:1}};
+  const loaded=loadGame(z,0);
+  assert.deepEqual(loaded.research,{unlocked:true});
+  assert.equal(breeding(loaded,loaded.pens[0]).rate,.12);
+  advance(loaded,MONTH);
+  assert.deepEqual(loaded.research,{unlocked:true});
 });
 test('ten individual slots, insufficient funds, holding age and existing slots',()=>{
   const z=setup(),a=z.animals[0];

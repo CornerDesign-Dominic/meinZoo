@@ -11,7 +11,7 @@ Für jede Art gibt es einen Ordner unter `species/<id>/`. Die ID ist dauerhaft i
 
 | Datei im Artordner | Inhalt |
 | --- | --- |
-| `data.json` | Name, Preis, Erlöse, Ansehen, Haltung, Gehege, Zucht, Forschung und Gene |
+| `data.json` | Name, Preis, Erlöse, Ansehen, Haltung, Gehege, Zucht, Genanalyse und Gene |
 | `wiki.json` | Inhalte des Tabs Wildnis und Angaben zum Artenschutz |
 | `habitat.json` | Glasfront, Tiergröße, Wege, Plätze und Spielverhalten |
 | `animation.json` | Schrittweite, Posen, Pausen und optionale Varianten für Weibchen und Jungtiere |
@@ -27,7 +27,7 @@ Für jede Art gibt es einen Ordner unter `species/<id>/`. Die ID ist dauerhaft i
 ### Einheiten
 
 - `animal.reproduction.gestationDays` zählt reale Trächtigkeitstage des Tiers. Ein Zoojahr dauert im Spiel 24 Stunden. `birthIntervalMonths` zählt die Zoomonate zwischen Geburten einschließlich Tragzeit.
-- `animal.adult`, `genetics.senior` und `genetics.mortality` verwenden Zoojahre. Die Forschungsdauer steht in echten Stunden. Größenwerte in `growth` sind Zentimeter.
+- `animal.adult`, `genetics.senior` und `genetics.mortality` verwenden Zoojahre. Die feste Chance je Versuch steht als Prozentwert in `animal.reproduction.base`. Größenwerte in `growth` sind Zentimeter.
 - `animal.price` und `adultReward` sind Tiermünzen, `adultReleasePrice` sind die Auswilderungskosten in Zoogeld. Der Tab Zoo nutzt direkt die Spielwerte.
 - Die Gehegegröße ergibt sich aus der Haltungsgruppe und Wurfgröße, mit optionalem `enclosure.max`. Für jeden Platz im Vollausbau muss ein eigener erreichbarer Punkt existieren.
 
@@ -53,6 +53,6 @@ Die optionale Variante `female: "lioness"` benötigt beispielsweise `lioness-ani
 
 - Frischen und bestehenden Spielstand prüfen. Art suchen, beide Geschlechter kaufen, Gehege aus dem Übergangslager bauen und das zweite Tier einziehen lassen.
 - Zooansicht, Gehegedetail, Karte, Tierverwaltung, Tiertafel, Tierakte, Aufzuchtstation und beide Wiki-Tabs prüfen. Ein Gehege mit voller Belegung und die Einstellung für reduzierte Bewegung testen.
-- Ein Zuchtpaar bis zur Geburt mitlaufen lassen. Wurfgröße, Aufzucht, Gen- und Albino-Varianten, Forschung sowie die Anzeige der Geburt im Tagebuch kontrollieren.
+- Ein Zuchtpaar bis zur Geburt mitlaufen lassen. Wurfgröße, Aufzucht, Gen- und Albino-Varianten, Genanalyse sowie die Anzeige der Geburt im Tagebuch kontrollieren.
 - Alle neuen Grafiken auf Handy und Desktop laden. Mindestens einen Offline-Neustart nach aktiviertem Service Worker prüfen. Auf derselben Version auch ein bestehendes Gehege öffnen.
 

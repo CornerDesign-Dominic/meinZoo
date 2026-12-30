@@ -129,7 +129,6 @@ export function initialDocuments(z,uid) {
   }
   for(const {queue,requests,lost,sold,...building} of z.stands)
     put(paths.buildings(id,building.globalId),building);
-  for(const [kind,project] of Object.entries(z.research.projects))put(paths.research(id,kind),project);
   for(const [kind,records] of Object.entries(z.breedingBook))put(paths.records(id,kind),records);
   if(z.taskBook)put(paths.missions(id,'book'),z.taskBook);
   return docs;

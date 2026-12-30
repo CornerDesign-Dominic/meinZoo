@@ -7,7 +7,7 @@ import {LocalStore} from '../server/local-store.js';
 
 for (const size of [1,4,50,100]) {
   const store=new LocalStore();
-  const z=ensureIdentities(setup(size,1));
+  const z=ensureIdentities(setup(size));
   z.ownerUid='profile';
   z.revision=0;
   store.seed(z);

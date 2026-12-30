@@ -5,7 +5,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {initialDocuments,paths,schemaVersion} from './firestore-model.js';
 import {CommandError} from './actions.js';
 import {createPlayerZoo} from './engine.js';
-import {loadGame} from '../game.js';
+import {loadGame,applyHoldingLimits} from '../game.js';
 import {ensureTaskBook} from '../tutorial.js';
 
 const fail=code=>{throw new CommandError(code)};
@@ -131,11 +131,18 @@ export class FirestoreStore {
       if(player.data().deleting)fail('cancelled');
       const pointer=checked(player.data());
       const z=await restore(db,tx,uid,pointer);
+      // Nur alte Checkpoints enthalten Projekte. Beim nächsten Schreibvorgang
+      // ihre Projektdokumente im selben Commit wie den Spielstand entfernen.
+      const retired = z.research?.projects;
+      if(retired) delete z.research.projects;
       if(old.exists){
         const {reply}=execute({previous:checked(old.data())});
         return {...reply,state:display(z)};
       }
       const before=project(z);
+      for(const kind of Object.keys(retired ?? {}))
+        before.set(paths.research(z.zooId,kind),retired[kind]);
+      if(retired) applyHoldingLimits(z);
       const {archives,command,reply}=execute({zoo:z});
       write(db,tx,z,before,pointer,archives);
       tx.create(receipt,clean({command,reply,schemaVersion}));

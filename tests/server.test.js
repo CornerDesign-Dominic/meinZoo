@@ -117,11 +117,10 @@ test('IDs, occupancy, explicit automation settings, research and server budget',
   for(let i=0;i<2;i++)await send('breeding-automation',{penId,setting:'breedingPaused',enabled:true});
   assert.equal(state().pens[0].breedingPaused,true);
   assert.ok((await send('unlock-research')).accepted);
-  assert.ok((await send('start-breeding-research',{penId})).accepted);
-  assert.equal((await send('start-breeding-research',{penId})).accepted,false);
+  await assert.rejects(send('start-breeding-research',{penId}),{code:'invalid-argument'});
   at(6*MONTH);
   await send();
-  assert.equal(state().research.projects.fox.bonus,1);
+  assert.deepEqual(state().research,{unlocked:true});
   assert.equal((await send('demolish',{penId})).accepted,false);
   await send('move',{animalId});
   assert.equal((await send('release-holding',{animalIds:[animalId,'foreign']})).accepted,false);
