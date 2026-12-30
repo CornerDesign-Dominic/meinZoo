@@ -1,7 +1,8 @@
+import { speciesImage } from './species-images.js';
 import { lifeStage, animalAppeal, species } from './game.js';
 import { escapeText, sexes, sexIcon } from './zoo-view.js';
 import { habitatDepthScale, habitatPlace } from './habitat-motion.js';
-import { habitatLayouts } from './habitat-layouts.js';
+import { animations, habitatLayouts } from './habitat-layouts.js';
 import { animalAnimationFrame, animalAtlasColumns } from './animal-animation.js';
 
 export const entranceDesigns = {
@@ -21,37 +22,35 @@ function sprite(name, count, { x, y, size }, extra = '') {
     '%;--size:' + size + '%" aria-hidden="true">' + frames + '</span>';
 }
 
-function animalAppearance(animal, young) {
-  const appearance = animal.kind === 'lion' ? (young ? 'lion-cub' : animal.sex === 'w' ? 'lioness' : 'lion') : animal.kind;
-  return appearance + (animal.albino ? '-albino' : '');
-}
-
 const portraitStages = { Jungtier: 'juvenile', Erwachsen: 'adult', Senior: 'senior' };
 
 export function pixelPortrait(zoo, animal, { showHabitat = true, compact = false } = {}) {
   const stage = lifeStage(zoo, animal);
-  const habitatName = ['fox', 'meerkat'].includes(animal.kind) ? animal.kind : animal.kind + '-habitat';
-  const habitat = showHabitat ? '<img class="portrait-habitat" src="' + asset(habitatName) + '" alt="">' : '';
+  const habitatName = animations[animal.kind].portraitBackground ?? 'habitat';
+  const habitat = showHabitat ? '<img class="portrait-habitat" ' + (compact ? 'data-thumbnail' : 'src') + '="' + speciesImage(animal.kind, habitatName) + '" alt="">' : '';
   const label = [species[animal.kind].name, sexes[animal.sex], stage, animal.albino ? 'Albino' : 'Normale Fellfarbe'].join(', ');
-  const portrait = animal.kind + '-' + animal.sex + '-' + portraitStages[stage] + (animal.albino ? '-albino' : '');
+  const portrait = animal.sex + '-' + portraitStages[stage] + (animal.albino ? '-albino' : '');
   return '<span class="detail-portrait' + (compact ? ' detail-portrait-compact' : '') + '" role="img" aria-label="' + escapeText(label) + '">' + habitat +
-    '<img class="portrait-animal" src="./assets/portraits/' + portrait + '.webp" alt="" decoding="async"' +
+    '<img class="portrait-animal" ' + (compact ? 'data-thumbnail' : 'src') + '="' + speciesImage(animal.kind, portrait) + '" alt="" decoding="async"' +
     (compact ? ' loading="lazy"' : '') + '><span class="portrait-sex" aria-hidden="true">' + sexIcon(animal.sex) + '</span></span>';
 }
 
-function habitatAnimals(kind, residents, zoo, interactive) {
+function habitatAnimals(kind, residents, zoo, interactive, defer) {
   return residents.map((animal, index) => {
     const position = habitatPlace(kind, index);
     const { x, y, facing, pose } = position;
     const young = lifeStage(zoo, animal) === 'Jungtier';
-    const appearance = animalAppearance(animal, young);
+    const variants = animations[kind];
+    const variant = young ? variants.juvenile : animal.sex === 'w' ? variants.female : null;
+    const appearance = (variant || kind) + (animal.albino ? '-albino' : '');
+    const atlas = speciesImage(kind,(variant ? variant+'-' : '')+(animal.albino?'albino-':'')+'animation');
     const ageScale = young ? .64 : 1;
     const tag = interactive ? 'button' : 'span';
     const action = interactive ? ' type="button" data-open="animal" data-id="' + animal.id +
       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
     const frame = animalAnimationFrame(kind, position);
     const frameStyle = ';--animal-column:' + (frame % animalAtlasColumns) + ';--animal-row:' + Math.floor(frame / animalAtlasColumns);
-    const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" style="--animal-atlas:url(' + asset(appearance + '-animation') + ')" aria-hidden="true"></span>';
+    const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" ' + (defer ? 'data-atlas="'+atlas+'"' : 'style="--animal-atlas:url('+atlas+')"') + ' aria-hidden="true"></span>';
     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
       ' data-pose="' + pose + '" data-animal-frame="' + frame + '"' + (young ? ' data-juvenile' : '') + ' style="--x:' + x +
       '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing +
@@ -59,17 +58,18 @@ function habitatAnimals(kind, residents, zoo, interactive) {
   }).join('');
 }
 
-export function pixelScene(kind, residents = [], zoo = null, interactive = false) {
+export function pixelScene(kind, residents = [], zoo = null, interactive = false, defer = false) {
   if (!Object.hasOwn(habitatLayouts, kind)) {
     return '<span class="pixel-art"><img class="pixel-painting" src="' + asset(kind) + '" alt="" draggable="false"></span>';
   }
   const { glassTop, residentWidth } = habitatLayouts[kind];
-  const painting = asset(kind + '-habitat');
+  const painting = speciesImage(kind,'habitat');
+  const src = defer ? 'data-habitat-src' : 'src';
   return '<span class="pixel-art pixel-habitat" data-habitat-kind="' + kind + '" style="--glass-top:' + glassTop +
     '%;--resident-width:' + residentWidth + '%">' +
-    '<img class="pixel-painting habitat-background" src="' + painting + '" alt="" draggable="false">' +
-    habitatAnimals(kind, residents, zoo, interactive) +
-    '<img class="pixel-painting habitat-glass" src="' + painting + '" alt="" draggable="false"></span>';
+    '<img class="pixel-painting habitat-background" ' + src + '="' + painting + '" alt="" draggable="false">' +
+    habitatAnimals(kind, residents, zoo, interactive, defer) +
+    '<img class="pixel-painting habitat-glass" ' + src + '="' + painting + '" alt="" draggable="false"></span>';
 }
 
 export function entranceScene(design) {
@@ -181,7 +181,7 @@ export function pixelWalkway(zoo, entries) {
   const panels = entries.map(({ item, kind, name, residents }) => {
     const action = item.area ? 'pen' : 'stand-detail';
     return '<button class="pixel-panel pixel-' + kind + '" data-open="' + action + '" data-id="' + item.id +
-      '" data-visitor-type="' + (item.area ? 'pen' : 'stand') + '" data-visitor-kind="' + item.kind + '" data-visitor-appeal="' + residents.reduce((sum, animal) => sum + animalAppeal(animal), 0) + '" aria-label="' + escapeText(name) + '">' + (item.area ? pixelScene(kind, residents, zoo) : standScene(item)) +
+      '" data-visitor-type="' + (item.area ? 'pen' : 'stand') + '" data-visitor-kind="' + item.kind + '" data-visitor-appeal="' + residents.reduce((sum, animal) => sum + animalAppeal(animal), 0) + '" aria-label="' + escapeText(name) + '">' + (item.area ? pixelScene(kind, residents, zoo, false, true) : standScene(item)) +
       walkwaySign(item.area ? species[kind].name : name) + '</button>';
   }).join('');
   return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +

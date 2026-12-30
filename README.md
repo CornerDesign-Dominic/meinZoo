@@ -61,7 +61,7 @@ Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Geh
 
 ## Vergleichsrechnung
 
-Die aktiven Preise, Zeitwerte und Tierparameter stehen in `balance.js`. Mit `npm test` die Logik prüfen. `npm run compare` gibt 21 reproduzierbare JSON-Zeilen für zwei Spieltage aus. Mit `npm run compare -- 5` sind fünf Tage möglich. Alle Werte sind Summen für den gewählten Zeitraum, Lager und Aufzucht sind Endbestände.
+Die globalen Werte stehen in `balance.js` und `species-rules.js`, die Artwerte in `species/<id>/data.json`. Nach Änderungen `npm run species` ausführen. Mit `npm test` die Logik prüfen. `npm run compare` gibt 21 reproduzierbare JSON-Zeilen für zwei Spieltage aus. Mit `npm run compare -- 5` sind fünf Tage möglich. Alle Werte sind Summen für den gewählten Zeitraum, Lager und Aufzucht sind Endbestände.
 
 Nur das Testmodell wiederholt Tierarten ab fünf Gehegen. Es beginnt mit zehn Aufzuchtplätzen, voll ausgebauten Gehegen, erwachsenen Gründertieren, einem Getränkeverkauf bzw. ab drei Gehegen allen drei Verkaufsarten und ausreichendem Guthaben. Es kauft keine Gebäude während der Messung. Die Zucht folgt den aktuell implementierten Regeln. Der Testspieler versucht stündlich, sieben von zehn Nachkommen jung und die übrigen nach dem Heranwachsen auszuwildern. Die Aufzucht ist durch die tatsächlich verfügbaren Plätze begrenzt. Auswilderungen, Einnahmen und Kosten werden mit dem Kontostand abgeglichen. Die Zielmargen sind keine Eingabe. Die Vergleichszoos behalten ihre Verkaufsstellen auf Stufe 1. Der Wert operating enthält alle laufenden Kosten inklusive Futter und Wareneinsatz.
 
@@ -83,7 +83,7 @@ Bei Mehrfachständen bleibt die erste gebaute Verkaufsstelle mit Design erhalten
 
 ## Körpergröße und Ansehen
 
-Die Endlänge wird beim Erwachsenwerden oder beim Kauf eines erwachsenen Tiers einmal in Millimetern gespeichert. Bereits ausgewachsene Tiere aus älteren Spielständen behalten ihre bisher berechnete Länge. Jungtiere erhalten noch keinen Längenrekord. Die artabhängigen Parameter stehen in `growth` in `balance.js`. Die mittlere Länge der Normalverteilung steigt linear mit dem Größengen. Ab der Schwelle halbiert sich die verbleibende Wahrscheinlichkeit je Halbierungsdistanz. Es gibt keine feste Maximallänge.
+Die Endlänge wird beim Erwachsenwerden oder beim Kauf eines erwachsenen Tiers einmal in Millimetern gespeichert. Bereits ausgewachsene Tiere aus älteren Spielständen behalten ihre bisher berechnete Länge. Jungtiere erhalten noch keinen Längenrekord. Die artabhängigen Parameter stehen in `growth` in der jeweiligen `data.json`. Die mittlere Länge der Normalverteilung steigt linear mit dem Größengen. Ab der Schwelle halbiert sich die verbleibende Wahrscheinlichkeit je Halbierungsdistanz. Es gibt keine feste Maximallänge.
 
 Bei 25 % Charisma und neutraler Größe gilt das Basisansehen. Charisma und Körpergröße ändern es jeweils um −5 bis +15 %. Jungtiere haben einen neutralen Größenbeitrag. Erst nach Addition beider Änderungen erhalten Albinos den Faktor 1,5. Die Anzeige rundet auf eine Nachkommastelle. Besucherzahlen, Spenden und Freischaltungen verwenden den genaueren Wert. Ältere Wirtschaftsberichte beruhen auf der vorherigen Formel.
 
@@ -110,7 +110,7 @@ Die globale Reserve beträgt anfangs 1.000 Zoogeld. Manuelle Käufe und manuelle
 
 ## FB-01 · Identitäten und Firestore-Modell
 
-Die App speichert weiterhin lokal. Pro Zoo, Gehege, Tier und Verkaufsstelle gibt es zusätzlich zu den lokalen Nummern eine beständige globale ID. Tierarten verwenden die festen Schlüssel in balance.js. Das Herkunftsfeld breederZooId bleibt bei einem Besitzerwechsel unverändert. Offline-Käufe haben keinen Spieler als Züchter. parentIds enthält Mutter und Vater in dieser Reihenfolge. Unvollständige Altstammbäume haben bei Bedarf eine unbekannte Generation.
+Die App speichert weiterhin lokal. Pro Zoo, Gehege, Tier und Verkaufsstelle gibt es zusätzlich zu den lokalen Nummern eine beständige globale ID. Tierarten verwenden die festen IDs der Artordner. Das Herkunftsfeld breederZooId bleibt bei einem Besitzerwechsel unverändert. Offline-Käufe haben keinen Spieler als Züchter. parentIds enthält Mutter und Vater in dieser Reihenfolge. Unvollständige Altstammbäume haben bei Bedarf eine unbekannte Generation.
 
 Der Serververtrag in server/firestore-model.js ist für vertrauenswürdige Serveraktionen vorgesehen. Er enthält keine Zugangsdaten. Die mitgelieferten Firestore-Regeln sperren direkte Clientzugriffe. Regeln und Indizes vor Bereitstellung im Emulator und gegen die bestehende Projektkonfiguration prüfen. Admin-Zugriffe müssen selbst die UID, Eigentümerschaft und Revision prüfen.
 

@@ -1,16 +1,10 @@
-const cacheName = 'meinzoo-v197';
-const animalKinds = ['fox', 'lion', 'wombat', 'bear'];
+const cacheName = 'meinzoo-v198-412805156e81ec31';
 const files = ['./', './index.html', './app.js', './game.js', './genetics.js', './routes.js', './identity.js', './balance.js', './tours.js', './trading.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
+  './species.css', './species-data.js', './species-rules.js', './species-images.js', './image-versions.js',
   './species-catalog.js', './wiki-page.js', './office-page.js', './finance-page.js', './gastronomy-page.js', './view-helpers.js',
   './tutorial.js', './tutorial-ux.css', './assets/ui-task-book.webp',
   './app-check.js', './cloud-status.js', './cloud-status.css', './cloud-client.js', './account-page.js', './account-session.js', './firebase-auth.js', './firebase-config.js',
   './assets/pixel-visitor-atlas.webp',
-  ...[...animalKinds, 'lioness', 'lion-cub'].flatMap(kind => [
-    './assets/pixel-' + kind + '-animation.webp', './assets/pixel-' + kind + '-albino-animation.webp',
-  ]),
-  ...animalKinds.flatMap(kind => ['w', 'm'].flatMap(sex =>
-    ['juvenile', 'adult', 'senior'].flatMap(stage => ['', '-albino'].map(coat =>
-      './assets/portraits/' + kind + '-' + sex + '-' + stage + coat + '.webp')))),
   './zoo-directory.js', './zoo-directory.css', './zoo-layout.js', './zoo-layout.css', './nursery.css',
   './assets/ui-map-chevron.webp', './assets/ui-checkbox-off.webp', './assets/ui-checkbox-on.webp', './assets/ui-jump-start.webp',
   ...['climate-forest', 'climate-dry', 'climate-savanna', 'status-lc', 'status-vu', 'status-invasive']
@@ -28,14 +22,10 @@ const files = ['./', './index.html', './app.js', './game.js', './genetics.js', '
   './assets/ui-animal-market.webp', './assets/ui-animal-holding.webp', './assets/ui-animal-place.webp',
   ...['nursery', 'pens', 'animals', 'stands', 'stand-build', 'finances', 'faq'].map(name => './assets/ui-office-' + name + '.webp'),
   ...['juvenile', 'adult', 'senior', 'pregnant', 'ready', 'recovering'].map(name => './assets/ui-' + name + '.webp'),
-  ...['entrance-lion', 'entrance-fox', 'entrance-meerkat', 'empty', 'lion', 'fox', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
+  ...['entrance-lion', 'entrance-fox', 'entrance-meerkat', 'empty', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
   './assets/pixel-stand-vendor.webp',
   ...['plush', 'balloons', 'lemonade', 'coffee', 'bakery', 'grill']
     .map(design => './assets/pixel-stand-european-' + design + '.webp'),
-  ...animalKinds.flatMap(kind => ['./assets/' + kind + '-wiki.webp',
-    './assets/pixel-' + kind + '-habitat.webp', './assets/pixel-' + kind + '-pose-0.webp']),
-  ...['fox', 'lion'].flatMap(kind => [1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
-  ...['lioness', 'lion-cub'].flatMap(kind => [0, 1, 2].map(frame => './assets/pixel-' + kind + '-pose-' + frame + '.webp')),
   ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp')];
 
 self.addEventListener('install', event => {
@@ -48,12 +38,29 @@ self.addEventListener('activate', event => {
 });
 const authModules=['firebase-app','firebase-auth','firebase-app-check'].map(
   name=>'https://www.gstatic.com/firebasejs/12.5.0/'+name+'.js');
+// Nur angeforderte Tierbilder ablegen. Ein voller Cache darf die Anzeige
+// des gerade geladenen Bildes nicht verhindern.
+async function speciesArtwork(request) {
+  const cache = await caches.open(cacheName).catch(() => null);
+  const hit = await cache?.match(request).catch(() => null);
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (cache && response.status === 200 && response.headers.get('content-type')?.startsWith('image/')) {
+    await cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
+}
+
 self.addEventListener('fetch', event => {
   if(!self.navigator.onLine&&event.request.method==='GET'&&authModules.includes(event.request.url)){
     event.respondWith(caches.match(event.request).then(hit=>hit||fetch(event.request)));
     return;
   }
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  if (/\/species\/[a-z][a-z0-9_-]*\/images\/[a-z0-9_-]+\.webp$/.test(new URL(event.request.url).pathname)) {
+    event.respondWith(speciesArtwork(event.request));
+    return;
+  }
   event.respondWith(fetch(event.request).catch(async () => {
     const cached = await caches.match(event.request);
     if (cached) return cached;

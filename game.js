@@ -74,12 +74,13 @@ export function loadGame(saved, now = Date.now()) {
     }
   }
   for (const stand of zoo.stands) delete stand.condition;
+  const groups = residentsByPen(zoo);
   for (const pen of zoo.pens) {
     pen.capacity = Math.max(pen.capacity, enclosurePlans[pen.kind].min);
     delete pen.condition;
     delete pen.storeYoung;
     // Keep established adults ahead of young animals in overfilled legacy pens.
-    const group = residents(zoo, pen.id).sort((a,b) =>
+    const group = groups.get(pen.id).sort((a,b) =>
       Number(lifeStage(zoo,a) === 'Jungtier') - Number(lifeStage(zoo,b) === 'Jungtier'));
     const limits = species[pen.kind].adultGroup;
     const counts = { m: 0, w: 0 };
@@ -149,6 +150,14 @@ function restoreGame(saved, now) {
       }),
     })),
   }, now);
+}
+
+// Ein Durchlauf für alle Gehege. Nach einem Umzug oder einer Geburt neu
+// gruppieren, damit weder die Anzeige noch die Zucht alte Belegungen nutzen.
+export function residentsByPen(zoo) {
+  const groups = new Map(zoo.pens.map(pen => [pen.id, []]));
+  for (const animal of zoo.animals) groups.get(animal.pen)?.push(animal);
+  return groups;
 }
 
 export function residents(zoo, id) {
@@ -1058,8 +1067,7 @@ function simulate(zoo, delta, report, preview=false) {
     if (animal.pregnancy) deliver(zoo, animal, report);
   }
   checkSeniors(zoo,delta,report);
-  const groups = new Map(zoo.pens.map(pen => [pen.id, []]));
-  for (const animal of zoo.animals) groups.get(animal.pen)?.push(animal);
+  const groups = residentsByPen(zoo);
   for (const pen of zoo.pens) advanceBreeding(zoo, pen, groups.get(pen.id));
 }
 

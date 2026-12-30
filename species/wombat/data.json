@@ -1,0 +1,85 @@
+{
+  "id": "wombat",
+  "order": 2,
+  "updates": [
+    "basis"
+  ],
+  "animal": {
+    "name": "Wombat",
+    "enclosureName": "Wombatgehege",
+    "latin": "Vombatus ursinus",
+    "region": "Südostaustralien und Tasmanien",
+    "climate": "forest",
+    "area": 40,
+    "adultGroup": {
+      "m": [
+        1,
+        2
+      ],
+      "w": [
+        1,
+        2
+      ]
+    },
+    "price": 40,
+    "lifespan": [
+      15,
+      23
+    ],
+    "bodyLength": [
+      80,
+      120
+    ],
+    "adult": {
+      "w": 2,
+      "m": 2
+    },
+    "reproduction": {
+      "attempts": 1,
+      "base": 15,
+      "maxBonus": 15,
+      "litter": [
+        1,
+        1
+      ],
+      "gestationDays": 30,
+      "birthIntervalMonths": 8
+    },
+    "appeal": 17,
+    "adultReward": 24,
+    "feed": 7,
+    "fact": "Wombats graben unterirdische Baue. Die Öffnung ihres Beutels zeigt nach hinten.",
+    "food": "Gräser, Kräuter und Seggen"
+  },
+  "enclosure": {
+    "area": 140,
+    "fence": "mesh",
+    "basePrice": 6000
+  },
+  "research": {
+    "cost": 15000,
+    "hours": 16
+  },
+  "adultReleasePrice": 400,
+  "growth": {
+    "means": [
+      92.5,
+      107.5
+    ],
+    "sigma": 3,
+    "tail": 115,
+    "half": 0.75
+  },
+  "genetics": {
+    "senior": [
+      15,
+      19
+    ],
+    "mortality": 20,
+    "fertility": [
+      30,
+      60
+    ],
+    "analysis": 500
+  }
+}

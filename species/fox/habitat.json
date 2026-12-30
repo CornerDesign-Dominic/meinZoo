@@ -1,0 +1,256 @@
+{
+  "nodes": {
+    "birchTrail": [
+      20,
+      65
+    ],
+    "rearLeft": [
+      37,
+      61
+    ],
+    "rear": [
+      54,
+      59.6
+    ],
+    "rearRight": [
+      72,
+      61.4
+    ],
+    "denTrail": [
+      86,
+      65.2
+    ],
+    "right": [
+      87,
+      73.2
+    ],
+    "rightFront": [
+      77,
+      78.6
+    ],
+    "front": [
+      57,
+      78.4
+    ],
+    "leftFront": [
+      34,
+      78.8
+    ],
+    "leftEdge": [
+      10.5,
+      72.7
+    ],
+    "innerLeft": [
+      41,
+      71.8
+    ],
+    "middle": [
+      55,
+      69.8
+    ]
+  },
+  "connections": [
+    [
+      "birchTrail",
+      "rearLeft"
+    ],
+    [
+      "rearLeft",
+      "rear"
+    ],
+    [
+      "rear",
+      "rearRight"
+    ],
+    [
+      "rearRight",
+      "denTrail"
+    ],
+    [
+      "denTrail",
+      "right"
+    ],
+    [
+      "right",
+      "rightFront"
+    ],
+    [
+      "rightFront",
+      "front"
+    ],
+    [
+      "front",
+      "leftFront"
+    ],
+    [
+      "leftFront",
+      "leftEdge"
+    ],
+    [
+      "leftEdge",
+      "birchTrail"
+    ],
+    [
+      "rearLeft",
+      "innerLeft"
+    ],
+    [
+      "rear",
+      "middle"
+    ],
+    [
+      "innerLeft",
+      "middle"
+    ],
+    [
+      "innerLeft",
+      "leftFront"
+    ],
+    [
+      "middle",
+      "front"
+    ],
+    [
+      "middle",
+      "rightFront"
+    ]
+  ],
+  "places": {
+    "den": {
+      "point": [
+        81,
+        59.7
+      ],
+      "access": "denTrail",
+      "pose": 1
+    },
+    "log": {
+      "point": [
+        27.5,
+        68.3
+      ],
+      "access": "birchTrail",
+      "pose": 1
+    },
+    "lookout": {
+      "point": [
+        67.5,
+        65.6
+      ],
+      "access": "rearRight",
+      "pose": 1
+    },
+    "birchShade": {
+      "point": [
+        17.5,
+        61.2
+      ],
+      "access": "birchTrail",
+      "pose": 2
+    },
+    "grass": {
+      "point": [
+        44.5,
+        64.7
+      ],
+      "access": "rearLeft",
+      "pose": 2
+    },
+    "leftMeadow": {
+      "point": [
+        19,
+        80.4
+      ],
+      "access": "leftFront",
+      "pose": 2
+    },
+    "frontMeadow": {
+      "point": [
+        50,
+        81.5
+      ],
+      "access": "front",
+      "pose": 2
+    },
+    "sunnyMeadow": {
+      "point": [
+        74.6,
+        72.6
+      ],
+      "access": "rightFront",
+      "pose": 2
+    },
+    "rearGrass": {
+      "point": [
+        55,
+        57
+      ],
+      "access": "rear",
+      "pose": 2
+    },
+    "trailGrass": {
+      "point": [
+        38,
+        82
+      ],
+      "access": "leftFront",
+      "pose": 2
+    },
+    "denGrass": {
+      "point": [
+        86,
+        79
+      ],
+      "access": "right",
+      "pose": 2
+    },
+    "innerGrass": {
+      "point": [
+        59,
+        73
+      ],
+      "access": "middle",
+      "pose": 2
+    }
+  },
+  "placeOrder": [
+    "log",
+    "lookout",
+    "frontMeadow",
+    "den",
+    "birchShade",
+    "sunnyMeadow",
+    "leftMeadow",
+    "grass",
+    "rearGrass",
+    "trailGrass",
+    "denGrass",
+    "innerGrass"
+  ],
+  "playNodes": [
+    "innerLeft",
+    "middle",
+    "front"
+  ],
+  "playKinds": [
+    "hop",
+    "circle"
+  ],
+  "pauseAction": "sniff",
+  "glassTop": 83.5,
+  "residentWidth": 13.175,
+  "speed": [
+    6,
+    10.5
+  ],
+  "pauses": {
+    "1": [
+      12,
+      28
+    ],
+    "2": [
+      20,
+      43
+    ]
+  }
+}

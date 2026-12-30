@@ -1,8 +1,9 @@
+import { animations } from './habitat-layouts.js';
 // Four tiles per row. The first five rows run from side to front diagonal,
 // rear, rear diagonal, and front. Later rows hold the stationary poses.
 export const animalAtlasColumns = 4;
 const walkRows = [2, 3, 0, 1, 4];
-const strides = { fox: 5.2, lion: 7.1, meerkat: 4.1, wombat: 4.8, bear: 7.6 };
+
 const quietFrames = [20, 5, 9, 13, 17];
 const standingTiles = [20, 32, 33, 34, 35];
 const lookingTiles = [36, 37, 33, 38, 39];
@@ -18,6 +19,7 @@ export function animalWalkRow(dx, dy) {
 }
 
 export function animalAnimationFrame(kind, position) {
+  const {stride,extendedPoses} = animations[kind];
   const walkRow = position.walkRow ?? 0;
   const walkStart = walkRow * animalAtlasColumns;
   if (position.play?.kind === 'pounce') {
@@ -30,13 +32,13 @@ export function animalAnimationFrame(kind, position) {
     return progress < .12 || progress > .88 ? standingTiles[walkRow] : walkStart + 1;
   }
   if (position.pose === 0) {
-    return walkStart + Math.floor((position.walkDistance ?? 0) / strides[kind] * animalAtlasColumns) % animalAtlasColumns;
+    return walkStart + Math.floor((position.walkDistance ?? 0) / stride * animalAtlasColumns) % animalAtlasColumns;
   }
   if (!position.action) return position.pose === 1 ? tile.sit : tile.lie;
   const { waiting, action } = position;
   const elapsed = position.pauseDuration - waiting;
-  const standInHeading = (kind === 'fox' ? standingTiles : quietFrames)[walkRow];
-  if (action === 'stand') return kind === 'fox' && elapsed >= .45 && waiting >= .2 ? lookingTiles[walkRow] : standInHeading;
+  const standInHeading = (extendedPoses ? standingTiles : quietFrames)[walkRow];
+  if (action === 'stand') return extendedPoses && elapsed >= .45 && waiting >= .2 ? lookingTiles[walkRow] : standInHeading;
   if (action === 'sniff' || action === 'groom' || action === 'scratch') {
     if (elapsed < .15 || waiting < .15) return tile.stand;
     return tile.gesture;
@@ -44,12 +46,12 @@ export function animalAnimationFrame(kind, position) {
   if (elapsed < .18) return standInHeading;
   if (waiting < .23) return tile.stand;
   if (action === 'sit') {
-    if (elapsed < .48 || waiting < .5) return kind === 'fox' ? tile.halfSit : tile.stand;
+    if (elapsed < .48 || waiting < .5) return extendedPoses ? tile.halfSit : tile.stand;
     return tile.sit;
   }
-  if (elapsed < .45 || waiting < .48) return kind === 'meerkat' ? tile.gesture : tile.crouch;
+  if (elapsed < .45 || waiting < .48) return tile.crouch;
   if (action === 'lie' || elapsed < 1.15 || waiting < .75) return tile.lie;
-  if (kind !== 'fox') return tile.sleep;
+  if (!extendedPoses) return tile.sleep;
   if (elapsed < 1.55 || waiting < 1.05) return tile.curl;
   return Math.floor(elapsed / 1.1) % 2 ? tile.sleep : tile.sleepBreath;
 }

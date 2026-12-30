@@ -1,30 +1,53 @@
-# Neue Tierarten und Gehege in MeinZoo
+# Neue Tierarten und Gehege in meinZoo
 
-Die Wombats sind das vollständige Beispiel. Jede Art hat einen dauerhaften technischen Schlüssel, hier `wombat`. Der Schlüssel steckt in Spielständen und Dateinamen.
+Für jede Art gibt es einen Ordner unter `species/<id>/`. Die ID ist dauerhaft in Spielständen, Stammbäumen und Cloud-Daten gespeichert. Bestehende IDs beibehalten. Als Vorlage eignet sich [der Wombat](species/wombat).
 
-## 1. Spielwerte und Wiki
+## 1. Neue Art anlegen
 
-- Die Art in [`game.js`](game.js) unter `species` eintragen. Dazu gehören deutscher und wissenschaftlicher Name, Klima, Futter, Kaufpreis, Lebensdauer, Körperlänge, Erwachsenenalter, Ansehen und die Werte fürs Auswildern.
-- `adultGroup` enthält je Geschlecht als zweiten Wert die verbindliche Obergrenze einschließlich Senioren. Nachwuchs setzt ein erwachsenes Paar im selben Gehege voraus. Zuchtchance, Versuche pro Monat, Tragzeit, Geburtenabstand und Wurfgröße stehen in `reproduction`. Für die Forschung zusätzlich Preis und Dauer in `researchProjects` eintragen.
-- Das Gehege unter `enclosurePlans` mit Fläche, Zaun, Baukosten, erstem Ausbaupreis und `...enclosureCapacity(species.wombat)` hinterlegen (Art anpassen). Beim Wombat sind es 140 m² und drei bis fünf Plätze. Ein neues Klima braucht außerdem ein Icon und einen Eintrag in der Zoo-Gruppierung.
-- Der Wiki-Tab **Zoo** liest die Werte aus der Spielmechanik. Der Tab **Wildnis** liest Tierdaten, Fortpflanzung, Familie und Artenschutz aus [`wildlife.js`](wildlife.js). Unter „Wildnis“ stehen die tatsächlichen Eigenschaften der Art. Der Nacktnasenwombat ist dort als überwiegend nachtaktiver Einzelgänger mit einem Jungtier pro Wurf beschrieben.
+1. Einen Artordner kopieren. Als ID Kleinbuchstaben, Zahlen, Bindestriche und Unterstriche verwenden, mit einem Buchstaben beginnen. Ordnername und `data.json` müssen dieselbe ID haben.
+2. Die Dateien in der Tabelle bearbeiten und die Grafiken ersetzen. Den angezeigten Namen kann man unabhängig von der ID ändern.
+3. `npm run species` ausführen und die erzeugten Dateien mit einchecken. Der Befehl liest alle Artordner ein, prüft sie und bündelt die Daten für die statische PWA. Die Zahl der JavaScript-Anfragen bleibt bei neuen Arten gleich.
+4. `npm test` und `node scripts/test-species-scale.js` ausführen. Der Lasttest verwendet ein temporäres Projekt mit mindestens 128 Arten. Die Testarten sind Kopien, die nie ins Spiel gelangen.
+
+| Datei im Artordner | Inhalt |
+| --- | --- |
+| `data.json` | Name, Preis, Erlöse, Ansehen, Haltung, Gehege, Zucht, Forschung und Gene |
+| `wiki.json` | Inhalte des Tabs Wildnis und Angaben zum Artenschutz |
+| `habitat.json` | Glasfront, Tiergröße, Wege, Plätze und Spielverhalten |
+| `animation.json` | Schrittweite, Posen, Pausen und optionale Varianten für Weibchen und Jungtiere |
+| `style.css` | Optionales Feintuning ausschließlich für die jeweilige Art |
+| `images/` | WebP-Bilder dieser Art |
+
+### Updates und Klima
+
+`updates` gruppiert Arten redaktionell. Beispielsweise kann eine Art in `["wasser", "sommer-2027"]` stehen. Mehrere Updates dürfen dasselbe Klima ergänzen. Ein Update darf mehrere Klimazonen enthalten. Die Zugehörigkeit schaltet keine Inhalte frei und beeinflusst die Simulation nicht. Das Klima für die Haltung steht in `animal.climate`. Die Übersicht aller Zuordnungen steht in `speciesUpdates` in der generierten Datei `species-data.js`.
+
+`order` legt die technische Reihenfolge fest. Neue Arten hinten ergänzen, da alte Spielstände ohne Art-ID teils anhand der ersten passenden Klimazone zugeordnet werden. Die sichtbaren Listen sind alphabetisch sortiert.
+
+### Einheiten
+
+- `animal.reproduction.gestationDays` zählt reale Trächtigkeitstage des Tiers. Ein Zoojahr dauert im Spiel 24 Stunden. `birthIntervalMonths` zählt die Zoomonate zwischen Geburten einschließlich Tragzeit.
+- `animal.adult`, `genetics.senior` und `genetics.mortality` verwenden Zoojahre. Die Forschungsdauer steht in echten Stunden. Größenwerte in `growth` sind Zentimeter.
+- `animal.price` und `adultReward` sind Tiermünzen, `adultReleasePrice` sind die Auswilderungskosten in Zoogeld. Der Tab Zoo nutzt direkt die Spielwerte.
+- Die Gehegegröße ergibt sich aus der Haltungsgruppe und Wurfgröße, mit optionalem `enclosure.max`. Für jeden Platz im Vollausbau muss ein eigener erreichbarer Punkt existieren.
 
 ## 2. Grafik, Platzierung und Animation
 
-| Datei | Verwendung |
+| WebP-Datei in `images/` | Verwendung |
 | --- | --- |
-| `assets/pixel-<art>-habitat.webp` | Zooansicht, Gehegedetail und Hintergrund der Tierakte |
-| `assets/pixel-<art>-pose-0.webp` | Art-Symbol in Artenliste, Zoo-Karte, Verwaltung und Übergangslager |
-| `assets/<art>-wiki.webp` | Tiervermittlung und Artauswahl in der Aufzuchtstation |
-| `assets/pixel-<art>-animation.webp` und `-albino-animation.webp` | Bewegte Tiere im Gehege |
-| `assets/portraits/<art>-<w\|m>-<juvenile\|adult\|senior>[-albino].webp` | Zwölf Einzelporträts für Tiertafel, Tierakte, Verwaltung, Aufzuchtstation, Übergangslager und Auswahldialoge |
+| `habitat.webp` | Zooansicht, Gehege und Standardhintergrund |
+| `pose-0.webp` | Wiki, Karte, Verwaltung und Übergangslager |
+| `wiki.webp` | Tiervermittlung und Aufzuchtstation |
+| `animation.webp`, `albino-animation.webp` | Bewegungen, je ein Atlas pro Fellfarbe |
+| `<w oder m>-<juvenile, adult oder senior>[-albino].webp` | Zwölf Einzelporträts |
+
+Die optionale Variante `female: "lioness"` benötigt beispielsweise `lioness-animation.webp` und `lioness-albino-animation.webp`. Die Einstellung `juvenile` funktioniert genauso. Für abweichende Porträthintergründe gibt es `portraitBackground`.
 
 - Die transparente Gehegegrafik im Format 3:2 enthält Glasfront, freie Lauffläche und Hintergrund. Beim Wombat liegen Bau und Eukalyptus hinter der Lauffläche. [`TIERGRAFIKEN.md`](TIERGRAFIKEN.md) erläutert Maßstab und Ebenen.
-- In [`habitat-layouts.js`](habitat-layouts.js) die Glaslinie, Tiergröße, Wegpunkte, erlaubten Verbindungen und festen Aufenthaltsplätze anhand des fertigen Bildes setzen. Jeder Vollausbau-Platz braucht einen separaten Aufenthaltsplatz mit Zuweg. Beim Wombat gibt es fünf Plätze und freie Wegpunkte für kurze Sprünge der Jungtiere.
-- In [`style.css`](style.css) die Breite am Zooweg prüfen. Das Braunbärengehege orientiert sich am Maßstab des Löwengeheges. Die sichtbare Unterkante der Glasfront dient als Referenz für den Anschluss an die Wegkante. Die Wasserstelle sitzt hinter der Lauffläche.
-- Schrittweite in [`animal-animation.js`](animal-animation.js) hinterlegen. Laufbilder und Ruheposen folgen dem Raster in [`TIERANIMATIONEN.md`](TIERANIMATIONEN.md). Ein gemeinsamer Bodenanker hält Normal- und Albino-Fell bei Bewegung und Übergängen deckungsgleich.
-- Die artspezifischen Grafiken müssen über die vorhandenen Namenskonventionen auffindbar sein. In [`pixel-zoo.js`](pixel-zoo.js) prüfen, welche Gehegegrafik die Tierakte als Hintergrund verwendet. Die individuellen Porträts werden dort automatisch nach Geschlecht, Alter und Albino-Merkmal ausgewählt.
-- Die Art in `animalKinds` in [`sw.js`](sw.js) eintragen und die Cache-Version erhöhen. Der Service Worker lädt die oben aufgeführten Standarddateien für den Offlinebetrieb. Zusätzliche Varianten gesondert eintragen.
+- Die Glaslinie am Zooweg ausrichten. In `habitat.json` bekommt jeder Aufenthaltsplatz einen Zugang zum Wegenetz.
+- Laufbilder und Ruheposen folgen dem Raster in [TIERANIMATIONEN.md](TIERANIMATIONEN.md). Normal- und Albino-Fell verwenden denselben Bodenanker.
+- Der Service Worker lädt Artbilder bei Bedarf und speichert sie nach erfolgreichem Abruf. Bei Änderungen der Grafiken wird die Bildversion der betroffenen Art erneuert. Für bisher unbesuchte Arten kann eine Verbindung erforderlich sein.
+- Die Dateien `species-data.js`, `wildlife.js`, `habitat-layouts.js`, `image-versions.js`, `species.css` und die Artversion in `sw.js` werden automatisch erstellt. Änderungen nur in den Quelldateien vornehmen.
 
 ## 3. Abnahme vor der Veröffentlichung
 
@@ -32,3 +55,4 @@ Die Wombats sind das vollständige Beispiel. Jede Art hat einen dauerhaften tech
 - Zooansicht, Gehegedetail, Karte, Tierverwaltung, Tiertafel, Tierakte, Aufzuchtstation und beide Wiki-Tabs prüfen. Ein Gehege mit voller Belegung und die Einstellung für reduzierte Bewegung testen.
 - Ein Zuchtpaar bis zur Geburt mitlaufen lassen. Wurfgröße, Aufzucht, Gen- und Albino-Varianten, Forschung sowie die Anzeige der Geburt im Tagebuch kontrollieren.
 - Alle neuen Grafiken auf Handy und Desktop laden. Mindestens einen Offline-Neustart nach aktiviertem Service Worker prüfen. Auf derselben Version auch ein bestehendes Gehege öffnen.
+

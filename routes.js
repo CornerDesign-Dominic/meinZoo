@@ -9,7 +9,7 @@ export const penSection = (hash = window.location.hash) => penRoute(hash)?.[2] ?
 export const animalFromHash = (hash = window.location.hash) => Number(hash.match(/^#tier-(\d+)$/)?.[1]) || null;
 export const holdingRoute = '#buero/uebergangslager';
 export const holdingSpeciesRoute = kind => holdingRoute + '/' + kind;
-const holdingRouteMatch = (hash = window.location.hash) => hash.match(/^#buero\/uebergangslager(?:\/([a-z]+))?$/);
+const holdingRouteMatch = (hash = window.location.hash) => hash.match(/^#buero\/uebergangslager(?:\/([a-z][a-z0-9_-]*))?$/);
 export const holdingKind = (hash = window.location.hash) => {
   const kind = holdingRouteMatch(hash)?.[1];
   return Object.hasOwn(species, kind) ? kind : null;

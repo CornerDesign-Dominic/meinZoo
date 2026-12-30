@@ -1,3 +1,4 @@
+import { speciesImage } from './species-images.js';
 import { chromeIcon, climateGroups, escapeText } from './zoo-view.js';
 
 const ungroupedLabel = 'Ohne Gruppe';
@@ -82,11 +83,11 @@ function handle(key, label) {
 
 function itemRow(item, itemLabel) {
   const label = itemLabel(item);
-  const image = item.area ? 'pixel-' + item.kind + '-pose-0' : 'ui-placement-' + item.kind;
+  const image = item.area ? speciesImage(item.kind, 'pose-0') : './assets/ui-placement-' + item.kind + '.webp';
   return '<li class="placement-row" data-placement-row="' + item.id + '">' + handle(item.id, label) +
     '<button type="button" class="placement-row-action" data-placement-assignment="' + item.id +
     '" aria-label="' + escapeText('Gruppe für ' + label) + '">' +
-    '<img class="placement-item-art" src="./assets/' + image + '.webp" alt="" width="42" height="38" draggable="false">' +
+    '<img class="placement-item-art" decoding="async" data-thumbnail="' + image + '" alt="" width="42" height="38" draggable="false">' +
     '<span class="placement-row-label"><strong>' + escapeText(label) +
     '</strong><small>' + (item.area ? 'Gehege' : 'Bude') + '</small></span>' + chromeIcon('map-chevron') + '</button></li>';
 }

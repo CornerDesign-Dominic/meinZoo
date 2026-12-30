@@ -1,3 +1,4 @@
+import { speciesImage } from './species-images.js';
 import { offer, DAY, traitStatus, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, species } from './game.js';
 import { activeStandDesign, pixelPortrait, standDesigns } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
@@ -9,7 +10,7 @@ import { normalizeName as normalize } from './species-catalog.js';
 const matches = (query, fields) => query.every(term => fields.some(field => normalize(field).includes(term)));
 const terms = input => normalize(input).trim().split(/\s+/).filter(Boolean);
 const icon = name => '<img class="directory-icon" alt="" aria-hidden="true" src="./assets/ui-' + name + '.webp" width="42" height="42">';
-const artwork = name => '<img class="directory-art" alt="" loading="lazy" decoding="async" src="./assets/pixel-' + name + '.webp" width="48" height="38">';
+const artwork = name => '<img class="directory-art" alt="" decoding="async" data-thumbnail="' + name + '" width="48" height="38">';
 const sortFields = {
   pens: { name: ['Name'], location: ['Bereich'], occupancy: ['Auslastung', true], appeal: ['Ansehen', true] },
   stands: { name: ['Art'], location: ['Bereich'],
@@ -55,12 +56,12 @@ function mapItem(zoo, item, location) {
   if (item.area) {
     const { kind } = enclosureInfo(zoo, item);
     const kindName = species[kind].name;
-    return { id: item.id, name: penName(zoo, item), kindName, location, art: kind + '-pose-0', open: 'pen' };
+    return { id: item.id, name: penName(zoo, item), kindName, location, art: speciesImage(kind, 'pose-0'), open: 'pen' };
   }
   const key = activeStandDesign(item);
   const design = standDesigns[item.kind][key];
   return { id: item.id, name: offer(item.kind,item.level).name, kindName: design.label, location,
-    art: 'stand-european-' + key, open: 'stand-detail' };
+    art: './assets/pixel-stand-european-' + key + '.webp', open: 'stand-detail' };
 }
 
 function mapGroups(zoo) {

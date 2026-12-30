@@ -1,0 +1,7 @@
+{
+  "stride": 7.1,
+  "pauseChance": 0.46,
+  "female": "lioness",
+  "juvenile": "lion-cub",
+  "skipJuvenileGroom": true
+}

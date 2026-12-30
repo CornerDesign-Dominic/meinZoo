@@ -1,3 +1,4 @@
+import { speciesImage, observeThumbnails } from './species-images.js';
 import { gastronomyBuildPage, standDesignView, standPage } from './gastronomy-page.js';
 import { officePage } from './office-page.js';
 import { financesPage, ledgerRows } from './finance-page.js';
@@ -23,7 +24,7 @@ import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialPr
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { DAY, MONTH, economyRules, species, climates, fences,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
-  tick, resumeZoo, buildStand, upgradeStand, offer, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
+  tick, resumeZoo, buildStand, upgradeStand, offer, lifeStage, residentsByPen, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, charismaBonus, sizeBonus, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
   researchStationCost, unlockResearch, startBreedingResearch, setBreedingAutomation,
   collectReturnReport,
@@ -34,6 +35,7 @@ import { startAccount } from './firebase-auth.js';
 const app = document.querySelector('#app');
 const nav = document.querySelector('.nav-inner');
 const modal = document.querySelector('#modal');
+observeThumbnails(app, modal);
 const notice = document.querySelector('#notice');
 
 const {store,initialSave,cloud,session} = await startAccount(app);
@@ -103,7 +105,7 @@ let toastTimer;
 let dialogTrigger;
 let zooScroll = 0;
 
-const img = (kind, variant, decorative = false) => '<img src="./assets/' + kind + '-' + variant + '.webp" alt="' + (decorative ? '' : species[kind].name) + '">';
+const img = (kind, variant, decorative = false) => '<img decoding="async" data-thumbnail="' + speciesImage(kind, variant) + '" alt="' + (decorative ? '' : species[kind].name) + '">';
 const pages = { zoo: 'Zoo', map: 'Karte', wiki: 'Wiki', office: 'Büro' };
 let page = pageFromHistory();
 const breedingStatusLabels = {
@@ -193,11 +195,12 @@ function zooItemName(item) {
 }
 
 function zooPage() {
+  const groups = residentsByPen(zoo);
   const entries = zooLayoutSections(zoo).flatMap(group => group.items).map(item => ({
     item,
-    kind: item.area ? enclosureInfo(zoo, item).kind : 'stand',
+    kind: item.area ? (item.kind ?? enclosureInfo(zoo, item).kind) : 'stand',
     name: zooItemName(item),
-    residents: item.area ? residents(zoo, item.id) : [],
+    residents: groups.get(item.id) ?? [],
   }));
   return '<div class="pixel-zoo">' + pixelWalkway(zoo, entries) +
     (!zoo.pens.length ? '<button class="primary pixel-first-build" data-open="build">+ Gehege</button>' : '') +
@@ -1109,7 +1112,7 @@ function holdingPage(selectedKind) {
   const entries = speciesList.filter(([kind]) => groups.has(kind)).map(([kind, info]) => {
     const group = groups.get(kind);
     return '<button type="button" class="wiki-entry holding-species" data-holding-kind="' + kind + '">' +
-      '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="56" height="44">' +
+      '<img class="wiki-species-art" decoding="async" data-thumbnail="' + speciesImage(kind, "pose-0") + '" alt="" width="56" height="44">' +
       '<span><strong>' + escapeText(info.name) + ' <small>' + holdingCount(group.length) + '</small></strong>' +
       '<span class="holding-group-sexes">' + holdingSexCounts(group) + '</span>' +
       '<small class="holding-space">' + holdingSpaceLabel(kind, group) + '</small></span>' +

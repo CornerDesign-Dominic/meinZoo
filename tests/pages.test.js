@@ -44,7 +44,7 @@ test('Büro, Finanzen und Gastronomie berücksichtigen leere Zoos und Ausbaustuf
   assert.match(standPage(zoo,stand),/Maximale Ausbaustufe/);
 });
 
-test('PWA enthält alle statischen und lokalen dynamischen Module sowie Tierbilder',async()=>{
+test('PWA enthält alle Module, Tierbilder werden erst bei Bedarf geladen',async()=>{
   const source=await readFile(new URL('../sw.js',import.meta.url),'utf8');
   const files=runInNewContext(source+'\nfiles',{self:{addEventListener(){}}});
   const cached=new Set(files);
@@ -55,13 +55,5 @@ test('PWA enthält alle statischen und lokalen dynamischen Module sowie Tierbild
       assert.ok(cached.has(dependency),path+' benötigt '+dependency);
     }
   }
-  for(const kind of Object.keys(species)){
-    for(const image of [kind+'-wiki','pixel-'+kind+'-animation','pixel-'+kind+'-albino-animation',
-      'pixel-'+kind+'-habitat','pixel-'+kind+'-pose-0']){
-      assert.ok(cached.has('./assets/'+image+'.webp'),image);
-    }
-    for(const sex of ['w','m']) for(const age of ['adult','juvenile','senior']) for(const coat of ['','-albino']){
-      assert.ok(cached.has('./assets/portraits/'+kind+'-'+sex+'-'+age+coat+'.webp'),kind);
-    }
-  }
+  assert.ok(files.every(path=>!path.includes('species/') && !path.includes('/portraits/')));
 });

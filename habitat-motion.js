@@ -1,4 +1,4 @@
-import { habitatLayouts } from './habitat-layouts.js';
+import { animations, habitatLayouts } from './habitat-layouts.js';
 import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow } from './animal-animation.js';
 
 for (const layout of Object.values(habitatLayouts)) {
@@ -163,9 +163,9 @@ export function createHabitatMotion(kind, count, random = Math.random) {
       }
       animal.pose = 1;
       animal.waiting = between(.6, 2.8);
-      animal.action = random() < (kind === 'fox' ? .65 : .46) ? pauseAction : 'stand';
+      animal.action = random() < (animations[kind].pauseChance) ? pauseAction : 'stand';
       // A cub has its own play pose instead of an adult grooming pose.
-      if (kind === 'lion' && animal.juvenile && animal.action === 'groom') animal.action = 'stand';
+      if (animations[kind].skipJuvenileGroom && animal.juvenile && animal.action === 'groom') animal.action = 'stand';
       animal.pauseDuration = animal.waiting;
     }
   }
@@ -200,7 +200,8 @@ export function createHabitatMotion(kind, count, random = Math.random) {
 
 let frame;
 let lastFrame;
-let scenes = [];
+const scenes = new Map();
+let observer;
 const simulations = new Map();
 const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -235,14 +236,14 @@ function updateHabitats(now = performance.now()) {
   const seconds = lastFrame === undefined ? 0 : Math.min(.1, (now - lastFrame) / 1000);
   const reduced = motionPreference?.matches;
   lastFrame = now;
-  for (const { kind, motion, residents } of scenes) {
+  for (const { kind, motion, residents } of scenes.values()) {
     if (!reduced) motion.update(seconds);
     for (const [index, resident] of residents.entries()) {
       const position = reduced ? habitatPlace(kind, index) : motion.animals[index];
       paintResident(resident, position, kind);
     }
   }
-  frame = scenes.length && !reduced ? requestAnimationFrame(updateHabitats) : undefined;
+  frame = scenes.size && !reduced ? requestAnimationFrame(updateHabitats) : undefined;
 }
 
 function restartAnimation() {
@@ -251,24 +252,50 @@ function restartAnimation() {
   updateHabitats();
 }
 
+// Große Zoos zeichnen nur sichtbare Gehege und einen kleinen Vorlauf.
+// Das pausiert ausschließlich die Grafik. Alterung und Zucht laufen in game.js.
+function activateScene(scene) {
+  if (scenes.has(scene)) return;
+  for (const layer of scene.querySelectorAll('[data-habitat-src]')) {
+    layer.src = layer.dataset.habitatSrc;
+    delete layer.dataset.habitatSrc;
+  }
+  for (const sprite of scene.querySelectorAll('[data-atlas]')) {
+    sprite.style.setProperty('--animal-atlas', 'url(' + sprite.dataset.atlas + ')');
+    delete sprite.dataset.atlas;
+  }
+  const kind = scene.dataset.habitatKind;
+  const elements = [...scene.querySelectorAll('.pixel-resident')];
+  if (!elements.length) {
+    simulations.delete(kind);
+    return;
+  }
+  const ids = elements.map(element => element.dataset.animalId).join(',');
+  if (simulations.get(kind)?.ids !== ids) {
+    simulations.set(kind, { ids, motion: createHabitatMotion(kind, elements.length) });
+  }
+  const { motion } = simulations.get(kind);
+  elements.forEach((element, index) => {
+    motion.animals[index].juvenile = element.hasAttribute('data-juvenile');
+  });
+  scenes.set(scene, { kind, motion, residents: elements.map(element => ({ element, last: {} })) });
+}
+
 export function attachHabitatResidents(root) {
-  scenes = [];
+  observer?.disconnect();
+  scenes.clear();
+  observer = typeof IntersectionObserver === 'undefined' ? null :
+    new IntersectionObserver((entries, source) => {
+      if (source !== observer) return;
+      for (const {target, isIntersecting} of entries) {
+        if (isIntersecting) activateScene(target);
+        else scenes.delete(target);
+      }
+      restartAnimation();
+    }, {root: root.querySelector('.pixel-scroll'), rootMargin:'250px'});
   for (const scene of root.querySelectorAll('[data-habitat-kind]')) {
-    const kind = scene.dataset.habitatKind;
-    const elements = [...scene.querySelectorAll('.pixel-resident')];
-    if (!elements.length) {
-      simulations.delete(kind);
-      continue;
-    }
-    const ids = elements.map(element => element.dataset.animalId).join(',');
-    if (simulations.get(kind)?.ids !== ids) {
-      simulations.set(kind, { ids, motion: createHabitatMotion(kind, elements.length) });
-    }
-    const { motion } = simulations.get(kind);
-    elements.forEach((element, index) => {
-      motion.animals[index].juvenile = element.hasAttribute('data-juvenile');
-    });
-    scenes.push({ kind, motion, residents: elements.map(element => ({ element, last: {} })) });
+    if (observer && scene.closest('.pixel-scroll')) observer.observe(scene);
+    else activateScene(scene);
   }
   restartAnimation();
 }

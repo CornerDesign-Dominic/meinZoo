@@ -1,0 +1,86 @@
+{
+  "id": "lion",
+  "order": 1,
+  "updates": [
+    "basis"
+  ],
+  "animal": {
+    "name": "Löwe",
+    "enclosureName": "Löwengehege",
+    "latin": "Panthera leo",
+    "region": "Savannen und offene Wälder",
+    "climate": "savanna",
+    "area": 80,
+    "adultGroup": {
+      "m": [
+        0,
+        1
+      ],
+      "w": [
+        2,
+        4
+      ]
+    },
+    "price": 160,
+    "lifespan": [
+      25,
+      35
+    ],
+    "bodyLength": [
+      140,
+      250
+    ],
+    "adult": {
+      "w": 2,
+      "m": 2.5
+    },
+    "reproduction": {
+      "attempts": 1,
+      "base": 3,
+      "maxBonus": 7,
+      "litter": [
+        1,
+        3
+      ],
+      "gestationDays": 110,
+      "birthIntervalMonths": 20
+    },
+    "appeal": 38,
+    "adultReward": 18,
+    "feed": 18,
+    "fact": "Löwen leben in Rudeln. Ihre Mitglieder verteidigen gemeinsam ein Revier und jagen häufig zusammen.",
+    "food": "Vor allem größere Huftiere"
+  },
+  "enclosure": {
+    "area": 260,
+    "fence": "steel",
+    "basePrice": 18000,
+    "max": 9
+  },
+  "research": {
+    "cost": 40000,
+    "hours": 36
+  },
+  "adultReleasePrice": 1000,
+  "growth": {
+    "means": [
+      170,
+      210
+    ],
+    "sigma": 8,
+    "tail": 230,
+    "half": 2
+  },
+  "genetics": {
+    "senior": [
+      12,
+      15
+    ],
+    "mortality": 16,
+    "fertility": [
+      10,
+      40
+    ],
+    "analysis": 2000
+  }
+}

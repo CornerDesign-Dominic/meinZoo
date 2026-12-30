@@ -5,7 +5,11 @@
   "scripts": {
     "start": "python3 -m http.server 8080",
     "test": "node --test",
-    "compare": "node scripts/compare.js"
+    "compare": "node scripts/compare.js",
+    "species": "node scripts/build-species.js",
+    "species:check": "node scripts/build-species.js --check",
+    "prestart": "npm run species",
+    "pretest": "npm run species:check"
   },
   "dependencies": {
     "firebase-admin": "^13.10.0",

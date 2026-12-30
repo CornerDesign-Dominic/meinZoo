@@ -1,0 +1,236 @@
+{
+  "nodes": {
+    "shade": [
+      26.5,
+      57.4
+    ],
+    "rearClearing": [
+      43,
+      54.2
+    ],
+    "innerShade": [
+      35,
+      64.5
+    ],
+    "upperClearing": [
+      54,
+      60
+    ],
+    "middle": [
+      52.5,
+      69.2
+    ],
+    "caveApron": [
+      75.5,
+      59.1
+    ],
+    "rightClearing": [
+      69,
+      66
+    ],
+    "ridgeFoot": [
+      78,
+      70.8
+    ],
+    "rightFront": [
+      71,
+      81.3
+    ],
+    "frontClearing": [
+      50,
+      81.4
+    ],
+    "leftFront": [
+      25.5,
+      81
+    ],
+    "leftTurn": [
+      16.5,
+      73.5
+    ],
+    "leftShade": [
+      17,
+      65.5
+    ]
+  },
+  "connections": [
+    [
+      "shade",
+      "rearClearing"
+    ],
+    [
+      "shade",
+      "innerShade"
+    ],
+    [
+      "shade",
+      "leftShade"
+    ],
+    [
+      "rearClearing",
+      "upperClearing"
+    ],
+    [
+      "innerShade",
+      "upperClearing"
+    ],
+    [
+      "upperClearing",
+      "caveApron"
+    ],
+    [
+      "upperClearing",
+      "middle"
+    ],
+    [
+      "caveApron",
+      "rightClearing"
+    ],
+    [
+      "rightClearing",
+      "middle"
+    ],
+    [
+      "rightClearing",
+      "ridgeFoot"
+    ],
+    [
+      "rightClearing",
+      "rightFront"
+    ],
+    [
+      "ridgeFoot",
+      "rightFront"
+    ],
+    [
+      "middle",
+      "frontClearing"
+    ],
+    [
+      "rightFront",
+      "frontClearing"
+    ],
+    [
+      "frontClearing",
+      "leftFront"
+    ],
+    [
+      "leftFront",
+      "leftTurn"
+    ],
+    [
+      "leftTurn",
+      "leftShade"
+    ]
+  ],
+  "places": {
+    "rock": {
+      "point": [
+        34.5,
+        71
+      ],
+      "access": "innerShade",
+      "pose": 2
+    },
+    "acacia": {
+      "point": [
+        23.8,
+        63.8
+      ],
+      "access": "shade",
+      "pose": 2
+    },
+    "cave": {
+      "point": [
+        77.5,
+        53.6
+      ],
+      "access": "caveApron",
+      "pose": 1
+    },
+    "ridgeSand": {
+      "point": [
+        66.8,
+        75.5
+      ],
+      "access": "rightFront",
+      "pose": 2
+    },
+    "frontSand": {
+      "point": [
+        44,
+        85.6
+      ],
+      "access": "frontClearing",
+      "pose": 2
+    },
+    "sun": {
+      "point": [
+        61,
+        62.8
+      ],
+      "access": "upperClearing",
+      "pose": 1
+    },
+    "leftSand": {
+      "point": [
+        19,
+        80
+      ],
+      "access": "leftFront",
+      "pose": 2
+    },
+    "caveSand": {
+      "point": [
+        83,
+        70
+      ],
+      "access": "ridgeFoot",
+      "pose": 2
+    },
+    "shadeSand": {
+      "point": [
+        42,
+        57
+      ],
+      "access": "rearClearing",
+      "pose": 2
+    }
+  },
+  "placeOrder": [
+    "rock",
+    "cave",
+    "frontSand",
+    "acacia",
+    "ridgeSand",
+    "sun",
+    "leftSand",
+    "caveSand",
+    "shadeSand"
+  ],
+  "playNodes": [
+    "middle",
+    "frontClearing",
+    "rightFront"
+  ],
+  "playKinds": [
+    "pounce"
+  ],
+  "pauseAction": "groom",
+  "glassTop": 88,
+  "residentWidth": 17.82,
+  "speed": [
+    4.1,
+    7.1
+  ],
+  "pauses": {
+    "1": [
+      18,
+      38
+    ],
+    "2": [
+      30,
+      65
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { speciesImage } from './species-images.js';
 import { DAY, MONTH, breedingBookPage, climates, enclosurePlans, genetics, growth,
   releaseCost, releaseTokens, researchProjects, species } from './game.js';
 import { wildlife } from './wildlife.js';
@@ -16,7 +17,7 @@ export function wikiResults(wikiState) {
   const matches = findSpecies(wikiState.query);
   const entries = matches.map(([kind, info]) =>
     '<button type="button" class="wiki-entry" data-wiki-kind="' + kind + '">' +
-    '<img class="wiki-species-art" src="./assets/pixel-' + kind + '-pose-0.webp" alt="" width="66" height="48">' +
+    '<img class="wiki-species-art" decoding="async" data-thumbnail="' + speciesImage(kind, "pose-0") + '" alt="" width="66" height="48">' +
     '<span><strong>' + info.name + '</strong><small>' + climates[info.climate].label +
     ' · bis zu ' + enclosurePlans[kind].max + ' Plätze</small></span>' + chromeIcon('map-chevron') + '</button>'
   ).join('');
@@ -125,7 +126,7 @@ export function wikiPage(wikiState, zoo) {
   if (wikiState.kind) {
     const { kind, tab } = wikiState;
     return '<div class="wiki-world"><div class="wiki-species-heading">' +
-      '<div class="wiki-portrait"><img src="./assets/portraits/' + kind + '-m-adult.webp" alt="" width="192" height="192"></div>' +
+      '<div class="wiki-portrait"><img src="' + speciesImage(kind, "m-adult") + '" alt="" width="192" height="192"></div>' +
       '<div><h1 id="wiki-title" tabindex="-1">' + species[kind].name + '</h1><i>' + species[kind].latin + '</i></div></div>' +
       '<div class="wiki-tabs" role="tablist" aria-label="Tierdetails">' + Object.entries(wikiTabs).map(([key, { label, icon }]) =>
         '<button type="button" role="tab" id="wiki-tab-' + key + '" aria-controls="wiki-panel" aria-selected="' + (tab === key) +

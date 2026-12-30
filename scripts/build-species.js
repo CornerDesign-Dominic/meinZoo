@@ -1,0 +1,139 @@
+// Aus den Artordnern entstehen drei kompakte Module. Der Spielserver benötigt
+// nur die Regeln, der Browser lädt keine einzelne JS-Datei pro Tierart.
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { climates, fences, enclosureCapacity, DAY, MONTH, HOUR } from '../species-rules.js';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const slug=/^[a-z][a-z0-9_-]{0,62}$/;
+const positive=v=>Number.isFinite(v) && v>0;
+const range=(values,min=0,max=Infinity)=>Array.isArray(values) && values.length===2 &&
+  values.every(Number.isFinite) && min<=values[0] && values[0]<=values[1] && values[1]<=max;
+const revision=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16);
+
+export function readSpecies(dir=join(root,'species')) {
+  return readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory()).map(({name})=>{
+    const folder=join(dir,name);
+    const read=key=>JSON.parse(readFileSync(join(folder,key+'.json'),'utf8'));
+    const images={};
+    for(const file of readdirSync(join(folder,'images')).sort()){
+      if(!file.endsWith('.webp'))continue;
+      const bytes=readFileSync(join(folder,'images',file));
+      if(bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WEBP'||
+        bytes.readUInt32LE(4)+8!==bytes.length)throw Error(name+': ungültiges WebP '+file);
+      images[file.slice(0,-5)]=revision(bytes);
+    }
+    const css=join(folder,'style.css');
+    return {...read('data'),folder:name,style:existsSync(css)?readFileSync(css,'utf8'):'',wiki:read('wiki'),habitat:read('habitat'),animation:read('animation'),images};
+  });
+}
+
+export function compileSpecies(entries){
+  const styles=[];
+  const catalog={},layouts={},wildlife={},animations={},versions={},updates=new Map();
+  if(!entries.length)throw Error('Keine Tierarten');
+  for(const entry of [...entries].sort((a,b)=>a.order-b.order || a.id.localeCompare(b.id,'en'))){
+    const {id,animal:a,enclosure,research,adultReleasePrice,growth,genetics,wiki,habitat:h,animation,images}=entry;
+    function check(ok,label){if(!ok)throw Error(entry.folder+': '+label)}
+    check(id===entry.folder && slug.test(id) && !(id in catalog),'ID fehlt, ungültig oder doppelt');
+    check(Number.isSafeInteger(entry.order),'Sortierung');
+    check(Array.isArray(entry.updates) && new Set(entry.updates).size===entry.updates.length,'Update-Zuordnung');
+    for(const tag of entry.updates){
+      check(typeof tag==='string' && slug.test(tag) && !(tag in Object.prototype),'Update-Name');
+      if(!updates.has(tag))updates.set(tag,[]);
+      updates.get(tag).push(id);
+    }
+    const fields=(obj,keys)=>keys.split(' ').every(k=>typeof obj?.[k]==='string' && obj[k].trim());
+    check(fields(a,'name latin enclosureName region fact food') && Object.hasOwn(climates,a.climate),'Stammdaten/Klima');
+    check(fields(wiki,'length weight lifespan diet range habitat activity mating maturity gestation litter social group behavior')
+      && fields(wiki.conservation,'label statusIcon trend threats zooBreeding'),'Wiki');
+    check([a.price,a.area,a.appeal,a.feed,a.adultReward,adultReleasePrice,research.cost,research.hours,
+      enclosure.basePrice,enclosure.area,genetics.analysis,growth.sigma,growth.half,animation.stride].every(positive),'Kosten oder Artwerte');
+    check(range(genetics.fertility,0,100) && range(genetics.senior) && genetics.mortality>=genetics.senior[1] &&
+      range(growth.means) && growth.tail>growth.means[1] && range(a.bodyLength) && range(a.lifespan),'Genetik und Wachstum');
+    for(const sex of ['m','w']){
+      const group=a.adultGroup[sex];
+      check(positive(a.adult[sex]) && a.adult[sex]<genetics.senior[0] && range(group,0,sex==='m'?2:6)
+        && group.every(Number.isInteger) && group[1]>=1,'Haltungsgrenze '+sex);
+    }
+    const {gestationDays,birthIntervalMonths,...r}=a.reproduction;
+    r.gestation=Math.round(gestationDays*DAY/365);
+    r.birthInterval=birthIntervalMonths*MONTH;
+    check(range(r.litter,1) && r.litter.every(Number.isInteger) && positive(r.attempts) &&
+      positive(r.gestation) && positive(r.birthInterval) && r.birthInterval>=r.gestation &&
+      r.base>=0 && r.maxBonus>=0 && r.base+r.maxBonus<=100,'Fortpflanzung');
+    const plan={...enclosureCapacity(a),...enclosure};
+    check(Object.hasOwn(fences,plan.fence) && plan.min===3 && Number.isInteger(plan.max) &&
+      plan.max>=5 && plan.max<=13,'Gehege');
+    check(h.placeOrder.length===plan.max && new Set(h.placeOrder).size===plan.max,'Gehegeplätze');
+    const node=n=>Object.hasOwn(h.nodes,n);
+    const coords=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=100);
+    check(Object.values(h.nodes).every(coords) && h.playNodes.every(node) && range(h.speed)
+      && positive(h.residentWidth) && positive(h.glassTop),'Gehegegeometrie');
+    const reachable=new Set([Object.keys(h.nodes)[0]]);
+    for(const [x,y] of h.connections)check(node(x)&&node(y),'Unbekannter Wegpunkt');
+    for(const n of reachable)for(const [x,y] of h.connections){
+      if(n===x)reachable.add(y);
+      if(n===y)reachable.add(x);
+    }
+    check(reachable.size===Object.keys(h.nodes).length,'Getrennte Wege');
+    for(const key of h.placeOrder){
+      const p=h.places[key];
+      check(p && coords(p.point) && node(p.access) && range(h.pauses[p.pose]),'Platz '+key);
+    }
+    const need=name=>check(Boolean(images[name]),'Bild fehlt: '+name+'.webp');
+    for(const name of ['wiki','pose-0','habitat',animation.portraitBackground??'habitat'])need(name);
+    for(const coat of ['','-albino']){
+      for(const sex of ['w','m'])for(const stage of ['adult','senior','juvenile'])need(sex+'-'+stage+coat);
+      for(const variant of ['',animation.female,animation.juvenile]){
+        if(variant===undefined)continue;
+        check(!variant || slug.test(variant),'Animationsvariante');
+        need((variant?variant+'-':'')+(coat?'albino-':'')+'animation');
+      }
+    }
+    check(animation.pauseChance>=0 && animation.pauseChance<=1,'Pausenwahrscheinlichkeit');
+    if(entry.style)styles.push(entry.style);
+    catalog[id]={animal:{...a,reproduction:r},plan,research:{cost:research.cost,duration:research.hours*HOUR},
+      adultReleasePrice,growth,genetics};
+    layouts[id]=h;
+    wildlife[id]=wiki;
+    animations[id]=animation;
+    versions[id]=revision(JSON.stringify(images));
+  }
+  return {styles:styles.join('\n'),catalog,updates:Object.fromEntries(updates),layouts,wildlife,animations,versions};
+}
+
+const header='// Automatisch erstellt mit npm run species. Quellen unter species/<id>/.\n';
+function table(name,values){
+  const rows=Object.entries(values).map(([k,v])=>'  '+JSON.stringify(k)+': '+JSON.stringify(v));
+  return 'export const '+name+' = {\n'+rows.join(',\n')+'\n};\n';
+}
+export function generate(base=root,check=false){
+  const {styles,catalog,updates,layouts,wildlife,animations,versions}=compileSpecies(readSpecies(join(base,'species')));
+  const outputs={
+    'species.css':'/* Automatisch erstellt mit npm run species. */\n'+styles,
+    'species-data.js':header+table('registry',catalog)+table('speciesUpdates',updates)+`
+const select=key=>Object.fromEntries(Object.entries(registry).map(([id,data])=>[id,data[key]]));
+export const species=select('animal');
+export const enclosurePlans=select('plan');
+export const adultReleasePrices=select('adultReleasePrice');
+export const researchProjects=select('research');
+export const growth=select('growth');
+export const genetics=select('genetics');
+`,
+    'wildlife.js':header+table('wildlife',wildlife),
+    'habitat-layouts.js':header+table('habitatLayouts',layouts)+table('animations',animations),
+    'image-versions.js':header+table('imageVersions',versions)
+  };
+  const hash=revision(JSON.stringify(outputs));
+  const sw=readFileSync(join(base,'sw.js'),'utf8');
+  outputs['sw.js']=sw.replace(/^const cacheName = 'meinzoo-v(\d+)[^']*';/,"const cacheName = 'meinzoo-v$1-"+hash+"';");
+  for(const [name,value] of Object.entries(outputs)){
+    if(!check)writeFileSync(join(base,name),value);
+    else if(readFileSync(join(base,name),'utf8')!==value)throw Error(name+' veraltet. npm run species ausführen.');
+  }
+  return Object.keys(catalog).length;
+}
+if(process.argv[1]===fileURLToPath(import.meta.url))console.log(generate(root,process.argv.includes('--check'))+' Tierarten geprüft');
