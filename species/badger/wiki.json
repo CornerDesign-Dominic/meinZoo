@@ -1,0 +1,24 @@
+{
+  "length": "Kopf-Rumpf-Länge ca. 60–90 cm, kurzer Schwanz",
+  "weight": "Je nach Jahreszeit ca. 8–17 kg",
+  "lifespan": "Bis zu etwa 15 Jahre",
+  "diet": "Allesfresser: Regenwürmer, Insekten, Früchte und Kleintiere",
+  "range": "Europa und Teile Westasiens",
+  "habitat": "Laub- und Mischwälder, Hecken, Wiesen und reich strukturierte Feldfluren",
+  "activity": "Dämmerungs- und nachtaktiv; tagsüber meist im Bau",
+  "mating": "Paarungen fast ganzjährig möglich, besonders im Spätwinter",
+  "maturity": "Ab etwa einem Jahr",
+  "gestation": "Ca. 45 Tage tatsächliche Tragzeit; durch Keimruhe etwa 5–12 Monate zwischen Paarung und Geburt",
+  "litter": "Häufig 2–3 Jungtiere",
+  "social": "Flexible Sozialstruktur, häufig Familienverbände",
+  "group": "Familiengruppen können einen gemeinsamen Bau bewohnen",
+  "behavior": "Graben ausgedehnter unterirdischer Gangsysteme; Nahrungssuche vorwiegend nachts",
+  "conservation": {
+    "label": "Nicht gefährdet",
+    "statusIcon": "status-lc",
+    "population": "Keine genaue globale Zahl",
+    "trend": "In Deutschland weit verbreitet und mit günstiger Bestandssituation",
+    "threats": "Lebensraumzerschneidung und Straßenverkehr",
+    "zooBreeding": "Haltung mit Rückzugsorten und grabfähigem Boden; kein spezielles Erhaltungszuchtprogramm vorausgesetzt"
+  }
+}

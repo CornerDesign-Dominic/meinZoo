@@ -74,6 +74,12 @@ export function compileSpecies(entries){
     check(Object.values(h.nodes).every(coords) && h.playNodes.every(node) && range(h.speed)
       && positive(h.residentWidth) && positive(h.glassTop),'Gehegegeometrie');
     if(h.climbSpeed!==undefined)check(range(h.climbSpeed,.1,100),'Klettertempo');
+    if(animation.actionFrames!==undefined)check(Object.values(animation.actionFrames).every(c=>
+      Array.isArray(c.frames)&&c.frames.length>=2&&c.frames.every(f=>Number.isInteger(f)&&f>=20&&f<40)
+      &&positive(c.seconds)&&c.seconds<=2),'Aktionsframes');
+    if(h.nodeActions!==undefined)check(Object.entries(h.nodeActions).every(([n,a])=>
+      node(n)&&Object.hasOwn(animation.actionFrames??{},a.action)&&Number.isFinite(a.chance)&&
+      a.chance>=0&&a.chance<=1&&range(a.duration,.3,30)),'Aktionspunkte');
     if(h.playDurations!==undefined)check(Object.entries(h.playDurations).every(([k,v])=>h.playKinds.includes(k)&&positive(v)&&v<=3),'Spieldauer');
     const reachable=new Set([Object.keys(h.nodes)[0]]);
     for(const [x,y] of h.connections)check(node(x)&&node(y)&&x!==y,'Unbekannter Wegpunkt');

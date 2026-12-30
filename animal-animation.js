@@ -20,7 +20,7 @@ export function animalWalkRow(dx, dy) {
 }
 
 export function animalAnimationFrame(kind, position) {
-  const {stride,extendedPoses} = animations[kind];
+  const {stride,extendedPoses,actionFrames = {}} = animations[kind];
   const walkRow = position.walkRow ?? 0;
   const walkStart = walkRow * animalAtlasColumns;
   // Marked ascent/descent edges: prepare, leap, land. Other species keep their existing walk cycles.
@@ -46,6 +46,12 @@ export function animalAnimationFrame(kind, position) {
   const elapsed = position.pauseDuration - waiting;
   const standInHeading = (extendedPoses ? standingTiles : quietFrames)[walkRow];
   if (action === 'stand') return extendedPoses && elapsed >= .45 && waiting >= .2 ? lookingTiles[walkRow] : standInHeading;
+  const cycle = actionFrames[action];
+  if (cycle) {
+    // Opt-in repeated stationary gestures. No position change or sliding.
+    if (elapsed < .15 || waiting < .15) return tile.stand;
+    return cycle.frames[Math.floor((elapsed - .15) / cycle.seconds) % cycle.frames.length];
+  }
   if (action === 'sniff' || action === 'groom' || action === 'scratch') {
     if (elapsed < .15 || waiting < .15) return tile.stand;
     return tile.gesture;

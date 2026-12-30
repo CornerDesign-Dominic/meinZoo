@@ -1,13 +1,15 @@
 import { animations, habitatLayouts } from './habitat-layouts.js';
 import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow, climbTakeoff, climbLanding } from './animal-animation.js';
 
-for (const layout of Object.values(habitatLayouts)) {
+export function prepareHabitatLayout(layout) {
   layout.neighbors = Object.fromEntries(Object.keys(layout.nodes).map(node => [node, []]));
   for (const [first, second] of layout.connections) {
     layout.neighbors[first].push(second);
     layout.neighbors[second].push(first);
   }
+  return layout;
 }
+for (const layout of Object.values(habitatLayouts)) prepareHabitatLayout(layout);
 
 export const habitatDepthScale = y => .82 + (y - 48) * .0045;
 
@@ -38,7 +40,7 @@ function pathBetween(neighbors, start, destination) {
 }
 
 export function createHabitatMotion(kind, count, random = Math.random) {
-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {} } = habitatLayouts[kind];
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
   const coords = node => places[node]?.point ?? nodes[node];
   const between = (min, max) => min + random() * (max - min);
   const pick = list => list[Math.floor(random() * list.length)];
@@ -162,7 +164,19 @@ export function createHabitatMotion(kind, count, random = Math.random) {
       animal.waiting = between(...pauses[place.pose]);
       animal.action = place.action ?? (place.pose === 1 ? 'sit' : random() < .72 ? 'sleep' : 'lie');
       animal.pauseDuration = animal.waiting;
-    } else if (animal.route.length === 0) {
+    }
+    // Activity points are separate from reserved rest places. Animals may stop
+    // mid-route for an optional gesture and then continue the original route.
+    const activity = !place && nodeActions[animal.node];
+    if (activity && !animals.some(other => other !== animal && other.node === animal.node && other.waiting > 0) &&
+        random() < activity.chance) {
+      animal.pose = 1;
+      animal.action = activity.action;
+      animal.walkRow = 0;
+      animal.waiting = animal.pauseDuration = between(...activity.duration);
+      return;
+    }
+    if (!places[previous] && !place && animal.route.length === 0) {
       if (animal.juvenile && animal.playDelay <= 0 && playNodes.includes(animal.node) &&
           !animals.some(other => other.play && other.node === animal.node)) {
         startPlay(animal);

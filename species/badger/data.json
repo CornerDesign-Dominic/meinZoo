@@ -1,0 +1,39 @@
+{
+  "id": "badger",
+  "order": 5,
+  "updates": ["basis"],
+  "animal": {
+    "name": "Dachs",
+    "enclosureName": "Dachsgehege",
+    "latin": "Meles meles",
+    "region": "Europa und Westasien; Wälder, Hecken und Wiesen",
+    "climate": "forest",
+    "area": 36.666666666666664,
+    "adultGroup": {"m": [1, 1], "w": [1, 2]},
+    "price": 32,
+    "lifespan": [6, 15],
+    "bodyLength": [55, 95],
+    "adult": {"w": 1.5, "m": 1.5},
+    "reproduction": {
+      "attempts": 1,
+      "base": 14,
+      "litter": [1, 2],
+      "gestationDays": 180,
+      "birthIntervalMonths": 12
+    },
+    "appeal": 15,
+    "adultReward": 12,
+    "feed": 6,
+    "fact": "Dachse graben verzweigte unterirdische Baue, die mehrere Generationen nutzen können.",
+    "food": "Regenwürmer, Insekten, Früchte und Kleintiere"
+  },
+  "enclosure": {"area": 110, "fence": "mesh", "basePrice": 4500},
+  "adultReleasePrice": 300,
+  "growth": {"means": [65, 85], "sigma": 4, "tail": 95, "half": 1},
+  "genetics": {
+    "senior": [8, 11],
+    "mortality": 12,
+    "fertility": [30, 60],
+    "analysis": 350
+  }
+}

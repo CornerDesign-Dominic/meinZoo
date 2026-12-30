@@ -13,7 +13,7 @@ function setup(){
 }
 test('Fixed species chances, litters and release fees',()=>{
   for(const [kind,base,min,limit,price] of [
-    ['ibex',27,1,1,200],['wombat',14,1,1,400],['bear',7,2,3,1400]]){
+    ['ibex',27,1,1,200],['badger',14,1,2,300],['wombat',14,1,1,400],['bear',7,2,3,1400]]){
     const r=species[kind].reproduction;
     assert.deepEqual([r.base,...r.litter],[base,min,limit]);
     assert.deepEqual(['Jungtier','Erwachsen','Senior'].map(s=>releaseCost(kind,s)),[price/2,price,price/5]);

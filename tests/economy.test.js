@@ -95,7 +95,7 @@ test('old saves keep expanded slots, ignore release appeal and have no idle cost
 });
 
 test('market prices, purchase refunds, and independent release payouts',()=>{
-  for(const [kind,price,...payout] of [['ibex',24,5,10,2],['wombat',40,10,20,4],['bear',270,40,80,16]]){
+  for(const [kind,price,...payout] of [['ibex',24,5,10,2],['badger',32,6,12,2],['wombat',40,10,20,4],['bear',270,40,80,16]]){
     const z=newGame(0);
     z.tokens=price;
     assert.ok(buy(z,kind,'m',0));

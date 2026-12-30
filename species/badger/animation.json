@@ -1,0 +1,13 @@
+{
+  "stride":3.6,
+  "pauseChance":0.62,
+  "female":"badger-w",
+  "juvenile":"badger-cub",
+  "extendedPoses":true,
+  "juvenileScale":1,
+  "femaleScale":1,
+  "actionFrames":{
+    "sniff":{"frames":[21,30,21,30],"seconds":0.45},
+    "dig":{"frames":[22,28,31,28],"seconds":0.2}
+  }
+}

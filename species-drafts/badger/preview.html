@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meinZoo – Dachs · Bewegungsvorschau</title>
+<style>
+:root{color-scheme:light;--green:#325643;--text:#273c2d;--line:#cbd6c5}
+*{box-sizing:border-box}body{margin:0;background:#eef2e9;color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1020px,100%);margin:0 auto;padding:24px 18px 30px}
+header{margin-bottom:14px}h1{font-size:clamp(1.4rem,3vw,2rem);line-height:1.15;margin:0 0 6px}p{margin:0;color:#526455;font-size:.95rem}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:11px}
+button,select{font:inherit;color:var(--text);border:1px solid #b7c8b7;border-radius:7px;background:#fff;padding:7px 12px;cursor:pointer;min-height:40px}
+button[aria-pressed=true],button.primary{background:var(--green);border-color:var(--green);color:white}
+label{display:flex;gap:7px;align-items:center;margin-left:4px}input{accent-color:var(--green);width:18px;height:18px}
+.scroller{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#dfe8da;overscroll-behavior-x:contain}
+#scene{position:relative;isolation:isolate;width:100%;aspect-ratio:3/2;overflow:hidden;--glass-top:83.5%;--resident-width:6.4%}
+#scene.zoom{width:max(100%,760px)}
+.painting{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.bg{clip-path:inset(0 0 calc(100% - var(--glass-top)) 0)}.glass{clip-path:inset(var(--glass-top) 0 0);z-index:1000}
+.resident{position:absolute;left:var(--x);top:var(--y);width:calc(var(--resident-width) * var(--depth-scale));aspect-ratio:4/3;transform:translate(-50%,-100%);pointer-events:none}
+.sprite{width:100%;height:100%;transform:scaleX(var(--facing));image-rendering:pixelated;background-image:var(--animal-atlas);background-repeat:no-repeat;background-size:400% 1000%;background-position:calc(var(--animal-column) * 100% / 3) calc(var(--animal-row) * 100% / 9)}
+#routes{position:absolute;inset:0;width:100%;height:100%;z-index:1100;pointer-events:none}
+#routes[hidden]{display:none}
+.status{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-top:12px;font-size:.9rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.legend span{display:inline-flex;gap:5px;align-items:center}.key{width:24px;border-top:3px solid #26744d}.key.place,.key.dig,.key.sniff{width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#315d47;box-shadow:0 0 0 1px #315d47}.key.dig{background:#ab602c;box-shadow:0 0 0 1px #ab602c}.key.sniff{background:#2c6e9a;box-shadow:0 0 0 1px #2c6e9a}
+@media(max-width:550px){main{padding:14px 8px}button,select{font-size:.87rem;padding:6px 9px}.controls{gap:6px;padding:8px}}
+</style></head>
+<body><main>
+<header><h1>Dachs · Bewegungsvorschau</h1><p>Gehege 3 – Mischwald mit Dachsbau und Totholz</p></header>
+<div class="controls">
+<button id="mixed" aria-pressed="true">Gemischt</button><button id="normal" aria-pressed="false">Normal</button><button id="albino" aria-pressed="false">Albino</button>
+<button id="reset">Gruppe</button><button id="digTest" class="primary">Graben testen</button><button id="sniffTest">Schnuppern testen</button>
+<label>Einzeltier <select id="variant"><option value="m">Männchen</option><option value="w">Weibchen</option><option value="cub">Jungtier</option></select></label>
+<button id="pause" aria-pressed="false">Pause</button><button id="zoom" aria-pressed="false">Detailansicht</button>
+<label>Tempo <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<label><input id="showRoutes" type="checkbox"> Wege</label>
+</div>
+<div class="scroller"><section id="scene" aria-label="Animiertes Dachsgehege">
+<img id="backdrop" class="painting bg" alt="Mischwald mit Dachsbau">
+<div id="animals"></div><img id="glass" class="painting glass" alt="">
+<svg id="routes" viewBox="0 0 960 640" preserveAspectRatio="none" hidden aria-hidden="true"></svg>
+</section></div>
+<div class="status"><span id="status" role="status">5 Tiere · freie Bewegung</span><div class="legend"><span><i class="key"></i>Laufweg</span><span><i class="key place"></i>Ruheplatz</span><span><i class="key dig"></i>Grabstelle</span><span><i class="key sniff"></i>Schnupperstelle</span></div></div>
+</main><script type="module" src="preview.js"></script></body></html>
