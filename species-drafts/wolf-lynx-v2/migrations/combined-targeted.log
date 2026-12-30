@@ -1,0 +1,51 @@
+✔ beaver: registry faithfully matches local draft; graph and dry-land access connected (2.431112ms)
+✔ beaver: 16 seeded five-resident motion simulations, juvenile play, stationary gestures and safe walking (1190.69007ms)
+✔ deer: registry faithfully matches local draft; graph and dry-land access connected (0.44974ms)
+✔ deer: 16 seeded five-resident motion simulations, juvenile play, stationary gestures and safe walking (806.57308ms)
+✔ beaver: matches agreed Notion V5 rules (1.808905ms)
+✔ beaver: pair price, enclosure, upgrades, capacity, male/female limits and save migration (7.43684ms)
+✔ beaver: pregnancy only after monthly check; correct due/litter and recovery (21.358031ms)
+✔ beaver: pause breeding and automatic release; exact V5 stage payouts (20.811146ms)
+✔ beaver: all 12 portraits and 6 atlases picked by stage, sex and coat; wiki, UI and image paths (3.295029ms)
+✔ beaver: PWA fetches all art with version and re-serves same URLs when offline (5.898598ms)
+✔ deer: matches agreed Notion V5 rules (0.192717ms)
+✔ deer: pair price, enclosure, upgrades, capacity, male/female limits and save migration (0.681356ms)
+✔ deer: pregnancy only after monthly check; correct due/litter and recovery (15.801572ms)
+✔ deer: pause breeding and automatic release; exact V5 stage payouts (18.773751ms)
+✔ deer: all 12 portraits and 6 atlases picked by stage, sex and coat; wiki, UI and image paths (1.472924ms)
+✔ deer: PWA fetches all art with version and re-serves same URLs when offline (3.694755ms)
+✔ each species accepts a pair and enforces both independent adult caps, including seniors (4.826081ms)
+✔ one female gets one failed attempt per interval, even across reload and staggered arrivals (23.221348ms)
+✔ two compatible pairs get two attempts even when one pairing would be siblings (7.540045ms)
+✔ overflow moves to holding at birth and on maturity while parents stay (27.325462ms)
+✔ legacy migration preserves animals, balances and removes obsolete fields (1.462269ms)
+✔ donations follow appeal and exclude animals in storage (0.864889ms)
+✔ pause blocks new attempts across reload, including offline time, without cancelling pregnancies (28.272193ms)
+✔ legacy overflow setting never acts as a pause, even at capacity (0.969805ms)
+✔ all enclosure upgrades use increasing prices and have matching resident positions (1.394407ms)
+✔ retired species cannot be bought or contribute to a running zoo (0.916185ms)
+✔ koala Notion V5 rules, purchase, limit, upgrade, save/reload (5.666643ms)
+✔ koala gestation, litter, recovery, release TM (11.407286ms)
+✔ koala all portrait and atlas variants, deferred scenes, and wiki tabs (8.671759ms)
+✔ tiger Notion V5 rules, purchase, limit, upgrade, save/reload (3.111256ms)
+✔ tiger gestation, litter, recovery, release TM (33.958861ms)
+✔ tiger all portrait and atlas variants, deferred scenes, and wiki tabs (1.234699ms)
+✔ both species cache every versioned image on-demand and serve them offline (15.908953ms)
+{"species":"koala","runs":8,"secondsEach":1800,"maxResidents":5,"visited":28,"frames":40,"actions":["sleep","stand","sniff","lie","sit"],"climbSteps":57026,"treeRestSteps":109616,"maxLift":0}
+{"species":"tiger","runs":8,"secondsEach":1800,"maxResidents":5,"visited":20,"frames":38,"actions":["lie","sniff","stand","rub","sleep"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.487244897959184}
+{"species":"ibex","runs":8,"secondsEach":1800,"maxResidents":5,"visited":26,"frames":36,"actions":["stand","sniff","sleep","lie"],"climbSteps":14342,"treeRestSteps":0,"maxLift":2.416244818239796}
+{"species":"badger","runs":8,"secondsEach":1800,"maxResidents":5,"visited":21,"frames":39,"actions":["stand","sniff","sleep","lie","dig"],"climbSteps":0,"treeRestSteps":0,"maxLift":0}
+{"species":"wombat","runs":8,"secondsEach":1800,"maxResidents":5,"visited":14,"frames":27,"actions":["lie","sniff","stand","sit","sleep"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.4596875787351977}
+{"species":"bear","runs":8,"secondsEach":1800,"maxResidents":6,"visited":15,"frames":39,"actions":["lie","sniff","sit","sleep","stand"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.4596875787351977}
+✔ tests/koala-tiger-motion.test.mjs (2348.515559ms)
+wolf 540000 agent steps: 37 frames visited [ 'lie', 'stand', 'sniff', 'sleep', 'drink' ] [ 'circle' ] 0 ascent/descent ticks 23 nodes/rest stops
+lynx 540000 agent steps: 39 frames visited [ 'lie', 'sniff', 'stand', 'sleep', 'groom' ] [ 'circle', 'pounce' ] 16676 ascent/descent ticks 25 nodes/rest stops
+✔ tests/wolf-lynx-motion.test.mjs (883.860999ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2363.639501

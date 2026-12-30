@@ -1,0 +1,286 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pretest
+> npm run species:check
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> species:check
+> node scripts/build-species.js --check
+
+10 Tierarten geprüft
+
+> test
+> node --test
+
+{"runs":20,"days":7,"group":"1m/2w each","species":{"Alpensteinbock":{"births":{"mean":10.8,"min":9,"max":12},"tokens":{"mean":54,"min":45,"max":60},"peak":1},"Dachs":{"births":{"mean":11.25,"min":6,"max":16},"tokens":{"mean":67.5,"min":36,"max":96},"peak":2},"Wombat":{"births":{"mean":9.6,"min":5,"max":14},"tokens":{"mean":96,"min":50,"max":140},"peak":1},"Braunbär":{"births":{"mean":9.05,"min":5,"max":15},"tokens":{"mean":362,"min":200,"max":600},"peak":3}},"totalBirths":{"mean":40.7,"min":35,"max":47},"totalTokens":{"mean":579.5,"min":396,"max":793},"maxBabiesPerHour":6,"maxBabiesPerDay":11,"minimumCash":76350,"startingCash":76350,"finalCash":{"mean":119459.5,"min":115177,"max":124479}}
+{"runs":20,"days":7,"group":"1m/1w","species":{"Dachs":{"births":{"mean":7.05,"min":5,"max":9},"tokens":{"mean":42.3,"min":30,"max":54},"peak":2}},"totalBirths":{"mean":7.05,"min":5,"max":9},"totalTokens":{"mean":42.3,"min":30,"max":54},"maxBabiesPerHour":2,"maxBabiesPerDay":2,"minimumCash":3500,"startingCash":3500,"finalCash":{"mean":28729.55,"min":28408,"max":29109}}
+✔ scripts/test-badger-simulation.js (6313.009155ms)
+{"runs":20,"days":7,"group":"1m/2w","meanBirths":10.45,"minBirths":9,"maxBirths":12,"meanTokens":52.25,"maxBabiesPerHour":2}
+✔ scripts/test-ibex-simulation.js (2843.958786ms)
+{ species: 128, pens: 128, animals: 256, bytes: 1280219 }
+✔ scripts/test-species-scale.js (2235.706371ms)
+✔ test-grant.js (73.44053ms)
+✔ all paths connected; five resting places, two dig sites and one sniff site are distinct and in visible clearing (1.243773ms)
+✔ all six 40-frame atlases are valid 384x720 WebP (1.981182ms)
+✔ five animals walk, rest, sniff, dig and juveniles play without climbing over glass or double-booking a rest place (1310.709687ms)
+✔ forced digging shows three alternating paw frames without moving position and then resumes the route (0.820573ms)
+✔ decoded 240 frames contain colored art, clean edges, consistent ground anchors and sensible relative proportions (347.170115ms)
+✔ beaver: registry faithfully matches local draft; graph and dry-land access connected (3.076915ms)
+✔ beaver: 16 seeded five-resident motion simulations, juvenile play, stationary gestures and safe walking (2059.871433ms)
+✔ deer: registry faithfully matches local draft; graph and dry-land access connected (0.682927ms)
+✔ deer: 16 seeded five-resident motion simulations, juvenile play, stationary gestures and safe walking (1108.608198ms)
+✔ ibex places and all marked climb edges belong to the connected route graph (1.491762ms)
+✔ six atlas files have valid WebP headers and 384x720 tile dimensions (5.196083ms)
+✔ five residents use only legal paths, climb all three steps in both directions, and never cross glass (1323.822421ms)
+✔ climbing uses crouch, leap and land frames independent of gait (0.241ms)
+✔ previous registered species never climb and retain valid frames (17.416332ms)
+✔ ibex jump is brief with stationary crouch and landing, and the normal gait is faster (38.496694ms)
+✔ first two ibex stand in the visible meadow; rendering aligns original art to path (0.954933ms)
+✔ all 240 ibex frames have clear background alpha outside their silhouettes (443.667106ms)
+✔ actual visitor and ibex silhouettes fit the approved mobile scale model (114.726595ms)
+✔ unanalysed carriers and non-carriers have identical visible state (7.410333ms)
+✔ release UI has no open time or balance controls; local beta grant is gated (13.131006ms)
+✖ both callable handlers require verified account and correct App Check context (5.48946ms)
+﹣ direct Firestore access is denied even for the owner (0.105217ms) # SKIP
+✔ returning Firebase user takes precedence before any anonymous account is created (1.527075ms)
+✔ one guest persists through linking and keeps the original zoo and UID (3.962655ms)
+✔ switches isolate saves, stale tabs cannot write, logout restores guest (1.178161ms)
+✔ failed guest login does not consume an existing save (0.379426ms)
+✔ one independent draw per offspring, exclusive outcomes for all nine parental combinations (87.981552ms)
+✔ purchases and previous saves remain known, new tests require a lab and funds exactly once (10.823859ms)
+✔ visible birth identifies mother and real father even after pregnancy was saved (2.176984ms)
+✔ fertility affects attempts and conception independently of carrier status (0.365565ms)
+✔ a second attempt may succeed after a failure with a single eligible female (1.124826ms)
+✔ maximum group sizes and repeat attempts respect pregnancy and family constraints (40.776411ms)
+✔ holding pauses age and mortality even for very old animals (0.89918ms)
+✔ mixed litter from two albinos has four free, permanent results (5.440277ms)
+✔ weighted inheritance respects all gain limits, caps and the perfect distribution (0.795516ms)
+✔ same four independent rolls for albino and normal offspring (0.697098ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'firebase-admin' imported from /mnt/data/wolf-luchs-drafts/production/integration-10-check/scripts/app-check-ttl.js
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.24.0
+✖ tests/app-check.test.js (150.760009ms)
+✔ Badger matches Notion V5 and is available across all active species registrations (4.143665ms)
+✔ starter pair consumes 64 TM, builds at 4500 ZG, expands at correct cost, respects purchase and group limits (23.475551ms)
+✔ pregnancy starts on monthly attempt, delivers within [1,2] exactly on due date, recovery lasts 12 months from conception (96.638657ms)
+✔ breeding disabled and automatic release work; stage payouts and gene lab cost match V5 (121.012912ms)
+✔ all portraits, atlas variants, deferred interactive UI and wiki paths resolve correctly (10.994062ms)
+✔ PWA caches all badger images on demand and serves them offline with versioned urls (15.288838ms)
+✔ bear art refresh changes no species or enclosure game balance and uses separate body variants (6.380798ms)
+✔ all six atlas files are distinct lossless 384×720 WebP images (15.336083ms)
+✔ all 240 frames have isolated alpha, intact ground anchors, five real four-step cycles and consistent body scale (579.81771ms)
+✔ all six resident graphics and portrait routes resolve, adult/juvenile scale independent of coat (4.169253ms)
+✔ fully occupied bear habitat uses legal routes, six distinct resting places, stable sniffing and cub play (601.373116ms)
+✔ beaver: matches agreed Notion V5 rules (2.878309ms)
+✔ beaver: pair price, enclosure, upgrades, capacity, male/female limits and save migration (14.953102ms)
+✔ beaver: pregnancy only after monthly check; correct due/litter and recovery (58.421104ms)
+✔ beaver: pause breeding and automatic release; exact V5 stage payouts (30.530504ms)
+✔ beaver: all 12 portraits and 6 atlases picked by stage, sex and coat; wiki, UI and image paths (10.511093ms)
+✔ beaver: PWA fetches all art with version and re-serves same URLs when offline (8.662488ms)
+✔ deer: matches agreed Notion V5 rules (0.283563ms)
+✔ deer: pair price, enclosure, upgrades, capacity, male/female limits and save migration (0.96626ms)
+✔ deer: pregnancy only after monthly check; correct due/litter and recovery (21.054944ms)
+✔ deer: pause breeding and automatic release; exact V5 stage payouts (32.808339ms)
+✔ deer: all 12 portraits and 6 atlases picked by stage, sex and coat; wiki, UI and image paths (1.381599ms)
+✔ deer: PWA fetches all art with version and re-serves same URLs when offline (2.873842ms)
+✔ cloud responses work as plain JSON and gzip on mobile clients (31.121124ms)
+✔ touch actions reference global IDs and never forward price or balance (8.166719ms)
+✔ only confirmed totals survive a reload, never local previews or private traits (1.561767ms)
+✔ stale tabs cannot replace the last confirmed overview or use a switched account (0.385815ms)
+✔ unavailable storage and invalid data do not block recovery (1.188992ms)
+✔ deletion requires explicit confirmation, recent login and correct account type (1.332365ms)
+✖ deletion rejects missing app evidence and unauthenticated callers (1.534727ms)
+﹣ FB-07 Auth and Firestore deletion with interruption and retries (0.095392ms) # SKIP
+✔ local cleanup removes only owned saves, overview and claimed legacy data (0.641226ms)
+✔ wrong password, changed session and unconfirmed deletion preserve local data (0.593054ms)
+✔ a guest deletion is bound to the confirmed session even during a token refresh (0.248461ms)
+✔ sub-unit income survives uneven ticks and save/load (18.127872ms)
+✔ ibex starter pair, enclosure and first vending machine (1.223714ms)
+✔ 847 individual tickets including families, identical online and offline (14.580487ms)
+✔ only occupied pens affect price, and only new arrivals pay the new price (0.827873ms)
+✔ old saves keep expanded slots, ignore release appeal and have no idle costs (1.878279ms)
+✔ market prices, purchase refunds, and independent release payouts (0.545142ms)
+✔ starter balance buys an ibex pair or a single wombat (0.214159ms)
+﹣ FB-04 Firestore (0.596199ms) # SKIP
+✔ local handles remain usable, global IDs survive reload and differ between zoos (6.821384ms)
+✔ father identity survives departure, migration and birth, archive observes immediate release (35.018271ms)
+✔ projection excludes concealed traits and private parent snapshots (2.304063ms)
+✔ enclosure projection only inspects the supplied group (0.34905ms)
+✔ global pedigree excludes family after local handles change (0.108031ms)
+✔ holding preserves age across ticks and assignment restores the birth timestamp (1.679332ms)
+✔ balances and trading activity change only the checkpoint, upgrades change buildings (1.079488ms)
+✔ charisma and measured length add before the albino multiplier (0.856547ms)
+✔ rare lengths stay possible above the bonus cap and vary by one millimetre (0.622889ms)
+✔ growth is finalized once on maturity, even with automatic transfer or nursery (10.265066ms)
+✔ old adults retain the original length, growth records survive departure (2.087641ms)
+✔ only housed animals contribute to visitors and donation weights (0.63713ms)
+✔ each species accepts a pair and enforces both independent adult caps, including seniors (8.460797ms)
+✔ one female gets one failed attempt per interval, even across reload and staggered arrivals (18.463754ms)
+✔ two compatible pairs get two attempts even when one pairing would be siblings (5.835826ms)
+✔ overflow moves to holding at birth and on maturity while parents stay (42.508867ms)
+✔ legacy migration preserves animals, balances and removes obsolete fields (1.70421ms)
+✔ donations follow appeal and exclude animals in storage (1.019609ms)
+✔ pause blocks new attempts across reload, including offline time, without cancelling pregnancies (37.055557ms)
+✔ legacy overflow setting never acts as a pause, even at capacity (1.618452ms)
+✔ all enclosure upgrades use increasing prices and have matching resident positions (1.65747ms)
+✔ retired species cannot be bought or contribute to a running zoo (0.898209ms)
+✔ Notion V5 values, exact timings, species registration and active release catalog (1.805911ms)
+✔ starter can buy a pair, build and upgrade to 5; no extra coins or duplicate enclosure (4.486495ms)
+✔ purchase genes, maturity, genetic growth, senior and albino appeal (0.732672ms)
+✔ no immediate pregnancy; one baby exactly at due date; recovery and reload preserve timing (65.599521ms)
+✔ pregnancy pause, failed attempts, overflow and auto-release use the same rules as other animals (65.69643ms)
+✔ release costs and rewards by life stage, no purchased-animal coin exploit, gene analysis once (1.126419ms)
+✔ all 12 portraits and 6 atlases resolve; interactive scene and wiki markup use registered paths (20.827159ms)
+✔ PWA lazy cache saves all ibex art, serves it offline, never preloads the entire species pack (6.195121ms)
+✔ invalid or duplicate climbing routes cannot be generated (50.677605ms)
+✔ full enclosure sends one new baby to holding and later maturity respects the independent caps (68.164101ms)
+✔ actual habitat DOM attachment loads deferred assets and updates resident positions; reduced motion is static (27.56214ms)
+✔ koala Notion V5 rules, purchase, limit, upgrade, save/reload (7.113831ms)
+✔ koala gestation, litter, recovery, release TM (20.650762ms)
+✔ koala all portrait and atlas variants, deferred scenes, and wiki tabs (4.114691ms)
+✔ tiger Notion V5 rules, purchase, limit, upgrade, save/reload (0.737549ms)
+✔ tiger gestation, litter, recovery, release TM (21.71663ms)
+✔ tiger all portrait and atlas variants, deferred scenes, and wiki tabs (7.54933ms)
+✔ both species cache every versioned image on-demand and serve them offline (8.748336ms)
+{"species":"koala","runs":8,"secondsEach":1800,"maxResidents":5,"visited":28,"frames":40,"actions":["sleep","stand","sniff","lie","sit"],"climbSteps":57026,"treeRestSteps":109616,"maxLift":0}
+{"species":"tiger","runs":8,"secondsEach":1800,"maxResidents":5,"visited":20,"frames":38,"actions":["lie","sniff","stand","rub","sleep"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.487244897959184}
+{"species":"ibex","runs":8,"secondsEach":1800,"maxResidents":5,"visited":26,"frames":36,"actions":["stand","sniff","sleep","lie"],"climbSteps":14342,"treeRestSteps":0,"maxLift":2.416244818239796}
+{"species":"badger","runs":8,"secondsEach":1800,"maxResidents":5,"visited":21,"frames":39,"actions":["stand","sniff","sleep","lie","dig"],"climbSteps":0,"treeRestSteps":0,"maxLift":0}
+{"species":"wombat","runs":8,"secondsEach":1800,"maxResidents":5,"visited":14,"frames":27,"actions":["lie","sniff","stand","sit","sleep"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.4596875787351977}
+{"species":"bear","runs":8,"secondsEach":1800,"maxResidents":6,"visited":15,"frames":39,"actions":["lie","sniff","sit","sleep","stand"],"climbSteps":0,"treeRestSteps":0,"maxLift":2.4596875787351977}
+✔ tests/koala-tiger-motion.test.mjs (2699.085596ms)
+✔ Jede aktive Tierart hat vollständige Wiki-Seiten, Genanalyse und ein Gehege (5.971768ms)
+✔ Büro, Finanzen und Gastronomie berücksichtigen leere Zoos und Ausbaustufen (2.385285ms)
+✔ PWA enthält alle Module, Tierbilder werden erst bei Bedarf geladen (19.451495ms)
+✔ Fixed species chances, litters and release fees (1.21515ms)
+✔ Lab access survives reload, legacy projects never affect fertility (18.403664ms)
+✔ ten individual slots, insufficient funds, holding age and existing slots (1.298305ms)
+✔ existing pregnancies retain due date, parent and saved litter range (2.211626ms)
+✔ automation off by default, both gene cutoffs inclusive, albino override (6.123875ms)
+✔ 8 newborns × 100, 1400 cash, 1000 reserve, exactly four paid and four pending (3.031367ms)
+✔ recheck genes, location, new price and reserve before retry (2.713102ms)
+✔ birth is settled before placement, other young retain free slots, offline ledger reconciles (2.50935ms)
+✔ senior waits for unrelated replacement and funds, cancellation survives later ticks (1.79141ms)
+✔ manual release refills when enabled, moving out cancels pending action (0.640444ms)
+✔ senior release can run without replacement, pending pregnancy stays protected (0.715116ms)
+✔ disabling the rule clears the queue without a charge (0.512935ms)
+✔ Detailseiten unterscheiden Gehege, Tier und Verkaufsstand (1.109534ms)
+✔ Büro erkennt direkte Links und begrenzt die Auswahl auf bekannte Ziele (0.401078ms)
+✔ only authenticated owners and exact commands reach the simulation (9.977178ms)
+✔ parallel purchases, changed retries and conflicting revisions cannot double charge (10.803418ms)
+✔ receipt persists after reconnect and after subsequent actions (5.456631ms)
+✔ 72 hours advance exactly 24 once. Clock rollback never creates time (88.207905ms)
+✔ invalidated purchase after catch-up still checkpoints a birth exactly once (4.44988ms)
+✔ IDs, occupancy, explicit automation settings, research and server budget (29.102957ms)
+✔ storage failure rolls back zoo, archive and receipt together (2.097426ms)
+✔ Firebase callable boundary uses trusted auth and maps errors (21.765848ms)
+✔ daily limits use the clock of the server even after a return or clock rollback (21.057273ms)
+✔ same request ID is scoped to the authenticated player (1.843116ms)
+✔ only the ten approved release species are in the market, wiki, art and action registries (13.995014ms)
+✔ existing purchases, offspring, empty pens, upgrades and paid art research refund once (25.242424ms)
+✔ legacy versions and untyped empty pens are migrated before obsolete rules are accessed (2.920713ms)
+✔ refund settles outstanding Zoogeld first, existing retained animal and shared nursery survive (0.766102ms)
+✔ installed PWA account storage keeps the migration and does not refund again on restart (3.404393ms)
+✔ server transaction migration and idempotent receipt preserve the same refunded balances (5.229182ms)
+✔ new zoo and all-active old zoo receive no retirement refund; empty zoo can restart with ibex (2.12086ms)
+✔ Artordner und Laufzeitdaten stimmen überein (59.798286ms)
+✔ Fehlerhafte Art, Bild, Wege, Gene oder Kosten werden beim Erstellen abgelehnt (9.244736ms)
+✔ 128 Arten können mehreren thematischen Updates und demselben Klima angehören (12.660786ms)
+✔ Service Worker lädt nur benötigte Bilder und nutzt bei Wiederholung den Cache (6.817219ms)
+✔ test grant is recorded per save and not paid twice, even across a reload (4.808996ms)
+✔ invalid codes and expired grants fail without a credit (8.226138ms)
+{ rate: 0.1, gifts: 4442, stops: 45009 }
+{ rate: 0.15, gifts: 6596, stops: 45009 }
+✔ stop limits and donation bands (1.559784ms)
+✔ same recipients in either direction, at most two gifts per person (83.741354ms)
+✔ gift only at actual stop and once, weighted recipient (0.666914ms)
+Getränke [ 240, 455, 714, 1075, 1690 ]
+Essen [ 278, 533, 843, 1273, 2008 ]
+Souvenirs [ 300, 575, 905, 1375, 2170 ]
+✔ one store per type, thresholds, funds and maximum level (5.99251ms)
+✔ legacy duplicates refund only once and preserve designs and first ID (2.49629ms)
+✔ a family orders once per person, abandons excessive waits, pays at completion (1.90535ms)
+✔ drinks improves after staff and goods at high demand (93.250608ms)
+✔ food improves after staff and goods at high demand (58.015899ms)
+✔ merch improves after staff and goods at high demand (9.58329ms)
+✔ adult and juvenile operating rates, thresholds and idle pens (2.205376ms)
+✔ online, offline and repeated reload agree on receipts, queues, expenses and balance (58.833798ms)
+✔ staffing tiers only change the cost of each additional occupied enclosure (0.351744ms)
+✔ vacant enclosures stop costing money immediately and after reload (4.18099ms)
+✔ new players progress through actual purchases and construction (4.199027ms)
+✔ skip survives reload, can resume, and existing saves are not interrupted (1.423131ms)
+✔ out-of-order actions persist, completion never regresses and no reward is configured (0.314609ms)
+✔ wolf V5 schema, purchases, husbandry limits and reload (10.913592ms)
+✔ wolf gestation, litter size and cooldown (27.783831ms)
+✔ wolf all portrait and atlas variants, deferred scene and wiki paths (4.536159ms)
+✔ wolf all 21 image assets cached on demand and available offline (7.162343ms)
+✔ lynx V5 schema, purchases, husbandry limits and reload (1.029274ms)
+✔ lynx gestation, litter size and cooldown (28.589121ms)
+✔ lynx all portrait and atlas variants, deferred scene and wiki paths (1.267178ms)
+✔ lynx all 21 image assets cached on demand and available offline (2.8184ms)
+wolf 540000 agent steps: 37 frames visited [ 'lie', 'stand', 'sniff', 'sleep', 'drink' ] [ 'circle' ] 0 ascent/descent ticks 23 nodes/rest stops
+lynx 540000 agent steps: 39 frames visited [ 'lie', 'sniff', 'stand', 'sleep', 'groom' ] [ 'circle', 'pounce' ] 16676 ascent/descent ticks 25 nodes/rest stops
+✔ tests/wolf-lynx-motion.test.mjs (854.876392ms)
+ℹ tests 189
+ℹ suites 0
+ℹ pass 183
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 6353.839629
+
+✖ failing tests:
+
+test at tests/access.test.js:43:1
+✖ both callable handlers require verified account and correct App Check context (5.48946ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'firebase-admin' imported from /mnt/data/wolf-luchs-drafts/production/integration-10-check/server/index.js
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+      at #resolve (node:internal/modules/esm/loader:687:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }
+
+test at tests/app-check.test.js:1:1
+✖ tests/app-check.test.js (150.760009ms)
+  'test failed'
+
+test at tests/deletion.test.js:22:1
+✖ deletion rejects missing app evidence and unauthenticated callers (1.534727ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'firebase-admin' imported from /mnt/data/wolf-luchs-drafts/production/integration-10-check/server/index.js
+      at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+      at packageResolve (node:internal/modules/esm/resolve:784:25)
+      at moduleResolve (node:internal/modules/esm/resolve:873:18)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+      at #resolve (node:internal/modules/esm/loader:687:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+      at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+    code: 'ERR_MODULE_NOT_FOUND'
+  }

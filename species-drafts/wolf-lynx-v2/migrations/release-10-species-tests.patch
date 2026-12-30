@@ -1,0 +1,46 @@
+--- a/tests/badger-integration.test.js
++++ b/tests/badger-integration.test.js
+@@ -22,7 +22,7 @@
+   return {zoo,pen,male:zoo.animals[0],female:zoo.animals[1]};
+ }
+ test('Badger matches Notion V5 and is available across all active species registrations',()=>{
+-  const a=species[kind];assert.deepEqual(Object.keys(species).sort(),['badger','bear','ibex','wombat']);
++  const a=species[kind];assert.deepEqual(Object.keys(species).sort(),['badger','bear','beaver','deer','ibex','koala','lynx','tiger','wolf','wombat']);
+   assert.equal(a.name,'Dachs');assert.equal(a.climate,'forest');assert.equal(a.price,32);
+   assert.deepEqual(a.adultGroup,{m:[1,1],w:[1,2]});assert.deepEqual(a.adult,{m:1.5,w:1.5});
+   assert.deepEqual(a.reproduction,{attempts:1,base:14,litter:[1,2],gestation:Math.round(180*DAY/365),birthInterval:12*MONTH});
+--- a/tests/ibex-integration.test.js
++++ b/tests/ibex-integration.test.js
+@@ -41,7 +41,7 @@
+   assert.deepEqual(enclosurePlans.ibex,{min:3,max:5,area:120,fence:'mesh',basePrice:3500});
+   assert.deepEqual(genetics.ibex,{senior:[11,14],mortality:15,fertility:[30,60],analysis:250});
+   assert.deepEqual(growth.ibex,{means:[105,135],sigma:6,tail:150,half:1.5});
+-  assert.deepEqual(Object.keys(species),['wombat','bear','ibex','badger']);
++  assert.deepEqual(Object.keys(species),['wombat','bear','ibex','badger','beaver','deer','wolf','lynx','koala','tiger']);
+   assert.ok(speciesUpdates.basis.includes(kind));
+   assert.equal(holdingKind(holdingSpeciesRoute(kind)),kind);
+   assert.equal(findSpecies('Capra ibex')[0][0],kind);
+--- a/tests/species-retirement.test.js
++++ b/tests/species-retirement.test.js
+@@ -43,8 +43,8 @@
+   z.nextId=30;
+   return z;
+ }
+-test('only the four ready release species are in the market, wiki, art and action registries',()=>{
+-  const keys=['badger','bear','ibex','wombat'];
++test('only the ten approved release species are in the market, wiki, art and action registries',()=>{
++  const keys=['badger','bear','beaver','deer','ibex','koala','lynx','tiger','wolf','wombat'];
+   for(const registry of [species,enclosurePlans,genetics,growth,wildlife,habitatLayouts,animations,imageVersions])
+     assert.deepEqual(Object.keys(registry).sort(),keys);
+   assert.deepEqual([...speciesUpdates.basis].sort(),keys);
+--- a/tests/holding.test.js
++++ b/tests/holding.test.js
+@@ -6,7 +6,7 @@
+ 
+ function setup(sexes, kind = 'ibex') {
+   const z = newGame(0);
+-  z.tokens = 1000;
++  z.tokens = Math.max(1000, sexes.length * species[kind].price);
+   z.cash = 100000;
+   let p;
+   for (const sex of sexes) {
