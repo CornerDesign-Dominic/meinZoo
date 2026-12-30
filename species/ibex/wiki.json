@@ -1,0 +1,24 @@
+{
+  "length": "Ca. 75–170 cm (je nach Geschlecht)",
+  "weight": "Ca. 20–130 kg, Böcke deutlich schwerer",
+  "lifespan": "Bis zu etwa 20 Jahre",
+  "diet": "Gräser, Kräuter und Blätter",
+  "range": "Alpen in Mitteleuropa",
+  "habitat": "Steile Felsen, Geröll und alpine Wiesen",
+  "activity": "Vorwiegend tagsüber; im Winter häufig auf sonnigen Hängen",
+  "mating": "Paarungszeit im Winter; Böcke konkurrieren um Weibchen",
+  "maturity": "Etwa 2–3 Jahre",
+  "gestation": "165–170 Tage",
+  "litter": "Meist ein Jungtier",
+  "social": "Gesellige Herdentiere; Böcke und Geißen leben oft getrennt",
+  "group": "Weibchen bilden mit ihren Jungen Gruppen",
+  "behavior": "Geschicktes Klettern in steilem, felsigem Gelände",
+  "conservation": {
+    "label": "Nicht gefährdet",
+    "statusIcon": "status-lc",
+    "population": "Keine genaue Angabe",
+    "trend": "Bestand stabil",
+    "threats": "Historisch starke Bejagung; heute geschützt",
+    "zooBreeding": "Nachzucht und Wiederansiedlung haben zur Erholung beigetragen"
+  }
+}

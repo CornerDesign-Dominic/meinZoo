@@ -1,0 +1,39 @@
+{
+  "id": "ibex",
+  "order": 4,
+  "updates": ["basis"],
+  "animal": {
+    "name": "Alpensteinbock",
+    "enclosureName": "Alpensteinbockgehege",
+    "latin": "Capra ibex",
+    "region": "Alpen, felsige Gebirgslandschaften",
+    "climate": "forest",
+    "area": 40,
+    "adultGroup": {"m": [1, 1], "w": [1, 2]},
+    "price": 24,
+    "lifespan": [15, 20],
+    "bodyLength": [75, 170],
+    "adult": {"w": 2, "m": 1.5},
+    "reproduction": {
+      "attempts": 1,
+      "base": 27,
+      "litter": [1, 1],
+      "gestationDays": 170,
+      "birthIntervalMonths": 12
+    },
+    "appeal": 12,
+    "adultReward": 10,
+    "feed": 6,
+    "fact": "Alpensteinböcke sind an steile Felswände angepasst.",
+    "food": "Gräser, Kräuter und Blätter"
+  },
+  "enclosure": {"area": 120, "fence": "mesh", "basePrice": 3500},
+  "adultReleasePrice": 200,
+  "growth": {"means": [105, 135], "sigma": 6, "tail": 150, "half": 1.5},
+  "genetics": {
+    "senior": [11, 14],
+    "mortality": 15,
+    "fertility": [30, 60],
+    "analysis": 250
+  }
+}

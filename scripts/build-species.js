@@ -74,7 +74,13 @@ export function compileSpecies(entries){
     check(Object.values(h.nodes).every(coords) && h.playNodes.every(node) && range(h.speed)
       && positive(h.residentWidth) && positive(h.glassTop),'Gehegegeometrie');
     const reachable=new Set([Object.keys(h.nodes)[0]]);
-    for(const [x,y] of h.connections)check(node(x)&&node(y),'Unbekannter Wegpunkt');
+    for(const [x,y] of h.connections)check(node(x)&&node(y)&&x!==y,'Unbekannter Wegpunkt');
+    if(h.climbEdges!==undefined){
+      const key=([x,y])=>JSON.stringify([x,y].sort());
+      const edges=new Set(h.connections.map(key));
+      check(Array.isArray(h.climbEdges) && h.climbEdges.every(edge=>Array.isArray(edge)&&edge.length===2&&edges.has(key(edge)))
+        && new Set(h.climbEdges.map(key)).size===h.climbEdges.length,'Ungültige Kletterverbindung');
+    }
     for(const n of reachable)for(const [x,y] of h.connections){
       if(n===x)reachable.add(y);
       if(n===y)reachable.add(x);

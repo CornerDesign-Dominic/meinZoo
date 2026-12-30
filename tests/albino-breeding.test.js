@@ -105,7 +105,7 @@ test('a second attempt may succeed after a failure with a single eligible female
 });
 
 test('maximum group sizes and repeat attempts respect pregnancy and family constraints',t=>{
-  assert.deepEqual(Object.values(species).map(s=>s.adultGroup.m[1]).sort(),[1,1,1,1]);
+  assert.ok(Object.values(species).every(s=>s.adultGroup.m[1]===1));
   assert.equal(species.fox.adultGroup.w[1],6);
   const z=setup();
   z.animals[0].genes.fertility=100;

@@ -4,11 +4,10 @@ import {readFileSync} from 'node:fs';
 import {animations, habitatLayouts} from '../habitat-layouts.js';
 import {animalAnimationFrame, animalFrameFacing} from '../animal-animation.js';
 
-const draft = new URL('../species-drafts/ibex/', import.meta.url);
+const draft = new URL('../species/ibex/', import.meta.url);
 const read = name => JSON.parse(readFileSync(new URL(name,draft),'utf8'));
-// Draft species stays out of the playable catalog until its full profile is integrated.
-habitatLayouts.ibex = read('habitat.json');
-animations.ibex = read('animation.json');
+assert.deepEqual(habitatLayouts.ibex,read('habitat.json'));
+assert.deepEqual(animations.ibex,read('animation.json'));
 const {createHabitatMotion} = await import('../habitat-motion.js');
 const layout = habitatLayouts.ibex;
 const edgeKey = (x,y) => [x,y].sort().join(':');
