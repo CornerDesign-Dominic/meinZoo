@@ -216,3 +216,14 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8899 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:909
 ```
 
 Der Integrationstest verwendet ausschließlich Emulator-Konten. Die Testaufrufe lösen die Verarbeitung gezielt aus. Die Ereigniszustellung durch Firebase muss bei der Live-Einrichtung mit einem separaten Testkonto geprüft werden.
+
+### App Check · 24 Stunden bei der Web-Registrierung
+
+Beim Cloud-Start in Firebase App Check für die Web-App reCAPTCHA Enterprise registrieren, den öffentlichen Websiteschlüssel in firebase-config.js eintragen und die Token-Laufzeit auf 24 Stunden setzen. Für eine bereits registrierte Web-App kann der Betreiber die Einstellung mit Application Default Credentials prüfen und gezielt ändern.
+
+```sh
+node scripts/app-check-ttl.js
+node scripts/app-check-ttl.js --apply
+```
+
+Der zweite Aufruf ändert ausschließlich tokenTtl auf 86400 Sekunden und liest die Einstellung zur Kontrolle zurück. Bei fehlender Registrierung oder abweichendem Schlüssel wird nicht geschrieben. Ein längeres Gültigkeitsfenster erhöht bei einem entwendeten Token die mögliche Missbrauchsdauer. Der Client fordert Tokens bei Bedarf an. Die Gültigkeit wird ausschließlich vom Anbieter bestimmt.

@@ -40,3 +40,11 @@ function cost(dau,checksPerDay=4){
 }
 console.log({weights,dailySec,baseBytes,cpuMs:amount('cpu'),outBytes:amount('out'),inputBytes:amount('input'),reads:amount('reads'),writes:amount('writes'),receiptBytes:amount('receipts')});
 console.table([100,1000,10000,100000].map(dau=>({...cost(dau),twoChecks:cost(dau,2).total,oneCheck:cost(dau,1).total})));
+
+// Native only, no browser fallback. Provider quotas are not overage prices.
+console.table([100,1000,10000,100000].map(dau=>{
+  const native=cost(dau,0).total;
+  const androidPerDay=Math.ceil(dau/2);
+  return {dau,webOneCheck:cost(dau,1).total,native,withAppleMembership:money(native+99/12),
+    androidPerDay,requestHigherQuota:androidPerDay>10000};
+}));

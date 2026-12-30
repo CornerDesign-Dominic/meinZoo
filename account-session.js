@@ -1,9 +1,10 @@
 // The default Firebase app holds existing accounts. A second auth session
 // keeps a guest available when the player temporarily switches accounts.
-export async function openSession(primary, guest, sdk) {
+export async function openSession(primary, guest, sdk, prepare=()=>{}) {
   await Promise.all([primary.authStateReady(),guest.authStateReady()]);
-  if (!primary.currentUser && !guest.currentUser) await sdk.signInAnonymously(guest);
   const auth = primary.currentUser ? primary : guest;
+  prepare(auth);
+  if (!auth.currentUser) await sdk.signInAnonymously(guest);
   const uid = auth.currentUser?.uid;
   if (!uid) throw new Error('Missing Firebase session');
   const current = () => (primary.currentUser ?? guest.currentUser)?.uid === uid;
@@ -24,6 +25,7 @@ export async function openSession(primary, guest, sdk) {
     },
     async login(email,password) {
       if (!current()) throw new Error('Session changed');
+      prepare(primary);
       return sdk.signInWithEmailAndPassword(primary,email,password);
     },
     async logout() {

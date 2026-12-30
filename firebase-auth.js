@@ -1,3 +1,4 @@
+import {onDemandAppCheck} from './app-check.js';
 import {overviewCache,connectionScreen} from './cloud-status.js';
 import { connectCloud } from './cloud-client.js';
 import { firebaseConfig, cloudEnabled, appCheckSiteKey } from './firebase-config.js';
@@ -15,15 +16,12 @@ export function getFirebaseAccount() {
     function authFor(name) {
       const app = firebase.getApps().find(a=>a.name===name) ??
         firebase.initializeApp(firebaseConfig,name);
-      if(check)check.initializeAppCheck(app,{
-        provider:new check.ReCaptchaEnterpriseProvider(appCheckSiteKey),
-        isTokenAutoRefreshEnabled:true
-      });
       const auth = sdk.getAuth(app);
       auth.languageCode = 'de';
       return auth;
     }
-    return openSession(authFor('[DEFAULT]'),authFor('meinZooGuest'),sdk);
+    return openSession(authFor('[DEFAULT]'),authFor('meinZooGuest'),sdk,
+      check?onDemandAppCheck(check,appCheckSiteKey):undefined);
   });
   return client;
 }
