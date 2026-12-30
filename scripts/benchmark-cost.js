@@ -6,6 +6,16 @@ import {ensureIdentities} from '../identity.js';
 import assert from 'node:assert/strict';
 
 const {sizes}=JSON.parse(readFileSync(new URL('../benchmarks/firestore.json',import.meta.url)));
+// Isolate write savings from host-dependent emulator timings.
+if(!process.argv.includes('--baseline')){
+  const optimized=JSON.parse(readFileSync(new URL('../benchmarks/firestore-optimized.json',import.meta.url)));
+  assert.deepEqual(optimized.sizes.map(s=>s.n),sizes.map(s=>s.n));
+  sizes.forEach((s,i)=>{
+    const day=optimized.sizes[i].day;
+    for(const key of ['reads','calls','deletes'])assert.equal(day[key],s.day[key]);
+    s.day.writes=day.writes;
+  });
+}
 const weights=[.45,.35,.15,.04,.01];
 assert.deepEqual(sizes.map(s=>s.n),[1,5,20,50,100]);
 const sum=f=>sizes.reduce((v,s,i)=>v+weights[i]*f(s),0);

@@ -74,3 +74,36 @@ test('global pedigree excludes family after local handles change',()=>{
   assert.ok(closeFamily(a,{globalId:'two',id:98,parentIds:['other','f']}));
   assert.ok(!closeFamily(a,{globalId:'three',id:97,parentIds:['x','y']}));
 });
+
+test('holding preserves age across ticks and assignment restores the birth timestamp',()=>{
+  const z=newGame(0);
+  buy(z,'fox','m',0);
+  const animal=z.animals[0],path=paths.animal(animal.globalId);
+  const read=()=>initialDocuments(z,'tester').get(path);
+  const first=read();
+  assert.equal(first.frozenAge,z.time-animal.born);
+  assert.ok(!('born' in first));
+  advance(z,MONTH);
+  assert.ok(z.time>0);
+  assert.deepEqual(read(),first);
+  buildEnclosure(z,animal.id);
+  assert.equal(read().born,animal.born);
+  assert.ok(!('frozenAge' in read()));
+});
+
+test('balances and trading activity change only the checkpoint, upgrades change buildings',()=>{
+  const z=family();
+  const stand={id:99,globalId:'shop_99',kind:'food',level:1,invested:100};
+  z.stands.push(stand);
+  const read=()=>initialDocuments(z,'tester');
+  const first=read();
+  z.cash+=50;
+  z.tokens+=1;
+  z.updated+=1;
+  Object.assign(stand,{requests:11,sold:9,lost:1,queue:[5]});
+  assert.deepEqual(read(),first);
+  assert.equal(stand.sold,9);
+  assert.equal(read().get(paths.zoo(z.zooId)).ownerUid,'tester');
+  stand.level++;
+  assert.equal(read().get(paths.buildings(z.zooId,stand.globalId)).level,2);
+});

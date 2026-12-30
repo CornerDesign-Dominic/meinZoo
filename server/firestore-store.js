@@ -37,13 +37,12 @@ function checkpoint(z){
 function project(z){
   const docs=initialDocuments(z,z.ownerUid);
   docs.delete(paths.player(z.ownerUid));
-  docs.get(paths.zoo(z.zooId)).revision=z.revision;
   return docs;
 }
 function write(db,tx,z,before,previous,archives=new Map()){
   const {chunks,manifest}=checkpoint(z);
   const player=db.doc(paths.player(z.ownerUid));
-  const pointer={zooId:z.zooId,revision:z.revision,manifest,schemaVersion};
+  const pointer={zooId:z.zooId,revision:z.revision,manifest,schemaVersion,projectionVersion:2};
   if(previous)tx.update(player,pointer);
   else tx.create(player,pointer);
   for(const [section,hashes] of Object.entries(manifest)){
@@ -56,12 +55,17 @@ function write(db,tx,z,before,previous,archives=new Map()){
     }
   }
   const after=project(z);
+  // Replace obsolete fields once, atomically with the checkpoint and version marker.
+  const migrate=previous && !previous.projectionVersion;
+  const root=paths.zoo(z.zooId);
   for(const [path,data] of archives)after.set(path,clean(data));
   for(const [path,data] of after){
     const ref=db.doc(path);
     // Never let an imported ID replace an existing zoo or animal.
     if(!before.has(path))tx.create(ref,data);
-    else if(!isDeepStrictEqual(before.get(path),data))tx.set(ref,data);
+    else if((migrate && (path===root || path.startsWith(root+'/buildings/') ||
+            before.get(path).location==='holding')) || !isDeepStrictEqual(before.get(path),data))
+      tx.set(ref,data);
   }
   for(const path of before.keys())if(!after.has(path))tx.delete(db.doc(path));
 }

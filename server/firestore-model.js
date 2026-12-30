@@ -38,8 +38,14 @@ export function animalDetail(a) {
 export function animalDocument(z,a,pen) {
   if ((a.pen !== null && (!pen || pen.id !== a.pen)) || (a.pen === null && pen))
     throw new Error('Animal location mismatch');
+  const detail=animalDetail(a);
+  // In holding, born moves with the clock. The checkpoint retains the exact timestamp.
+  if(!pen && !a.nursery){
+    detail.frozenAge=z.time-a.born;
+    delete detail.born;
+  }
   return versioned({
-    ...animalDetail(a), ownerZooId:key(z.zooId), enclosureId:pen ? key(pen.globalId) : null,
+    ...detail, ownerZooId:key(z.zooId), enclosureId:pen ? key(pen.globalId) : null,
     location:pen ? 'enclosure' : a.nursery ? 'nursery' : 'holding',
     status:'active', listingId:null, localId:a.id, bred:a.bred,
     privateState:{
@@ -107,10 +113,8 @@ export function initialDocuments(z,uid) {
   }
   const id=key(z.zooId);
   put(paths.player(uid),{zooId:id});
-  put(paths.zoo(id),{ownerUid:key(uid),revision:0,localVersion:z.version,
-    time:z.time,lastSimulatedAt:z.updated,nextId:z.nextId,cash:z.cash,tokens:z.tokens,
-    carry:z.carry,outstanding:z.outstanding??0,nurseryPlaces:z.nurseryPlaces,
-    releaseReserve:z.releaseReserve??1000,researchUnlocked:z.research.unlocked,shopPurchases:z.shopPurchases??null});
+  // The checkpoint owns balances, simulation time and sales. Revision lives on the player.
+  put(paths.zoo(id),{ownerUid:key(uid)});
   for(const p of z.pens){
     if(pens.has(p.id))throw new Error('Duplicate enclosure');
     pens.set(p.id,p);groups.set(p.id,[]);
@@ -119,14 +123,12 @@ export function initialDocuments(z,uid) {
     put(paths.animal(a.globalId),animalDocument(z,a,pens.get(a.pen)));
     if(a.pen!==null)groups.get(a.pen).push(a);
   }
-  let reputation=0;
   for(const p of z.pens){
     const summary=enclosureDocument(z,p,groups.get(p.id));
     put(paths.enclosures(id,p.globalId),summary);
-    reputation+=summary.appeal;
   }
-  docs.get(paths.zoo(id)).reputation=Math.round(reputation*1e6)/1e6;
-  for(const b of z.stands)put(paths.buildings(id,b.globalId),b);
+  for(const {queue,requests,lost,sold,...building} of z.stands)
+    put(paths.buildings(id,building.globalId),building);
   for(const [kind,project] of Object.entries(z.research.projects))put(paths.research(id,kind),project);
   for(const [kind,records] of Object.entries(z.breedingBook))put(paths.records(id,kind),records);
   if(z.taskBook)put(paths.missions(id,'book'),z.taskBook);
