@@ -37,7 +37,7 @@ function pathBetween(neighbors, start, destination) {
 }
 
 export function createHabitatMotion(kind, count, random = Math.random) {
-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction } = habitatLayouts[kind];
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [] } = habitatLayouts[kind];
   const coords = node => places[node]?.point ?? nodes[node];
   const between = (min, max) => min + random() * (max - min);
   const pick = list => list[Math.floor(random() * list.length)];
@@ -88,15 +88,17 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const dy = (toY - y) * 2 / 3;
     const length = Math.hypot(dx, dy);
     const spur = places[animal.node] || places[end];
-    const drift = spur ? 0 : between(.55, 1.45);
+    const climbing = climbEdges.some(([a, b]) => (a === animal.node && b === end) || (b === animal.node && a === end));
+    const drift = spur || climbing ? 0 : between(.55, 1.45);
     animal.leg = {
       end, x, y, toX, toY, progress: 0,
       driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
-      duration: length / between(...speed), length,
+      duration: climbing ? Math.max(.85, length / (between(...speed) * .78)) : length / between(...speed), length, climbing,
     };
     animal.facing = Math.sign(dx) || animal.facing;
     animal.pose = 0;
     animal.walkRow = animalWalkRow(dx, dy);
+    animal.climb = climbing ? 0 : null;
   }
 
   function startPlay(animal) {
@@ -147,6 +149,8 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     animal.node = leg.end;
     animal.previousNode = previous;
     animal.leg = null;
+    animal.climb = null;
+    animal.lift = 0;
     if (places[previous]) {
       animal.place = null;
     } else if (place) {
@@ -189,6 +193,10 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const progress = Math.min(1, leg.progress + seconds / leg.duration);
     animal.walkDistance += (progress - leg.progress) * leg.length;
     leg.progress = progress;
+    if (leg.climbing) {
+      animal.climb = progress;
+      animal.lift = 4 * progress * (1 - progress) * 1.8;
+    }
     const curve = Math.sin(Math.PI * leg.progress);
     animal.x = leg.x + (leg.toX - leg.x) * leg.progress + leg.driftX * curve;
     animal.y = leg.y + (leg.toY - leg.y) * leg.progress + leg.driftY * curve;

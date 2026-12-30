@@ -22,6 +22,12 @@ export function animalAnimationFrame(kind, position) {
   const {stride,extendedPoses} = animations[kind];
   const walkRow = position.walkRow ?? 0;
   const walkStart = walkRow * animalAtlasColumns;
+  // Marked ascent/descent edges: prepare, leap, land. Other species keep their existing walk cycles.
+  if (position.climb != null) {
+    if (position.climb < .16) return tile.crouch;
+    if (position.climb < .85) return 28;
+    return tile.stand;
+  }
   if (position.play?.kind === 'pounce') {
     const { progress } = position.play;
     if (progress < .24 || progress >= .8) return progress >= .92 ? tile.stand : tile.crouch;

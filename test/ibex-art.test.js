@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {animations, habitatLayouts} from '../habitat-layouts.js';
+import {animalAnimationFrame, animalFrameFacing} from '../animal-animation.js';
+
+const draft = new URL('../species-drafts/ibex/', import.meta.url);
+const read = name => JSON.parse(readFileSync(new URL(name,draft),'utf8'));
+// Draft species stays out of the playable catalog until its full profile is integrated.
+habitatLayouts.ibex = read('habitat.json');
+animations.ibex = read('animation.json');
+const {createHabitatMotion} = await import('../habitat-motion.js');
+const layout = habitatLayouts.ibex;
+const edgeKey = (x,y) => [x,y].sort().join(':');
+const climbEdges = new Set(layout.climbEdges.map(e=>edgeKey(...e)));
+const legal = new Set(layout.connections.map(e=>edgeKey(...e)));
+const rng = seed => () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0) / 4294967296);
+
+test('ibex places and all marked climb edges belong to the connected route graph',()=>{
+  assert.equal(layout.placeOrder.length,5);
+  assert.equal(new Set(layout.placeOrder).size,5);
+  for (const [a,b] of layout.connections) assert.ok(layout.nodes[a] && layout.nodes[b] && a!==b);
+  assert.ok([...climbEdges].every(edge=>legal.has(edge)));
+  assert.equal(climbEdges.size,3);
+  assert.ok(Object.values(layout.nodes).every(([x,y])=>x>=10&&x<=90&&y>=26&&y<layout.glassTop));
+  assert.ok(layout.playNodes.every(n=>layout.nodes[n][1]>=60));
+  for (const key of layout.placeOrder) {
+    const {point,access,pose}=layout.places[key];
+    assert.ok(layout.nodes[access]&&layout.pauses[pose]&&point[1]<layout.glassTop);
+  }
+  const seen=new Set([Object.keys(layout.nodes)[0]]);
+  for (const n of seen) for (const [x,y] of layout.connections) {
+    if(n===x)seen.add(y);if(n===y)seen.add(x);
+  }
+  assert.equal(seen.size,Object.keys(layout.nodes).length);
+});
+
+test('six atlas files have valid WebP headers and 384x720 tile dimensions',()=>{
+  for (const variant of ['', 'ibex-w-', 'ibex-cub-']) for(const coat of ['', 'albino-']) {
+    const b=readFileSync(new URL('images/'+variant+coat+'animation.webp',draft));
+    assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+    assert.equal(b.readUInt32LE(4)+8,b.length);
+    // Lossless WebP VP8L header (possibly preceded by an extended WebP chunk).
+    let i=12, dims;
+    while(i+8<=b.length) {
+      const tag=b.toString('ascii',i,i+4), n=b.readUInt32LE(i+4);
+      if(tag==='VP8X')dims=[1+b.readUIntLE(i+12,3),1+b.readUIntLE(i+15,3)];
+      if(tag==='VP8L') {
+        assert.equal(b[i+8],0x2f);
+        const bits=b.readUInt32LE(i+9);dims=[1+(bits&0x3fff),1+((bits>>>14)&0x3fff)];
+      }
+      i+=8+n+(n%2);
+    }
+    assert.deepEqual(dims,[384,720]);
+  }
+});
+
+test('five residents use only legal paths, climb all three steps in both directions, and never cross glass',()=>{
+  const climbed=new Set();
+  const poses=new Set();
+  for(let seed=1;seed<=20;seed++) {
+    const motion=createHabitatMotion('ibex',5,rng(seed));
+    motion.animals[2].juvenile=true;
+    for(let i=0;i<18000;i++){
+      motion.update(.1);
+      for(const animal of motion.animals) {
+        assert.ok(Number.isFinite(animal.x)&&Number.isFinite(animal.y)&&Number.isFinite(animal.lift??0));
+        assert.ok(animal.x>=8&&animal.x<=92&&animal.y>=25&&animal.y<layout.glassTop);
+        const frame=animalAnimationFrame('ibex',animal);
+        assert.ok(Number.isInteger(frame)&&frame>=0&&frame<40);poses.add(frame);
+        assert.ok([-1,1].includes(animalFrameFacing(frame,animal.facing)));
+        if(animal.leg?.climbing) {
+          assert.ok(climbEdges.has(edgeKey(animal.node,animal.leg.end)));
+          climbed.add(animal.node+'>'+animal.leg.end);
+          assert.ok(animal.leg.driftX===0&&animal.leg.driftY===0);
+          assert.ok(animal.lift>=0&&animal.lift<=1.81);
+        }
+        if(animal.leg&&!layout.places[animal.node]&&!layout.places[animal.leg.end])
+          assert.ok(legal.has(edgeKey(animal.node,animal.leg.end)));
+      }
+    }
+  }
+  for(const [a,b] of layout.climbEdges){assert.ok(climbed.has(a+'>'+b));assert.ok(climbed.has(b+'>'+a))}
+  assert.ok(poses.has(28));assert.ok(poses.has(24));assert.ok(poses.has(21));assert.ok(poses.has(27));
+});
+
+test('climbing uses crouch, leap and land frames independent of gait',()=>{
+  assert.equal(animalAnimationFrame('ibex',{climb:.05,pose:0}),24);
+  assert.equal(animalAnimationFrame('ibex',{climb:.5,pose:0}),28);
+  assert.equal(animalAnimationFrame('ibex',{climb:.95,pose:0}),20);
+});
+
+test('previous registered species never climb and retain valid frames',()=>{
+  for(const kind of ['fox','lion','wombat','bear']){
+    const motion=createHabitatMotion(kind,3,rng(211));
+    for(let i=0;i<6000;i++){
+      motion.update(.1);
+      for(const a of motion.animals){
+        assert.ok(!a.leg?.climbing&&a.climb==null);
+        const f=animalAnimationFrame(kind,a);
+        assert.ok(Number.isInteger(f)&&f>=0&&f<40);
+      }
+    }
+  }
+});

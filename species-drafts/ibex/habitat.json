@@ -1,0 +1,41 @@
+{
+  "nodes": {
+    "leftRear": [20.5, 60.5], "backLeft": [34, 58.4], "back": [49, 57.5],
+    "backRight": [63, 55.8], "shelterTrail": [73, 56.2], "right": [84, 64],
+    "rightFront": [77, 75.5], "front": [52, 76], "leftFront": [26, 76],
+    "leftEdge": [13, 70.8], "middleLeft": [32, 67], "center": [51, 67], "middleRight": [67, 66.8],
+    "climbFoot": [54.5, 55.6], "toe": [53.5, 51.8], "lowerGrass": [43, 47.5],
+    "lowerLeft": [28, 46.6], "middleTop": [39.5, 37.5], "middleLeftShelf": [32, 37.8],
+    "middleRightShelf": [49, 35.6], "upperShelf": [29.5, 28.5]
+  },
+  "connections": [
+    ["leftRear", "backLeft"], ["backLeft", "back"], ["back", "backRight"], ["backRight", "shelterTrail"],
+    ["shelterTrail", "right"], ["right", "rightFront"], ["rightFront", "front"],
+    ["front", "leftFront"], ["leftFront", "leftEdge"], ["leftEdge", "leftRear"],
+    ["leftRear", "middleLeft"], ["backLeft", "middleLeft"], ["middleLeft", "center"],
+    ["back", "center"], ["center", "middleRight"], ["middleRight", "right"],
+    ["middleRight", "rightFront"], ["center", "front"], ["middleLeft", "leftFront"],
+    ["back", "climbFoot"], ["backRight", "climbFoot"], ["climbFoot", "toe"],
+    ["toe", "lowerGrass"], ["lowerGrass", "lowerLeft"],
+    ["lowerGrass", "middleTop"], ["middleTop", "middleLeftShelf"], ["middleTop", "middleRightShelf"],
+    ["middleLeftShelf", "upperShelf"]
+  ],
+  "climbEdges": [
+    ["toe", "lowerGrass"], ["lowerGrass", "middleTop"], ["middleLeftShelf", "upperShelf"]
+  ],
+  "places": {
+    "meadow": {"point": [25, 72], "access": "leftFront", "pose": 2},
+    "shelter": {"point": [78.5, 54.1], "access": "shelterTrail", "pose": 2},
+    "lookout": {"point": [31, 29], "access": "upperShelf", "pose": 1},
+    "lowTerrace": {"point": [29.5, 47.2], "access": "lowerLeft", "pose": 1},
+    "sunnyMeadow": {"point": [72, 71.5], "access": "rightFront", "pose": 2}
+  },
+  "placeOrder": ["meadow", "shelter", "sunnyMeadow", "lowTerrace", "lookout"],
+  "playNodes": ["middleLeft", "center", "middleRight"],
+  "playKinds": ["pounce", "circle"],
+  "pauseAction": "sniff",
+  "glassTop": 81.3,
+  "residentWidth": 16.8,
+  "speed": [5.0, 8.6],
+  "pauses": {"1": [12, 24], "2": [20, 42]}
+}
