@@ -1,0 +1,24 @@
+{
+  "length": "Kopf-Rumpf-Länge etwa 100–150 cm, zusätzlich 30–50 cm Schwanz",
+  "weight": "Je nach Region und Geschlecht etwa 30–75 kg",
+  "lifespan": "In freier Natur häufig 8–13 Jahre, in menschlicher Obhut bis zu 20 Jahre",
+  "diet": "Vor allem Huftiere; opportunistisch auch kleinere Tiere und pflanzliche Nahrung",
+  "range": "Teile Europas, Asiens und Nordamerikas",
+  "habitat": "Wälder und Gebirge, aber auch offene Landschaften mit Beute und Rückzugsorten",
+  "activity": "Häufig in Dämmerung und Nacht aktiv, je nach Störungen auch tagsüber",
+  "mating": "Meist im Spätwinter",
+  "maturity": "Häufig mit rund zwei Jahren",
+  "gestation": "Etwa 63 Tage",
+  "litter": "Häufig etwa 4–6 Welpen",
+  "social": "Familienverband aus einem Elternpaar und seinen Nachkommen",
+  "group": "Jungwölfe verlassen den Familienverband häufig im zweiten Lebensjahr",
+  "behavior": "Revierverhalten und Kommunikation über Körpersprache, Gerüche und Heulen",
+  "conservation": {
+    "label": "Weltweit nicht gefährdet",
+    "statusIcon": "status-lc",
+    "population": "Bestand und Schutzstatus unterscheiden sich regional stark",
+    "trend": "Regionale Bestände entwickeln sich unterschiedlich",
+    "threats": "Lebensraumzerschneidung, Straßenverkehr und Konflikte mit dem Menschen",
+    "zooBreeding": "Haltung mit ausreichend Platz für Rückzug und sozialem Familienverband"
+  }
+}

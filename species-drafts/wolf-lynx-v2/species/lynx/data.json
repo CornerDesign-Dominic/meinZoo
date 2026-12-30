@@ -1,0 +1,28 @@
+{
+  "id": "lynx",
+  "order": 9,
+  "updates": ["basis"],
+  "animal": {
+    "name": "Eurasischer Luchs",
+    "enclosureName": "Luchsgehege",
+    "latin": "Lynx lynx",
+    "region": "Europa und Nordasien; Wälder und Gebirgsregionen",
+    "climate": "forest",
+    "area": 70,
+    "adultGroup": {"m": [1, 1], "w": [1, 1]},
+    "price": 180,
+    "lifespan": [13, 20],
+    "bodyLength": [70,125],
+    "adult": {"w": 2, "m": 2.5},
+    "reproduction": {"attempts": 1, "base": 11, "litter": [1,2], "gestationDays": 70, "birthIntervalMonths": 14},
+    "appeal": 39,
+    "adultReward": 54,
+    "feed": 16,
+    "fact": "Die auffälligen Ohrpinsel, die breiten Pfoten und der kurze Schwanz sind besonders charakteristisch für den Luchs.",
+    "food": "Kleine Huftiere, Kleinsäuger und Vögel"
+  },
+  "enclosure": {"area": 210, "fence": "steel", "basePrice": 18000},
+  "adultReleasePrice": 1000,
+  "growth": {"means": [85,115], "sigma": 6, "tail": 130, "half": 1.5},
+  "genetics": {"senior": [13,17], "mortality": 18, "fertility": [15,45], "analysis": 2000}
+}

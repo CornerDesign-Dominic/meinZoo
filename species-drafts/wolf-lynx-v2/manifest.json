@@ -1,0 +1,29 @@
+{
+  "wolf": {
+    "portraits": 12,
+    "habitat": 1,
+    "bodyMasters": 6,
+    "standPoses": 6,
+    "atlasExports": [
+      "albino-animation.webp",
+      "animation.webp",
+      "wolf-cub-albino-animation.webp",
+      "wolf-cub-animation.webp"
+    ],
+    "atlasExpected": 6,
+    "status": "DRAFT / not visually accepted; not PWA integrated"
+  },
+  "lynx": {
+    "portraits": 12,
+    "habitat": 1,
+    "bodyMasters": 6,
+    "standPoses": 6,
+    "atlasExports": [
+      "animation.webp",
+      "lynx-cub-albino-animation.webp",
+      "lynx-cub-animation.webp"
+    ],
+    "atlasExpected": 6,
+    "status": "DRAFT / not visually accepted; not PWA integrated"
+  }
+}

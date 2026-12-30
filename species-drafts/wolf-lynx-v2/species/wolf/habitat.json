@@ -1,0 +1,282 @@
+{
+  "nodes": {
+    "denLeftAccess": [
+      20,
+      43
+    ],
+    "leftRear": [
+      25,
+      49
+    ],
+    "backLeft": [
+      37,
+      47
+    ],
+    "backCenter": [
+      49,
+      47
+    ],
+    "backRight": [
+      65,
+      47
+    ],
+    "rightRear": [
+      73,
+      47
+    ],
+    "denRightAccess": [
+      81,
+      40
+    ],
+    "rightEdge": [
+      85,
+      57
+    ],
+    "rightFront": [
+      78,
+      73
+    ],
+    "frontRight": [
+      64,
+      77
+    ],
+    "front": [
+      49,
+      78
+    ],
+    "frontLeft": [
+      31,
+      77
+    ],
+    "leftFront": [
+      19,
+      72
+    ],
+    "leftEdge": [
+      13,
+      60
+    ],
+    "midLeft": [
+      33,
+      61
+    ],
+    "center": [
+      50,
+      61
+    ],
+    "midRight": [
+      67,
+      61
+    ],
+    "drink": [
+      82,
+      53
+    ]
+  },
+  "connections": [
+    [
+      "denLeftAccess",
+      "leftRear"
+    ],
+    [
+      "leftRear",
+      "backLeft"
+    ],
+    [
+      "backLeft",
+      "backCenter"
+    ],
+    [
+      "backCenter",
+      "backRight"
+    ],
+    [
+      "backRight",
+      "rightRear"
+    ],
+    [
+      "rightRear",
+      "denRightAccess"
+    ],
+    [
+      "rightRear",
+      "drink"
+    ],
+    [
+      "drink",
+      "rightEdge"
+    ],
+    [
+      "rightEdge",
+      "rightFront"
+    ],
+    [
+      "rightFront",
+      "frontRight"
+    ],
+    [
+      "frontRight",
+      "front"
+    ],
+    [
+      "front",
+      "frontLeft"
+    ],
+    [
+      "frontLeft",
+      "leftFront"
+    ],
+    [
+      "leftFront",
+      "leftEdge"
+    ],
+    [
+      "leftEdge",
+      "leftRear"
+    ],
+    [
+      "midLeft",
+      "leftEdge"
+    ],
+    [
+      "midLeft",
+      "leftRear"
+    ],
+    [
+      "midLeft",
+      "backLeft"
+    ],
+    [
+      "midLeft",
+      "center"
+    ],
+    [
+      "center",
+      "backCenter"
+    ],
+    [
+      "center",
+      "midRight"
+    ],
+    [
+      "midRight",
+      "backRight"
+    ],
+    [
+      "midRight",
+      "rightEdge"
+    ],
+    [
+      "center",
+      "front"
+    ],
+    [
+      "midLeft",
+      "frontLeft"
+    ],
+    [
+      "midRight",
+      "frontRight"
+    ]
+  ],
+  "places": {
+    "meadow": {
+      "point": [
+        34,
+        70
+      ],
+      "access": "midLeft",
+      "pose": 2,
+      "action": "lie"
+    },
+    "sunny": {
+      "point": [
+        68,
+        70
+      ],
+      "access": "midRight",
+      "pose": 2,
+      "action": "lie"
+    },
+    "denLeft": {
+      "point": [
+        21,
+        42
+      ],
+      "access": "denLeftAccess",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "denRight": {
+      "point": [
+        79,
+        41
+      ],
+      "access": "denRightAccess",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "viewpoint": {
+      "point": [
+        52,
+        52
+      ],
+      "access": "backCenter",
+      "pose": 1,
+      "action": "stand"
+    }
+  },
+  "placeOrder": [
+    "meadow",
+    "sunny",
+    "denLeft",
+    "denRight",
+    "viewpoint"
+  ],
+  "playNodes": [
+    "midLeft",
+    "center",
+    "midRight"
+  ],
+  "playKinds": [
+    "circle"
+  ],
+  "playDurations": {
+    "circle": 1.4
+  },
+  "pauseAction": "sniff",
+  "nodeActions": {
+    "drink": {
+      "action": "drink",
+      "chance": 0.55,
+      "duration": [
+        2,
+        5
+      ]
+    },
+    "backRight": {
+      "action": "sniff",
+      "chance": 0.35,
+      "duration": [
+        1.2,
+        2.4
+      ]
+    }
+  },
+  "glassTop": 82.1,
+  "residentWidth": 12.8,
+  "speed": [
+    6.7,
+    10.5
+  ],
+  "pauses": {
+    "1": [
+      6,
+      15
+    ],
+    "2": [
+      15,
+      36
+    ]
+  }
+}

@@ -1,0 +1,314 @@
+{
+  "nodes": {
+    "denLeftAccess": [
+      20,
+      52
+    ],
+    "leftRear": [
+      25,
+      57
+    ],
+    "backLeft": [
+      39,
+      52
+    ],
+    "backCenter": [
+      52,
+      52
+    ],
+    "backRight": [
+      68,
+      53
+    ],
+    "denRightAccess": [
+      85,
+      55
+    ],
+    "rightEdge": [
+      84,
+      65
+    ],
+    "rightFront": [
+      77,
+      73
+    ],
+    "frontRight": [
+      64,
+      73
+    ],
+    "front": [
+      50,
+      73
+    ],
+    "frontLeft": [
+      33,
+      73
+    ],
+    "leftFront": [
+      20,
+      71
+    ],
+    "leftEdge": [
+      15,
+      64
+    ],
+    "midLeft": [
+      33,
+      63
+    ],
+    "center": [
+      49,
+      63
+    ],
+    "midRight": [
+      67,
+      63
+    ],
+    "logFoot": [
+      33,
+      48
+    ],
+    "logLower": [
+      39,
+      43
+    ],
+    "logUpper": [
+      48,
+      35
+    ],
+    "lookoutAccess": [
+      62,
+      29
+    ]
+  },
+  "connections": [
+    [
+      "denLeftAccess",
+      "leftRear"
+    ],
+    [
+      "leftRear",
+      "backLeft"
+    ],
+    [
+      "backLeft",
+      "backCenter"
+    ],
+    [
+      "backCenter",
+      "backRight"
+    ],
+    [
+      "backRight",
+      "denRightAccess"
+    ],
+    [
+      "denRightAccess",
+      "rightEdge"
+    ],
+    [
+      "rightEdge",
+      "rightFront"
+    ],
+    [
+      "rightFront",
+      "frontRight"
+    ],
+    [
+      "frontRight",
+      "front"
+    ],
+    [
+      "front",
+      "frontLeft"
+    ],
+    [
+      "frontLeft",
+      "leftFront"
+    ],
+    [
+      "leftFront",
+      "leftEdge"
+    ],
+    [
+      "leftEdge",
+      "leftRear"
+    ],
+    [
+      "midLeft",
+      "leftRear"
+    ],
+    [
+      "midLeft",
+      "backLeft"
+    ],
+    [
+      "midLeft",
+      "center"
+    ],
+    [
+      "center",
+      "backCenter"
+    ],
+    [
+      "center",
+      "midRight"
+    ],
+    [
+      "midRight",
+      "backRight"
+    ],
+    [
+      "midRight",
+      "rightEdge"
+    ],
+    [
+      "center",
+      "front"
+    ],
+    [
+      "midLeft",
+      "frontLeft"
+    ],
+    [
+      "midRight",
+      "frontRight"
+    ],
+    [
+      "backLeft",
+      "logFoot"
+    ],
+    [
+      "logFoot",
+      "logLower"
+    ],
+    [
+      "logLower",
+      "logUpper"
+    ],
+    [
+      "logUpper",
+      "lookoutAccess"
+    ]
+  ],
+  "climbEdges": [
+    [
+      "logFoot",
+      "logLower"
+    ],
+    [
+      "logLower",
+      "logUpper"
+    ],
+    [
+      "logUpper",
+      "lookoutAccess"
+    ]
+  ],
+  "places": {
+    "meadow": {
+      "point": [
+        34,
+        69
+      ],
+      "access": "midLeft",
+      "pose": 2,
+      "action": "lie"
+    },
+    "sunny": {
+      "point": [
+        67,
+        69
+      ],
+      "access": "midRight",
+      "pose": 2,
+      "action": "lie"
+    },
+    "denLeft": {
+      "point": [
+        20,
+        51
+      ],
+      "access": "denLeftAccess",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "denRight": {
+      "point": [
+        85,
+        53.8
+      ],
+      "access": "denRightAccess",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "lookout": {
+      "point": [
+        62,
+        28.8
+      ],
+      "access": "lookoutAccess",
+      "pose": 1,
+      "action": "stand"
+    }
+  },
+  "placeOrder": [
+    "meadow",
+    "sunny",
+    "denLeft",
+    "denRight",
+    "lookout"
+  ],
+  "playNodes": [
+    "midLeft",
+    "center",
+    "midRight"
+  ],
+  "playKinds": [
+    "pounce",
+    "circle"
+  ],
+  "playDurations": {
+    "pounce": 0.64,
+    "circle": 1.35
+  },
+  "pauseAction": "sniff",
+  "nodeActions": {
+    "backLeft": {
+      "action": "sniff",
+      "chance": 0.4,
+      "duration": [
+        1.2,
+        2.4
+      ]
+    },
+    "center": {
+      "action": "groom",
+      "chance": 0.32,
+      "duration": [
+        2,
+        4.2
+      ]
+    }
+  },
+  "glassTop": 77.6,
+  "residentWidth": 10.9,
+  "speed": [
+    6,
+    8.7
+  ],
+  "climbSpeed": [
+    14,
+    20
+  ],
+  "pauses": {
+    "1": [
+      8,
+      18
+    ],
+    "2": [
+      15,
+      36
+    ]
+  }
+}
