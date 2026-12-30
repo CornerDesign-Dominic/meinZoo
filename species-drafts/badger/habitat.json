@@ -1,0 +1,38 @@
+{
+  "nodes": {
+    "leftRear":[20,59], "denApproach":[30,57.5], "digSett":[39,58], "backCenter":[54,57.5],
+    "rightRear":[73,57.5], "sniffLog":[83,63], "rightEdge":[86,70], "rightFront":[78,78],
+    "frontRight":[64,78.5], "front":[49,79], "frontLeft":[29.5,78], "leftEdge":[14,70],
+    "middleLeft":[29,67], "center":[47,66.5], "digMeadow":[60,70.5], "middleRight":[72,67]
+  },
+  "connections":[
+    ["leftRear","denApproach"],["denApproach","digSett"],["digSett","backCenter"],["backCenter","rightRear"],
+    ["rightRear","sniffLog"],["sniffLog","rightEdge"],["rightEdge","rightFront"],["rightFront","frontRight"],
+    ["frontRight","front"],["front","frontLeft"],["frontLeft","leftEdge"],["leftEdge","leftRear"],
+    ["leftRear","middleLeft"],["denApproach","middleLeft"],["digSett","center"],["backCenter","center"],
+    ["rightRear","middleRight"],["sniffLog","middleRight"],["middleRight","rightFront"],
+    ["middleLeft","center"],["center","digMeadow"],["digMeadow","middleRight"],["digMeadow","frontRight"],
+    ["center","front"],["middleLeft","frontLeft"]
+  ],
+  "places":{
+    "meadow":{"point":[39,73.5],"access":"frontLeft","pose":1,"action":"stand"},
+    "sunny":{"point":[67,75.5],"access":"frontRight","pose":2,"action":"lie"},
+    "den":{"point":[23,57.5],"access":"leftRear","pose":2,"action":"sleep"},
+    "fernEdge":{"point":[17.5,65.5],"access":"leftEdge","pose":2,"action":"lie"},
+    "log":{"point":[80,59.8],"access":"rightRear","pose":2,"action":"sleep"}
+  },
+  "placeOrder":["meadow","sunny","den","fernEdge","log"],
+  "playNodes":["middleLeft","center","middleRight"],
+  "playKinds":["circle"],
+  "playDurations":{"circle":1.65},
+  "pauseAction":"sniff",
+  "nodeActions":{
+    "digSett":{"action":"dig","chance":0.65,"duration":[2.8,5.5]},
+    "digMeadow":{"action":"dig","chance":0.6,"duration":[2.8,5]},
+    "sniffLog":{"action":"sniff","chance":0.75,"duration":[1.1,2.4]}
+  },
+  "glassTop":83.5,
+  "residentWidth":6.4,
+  "speed":[5.3,8.0],
+  "pauses":{"1":[6,14],"2":[15,36]}
+}
