@@ -1,0 +1,19 @@
+{
+  "id":"beaver",
+  "order":6,
+  "updates":["basis"],
+  "animal":{
+    "name":"Biber","enclosureName":"Bibergehege","latin":"Castor fiber",
+    "region":"Europa und Teile Asiens; Fluss- und Seenlandschaften",
+    "climate":"forest","area":60,"adultGroup":{"m":[1,1],"w":[1,1]},
+    "price":80,"lifespan":[8,20],"bodyLength":[70,120],"adult":{"m":2.5,"w":2.5},
+    "reproduction":{"attempts":1,"base":14,"litter":[1,2],"gestationDays":105,"birthIntervalMonths":12},
+    "appeal":22,"adultReward":30,"feed":9,
+    "fact":"Biber gestalten Gewässer mit Dämmen und bauen Burgen.",
+    "food":"Weidenrinde, Äste, Kräuter und Wasserpflanzen"
+  },
+  "enclosure":{"area":180,"fence":"mesh","basePrice":9000},
+  "adultReleasePrice":600,
+  "growth":{"means":[80,100],"sigma":4,"tail":110,"half":1},
+  "genetics":{"senior":[12,15],"mortality":16,"fertility":[25,55],"analysis":750}
+}

@@ -1,0 +1,254 @@
+{
+  "nodes": {
+    "leftMeadow": [
+      21,
+      64
+    ],
+    "backCenter": [
+      45,
+      61
+    ],
+    "feedApproach": [
+      60,
+      53
+    ],
+    "rightRear": [
+      77,
+      60
+    ],
+    "rightEdge": [
+      84,
+      69
+    ],
+    "rightFront": [
+      75,
+      78
+    ],
+    "front": [
+      51,
+      79
+    ],
+    "leftFront": [
+      26,
+      78
+    ],
+    "leftEdge": [
+      15,
+      70
+    ],
+    "grazingLeft": [
+      33,
+      66.5
+    ],
+    "grazingCenter": [
+      52,
+      69
+    ],
+    "grazingRight": [
+      67,
+      70.5
+    ],
+    "middleFront": [
+      51,
+      74.5
+    ]
+  },
+  "connections": [
+    [
+      "leftMeadow",
+      "backCenter"
+    ],
+    [
+      "backCenter",
+      "feedApproach"
+    ],
+    [
+      "feedApproach",
+      "rightRear"
+    ],
+    [
+      "rightRear",
+      "rightEdge"
+    ],
+    [
+      "rightEdge",
+      "rightFront"
+    ],
+    [
+      "rightFront",
+      "front"
+    ],
+    [
+      "front",
+      "leftFront"
+    ],
+    [
+      "leftFront",
+      "leftEdge"
+    ],
+    [
+      "leftEdge",
+      "leftMeadow"
+    ],
+    [
+      "leftMeadow",
+      "grazingLeft"
+    ],
+    [
+      "backCenter",
+      "grazingCenter"
+    ],
+    [
+      "feedApproach",
+      "grazingCenter"
+    ],
+    [
+      "rightRear",
+      "grazingRight"
+    ],
+    [
+      "rightEdge",
+      "grazingRight"
+    ],
+    [
+      "grazingLeft",
+      "grazingCenter"
+    ],
+    [
+      "grazingCenter",
+      "grazingRight"
+    ],
+    [
+      "grazingLeft",
+      "leftFront"
+    ],
+    [
+      "grazingRight",
+      "rightFront"
+    ],
+    [
+      "grazingCenter",
+      "middleFront"
+    ],
+    [
+      "middleFront",
+      "front"
+    ]
+  ],
+  "places": {
+    "sunnyMeadow": {
+      "point": [
+        40,
+        77
+      ],
+      "access": "leftFront",
+      "pose": 2,
+      "action": "lie"
+    },
+    "feed": {
+      "point": [
+        54,
+        55
+      ],
+      "access": "feedApproach",
+      "pose": 1,
+      "action": "stand"
+    },
+    "woods": {
+      "point": [
+        21,
+        61.5
+      ],
+      "access": "leftMeadow",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "quietGrass": {
+      "point": [
+        76.5,
+        66
+      ],
+      "access": "rightRear",
+      "pose": 2,
+      "action": "lie"
+    },
+    "rightRest": {
+      "point": [
+        66,
+        78
+      ],
+      "access": "rightFront",
+      "pose": 1,
+      "action": "stand"
+    }
+  },
+  "placeOrder": [
+    "sunnyMeadow",
+    "feed",
+    "quietGrass",
+    "woods",
+    "rightRest"
+  ],
+  "playNodes": [
+    "grazingLeft",
+    "grazingCenter",
+    "middleFront"
+  ],
+  "playKinds": [
+    "circle"
+  ],
+  "playDurations": {
+    "circle": 1.5
+  },
+  "pauseAction": "graze",
+  "nodeActions": {
+    "feedApproach": {
+      "action": "graze",
+      "chance": 0.67,
+      "duration": [
+        3,
+        6.2
+      ]
+    },
+    "grazingLeft": {
+      "action": "graze",
+      "chance": 0.64,
+      "duration": [
+        3,
+        6.2
+      ]
+    },
+    "grazingCenter": {
+      "action": "graze",
+      "chance": 0.65,
+      "duration": [
+        2.8,
+        5.5
+      ]
+    },
+    "grazingRight": {
+      "action": "graze",
+      "chance": 0.58,
+      "duration": [
+        2.8,
+        5.1
+      ]
+    }
+  },
+  "glassTop": 83.2,
+  "residentWidth": 22,
+  "speed": [
+    5.5,
+    8.5
+  ],
+  "pauses": {
+    "1": [
+      5,
+      12
+    ],
+    "2": [
+      14,
+      28
+    ]
+  }
+}

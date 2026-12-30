@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeinZoo – isolierte Tiergrafiken</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../species.css">
+<link rel="stylesheet" href="species/beaver/style.css">
+<link rel="stylesheet" href="species/deer/style.css">
+<style>
+body{margin:0;height:100dvh;display:grid;grid-template-rows:72px minmax(0,1fr) 49px;overflow:hidden}
+header,footer{background:#e8ddbc;color:#36291c;display:flex;align-items:center;gap:8px;padding:8px 14px;overflow:auto;white-space:nowrap;font:600 13px system-ui}
+header button{padding:7px 10px;border:1px solid #6b5b35;border-radius:6px;min-width:0;background:#f9edcb}
+header button.active{background:#59784e;color:white}
+main{width:100%;height:100%;padding:0!important;min-height:0}
+#preview{width:100%;height:100%}
+</style>
+</head>
+<body>
+<header>
+ <strong>QA-Entwurf</strong>
+ <button data-kind="beaver" data-coat="normal" class="active">Biber</button>
+ <button data-kind="beaver" data-coat="albino">Biber Albino</button>
+ <button data-kind="deer" data-coat="normal">Rothirsch</button>
+ <button data-kind="deer" data-coat="albino">Rothirsch Albino</button>
+</header>
+<main><div class="pixel-zoo" id="preview"></div></main>
+<footer id="metrics">Keine Spielstanddaten. Isolierter Grafik- und Größenvergleich.</footer>
+<script type="module" src="preview.js"></script>
+</body>
+</html>

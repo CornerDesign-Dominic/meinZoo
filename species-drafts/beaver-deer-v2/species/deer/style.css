@@ -1,0 +1,8 @@
+/* Translate the full scene and its path anchors together to close the bottom gap. */
+.pixel-panel.pixel-deer{overflow:visible}
+.pixel-panel.pixel-deer .pixel-habitat{transform:translateY(.78125%)}
+.pixel-habitat[data-habitat-kind="deer"] .pixel-animal{
+ filter:none;
+ image-rendering:pixelated;
+}
+/* A single measured display width is used at all viewport sizes. */

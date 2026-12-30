@@ -1,0 +1,158 @@
+{
+  "beaver": {
+    "frames": {
+      "m-adult": {
+        "lateralWidthPx": 81.25,
+        "lateralHeightPx": 43.75,
+        "minBodyPx": 1663,
+        "uniqueFrames": 40,
+        "lateralLuma": 89.6,
+        "bytes": 203054
+      },
+      "w-adult": {
+        "lateralWidthPx": 77.5,
+        "lateralHeightPx": 39.5,
+        "minBodyPx": 1280,
+        "uniqueFrames": 40,
+        "lateralLuma": 93.0,
+        "bytes": 182470
+      },
+      "juvenile": {
+        "lateralWidthPx": 51.75,
+        "lateralHeightPx": 27.75,
+        "minBodyPx": 598,
+        "uniqueFrames": 40,
+        "lateralLuma": 98.5,
+        "bytes": 89614
+      },
+      "m-adult-albino": {
+        "lateralWidthPx": 78.75,
+        "lateralHeightPx": 42.0,
+        "minBodyPx": 1476,
+        "uniqueFrames": 40,
+        "lateralLuma": 162.2,
+        "bytes": 191026
+      },
+      "w-adult-albino": {
+        "lateralWidthPx": 76.0,
+        "lateralHeightPx": 41.0,
+        "minBodyPx": 1385,
+        "uniqueFrames": 40,
+        "lateralLuma": 160.0,
+        "bytes": 178452
+      },
+      "juvenile-albino": {
+        "lateralWidthPx": 51.25,
+        "lateralHeightPx": 27.5,
+        "minBodyPx": 540,
+        "uniqueFrames": 40,
+        "lateralLuma": 165.5,
+        "bytes": 86644
+      }
+    },
+    "renderScaleModel": [
+      {
+        "viewportHeight": 667,
+        "visitorVisiblePixelHeight": 72.6,
+        "animalVisibleWidth": 45.3,
+        "animalVisibleHeight": 24.4,
+        "widthToVisitor": 0.623,
+        "heightToVisitor": 0.335
+      },
+      {
+        "viewportHeight": 844,
+        "visitorVisiblePixelHeight": 91.9,
+        "animalVisibleWidth": 59.9,
+        "animalVisibleHeight": 32.3,
+        "widthToVisitor": 0.652,
+        "heightToVisitor": 0.351
+      },
+      {
+        "viewportHeight": 932,
+        "visitorVisiblePixelHeight": 101.5,
+        "animalVisibleWidth": 67.2,
+        "animalVisibleHeight": 36.2,
+        "widthToVisitor": 0.662,
+        "heightToVisitor": 0.357
+      }
+    ]
+  },
+  "deer": {
+    "frames": {
+      "m-adult": {
+        "lateralWidthPx": 55.25,
+        "lateralHeightPx": 58.0,
+        "minBodyPx": 661,
+        "uniqueFrames": 40,
+        "lateralLuma": 99.6,
+        "bytes": 155372
+      },
+      "w-adult": {
+        "lateralWidthPx": 46.75,
+        "lateralHeightPx": 46.25,
+        "minBodyPx": 445,
+        "uniqueFrames": 40,
+        "lateralLuma": 123.5,
+        "bytes": 98210
+      },
+      "juvenile": {
+        "lateralWidthPx": 31.25,
+        "lateralHeightPx": 31.5,
+        "minBodyPx": 195,
+        "uniqueFrames": 40,
+        "lateralLuma": 132.6,
+        "bytes": 49740
+      },
+      "m-adult-albino": {
+        "lateralWidthPx": 56.25,
+        "lateralHeightPx": 56.5,
+        "minBodyPx": 702,
+        "uniqueFrames": 40,
+        "lateralLuma": 164.5,
+        "bytes": 142784
+      },
+      "w-adult-albino": {
+        "lateralWidthPx": 46.75,
+        "lateralHeightPx": 46.0,
+        "minBodyPx": 449,
+        "uniqueFrames": 40,
+        "lateralLuma": 178.6,
+        "bytes": 94870
+      },
+      "juvenile-albino": {
+        "lateralWidthPx": 31.5,
+        "lateralHeightPx": 31.75,
+        "minBodyPx": 219,
+        "uniqueFrames": 40,
+        "lateralLuma": 182.8,
+        "bytes": 53180
+      }
+    },
+    "renderScaleModel": [
+      {
+        "viewportHeight": 667,
+        "visitorVisiblePixelHeight": 72.6,
+        "animalVisibleWidth": 61.5,
+        "animalVisibleHeight": 64.6,
+        "widthToVisitor": 0.847,
+        "heightToVisitor": 0.89
+      },
+      {
+        "viewportHeight": 844,
+        "visitorVisiblePixelHeight": 91.9,
+        "animalVisibleWidth": 81.5,
+        "animalVisibleHeight": 85.6,
+        "widthToVisitor": 0.887,
+        "heightToVisitor": 0.931
+      },
+      {
+        "viewportHeight": 932,
+        "visitorVisiblePixelHeight": 101.5,
+        "animalVisibleWidth": 91.4,
+        "animalVisibleHeight": 96.0,
+        "widthToVisitor": 0.901,
+        "heightToVisitor": 0.946
+      }
+    ]
+  }
+}
