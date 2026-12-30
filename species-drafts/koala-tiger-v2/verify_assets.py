@@ -24,13 +24,18 @@ for sp in ('koala','tiger'):
   for coat in ('','-albino'):
    inspect(root/'masters'/sp/f'{variant}{coat}.webp',(576,432))
    p=root/'atlases'/sp/f'{variant}{coat}.webp'
-   if not p.exists():continue
+   assert p.exists(),p
    im=inspect(p,(384,720))
+   prefix='' if variant=='m-adult' else sp+'-w-' if variant=='w-adult' else sp+'-cub-'
+   mapped=s/(prefix+('albino-' if coat else '')+'animation.webp')
+   inspect(mapped,(384,720))
+   assert mapped.read_bytes()==p.read_bytes(),mapped
    for i in range(40):
     x,y=i%4*96,i//4*72
     a=im.crop((x,y,x+96,y+72)).getchannel('A')
     box=a.point(lambda x:255 if x>128 else 0).getbbox()
     assert box and a.getextrema()[0]==0 and a.getextrema()[1]>240,(p,i)
     assert box[0]>=1 and box[1]>=1 and box[2]<=95 and box[3]<=72,(p,i,'cell border')
+inspect(root/'aux-assets'/'ui-status-en.webp',(64,64))
 out=root/'asset-manifest.json';out.write_text(json.dumps(manifest,indent=2)+'\n')
 print(f'{len(manifest)} WebP files verified (RGBA, size, alpha, atlas cells where present), SHA-256 manifest {out}')

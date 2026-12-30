@@ -1,0 +1,138 @@
+{
+  "koala": {
+    "m-adult": {
+      "neutralStandBbox": [
+        [
+          23,
+          26,
+          72,
+          71
+        ],
+        [
+          23,
+          25,
+          72,
+          71
+        ]
+      ],
+      "maxPairWidthDelta": 2,
+      "maxPairHeightDelta": 3,
+      "motion": {
+        "m-adult.webp": "20 distinct walk frames, 5 rows",
+        "m-adult-albino.webp": "20 distinct walk frames, 5 rows"
+      }
+    },
+    "w-adult": {
+      "neutralStandBbox": [
+        [
+          23,
+          27,
+          72,
+          71
+        ],
+        [
+          23,
+          24,
+          72,
+          71
+        ]
+      ],
+      "maxPairWidthDelta": 3,
+      "maxPairHeightDelta": 4,
+      "motion": {
+        "w-adult.webp": "20 distinct walk frames, 5 rows",
+        "w-adult-albino.webp": "20 distinct walk frames, 5 rows"
+      }
+    },
+    "juvenile": {
+      "neutralStandBbox": [
+        [
+          23,
+          28,
+          72,
+          71
+        ],
+        [
+          23,
+          25,
+          72,
+          71
+        ]
+      ],
+      "maxPairWidthDelta": 4,
+      "maxPairHeightDelta": 3,
+      "motion": {
+        "juvenile.webp": "20 distinct walk frames, 5 rows",
+        "juvenile-albino.webp": "20 distinct walk frames, 5 rows"
+      }
+    }
+  },
+  "tiger": {
+    "m-adult": {
+      "neutralStandBbox": [
+        [
+          13,
+          22,
+          82,
+          71
+        ],
+        [
+          13,
+          22,
+          82,
+          71
+        ]
+      ],
+      "maxPairWidthDelta": 3,
+      "maxPairHeightDelta": 3,
+      "motion": {
+        "m-adult.webp": "20 distinct walk frames, 5 rows",
+        "m-adult-albino.webp": "20 distinct walk frames, 5 rows"
+      }
+    },
+    "w-adult": {
+      "neutralStandBbox": [
+        [
+          13,
+          22,
+          82,
+          71
+        ],
+        [
+          13,
+          21,
+          82,
+          71
+        ]
+      ],
+      "maxPairWidthDelta": 9,
+      "maxPairHeightDelta": 2,
+      "motion": {
+        "w-adult.webp": "20 distinct walk frames, 5 rows",
+        "w-adult-albino.webp": "20 distinct walk frames, 5 rows"
+      }
+    },
+    "juvenile": {
+      "neutralStandBbox": [
+        [
+          13,
+          22,
+          82,
+          71
+        ],
+        [
+          13,
+          20,
+          82,
+          71
+        ]
+      ],
+      "maxPairWidthDelta": 4,
+      "maxPairHeightDelta": 2,
+      "motion": {
+        "juvenile.webp": "20 distinct walk frames, 5 rows",
+        "juvenile-albino.webp": "20 distinct walk frames, 5 rows"
+      }
+    }
+  }
+}

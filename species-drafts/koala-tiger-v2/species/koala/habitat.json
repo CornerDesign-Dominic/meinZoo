@@ -264,7 +264,8 @@
       "access": "leftFork",
       "pose": 2,
       "action": "sleep",
-      "treeRest": true
+      "treeRest": true,
+      "depthY": 56
     },
     "rightCanopy": {
       "point": [
@@ -274,7 +275,8 @@
       "access": "rightFork",
       "pose": 2,
       "action": "sleep",
-      "treeRest": true
+      "treeRest": true,
+      "depthY": 56
     },
     "shadyGround": {
       "point": [
@@ -301,7 +303,8 @@
       ],
       "access": "branchMiddle",
       "pose": 1,
-      "action": "sit"
+      "action": "sit",
+      "depthY": 56
     }
   },
   "placeOrder": [
@@ -320,7 +323,7 @@
   },
   "pauseAction": "sniff",
   "glassTop": 82.5,
-  "residentWidth": 7.6,
+  "residentWidth": 10.5,
   "speed": [
     2.8,
     4.7
@@ -338,5 +341,18 @@
       40,
       85
     ]
+  },
+  "surfaceDepth": {
+    "leftTreeFoot": 56,
+    "leftTrunkLow": 56,
+    "leftTrunkHigh": 56,
+    "leftFork": 56,
+    "branchLeft": 56,
+    "branchMiddle": 56,
+    "branchRight": 56,
+    "rightFork": 56,
+    "rightTrunkHigh": 56,
+    "rightTrunkLow": 56,
+    "rightTreeFoot": 56
   }
 }

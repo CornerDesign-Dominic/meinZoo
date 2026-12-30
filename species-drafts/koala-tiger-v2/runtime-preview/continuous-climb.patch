@@ -31,29 +31,32 @@
  export function animalFrameFacing(frame, facing) {
 --- a/habitat-motion.js
 +++ b/habitat-motion.js
-@@ -22,7 +22,8 @@
+@@ -22,7 +22,9 @@
    }
    const [x, y] = place.point;
    return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose,
 -    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}) };
 +    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}),
-+    ...(place.treeRest && {treeRest:true}) };
++    ...(place.treeRest && {treeRest:true}),
++    ...(place.depthY!==undefined && {depthY:place.depthY}) };
  }
  
  function pathBetween(neighbors, start, destination) {
-@@ -40,7 +41,10 @@
+@@ -40,8 +42,12 @@
  }
  
  export function createHabitatMotion(kind, count, random = Math.random) {
 -  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
-+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
++  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], surfaceDepth={}, playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
 +  const continuous = climbStyle === 'continuous';
 +  const climbEdge = (first,second) => climbEdges.some(([a,b]) => (a===first && b===second)||(a===second && b===first));
 +  const treeRest = name => continuous && Boolean(places[name]?.treeRest);
    const coords = node => places[node]?.point ?? nodes[node];
++  const surfaceY = name => places[name]?.depthY ?? surfaceDepth[name] ?? coords(name)[1];
    const between = (min, max) => min + random() * (max - min);
    const pick = list => list[Math.floor(random() * list.length)];
-@@ -91,17 +95,21 @@
+   const animals = Array.from({ length: count }, (_, index) => {
+@@ -91,17 +97,22 @@
      const dy = (toY - y) * 2 / 3;
      const length = Math.hypot(dx, dy);
      const spur = places[animal.node] || places[end];
@@ -62,6 +65,7 @@
      const drift = spur || climbing ? 0 : between(.55, 1.45);
      animal.leg = {
        end, x, y, toX, toY, progress: 0,
++      ...(continuous && {depthFrom:surfaceY(animal.node),depthTo:surfaceY(end)}),
        driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
 -      duration: climbing && climbSpeed
 +      duration: climbing && continuous && climbSpeed
@@ -77,7 +81,7 @@
      animal.walkRow = animalWalkRow(dx, dy);
      animal.climb = climbing ? 0 : null;
    }
-@@ -156,6 +164,8 @@
+@@ -156,6 +167,8 @@
      animal.leg = null;
      animal.climb = null;
      animal.lift = 0;
@@ -86,7 +90,7 @@
      if (places[previous]) {
        animal.place = null;
      } else if (place) {
-@@ -204,6 +214,17 @@
+@@ -204,6 +217,17 @@
      }
      if (!animal.leg) {
        if (!animal.route.length) animal.route = plan(animal);
@@ -104,7 +108,7 @@
        startLeg(animal, animal.route.shift());
      }
      const leg = animal.leg;
-@@ -211,8 +232,8 @@
+@@ -211,8 +235,8 @@
      animal.walkDistance += (progress - leg.progress) * leg.length;
      leg.progress = progress;
      let travel = progress;
@@ -115,3 +119,49 @@
        // Gathering and landing happen on the rock, never sliding along it.
        // Only the airborne phase travels between the two footholds.
        travel = Math.max(0, Math.min(1, (progress - climbTakeoff) / (climbLanding - climbTakeoff)));
+@@ -221,6 +245,7 @@
+     const curve = Math.sin(Math.PI * travel);
+     animal.x = leg.x + (leg.toX - leg.x) * travel + leg.driftX * curve;
+     animal.y = leg.y + (leg.toY - leg.y) * travel + leg.driftY * curve;
++    if (continuous) animal.depthY = leg.depthFrom + (leg.depthTo - leg.depthFrom) * travel;
+     if (leg.progress === 1) arrive(animal, leg);
+   }
+ 
+@@ -235,7 +260,7 @@
+ const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+ 
+ function paintResident(resident, position, kind) {
+-  const { x, y, pose, lift = 0 } = position;
++  const { x, y, pose, lift = 0, depthY = y } = position;
+   const { element, last } = resident;
+   const tile = animalAnimationFrame(kind, position);
+   const facing = animalFrameFacing(tile, position.facing);
+@@ -251,14 +276,14 @@
+     else delete element.dataset.animalPlay;
+     last.play = play;
+   }
+-  if (last.x === x && last.y === y && last.lift === lift && last.facing === facing && last.pose === pose) return;
++  if (last.x === x && last.y === y && last.depthY === depthY && last.lift === lift && last.facing === facing && last.pose === pose) return;
+   element.style.setProperty('--x', x + '%');
+   element.style.setProperty('--y', y - lift + '%');
+   element.style.setProperty('--facing', facing);
+-  element.style.setProperty('--depth-scale', habitatDepthScale(y));
++  element.style.setProperty('--depth-scale', habitatDepthScale(depthY));
+   element.style.zIndex = Math.round(y * 10);
+   element.dataset.pose = pose;
+-  Object.assign(last, { x, y, lift, facing, pose });
++  Object.assign(last, { x, y, depthY, lift, facing, pose });
+ }
+ 
+ function updateHabitats(now = performance.now()) {
+--- a/pixel-zoo.js
++++ b/pixel-zoo.js
+@@ -54,7 +54,7 @@
+     const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" ' + (defer ? 'data-atlas="'+atlas+'"' : 'style="--animal-atlas:url('+atlas+')"') + ' aria-hidden="true"></span>';
+     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
+       ' data-pose="' + pose + '" data-animal-frame="' + frame + '"' + (young ? ' data-juvenile' : '') + ' style="--x:' + x +
+-      '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing +
++      '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(position.depthY ?? y) + ';--facing:' + facing +
+       ';z-index:' + Math.round(y * 10) + frameStyle + '">' + artwork + '</' + tag + '>';
+   }).join('');
+ }

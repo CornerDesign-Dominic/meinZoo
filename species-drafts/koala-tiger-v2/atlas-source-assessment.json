@@ -1,0 +1,86 @@
+{
+  "koala-atlas-juvenile-albino.png": {
+    "cells": 40,
+    "maxScale": 0.31336405529953915,
+    "neutralWidth": 167,
+    "limit": 52.33179723502304,
+    "issues": []
+  },
+  "koala-atlas-juvenile.png": {
+    "cells": 40,
+    "maxScale": 0.32075471698113206,
+    "neutralWidth": 167,
+    "limit": 53.56603773584905,
+    "issues": []
+  },
+  "koala-atlas-m-adult-albino.png": {
+    "cells": 40,
+    "maxScale": 0.3063063063063063,
+    "neutralWidth": 168,
+    "limit": 51.45945945945945,
+    "issues": []
+  },
+  "koala-atlas-prototype.png": {
+    "cells": 40,
+    "maxScale": 0.3177570093457944,
+    "neutralWidth": 168,
+    "limit": 53.38317757009345,
+    "issues": []
+  },
+  "koala-atlas-w-adult-albino.png": {
+    "cells": 40,
+    "maxScale": 0.31627906976744186,
+    "neutralWidth": 167,
+    "limit": 52.81860465116279,
+    "issues": []
+  },
+  "koala-atlas-w-adult.png": {
+    "cells": 40,
+    "maxScale": 0.3177570093457944,
+    "neutralWidth": 156,
+    "limit": 49.57009345794392,
+    "issues": []
+  },
+  "tiger-atlas-juvenile-albino.png": {
+    "cells": 40,
+    "maxScale": 0.37362637362637363,
+    "neutralWidth": 187,
+    "limit": 69.86813186813187,
+    "issues": []
+  },
+  "tiger-atlas-juvenile.png": {
+    "cells": 40,
+    "maxScale": 0.37988826815642457,
+    "neutralWidth": 189,
+    "limit": 71.79888268156424,
+    "issues": []
+  },
+  "tiger-atlas-m-adult-albino.png": {
+    "cells": 40,
+    "maxScale": 0.37362637362637363,
+    "neutralWidth": 192,
+    "limit": 71.73626373626374,
+    "issues": []
+  },
+  "tiger-atlas-prototype.png": {
+    "cells": 40,
+    "maxScale": 0.384180790960452,
+    "neutralWidth": 186,
+    "limit": 71.45762711864407,
+    "issues": []
+  },
+  "tiger-atlas-w-adult-albino.png": {
+    "cells": 40,
+    "maxScale": 0.38202247191011235,
+    "neutralWidth": 188,
+    "limit": 71.82022471910112,
+    "issues": []
+  },
+  "tiger-atlas-w-adult.png": {
+    "cells": 40,
+    "maxScale": 0.384180790960452,
+    "neutralWidth": 185,
+    "limit": 71.07344632768361,
+    "issues": []
+  }
+}

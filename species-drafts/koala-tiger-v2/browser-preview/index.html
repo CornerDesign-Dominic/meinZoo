@@ -1,0 +1,52 @@
+<!doctype html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entwurf Größen- und Bewegungsprüfung</title><style>
+*{box-sizing:border-box}body{margin:0;background:#ece9d9;font:15px system-ui}
+header,footer{height:70px;padding:9px 10px;background:#51432b;color:#fff;display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}select{font:inherit;background:#f5efdd;color:#3b2b1d;border:1px solid #b6a58f;border-radius:4px;padding:5px 8px;max-width:180px}#name{font-size:13px;font-weight:600}
+main{height:calc(100dvh - 140px)}
+.pixel-zoo{--path-height:18%;--human-height:clamp(48px,11dvh,120px);position:relative;height:100%;overflow:hidden;background:#83bce0;isolation:isolate}
+.pixel-backdrop{position:absolute;inset:0 0 var(--path-height);background:#85bce0 url('./assets/pixel-horizon.webp') repeat-x 0 bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
+.pixel-midground{position:absolute;inset:auto 0 var(--path-height);height:42%;background:url('./assets/pixel-midground.webp') repeat-x 0 bottom / auto 100%;image-rendering:pixelated;pointer-events:none}
+.pixel-scroll{position:relative;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pinch-zoom}
+.pixel-track{position:relative;isolation:isolate;width:max-content;min-width:100%;height:100%;overflow:hidden}
+.pixel-panels{height:calc(100% - var(--path-height));display:flex}
+.pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:1.17;min-height:0;border:0;border-radius:0;padding:0;background:transparent;overflow:visible}
+.pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
+.pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
+.pixel-resident{position:absolute;left:var(--x);top:var(--y);width:calc(var(--resident-width) * var(--depth-scale) * var(--age-scale) * var(--resident-display-scale, 1));aspect-ratio:4 / 3;transform:translate(-50%,-100%);pointer-events:none}
+.pixel-sprite{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);transform:translate(-50%,-100%);pointer-events:none}
+.pixel-resident .pixel-sprite{inset:0;transform:none}
+.pixel-habitat{isolation:isolate}.pixel-habitat .pixel-painting{position:absolute;inset:0}
+.habitat-background{clip-path:inset(0 0 calc(100% - var(--glass-top)) 0)}.habitat-glass{clip-path:inset(var(--glass-top) 0 0);z-index:1000}
+.pixel-habitat .pixel-animal{width:100%;height:100%;transform:scaleX(var(--facing));image-rendering:pixelated;background-image:var(--animal-atlas);background-repeat:no-repeat;background-size:400% 1000%;background-position:calc(var(--animal-column) * 100% / 3) calc(var(--animal-row) * 100% / 9)}
+.pixel-path{height:var(--path-height);background:#d7a476 url('./assets/pixel-path.webp') repeat-x 0 0 / auto 100%;image-rendering:pixelated}
+.visitor-layer{position:absolute;inset:auto 0 0;height:var(--path-height);font-size:var(--human-height);pointer-events:none;z-index:1}
+.sim-visitor{position:absolute;top:3%;left:50%;transform:translateX(-50%);width:calc(var(--human-height) * .7);height:var(--human-height);background:url('./assets/pixel-visitor-man-green.webp') no-repeat 0 0 / 400% 400%;image-rendering:pixelated}
+.pixel-panel.pixel-tiger .pixel-habitat{transform:translateY(.46875%)}
+@media (max-width:600px), (max-height:600px) and (pointer:coarse){.pixel-habitat{--resident-display-scale:1.10}}
+</style></head>
+<body><header><select id="sp" aria-label="Tierart"><option value="koala">Koala</option><option value="tiger">Amur-Tiger</option></select><select id="mode" aria-label="Darstellung"><option value="stand">Einzelner Stand</option><option value="motion">Bewegung</option></select><select id="variant" aria-label="Fellform"><option value="m-adult">Männchen normal</option><option value="w-adult">Weibchen normal</option><option value="juvenile">Jungtier normal</option><option value="m-adult-albino">Männchen Albino</option><option value="w-adult-albino">Weibchen Albino</option><option value="juvenile-albino">Jungtier Albino</option><option value="mixed">Gemischt (max. 5)</option></select><span id="name">Entwurf, nicht im Spiel</span></header>
+<main><div class="pixel-zoo"><div class="pixel-backdrop"></div><div class="pixel-midground"></div><div class="pixel-scroll"><div class="pixel-track"><div class="pixel-panels"></div><div class="pixel-path"></div><div class="visitor-layer"><div class="sim-visitor"></div></div></div></div></div></main><footer><span id="metric">Zoobesucher als Größenvergleich</span></footer>
+<script type="module">
+import {habitatLayouts,animations} from './habitat-layouts.js';
+import {habitatDepthScale,habitatPlace,attachHabitatResidents} from './habitat-motion.js';
+import {animalAnimationFrame,animalAtlasColumns} from './animal-animation.js';
+const q=new URLSearchParams(location.search),kind=q.get('species')||'koala',mode=q.get('mode')||'stand',count=mode==='stand'?1:Math.max(1,Math.min(5,Number(q.get('count')||5)));
+const spSel=document.querySelector('#sp'),modeSel=document.querySelector('#mode'),variantSel=document.querySelector('#variant');
+spSel.value=kind; modeSel.value=mode; variantSel.value=q.get('variant')||(mode==='motion'?'mixed':'m-adult');
+for(const el of [spSel,modeSel,variantSel]) el.addEventListener('change',()=>{let p=new URLSearchParams({species:spSel.value,mode:modeSel.value,variant:variantSel.value});location.search=p.toString()});
+const {glassTop,residentWidth}=habitatLayouts[kind],habitat='../species/'+kind+'/images/habitat.webp';
+const variants=['m-adult','w-adult','juvenile','m-adult-albino','w-adult-albino','juvenile-albino'];
+const residents=Array.from({length:count},(_,i)=>{
+ const v=variants[i],p=mode==='stand'?{x:50,y:74,facing:1,pose:1,action:'stand',waiting:1,pauseDuration:1}:habitatPlace(kind,i);
+ const variant=q.get('variant')==='mixed'||!q.get('variant')?v:q.get('variant'), a=animations[kind];
+ // Prototype fallback is visually identified and never treated as another variant.
+ const fn='../atlases/'+kind+'/'+variant+'.webp', age=variant.startsWith('juvenile')?a.juvenileScale:variant.startsWith('w-')?a.femaleScale:1;
+ const f=animalAnimationFrame(kind,p);
+ return '<span class="pixel-resident" data-animal-id="'+i+'" data-animal-frame="'+f+'" '+(variant.startsWith('juvenile')?'data-juvenile':'')+' style="--x:'+p.x+'%;--y:'+p.y+'%;--age-scale:'+age+';--depth-scale:'+habitatDepthScale(p.depthY??p.y)+';--facing:'+p.facing+';--animal-column:'+(f%4)+';--animal-row:'+Math.floor(f/4)+';z-index:'+Math.round(p.y*10)+'"><span class="pixel-sprite pixel-animal" style="--animal-atlas:url('+fn+')"></span></span>';
+}).join('');
+document.querySelector('.pixel-panels').innerHTML='<div class="pixel-panel pixel-'+kind+'"><div class="pixel-art pixel-habitat" data-habitat-kind="'+kind+'" style="--resident-width:'+residentWidth+'%;--glass-top:'+glassTop+'%"><img class="pixel-painting habitat-background" src="'+habitat+'">'+residents+'<img class="pixel-painting habitat-glass" src="'+habitat+'"></div></div>';
+const scroll=document.querySelector('.pixel-scroll');scroll.scrollLeft=(scroll.scrollWidth-scroll.clientWidth)/2;
+if(mode==='motion')attachHabitatResidents(document);
+const metrics=()=>{const r=document.querySelector('.pixel-resident').getBoundingClientRect(),v=document.querySelector('.sim-visitor').getBoundingClientRect(),a=document.querySelector('.pixel-habitat').getBoundingClientRect();document.querySelector('#metric').textContent='Gehege '+Math.round(a.width)+' px · Besucher '+Math.round(v.height)+' px · Sprite-Rahmen '+Math.round(r.width)+' × '+Math.round(r.height)+' px'};
+metrics(); window.addEventListener('resize',metrics);
+window.previewReady=true;
+</script></body></html>

@@ -187,13 +187,13 @@
       72
     ],
     "alphaBbox": [
-      10,
-      4,
-      86,
+      23,
+      26,
+      72,
       71
     ],
-    "sha256": "a60446fa6ca7a2b9928e53df1637fb02202dac3101030d1403d61acce4fa64f1",
-    "bytes": 7202
+    "sha256": "b5c2f478d12329bc86ce7eb2074e27230b301a9b6a54fa61825c9b3cc90dce47",
+    "bytes": 3616
   },
   "species/koala/images/habitat.webp": {
     "size": [
@@ -229,13 +229,27 @@
       720
     ],
     "alphaBbox": [
-      20,
-      23,
-      364,
+      22,
+      27,
+      362,
       719
     ],
-    "sha256": "93ab95a65eb794992943773abd9b592aea1cec919ffbc0a2f4724fdd2340aa84",
-    "bytes": 136050
+    "sha256": "431520c195c519d93bfbfb530f25684f6f7f61e4ad6a6fa7e36a99918de0276f",
+    "bytes": 117792
+  },
+  "species/koala/images/animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      27,
+      362,
+      719
+    ],
+    "sha256": "431520c195c519d93bfbfb530f25684f6f7f61e4ad6a6fa7e36a99918de0276f",
+    "bytes": 117792
   },
   "masters/koala/m-adult-albino.webp": {
     "size": [
@@ -251,6 +265,34 @@
     "sha256": "84973d3fb4678ffafb706132e2f34156eedfb93fe620194f3da62a0b98896ab0",
     "bytes": 205412
   },
+  "atlases/koala/m-adult-albino.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      363,
+      719
+    ],
+    "sha256": "10b22e002ae40b528da54cb78e0ca3cde85ee277a55e08fb75b989d915365ce8",
+    "bytes": 120718
+  },
+  "species/koala/images/albino-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      363,
+      719
+    ],
+    "sha256": "10b22e002ae40b528da54cb78e0ca3cde85ee277a55e08fb75b989d915365ce8",
+    "bytes": 120718
+  },
   "masters/koala/w-adult.webp": {
     "size": [
       576,
@@ -264,6 +306,34 @@
     ],
     "sha256": "f0373fec804130071f54375227f895098ab72aabd874c1c34ff718d6f873b81e",
     "bytes": 202480
+  },
+  "atlases/koala/w-adult.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      21,
+      26,
+      363,
+      719
+    ],
+    "sha256": "3ad2869ef796bc31bd2ceaf1c471349bbb171061c3e6579dc5192c7b5f1cd222",
+    "bytes": 119470
+  },
+  "species/koala/images/koala-w-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      21,
+      26,
+      363,
+      719
+    ],
+    "sha256": "3ad2869ef796bc31bd2ceaf1c471349bbb171061c3e6579dc5192c7b5f1cd222",
+    "bytes": 119470
   },
   "masters/koala/w-adult-albino.webp": {
     "size": [
@@ -279,6 +349,34 @@
     "sha256": "6963d0d6901bf43a9b77e5545f8a40db48c6776d60574fb287f31cd125994c05",
     "bytes": 192312
   },
+  "atlases/koala/w-adult-albino.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      362,
+      719
+    ],
+    "sha256": "8990bad9374ca3c89cdf963bbe5788c6c9f5d282b7e639cc142dc04fe3c9b649",
+    "bytes": 120828
+  },
+  "species/koala/images/koala-w-albino-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      362,
+      719
+    ],
+    "sha256": "8990bad9374ca3c89cdf963bbe5788c6c9f5d282b7e639cc142dc04fe3c9b649",
+    "bytes": 120828
+  },
   "masters/koala/juvenile.webp": {
     "size": [
       576,
@@ -293,6 +391,34 @@
     "sha256": "5b34b7658b5b9e3e965706f1b0273395d908648feae238d11a55d6365f026e56",
     "bytes": 196400
   },
+  "atlases/koala/juvenile.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      362,
+      719
+    ],
+    "sha256": "9991906bffe1931bb5e8ba7c18c5a8dca10ec2ed1753f106c192c4bb42ed4a57",
+    "bytes": 116388
+  },
+  "species/koala/images/koala-cub-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      362,
+      719
+    ],
+    "sha256": "9991906bffe1931bb5e8ba7c18c5a8dca10ec2ed1753f106c192c4bb42ed4a57",
+    "bytes": 116388
+  },
   "masters/koala/juvenile-albino.webp": {
     "size": [
       576,
@@ -306,6 +432,34 @@
     ],
     "sha256": "ffd090b5092699dc28f75608e3a3da1b811bf9c5a65f07c78fc4a9df36a33ec5",
     "bytes": 188516
+  },
+  "atlases/koala/juvenile-albino.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      363,
+      719
+    ],
+    "sha256": "b4235e1140b7fc075348a0fcfdbd0b9b38b4189d6565326955c15506b5f9c548",
+    "bytes": 119432
+  },
+  "species/koala/images/koala-cub-albino-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      22,
+      26,
+      363,
+      719
+    ],
+    "sha256": "b4235e1140b7fc075348a0fcfdbd0b9b38b4189d6565326955c15506b5f9c548",
+    "bytes": 119432
   },
   "species/tiger/images/m-juvenile.webp": {
     "size": [
@@ -495,13 +649,13 @@
       72
     ],
     "alphaBbox": [
-      4,
-      8,
-      92,
+      13,
+      22,
+      82,
       71
     ],
-    "sha256": "29e25cacacdff5000687279c21445cf879df78a8e1e8e43b18098259d4a8f2c6",
-    "bytes": 8916
+    "sha256": "d35d0ddc3fb10b917e4c16812bc1df2d72db8d6d1819e83f313145c7513aad3d",
+    "bytes": 5510
   },
   "species/tiger/images/habitat.webp": {
     "size": [
@@ -537,13 +691,27 @@
       720
     ],
     "alphaBbox": [
-      12,
-      27,
-      372,
+      13,
+      28,
+      371,
       719
     ],
-    "sha256": "5de24d0fb6e088abf0c2fac534627d8e7466e979d3105228371a662aad4884ea",
-    "bytes": 198130
+    "sha256": "2a97b0b47e6e5da9dadf9963f34fbd810109ea0768dc93347323cff872a5e088",
+    "bytes": 186998
+  },
+  "species/tiger/images/animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      28,
+      371,
+      719
+    ],
+    "sha256": "2a97b0b47e6e5da9dadf9963f34fbd810109ea0768dc93347323cff872a5e088",
+    "bytes": 186998
   },
   "masters/tiger/m-adult-albino.webp": {
     "size": [
@@ -559,6 +727,34 @@
     "sha256": "a9aff6a537563e1542223b858340af30ac3077e531c56c17b57e6006f0169141",
     "bytes": 212752
   },
+  "atlases/tiger/m-adult-albino.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      26,
+      370,
+      719
+    ],
+    "sha256": "8eb5481d987e436b897d8ee8b90e1af6ddf5269118980748b9482a510c5891dd",
+    "bytes": 169074
+  },
+  "species/tiger/images/albino-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      26,
+      370,
+      719
+    ],
+    "sha256": "8eb5481d987e436b897d8ee8b90e1af6ddf5269118980748b9482a510c5891dd",
+    "bytes": 169074
+  },
   "masters/tiger/w-adult.webp": {
     "size": [
       576,
@@ -572,6 +768,34 @@
     ],
     "sha256": "ddf6948175820e7d7df6f94ba6772048296e7dc7b7908aedbdd2d4531ee463c4",
     "bytes": 200148
+  },
+  "atlases/tiger/w-adult.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      27,
+      371,
+      719
+    ],
+    "sha256": "cdd099921901ae1a946ab63524b35c322cbe26a2620f391138ce76c1a084f1b2",
+    "bytes": 182080
+  },
+  "species/tiger/images/tiger-w-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      27,
+      371,
+      719
+    ],
+    "sha256": "cdd099921901ae1a946ab63524b35c322cbe26a2620f391138ce76c1a084f1b2",
+    "bytes": 182080
   },
   "masters/tiger/w-adult-albino.webp": {
     "size": [
@@ -587,6 +811,34 @@
     "sha256": "61350011f1eb1819b8d0d92773d2670eff39cdedac6a428d2c80fed60dac9c3f",
     "bytes": 188530
   },
+  "atlases/tiger/w-adult-albino.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      26,
+      371,
+      719
+    ],
+    "sha256": "e3be952eac13672d60dea9616b93e3fe15969b336e66249c8c5d2bac9c6c2c5a",
+    "bytes": 166598
+  },
+  "species/tiger/images/tiger-w-albino-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      26,
+      371,
+      719
+    ],
+    "sha256": "e3be952eac13672d60dea9616b93e3fe15969b336e66249c8c5d2bac9c6c2c5a",
+    "bytes": 166598
+  },
   "masters/tiger/juvenile.webp": {
     "size": [
       576,
@@ -601,6 +853,34 @@
     "sha256": "c4c84352247f72c00c3bbf7326e6f6d9de259d29c5571aa4a048ac113837657e",
     "bytes": 194218
   },
+  "atlases/tiger/juvenile.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      25,
+      369,
+      719
+    ],
+    "sha256": "492fddec97fdc2e28a5b3855b6897f008b56e2960f4953d61ecfc40c4c123f72",
+    "bytes": 184742
+  },
+  "species/tiger/images/tiger-cub-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      25,
+      369,
+      719
+    ],
+    "sha256": "492fddec97fdc2e28a5b3855b6897f008b56e2960f4953d61ecfc40c4c123f72",
+    "bytes": 184742
+  },
   "masters/tiger/juvenile-albino.webp": {
     "size": [
       576,
@@ -614,5 +894,47 @@
     ],
     "sha256": "f3c9b1d626846527ac76609a9feff9f65c2f35dba39f0c5759d0edcd336a8668",
     "bytes": 183548
+  },
+  "atlases/tiger/juvenile-albino.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      25,
+      371,
+      719
+    ],
+    "sha256": "0e2208e98c46de49402e0aece1adf7e8aa714558106fd14f15fc97f964f15eb9",
+    "bytes": 172796
+  },
+  "species/tiger/images/tiger-cub-albino-animation.webp": {
+    "size": [
+      384,
+      720
+    ],
+    "alphaBbox": [
+      13,
+      25,
+      371,
+      719
+    ],
+    "sha256": "0e2208e98c46de49402e0aece1adf7e8aa714558106fd14f15fc97f964f15eb9",
+    "bytes": 172796
+  },
+  "aux-assets/ui-status-en.webp": {
+    "size": [
+      64,
+      64
+    ],
+    "alphaBbox": [
+      9,
+      2,
+      55,
+      62
+    ],
+    "sha256": "9f3eb2051cecaf6b47b3f22edfff8aefcf5455700aebb0447532478dc9c2970b",
+    "bytes": 4596
   }
 }

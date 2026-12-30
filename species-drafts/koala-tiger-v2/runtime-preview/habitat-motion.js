@@ -23,7 +23,8 @@ export function habitatPlace(kind, index) {
   const [x, y] = place.point;
   return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose,
     ...(place.action && {action:place.action, waiting:1, pauseDuration:1}),
-    ...(place.treeRest && {treeRest:true}) };
+    ...(place.treeRest && {treeRest:true}),
+    ...(place.depthY!==undefined && {depthY:place.depthY}) };
 }
 
 function pathBetween(neighbors, start, destination) {
@@ -41,11 +42,12 @@ function pathBetween(neighbors, start, destination) {
 }
 
 export function createHabitatMotion(kind, count, random = Math.random) {
-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], surfaceDepth={}, playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
   const continuous = climbStyle === 'continuous';
   const climbEdge = (first,second) => climbEdges.some(([a,b]) => (a===first && b===second)||(a===second && b===first));
   const treeRest = name => continuous && Boolean(places[name]?.treeRest);
   const coords = node => places[node]?.point ?? nodes[node];
+  const surfaceY = name => places[name]?.depthY ?? surfaceDepth[name] ?? coords(name)[1];
   const between = (min, max) => min + random() * (max - min);
   const pick = list => list[Math.floor(random() * list.length)];
   const animals = Array.from({ length: count }, (_, index) => {
@@ -99,6 +101,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const drift = spur || climbing ? 0 : between(.55, 1.45);
     animal.leg = {
       end, x, y, toX, toY, progress: 0,
+      ...(continuous && {depthFrom:surfaceY(animal.node),depthTo:surfaceY(end)}),
       driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
       duration: climbing && continuous && climbSpeed
         ? Math.max(.25,length / between(...climbSpeed))
@@ -242,6 +245,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const curve = Math.sin(Math.PI * travel);
     animal.x = leg.x + (leg.toX - leg.x) * travel + leg.driftX * curve;
     animal.y = leg.y + (leg.toY - leg.y) * travel + leg.driftY * curve;
+    if (continuous) animal.depthY = leg.depthFrom + (leg.depthTo - leg.depthFrom) * travel;
     if (leg.progress === 1) arrive(animal, leg);
   }
 
@@ -256,7 +260,7 @@ const simulations = new Map();
 const motionPreference = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 function paintResident(resident, position, kind) {
-  const { x, y, pose, lift = 0 } = position;
+  const { x, y, pose, lift = 0, depthY = y } = position;
   const { element, last } = resident;
   const tile = animalAnimationFrame(kind, position);
   const facing = animalFrameFacing(tile, position.facing);
@@ -272,14 +276,14 @@ function paintResident(resident, position, kind) {
     else delete element.dataset.animalPlay;
     last.play = play;
   }
-  if (last.x === x && last.y === y && last.lift === lift && last.facing === facing && last.pose === pose) return;
+  if (last.x === x && last.y === y && last.depthY === depthY && last.lift === lift && last.facing === facing && last.pose === pose) return;
   element.style.setProperty('--x', x + '%');
   element.style.setProperty('--y', y - lift + '%');
   element.style.setProperty('--facing', facing);
-  element.style.setProperty('--depth-scale', habitatDepthScale(y));
+  element.style.setProperty('--depth-scale', habitatDepthScale(depthY));
   element.style.zIndex = Math.round(y * 10);
   element.dataset.pose = pose;
-  Object.assign(last, { x, y, lift, facing, pose });
+  Object.assign(last, { x, y, depthY, lift, facing, pose });
 }
 
 function updateHabitats(now = performance.now()) {

@@ -1,0 +1,15 @@
+✔ koala Notion V5 rules, purchase, limit, upgrade, save/reload (6.826095ms)
+✔ koala gestation, litter, recovery, release TM (23.065379ms)
+✔ koala all portrait and atlas variants, deferred scenes, and wiki tabs (2.973843ms)
+✔ tiger Notion V5 rules, purchase, limit, upgrade, save/reload (0.531262ms)
+✔ tiger gestation, litter, recovery, release TM (10.150949ms)
+✔ tiger all portrait and atlas variants, deferred scenes, and wiki tabs (0.714966ms)
+✔ both species cache every versioned image on-demand and serve them offline (6.216305ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.607856
