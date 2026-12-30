@@ -53,7 +53,7 @@ function allowTwoMalesForPairingTest(t) {
 
 test('one female gets one failed attempt per interval, even across reload and staggered arrivals', t => {
   allowTwoMalesForPairingTest(t);
-  let [z,p] = setup('mmw');
+  let [z] = setup('mmw');
   for (const a of z.animals) a.genes.fertility=50;
   t.mock.method(Math,'random',()=>.99);
   z.animals[1].nextAttempt += MONTH/2;
@@ -69,7 +69,7 @@ test('one female gets one failed attempt per interval, even across reload and st
 
 test('two compatible pairs get two attempts even when one pairing would be siblings', t => {
   allowTwoMalesForPairingTest(t);
-  const [z,p] = setup('mmww');
+  const [z] = setup('mmww');
   for (const a of z.animals) a.genes.fertility=50;
   z.animals[1].parents = z.animals[3].parents = [99,100];
   t.mock.method(Math,'random',()=>0);
@@ -110,7 +110,7 @@ test('legacy migration preserves animals, balances and removes obsolete fields',
 });
 
 test('donations follow appeal and exclude animals in storage', () => {
-  const [z,p]=setup('mw');
+  const [z]=setup('mw');
   const [a,b]=z.animals;
   a.genes.charisma=90;
   b.genes.charisma=25;

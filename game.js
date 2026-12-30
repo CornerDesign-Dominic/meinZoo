@@ -3,11 +3,17 @@ import { offer, newLedger, runningCosts, sum, mergeLedger, trade } from './tradi
 import { operating } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
 import { attractions, planTour, visitPens } from './tours.js';
-import { HOUR, DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
+import { DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
   researchProjects, releaseByStage, concessions, species, enclosurePlans,
-  dailyPurchaseLimit, purchaseGeneTotal, purchaseGeneMin, purchaseGeneMax,
-  genetics, growth, economyRules as rules } from './balance.js';
+  dailyPurchaseLimit, genetics, economyRules as rules } from './balance.js';
+import { animalGenes, animalAppeal, attemptCount, deathRisk, geneQuality, inheritTraits,
+  pregnancyRate, rollLengthMm, rollPurchaseGenes, seniorAge, traitStatus } from './genetics.js';
+
+// Gemeinsame Schnittstelle für Spiel, Server und Simulationen.
 export * from './balance.js';
+export { animalGenes, animalAppeal, attemptCount, deathRisk, geneQuality, inheritTraits,
+  pregnancyRate, rollLengthMm, seniorAge, traitStatus, geneLabels, albinoChance,
+  visibleAlbinoChance, inheritGene, sizeBonus, charismaBonus } from './genetics.js';
 
 function penKind(zoo, pen) {
   return pen.kind ?? residents(zoo, pen.id)[0]?.kind ?? Object.keys(species).find(kind => species[kind].climate === pen.climate);
@@ -170,27 +176,37 @@ export function enclosureUpgradePrice(zoo, pen) {
   return Math.round(basePrice * (rules.firstUpgradePercent + (capacity - min) * rules.upgradeStepPercent) / 100);
 }
 
-export function stats(zoo) {
+// Basis für tatsächliche Buchungen und Monatsprognose. Während der Simulation
+// werden Verkäufe und Spenden pro Gast abgerechnet, nicht nach der Prognose.
+function economyBase(zoo) {
   const housed = zoo.animals.filter(animal => animal.pen !== null);
-  const reputation = Math.round(housed.reduce((sum, animal) => sum + animalAppeal(animal), 0) * 1e6) / 1e6;
-  const occupied = new Set(housed.map(a => a.pen)).size;
+  // Besucher und Spenden verwenden dieselben Tierwerte. Erst die Summe runden.
+  const site = attractions(zoo, housed, animalAppeal);
+  const reputation = Math.round(site.total * 1e6) / 1e6;
+  const occupied = site.pens.size;
   const guests = occupied ? Math.round(rules.baseGuests + rules.appealFactor * Math.sqrt(reputation)) : 0;
   const ticketPrice = occupied ? rules.baseTicket + rules.extraTicket * (occupied - 1) : 0;
   const feed = housed.reduce((total,a)=>total+species[a.kind].feed*(lifeStage(zoo,a)==='Jungtier' ? .5 : 1),0);
+  const shops = Object.entries(concessions).map(([kind,info]) => {
+    const stand = zoo.stands.find(s => s.kind === kind);
+    return {kind, info, stand, stage:stand && offer(kind,stand.level??1)};
+  });
+  const staff = shops.reduce((total,shop) => total + (shop.stage?.staff ?? 0),0);
+  return {site, occupied, staff, reputation, guests, ticketPrice, feed, shops, animalCount:housed.length};
+}
+
+export function stats(zoo) {
+  const {site, occupied, staff, reputation, guests, ticketPrice, feed, shops, animalCount} = economyBase(zoo);
   const tickets = guests * ticketPrice;
-  let staff=0,goods=0;
-  const sales=Object.fromEntries(Object.entries(concessions).map(([kind,info])=>{
-    const stand=zoo.stands.find(s=>s.kind===kind);
-    const stage=stand&&offer(kind,stand.level??1);
+  let goods=0;
+  const sales=Object.fromEntries(shops.map(({kind,info,stand,stage})=>{
     const demand=guests*info.demand;
     const units=Math.min(demand,stage?.capacity??0);
     goods+=units*info.goods;
-    staff+=stage?.staff??0;
     return [kind,{units,coverage:demand?units/demand:0,revenue:units*info.price,perStand:stand?[{stand,units}]:[]}];
   }));
-  const costs=runningCosts(occupied,housed.length,guests,feed,staff,Math.max(0,guests-operating.threshold));
+  const costs=runningCosts(occupied,animalCount,guests,feed,staff,Math.max(0,guests-operating.threshold));
   costs.goods=goods;
-  const site=attractions(zoo,housed,animalAppeal);
   const donationsByAnimal = {};
   const expected=site.sorted.reduce((n,p)=>n+p.chance*rules.giftChance,0);
   for(const p of site.sorted) for(const a of p.animals) {
@@ -245,7 +261,7 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
   const info = species[kind];
   const id = zoo.nextId++;
   const traits = parents ? inheritTraits(...parents) : {
-    genes: rollPurchaseGenes(kind), albino: false, carrier: false, traitKnown: true,
+    genes: rollPurchaseGenes(kind, randomInt), albino: false, carrier: false, traitKnown: true,
   };
   if (traits.albino) {
     for (const parent of parents) {
@@ -510,7 +526,7 @@ export function upgradeStand(zoo,id) {
   const stand=zoo.stands.find(s=>s.id===id);
   if(!stand) return false;
   const stage=offer(stand.kind,stand.level+1);
-  if(!stage || zoo.cash<stage.cost || stats(zoo).reputation<stage.reputation) return false;
+  if(!stage || zoo.cash<stage.cost || economyBase(zoo).reputation<stage.reputation) return false;
   spend(zoo,stage.cost);
   stand.invested+=stage.cost;
   stand.level++;
@@ -520,55 +536,6 @@ export function upgradeStand(zoo,id) {
 
 const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 const adultAge = animal => species[animal.kind].adult[animal.sex] * DAY;
-export const geneLabels = { longevity: 'Lebensdauer', size: 'Körpergröße', charisma: 'Charisma', fertility: 'Fruchtbarkeit' };
-const geneKeys = Object.keys(geneLabels);
-const makeGenes = getValue => Object.fromEntries(geneKeys.map(key => [key, getValue(key)]));
-const purchaseGeneSplits = [];
-for (let first = purchaseGeneMin; first <= purchaseGeneMax; first++) {
-  for (let second = purchaseGeneMin; second <= purchaseGeneMax; second++) {
-    const third = purchaseGeneTotal - first - second;
-    if (third >= purchaseGeneMin && third <= purchaseGeneMax) {
-      purchaseGeneSplits.push([first, second, third]);
-    }
-  }
-}
-
-function rollPurchaseGenes(kind) {
-  // All valid ordered splits are equally likely, with no bias toward a specific gene.
-  const [longevity, size, charisma] = purchaseGeneSplits[randomInt(0, purchaseGeneSplits.length - 1)];
-  return { longevity, size, charisma, fertility: randomInt(...genetics[kind].fertility) };
-}
-
-export const animalGenes = animal => animal.genes && typeof animal.genes === 'object' ?
-  (animal.genes.fertility == null ? { ...animal.genes, fertility: 50 } : animal.genes) : makeGenes(() => animal.genes ?? 50);
-const geneSum = animal => {
-  const genes = animalGenes(animal);
-  return geneKeys.reduce((sum, key) => sum + genes[key], 0);
-};
-export const geneQuality = animal => geneSum(animal) / geneKeys.length;
-// Each row gives the exclusive probabilities of a visible albino and a hidden carrier.
-const inheritance = [
-  [[0, 5],  [0, 25],  [0, 50]],
-  [[0, 25], [10, 50], [20, 60]],
-  [[0, 50], [20, 60], [30, 70]],
-];
-const traitIndex = animal => animal.albino ? 2 : animal.carrier ? 1 : 0;
-export function traitStatus(animal) {
-  if (animal.albino) return 'albino';
-  if (!animal.traitKnown && animal.bred) return 'unknown';
-  return animal.carrier ? 'carrier' : 'normal';
-}
-
-export function albinoChance(a,b) {
-  return inheritance[traitIndex(a)][traitIndex(b)][0];
-}
-
-export function visibleAlbinoChance(a,b) {
-  const states = [traitStatus(a), traitStatus(b)];
-  if (states.includes('normal')) return 0;
-  return states.includes('unknown') ? null : albinoChance(a,b);
-}
-
 export function analyzeAnimal(zoo, id) {
   const animal = zoo.animals.find(a => a.id === id);
   if (!animal || !zoo.research.unlocked || traitStatus(animal) !== 'unknown') return false;
@@ -577,92 +544,6 @@ export function analyzeAnimal(zoo, id) {
   spend(zoo, price);
   animal.traitKnown = true;
   return true;
-}
-
-// A normal draw selects both the ordinary range and the probability mass of
-// the tail. Only draws beyond the threshold get a fresh exponential excess.
-export function rollLengthMm(animal, random = Math.random) {
-  const {means: [min, max], sigma, tail, half} = growth[animal.kind];
-  const mean = min + (max-min) * animalGenes(animal).size / 100;
-  const normal = Math.sqrt(-2 * Math.log1p(-random())) * Math.cos(2 * Math.PI * random());
-  const sample = mean + sigma * normal;
-  const cm = sample < tail ? sample : tail - half * Math.log2(1-random());
-  return Math.max(1, Math.round(cm * 10));
-}
-
-export function charismaBonus(animal) {
-  return (animalGenes(animal).charisma - 25) / 5;
-}
-
-// Percentage points. The middle of the two means is neutral. Reach +5 at
-// the start of the rare range and +15 ten half-distances above that point.
-export function sizeBonus(animal) {
-  if (animal.lengthMm == null) return 0;
-  const {means, tail, half} = growth[animal.kind];
-  const neutralMm = (means[0] + means[1]) * 5;
-  const above = animal.lengthMm - tail * 10;
-  return above <= 0 ? Math.max(-5, 5 * (animal.lengthMm-neutralMm) / (tail*10-neutralMm))
-    : Math.min(15, 5 + above / (half*10));
-}
-
-export function animalAppeal(animal) {
-  const percent = 100 + charismaBonus(animal) + sizeBonus(animal);
-  const score = species[animal.kind].appeal * percent * (animal.albino ? 1.5 : 1) / 100;
-  // Retain small improvements for visitors, donation weights and unlocks.
-  return Math.round(score * 1e6) / 1e6;
-}
-
-// Inclusive upper bound of the rounded parental mean, maximum gain in points.
-const gains = [[24,15],[49,10],[59,9],[69,8],[79,7],[84,6],[89,5],[94,4],[97,3],[99,2]];
-const geneDistributions = Array.from({length:101}, (_, mean) => {
-  const minimum = Math.max(0, mean - 10);
-  const weights = [];
-  if (mean === 100) {
-    weights.push(4,4,4,4,4,12,18,20,15,10,5);
-  } else {
-    const gain = gains.find(([limit]) => mean <= limit)[1];
-    const factor = mean < 80 ? 1 : mean < 90 ? .85 : mean < 95 ? .65 : .40;
-    for (let d = minimum - mean; d <= Math.min(gain,100-mean); d++) {
-      weights.push(d <= 0 ? 1 + d/11 : (1 - d/(gain+1)) * factor);
-    }
-  }
-  let total = 0;
-  const cumulative = weights.map(weight => total += weight);
-  return {minimum, cumulative, total};
-});
-
-export function inheritGene(a, b, draw = Math.random()) {
-  const {minimum, cumulative, total} = geneDistributions[Math.round((a+b)/2)];
-  const target = draw * total;
-  const index = cumulative.findIndex(value => value > target);
-  return minimum + (index < 0 ? cumulative.length - 1 : index);
-}
-
-export function inheritTraits(mother, father) {
-  const [visible, hidden] = inheritance[traitIndex(mother)][traitIndex(father)];
-  const draw = Math.random() * 100;
-  const albino = draw < visible;
-  const carrier = draw < visible + hidden;
-  const traitKnown = albino || Boolean(mother.albino && father.albino);
-  const a = animalGenes(mother);
-  const b = animalGenes(father);
-  const genes = makeGenes(key => inheritGene(a[key], b[key]));
-  return { genes, albino, carrier, traitKnown, parents: [mother.id, father.id] };
-}
-
-export function seniorAge(animal) {
-  const [min, max] = genetics[animal.kind].senior;
-  return animal.seniorAge ?? (min + (max-min)*animalGenes(animal).longevity / 100);
-}
-
-// Integrate the Gompertz hazard over actual elapsed zoo years. No death date is stored.
-export function deathRisk(animal, from, to) {
-  const threshold = genetics[animal.kind].mortality;
-  if (to <= threshold || to <= from) return 0;
-  const slope = .85 - .004 * animalGenes(animal).longevity;
-  const start = Math.max(0, from - threshold);
-  const hazard = .05 / slope * Math.exp(slope * start) * Math.expm1(slope * (to-threshold-start));
-  return -Math.expm1(-hazard);
 }
 
 export function animalBodyLength(zoo, animal) {
@@ -956,15 +837,6 @@ function deliver(zoo, mother, report) {
   addDiaryEntry(zoo, 'birth', 'Geburt bei ' + mother.name + ' · ' + newborns.join(', '), due);
 }
 
-export function attemptCount(male, draw = Math.random()) {
-  const points = 50 + animalGenes(male).fertility;
-  return Math.floor(points / 100) + Number(draw * 100 < points % 100);
-}
-
-export function pregnancyRate(rate, mother) {
-  return Math.min(1, rate * (.75 + animalGenes(mother).fertility / 200));
-}
-
 function advanceBreeding(zoo, pen, group) {
   const kind = penKind(zoo, pen);
   const { reproduction } = species[kind];
@@ -980,7 +852,8 @@ function advanceBreeding(zoo, pen, group) {
   if (!due.length) return;
   const { rate } = breeding(zoo, pen);
   if (!rate) return;
-  // Assign as many distinct compatible partners as possible before retrying failures.
+  // Erst möglichst viele verschiedene, nicht verwandte Paare bilden. Bleiben
+  // Versuche übrig, dürfen noch nicht trächtige Weibchen erneut gewählt werden.
   const tickets = due.flatMap(male => Array.from({length: attemptCount(male)}, () => male));
   const options = new Map(due.map(male => [male,
     breedingPartners(zoo,male).partners.filter(female => readyToConceive(zoo,female))]));
@@ -1092,13 +965,16 @@ function admit(zoo, economy, delta) {
   return { paid, count, donations, ledger, extra, monthEnd };
 }
 
+// Reihenfolge pro Schritt: Einnahmen und Kosten für den bisherigen Bestand,
+// dann Alterung, Abgänge, Geburten und neue Zuchtversuche. Die Cloud-Vorschau
+// endet vor den Zufallsentscheidungen, die der Server verbindlich trifft.
 function simulate(zoo, delta, report, preview=false) {
   const hadAnimals = zoo.animals.length > 0;
   const share = delta / MONTH;
   if (share) {
-    const economy = stats(zoo);
+    const economy = economyBase(zoo);
     const { paid, count, donations, ledger, extra, monthEnd }=admit(zoo,economy,delta);
-    const fixed=runningCosts(economy.occupied,economy.site.sorted.reduce((n,p)=>n+p.animals.length,0),0,economy.feed,economy.staff,0);
+    const fixed=runningCosts(economy.occupied,economy.animalCount,0,economy.feed,economy.staff,0);
     const variable=runningCosts(economy.occupied,0,count,0,0,extra);
     variable.personnel=extra*operating.extra*economy.occupied;
     ledger.tickets=paid;
@@ -1202,6 +1078,7 @@ export function advance(zoo, elapsed, report) {
     simulate(zoo, step, report);
     elapsed -= step;
   }
+  // Auch ohne Zeitfortschritt können Ereignisse genau jetzt fällig sein.
   simulate(zoo, 0, report);
 }
 

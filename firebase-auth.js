@@ -29,7 +29,7 @@ export function getFirebaseAccount() {
 export async function startAccount(app) {
   // Do not immediately create another anonymous Firebase account on deletion.
   let deletion;
-  try{deletion=sessionStorage.getItem('meinzoo-deletion')}catch{}
+  try{deletion=sessionStorage.getItem('meinzoo-deletion')}catch{ /* Ohne Sitzungsspeicher ist kein Löschhinweis verfügbar. */ }
   if(deletion){
     app.innerHTML='<section class="office-home"><h1 class="page-title">Spielerkonto</h1>'+
       '<p role="status"></p><button class="primary wide" data-after-deletion>Weiter zum Spiel</button></section>';

@@ -147,7 +147,7 @@ export function mountAccountPage(container) {
           status.textContent='Löschung bestätigt. Prüfe den Gerätespeicher und lade das Spiel neu.';
           return status.textContent;
         }
-        try{sessionStorage.setItem('meinzoo-deletion',cloudEnabled?'queued':'done')}catch{}
+        try{sessionStorage.setItem('meinzoo-deletion',cloudEnabled?'queued':'done')}catch{ /* Die Löschung ist bestätigt, auch wenn der Hinweis nicht gespeichert werden kann. */ }
         document.body.inert=true;
         history.replaceState(null,'',location.pathname+location.search);
         location.reload();

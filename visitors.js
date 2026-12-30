@@ -26,7 +26,7 @@ const formationOptions = [
 const pick = values => values[Math.floor(Math.random() * values.length)];
 const groupIsStanding = group => group.state === 'watch';
 const visitors = [];
-let buildings = [], width = 0, scale = 1, layer = null, track = null, scroll = null;
+let width = 0, scale = 1, layer = null, track = null, scroll = null;
 let last = 0, frame = 0, pathHeight = 1;
 const nodes = new Map();
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;

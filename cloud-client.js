@@ -15,6 +15,8 @@ export async function connectCloud(session,local){
   async function command(z,action,args={}){
     check();
     if(!navigator.onLine)throw new Error('Offline');
+    // Bei einem Timeout kann der Server schon gebucht haben. Beim zweiten
+    // Senden muss dieselbe Anfrage-ID erhalten bleiben, auch bei Käufen.
     const data={requestId:globalId('req'),zooId:z.zooId,revision:z.revision,action,args};
     let result;
     try{result=await send(data)}

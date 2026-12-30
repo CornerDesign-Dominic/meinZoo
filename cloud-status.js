@@ -18,10 +18,10 @@ export function overviewCache(session,storage){
     if(read()?.revision>z.revision)return false;
     current={uid:session.uid,revision:z.revision,updated:z.updated,cash:z.cash,
       tokens:z.tokens,animals:z.animals.length,pens:z.pens.length};
-    try{storage.setItem(key,JSON.stringify(current))}catch{}
+    try{storage.setItem(key,JSON.stringify(current))}catch{ /* Bei vollem Speicher bleibt die bestätigte Übersicht im Arbeitsspeicher. */ }
     return true;
   }
-  return {read,confirm,clear(){current=null;try{storage.removeItem(key)}catch{}}};
+  return {read,confirm,clear(){current=null;try{storage.removeItem(key)}catch{ /* Bei gesperrtem Speicher wurde zumindest die lokale Ansicht geleert. */ }}};
 }
 
 export function connectionScreen(read,recover,autoRetry=true){

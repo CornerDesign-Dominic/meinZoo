@@ -1,3 +1,4 @@
+// Alle Zeiten in Millisekunden. Ein echter Tag entspricht einem Zoojahr.
 export const HOUR = 3600000;
 export const DAY = HOUR * 24;
 export const MONTH = HOUR * 2;

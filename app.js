@@ -1,3 +1,7 @@
+import { penSections, penFromHash, penSection, animalFromHash, holdingRoute,
+  holdingSpeciesRoute, holdingKind, nurseryRoute, gastronomyBuildRoute, faqRoute,
+  accountRoute, diaryRoute, marketRoute, marketRouteMatch, managementRoute,
+  managementPages, managementPage, officeSection, standFromHash } from './routes.js';
 import {connectionScreen} from './cloud-status.js';
 import { buttonCommand } from './cloud-client.js';
 import { previewCloud } from './game.js';
@@ -11,7 +15,7 @@ import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-direc
 import { wildlife } from './wildlife.js';
 import { tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
-import { DAY, HOUR, MONTH, economyRules, species, concessions, climates, fences,
+import { DAY, MONTH, economyRules, species, concessions, climates, fences,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, researchProjects, releaseCost, releaseTokens, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, resumeZoo, buildStand, upgradeStand, offer, sum, cashBalance, lifeStage, residents, penName, adultCount, atAdultLimit, adultGroupLabel, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, charismaBonus, sizeBonus, growth, breedingBookPage, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners, breedingUpgrade, breedingResearch,
@@ -80,42 +84,6 @@ async function submitCloud(action,args={}){
 // Existing zoos are never interrupted by the onboarding. Their completed
 // actions are still recognized if they choose to resume it from the book.
 ensureTaskBook(zoo, !initialSave);
-const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', forschung: 'Forschung', automatik: 'Automatik' };
-const penRoute = () => window.location.hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|forschung|automatik))?$/);
-const penFromHash = () => Number(penRoute()?.[1]) || null;
-const penSection = () => penRoute()?.[2] ?? '';
-const animalFromHash = () => Number(window.location.hash.match(/^#tier-(\d+)$/)?.[1]) || null;
-const holdingRoute = '#buero/uebergangslager';
-const holdingSpeciesRoute = kind => holdingRoute + '/' + kind;
-const holdingRouteMatch = () => window.location.hash.match(/^#buero\/uebergangslager(?:\/([a-z]+))?$/);
-const holdingKind = () => {
-  const kind = holdingRouteMatch()?.[1];
-  return Object.hasOwn(species, kind) ? kind : null;
-};
-const nurseryRoute = '#buero/aufzuchtstation';
-const gastronomyBuildRoute = '#buero/gastronomie-bauen';
-const faqRoute = '#buero/faq';
-const accountRoute = '#buero/konto';
-const diaryRoute = '#buero/tagebuch';
-const marketRoute = '#buero/tierkauf';
-const marketRouteMatch = () => window.location.hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
-const managementRoute = '#buero/verwaltung';
-const managementPages = {
-  gehege: { view: 'pens', title: 'Gehege', motif: 'verwaltung', officeMotif: 'office-pens', description: 'Ansehen und freie Plätze prüfen.' },
-  tiere: { view: 'animals', title: 'Tiere', motif: 'tiere', officeMotif: 'office-animals', description: 'Tiere finden und ihren Aufenthaltsort prüfen.' },
-  gastronomie: { view: 'stands', title: 'Stände', motif: 'shop-design', officeMotif: 'office-stands', description: 'Essensstände, Getränkestände und Souvenirshops verwalten.' },
-};
-const managementPage = () => {
-  const hash = window.location.hash;
-  if (hash === managementRoute) return managementPages.gehege;
-  const slug = hash.match(/^#buero\/verwaltung\/([a-z]+)$/)?.[1];
-  return Object.hasOwn(managementPages, slug) ? managementPages[slug] : null;
-};
-const officeSection = () => marketRouteMatch() ? 'tierkauf' :
-  holdingRouteMatch() ? 'uebergangslager' :
-  managementPage() ? 'verwaltung' :
-    window.location.hash.match(/^#buero\/(aufbau|forschung|aufzuchtstation|gastronomie-bauen|faq|finanzen|tagebuch|konto)$/)?.[1];
-const standFromHash = () => Number(window.location.hash.match(/^#stand-(\d+)$/)?.[1]) || null;
 let activeStandId = standFromHash();
 let activePenId = penFromHash();
 let activeAnimalId = animalFromHash();
@@ -188,9 +156,8 @@ function woodPanel(title, content, { heading = 'h2', detail = '', bodyClass = ''
     detail + '</div><div class="wood-panel-body' + (bodyClass ? ' ' + bodyClass : '') + '">' + content + '</div></section>';
 }
 
-function visitorsView() {
-  const { entered, present, tickets } = visitorCounts(zoo);
-  const { ticketPrice, guests } = stats(zoo);
+function visitorsView({ ticketPrice, guests } = stats(zoo), counts = visitorCounts(zoo)) {
+  const { entered, present, tickets } = counts;
   const last = zoo.gate.lastMonth;
   return '<dl>' + rows([
     ['Jetzt im Zoo', format.format(present)],
@@ -203,11 +170,13 @@ function visitorsView() {
 }
 
 function updateHeader() {
-  const { reputation } = stats(zoo);
-  const { entered } = visitorCounts(zoo);
+  const economy = stats(zoo);
+  const { reputation } = economy;
+  const counts = visitorCounts(zoo);
+  const { entered } = counts;
   if (view?.key === 'visitors') {
     const panel = modal.querySelector('.wood-dialog-panel');
-    if (panel) panel.innerHTML = visitorsView();
+    if (panel) panel.innerHTML = visitorsView(economy, counts);
   }
   const calendar = Math.floor(zoo.time / MONTH);
   const indicator = (label, value, motif) => '<div class="hud-row" title="' + label + '">' +

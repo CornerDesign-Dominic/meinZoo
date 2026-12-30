@@ -26,9 +26,12 @@ export function attractions(zoo, housed, appeal) {
     p.chance=stopChance(p.weight,total/pens.size);
     for(const a of p.animals) a.range=donationRange(total ? a.weight*housed.length/total : 0);
   }
-  return {pens,sorted,arrival,shops:new Map(zoo.stands.map(s=>[s.id,s])),route:zooLayoutSections(zoo).flatMap(s=>s.items.map(i=>i.id))};
+  return {total,pens,sorted,arrival,shops:new Map(zoo.stands.map(s=>[s.id,s])),route:zooLayoutSections(zoo).flatMap(s=>s.items.map(i=>i.id))};
 }
 
+// Die Gruppe erhält beim Eintritt einen festen Zufallsablauf. Pro Gast gewinnen
+// höchstens zwei Spendenziele nach Zufallsrang, unabhängig von der Wegreihenfolge.
+// Erst beim tatsächlichen Halt werden Tier und Spendenbetrag bestimmt.
 export function planTour(group, site, rate=rules.giftChance) {
   let seed = Math.imul(group.id, 2654435761) >>> 0;
   const draw=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
