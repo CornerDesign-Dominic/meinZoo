@@ -1,0 +1,225 @@
+--- a/habitat-motion.js
++++ b/habitat-motion.js
+@@ -40,8 +40,15 @@
+ }
+ 
+ export function createHabitatMotion(kind, count, random = Math.random) {
+-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {}, nodeActions = {} } = habitatLayouts[kind];
++  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, playDurations = {}, nodeActions = {}, waterNodes = [], swimEdges = [], swimSpeed, swimChance = 0 } = habitatLayouts[kind];
+   const coords = node => places[node]?.point ?? nodes[node];
++  const wet=new Set(waterNodes);
++  const swimmingEnabled=wet.size>0;
++  const landNeighbors=swimmingEnabled?Object.fromEntries(Object.entries(neighbors)
++    .filter(([node])=>!wet.has(node)).map(([node,others])=>[node,others.filter(n=>!wet.has(n))])):neighbors;
++  const waterNeighbors=Object.fromEntries(waterNodes.map(n=>[n,neighbors[n].filter(m=>wet.has(m))]));
++  const gates=Object.keys(landNeighbors).filter(n=>neighbors[n].some(m=>wet.has(m)));
++  const isSwimEdge=(a,b)=>swimEdges.some(([x,y])=>x===a&&y===b||x===b&&y===a);
+   const between = (min, max) => min + random() * (max - min);
+   const pick = list => list[Math.floor(random() * list.length)];
+   const animals = Array.from({ length: count }, (_, index) => {
+@@ -62,15 +69,33 @@
+       animal.excursions = Math.floor(between(1, 4));
+       return [places[animal.node].access];
+     }
++    // Swimming is opt-in. Ordinary land excursions and rest-place
++    // routes never use water as a shortcut. Plan a full bank-to-bank swim.
++    if (swimmingEnabled && !wet.has(animal.node) && animal.excursions &&
++        gates.length >= 2 && (animal.swimDelay ?? 0) <= 0 && random()<swimChance) {
++      const enter=pick(gates),exit=pick(gates.filter(n=>n!==enter));
++      const entryWet=pick(neighbors[enter].filter(n=>wet.has(n)));
++      const exitWet=pick(neighbors[exit].filter(n=>wet.has(n)));
++      const via=pick(waterNodes.filter(n=>n!==entryWet&&n!==exitWet));
++      animal.excursions--;
++      animal.swimDelay=between(22,42);
++      return [...pathBetween(landNeighbors,animal.node,enter),entryWet,
++        ...pathBetween(waterNeighbors,entryWet,via),...pathBetween(waterNeighbors,via,exitWet),exit];
++    }
++    // A wet resident interrupted after a route must return via a valid gate.
++    if(swimmingEnabled && wet.has(animal.node)){
++      const gate=pick(gates),destination=pick(neighbors[gate].filter(n=>wet.has(n)));
++      return [...pathBetween(waterNeighbors,animal.node,destination),gate];
++    }
+     if (animal.excursions) {
+       const route = [];
+       const steps = Math.floor(between(1, 4));
+       let from = animal.node;
+       let previous = animal.previousNode;
+       for (let i = 0; i < steps; i++) {
+-        const options = neighbors[from].filter(node => node !== previous);
++        const options = landNeighbors[from].filter(node => node !== previous);
+         previous = from;
+-        from = pick(options.length ? options : neighbors[from]);
++        from = pick(options.length ? options : landNeighbors[from]);
+         route.push(from);
+       }
+       animal.excursions--;
+@@ -81,7 +106,7 @@
+     const destination = pick(alternatives.length ? alternatives : free);
+     // Reserve on departure so another animal cannot set out for the same spot.
+     animal.place = destination;
+-    return [...pathBetween(neighbors, animal.node, places[destination].access), destination];
++    return [...pathBetween(landNeighbors, animal.node, places[destination].access), destination];
+   }
+ 
+   function startLeg(animal, end) {
+@@ -92,18 +117,25 @@
+     const length = Math.hypot(dx, dy);
+     const spur = places[animal.node] || places[end];
+     const climbing = climbEdges.some(([a, b]) => (a === animal.node && b === end) || (b === animal.node && a === end));
+-    const drift = spur || climbing ? 0 : between(.55, 1.45);
++    const swimming=swimmingEnabled && isSwimEdge(animal.node,end);
++    const transition=swimming?(wet.has(end)?(wet.has(animal.node)?'swim':'enter'):'exit'):null;
++    const drift = spur || climbing || swimming ? 0 : between(.55, 1.45);
+     animal.leg = {
+       end, x, y, toX, toY, progress: 0,
+       driftX: -dy / length * drift, driftY: dx / length * drift * 1.5,
+       duration: climbing && climbSpeed
+         ? Math.max(.52, Math.min(.95, length / between(...climbSpeed) / (climbLanding - climbTakeoff)))
+-        : climbing ? Math.max(.85, length / (between(...speed) * .78)) : length / between(...speed), length, climbing,
++        : climbing ? Math.max(.85, length / (between(...speed) * .78))
++        : swimming ? Math.max(transition==='swim'?.45:.65,length/between(...swimSpeed))
++        : length / between(...speed), length, climbing,
++      ...(swimming?{swimming,transition}:{}),
+     };
+     animal.facing = Math.sign(dx) || animal.facing;
+     animal.pose = 0;
+     animal.walkRow = animalWalkRow(dx, dy);
+     animal.climb = climbing ? 0 : null;
++    if(swimming)animal.swim={phase:transition,progress:0,elapsed:0};
++    else if(swimmingEnabled)delete animal.swim;
+   }
+ 
+   function startPlay(animal) {
+@@ -156,6 +188,13 @@
+     animal.leg = null;
+     animal.climb = null;
+     animal.lift = 0;
++    if(swimmingEnabled&&wet.has(animal.node)){
++      animal.pose=0;
++      animal.swim={phase:'float',progress:1,elapsed:0};
++      if(random()<.30)animal.waiting=animal.pauseDuration=between(.7,1.8);
++      return;
++    }
++    if(swimmingEnabled)delete animal.swim;
+     if (places[previous]) {
+       animal.place = null;
+     } else if (place) {
+@@ -198,6 +237,8 @@
+       return;
+     }
+     if (animal.juvenile) animal.playDelay = (animal.playDelay ?? between(5, 14)) - seconds;
++    if(swimmingEnabled)animal.swimDelay=(animal.swimDelay??0)-seconds;
++    if(animal.swim)animal.swim.elapsed+=seconds;
+     if (animal.waiting > 0) {
+       animal.waiting -= seconds;
+       return;
+@@ -210,6 +251,7 @@
+     const progress = Math.min(1, leg.progress + seconds / leg.duration);
+     animal.walkDistance += (progress - leg.progress) * leg.length;
+     leg.progress = progress;
++    if(leg.swimming&&animal.swim)animal.swim.progress=progress;
+     let travel = progress;
+     if (leg.climbing) {
+       animal.climb = progress;
+@@ -238,7 +280,17 @@
+   const { x, y, pose, lift = 0 } = position;
+   const { element, last } = resident;
+   const tile = animalAnimationFrame(kind, position);
+-  const facing = animalFrameFacing(tile, position.facing);
++  const swimming=Boolean(position.swim);
++  const facing = animalFrameFacing(tile, position.facing, swimming);
++  if(last.swimming!==swimming){
++    const sprite=element.querySelector('.pixel-animal');
++    if(sprite?.dataset.swimAtlas){
++      const atlas=swimming?sprite.dataset.swimAtlas:sprite.dataset.landAtlas;
++      sprite.style.setProperty('--animal-atlas','url('+atlas+')');
++      if(swimming)element.dataset.swim='true';else delete element.dataset.swim;
++    }
++    last.swimming=swimming;
++  }
+   if (tile !== last.tile) {
+     element.style.setProperty('--animal-column', tile % animalAtlasColumns);
+     element.style.setProperty('--animal-row', Math.floor(tile / animalAtlasColumns));
+--- a/animal-animation.js
++++ b/animal-animation.js
+@@ -20,9 +20,20 @@
+ }
+ 
+ export function animalAnimationFrame(kind, position) {
+-  const {stride,extendedPoses,actionFrames = {}} = animations[kind];
++  const {stride,extendedPoses,actionFrames = {},swimming} = animations[kind];
+   const walkRow = position.walkRow ?? 0;
+   const walkStart = walkRow * animalAtlasColumns;
++  if(swimming&&position.swim){
++    const {phase,progress,elapsed}=position.swim;
++    if(phase==='enter'||phase==='exit'){
++      // Transition rows: side, front diagonal, rear diagonal, rear, front.
++      const start=[20,24,32,28,36][walkRow];
++      const step=Math.min(3,Math.floor(progress*4));
++      return start+(phase==='exit'?3-step:step);
++    }
++    if(phase==='float')return walkStart+Math.floor(elapsed*3)%4;
++    return walkStart+Math.floor((position.walkDistance??0)/swimming.stride*4)%4;
++  }
+   // Marked ascent/descent edges: prepare, leap, land. Other species keep their existing walk cycles.
+   if (position.climb != null) {
+     if (position.climb < climbTakeoff) return tile.crouch;
+@@ -69,7 +80,8 @@
+   return Math.floor(elapsed / 1.1) % 2 ? tile.sleep : tile.sleepBreath;
+ }
+ 
+-export function animalFrameFacing(frame, facing) {
++export function animalFrameFacing(frame, facing, swimming = false) {
+   const row = Math.floor(frame / animalAtlasColumns);
++  if(swimming)return [2,4,8,9].includes(row)?1:facing;
+   return row === 2 || row === 4 || frame === 33 || frame === 35 || frame === 39 ? 1 : facing;
+ }
+--- a/pixel-zoo.js
++++ b/pixel-zoo.js
+@@ -51,7 +51,9 @@
+       '" aria-label="' + escapeText(animal.name) + ' ansehen"' : '';
+     const frame = animalAnimationFrame(kind, position);
+     const frameStyle = ';--animal-column:' + (frame % animalAtlasColumns) + ';--animal-row:' + Math.floor(frame / animalAtlasColumns);
+-    const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" ' + (defer ? 'data-atlas="'+atlas+'"' : 'style="--animal-atlas:url('+atlas+')"') + ' aria-hidden="true"></span>';
++    const swimAtlas=variants.swimming?speciesImage(kind,(variant?variant+'-':'')+(animal.albino?'albino-':'')+'swim-animation'):null;
++    const swimAttributes=swimAtlas?' data-land-atlas="'+atlas+'" data-swim-atlas="'+swimAtlas+'"':'';
++    const artwork = '<span class="pixel-sprite pixel-animal pixel-animal-' + appearance + '" ' + (defer ? 'data-atlas="'+atlas+'"' : 'style="--animal-atlas:url('+atlas+')"') + swimAttributes + ' aria-hidden="true"></span>';
+     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
+       ' data-pose="' + pose + '" data-animal-frame="' + frame + '"' + (young ? ' data-juvenile' : '') + ' style="--x:' + x +
+       '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(y) + ';--facing:' + facing +
+--- a/scripts/build-species.js
++++ b/scripts/build-species.js
+@@ -81,6 +81,25 @@
+       node(n)&&Object.hasOwn(animation.actionFrames??{},a.action)&&Number.isFinite(a.chance)&&
+       a.chance>=0&&a.chance<=1&&range(a.duration,.3,30)),'Aktionspunkte');
+     if(h.playDurations!==undefined)check(Object.entries(h.playDurations).every(([k,v])=>h.playKinds.includes(k)&&positive(v)&&v<=3),'Spieldauer');
++    if(h.waterNodes!==undefined||h.swimEdges!==undefined||animation.swimming!==undefined){
++      const wet=new Set(h.waterNodes??[]);
++      const edge=([x,y])=>JSON.stringify([x,y].sort());
++      const links=new Set(h.connections.map(edge));
++      const swims=new Set((h.swimEdges??[]).map(edge));
++      check(Array.isArray(h.waterNodes)&&wet.size>0&&wet.size===h.waterNodes.length&&h.waterNodes.every(node)
++        && Array.isArray(h.swimEdges)&&h.swimEdges.length===swims.size&&h.swimEdges.every(([x,y])=>links.has(edge([x,y]))&&(wet.has(x)||wet.has(y)))
++        && h.connections.every(([x,y])=>swims.has(edge([x,y]))===(wet.has(x)||wet.has(y)))
++        && range(h.swimSpeed,.1,100)&&Number.isFinite(h.swimChance)&&h.swimChance>=0&&h.swimChance<=1
++        && positive(animation.swimming?.stride)&&animation.swimming?.frames===40,'Schwimmwege');
++      const gates=new Set(h.swimEdges.filter(([x,y])=>wet.has(x)!==wet.has(y)).map(([x,y])=>wet.has(x)?y:x));
++      check(gates.size>=2,'Schwimmeinstiege');
++      const connected=new Set([h.waterNodes[0]]);
++      for(const n of connected)for(const [x,y] of h.swimEdges){
++        if(n===x&&wet.has(y))connected.add(y);if(n===y&&wet.has(x))connected.add(x);
++      }
++      check(connected.size===wet.size,'Schwimmwege getrennt');
++      check(h.playNodes.every(n=>!wet.has(n))&&Object.values(h.places).every(p=>!wet.has(p.access))&&Object.keys(h.nodeActions??{}).every(n=>!wet.has(n)),'Landplätze im Wasser');
++    }
+     const reachable=new Set([Object.keys(h.nodes)[0]]);
+     for(const [x,y] of h.connections)check(node(x)&&node(y)&&x!==y,'Unbekannter Wegpunkt');
+     if(h.climbEdges!==undefined){
+@@ -107,6 +126,7 @@
+         if(variant===undefined)continue;
+         check(!variant || slug.test(variant),'Animationsvariante');
+         need((variant?variant+'-':'')+(coat?'albino-':'')+'animation');
++        if(animation.swimming)need((variant?variant+'-':'')+(coat?'albino-':'')+'swim-animation');
+       }
+     }
+     check(animation.pauseChance>=0 && animation.pauseChance<=1,'Pausenwahrscheinlichkeit');

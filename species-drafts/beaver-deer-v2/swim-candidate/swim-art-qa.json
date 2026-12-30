@@ -1,0 +1,1556 @@
+{
+  "m-adult": {
+    "file": "swim-animation.webp",
+    "landWidth": [
+      81.25,
+      75.5,
+      41.0,
+      64.0,
+      46.25
+    ],
+    "landHeight": [
+      43.75,
+      53.75,
+      53.75,
+      54.5,
+      53.25
+    ],
+    "frames": [
+      {
+        "width": 63,
+        "height": 15,
+        "area": 763,
+        "sha": "caa71131d8ef7b02d9a9c075e687f0e1ed9544a3147cbfb6bb0c87e16f12fa75"
+      },
+      {
+        "width": 62,
+        "height": 17,
+        "area": 789,
+        "sha": "8a74b5228462cc0b46b062a0198e87e6f0e2ba0f5be9744b3ba540413803027b"
+      },
+      {
+        "width": 61,
+        "height": 20,
+        "area": 860,
+        "sha": "88cde48772ab16583ced8ae37f8907dd93176e365be48df2cd09e78e1636f122"
+      },
+      {
+        "width": 62,
+        "height": 15,
+        "area": 742,
+        "sha": "0ebdf17f418ab71d092680c0342e5ac3b46e6c659fb9e4f4db903ba5d7f49594"
+      },
+      {
+        "width": 59,
+        "height": 17,
+        "area": 796,
+        "sha": "354c9e04015fb1b7ef191369530866ecf2abb6642c0e4fc36b11fe55270edc6b"
+      },
+      {
+        "width": 57,
+        "height": 20,
+        "area": 855,
+        "sha": "a7d9786cf494ea5e80e9eccac0ef416e9f3c4ce849a66c751a5d185f5f2551b2"
+      },
+      {
+        "width": 57,
+        "height": 22,
+        "area": 898,
+        "sha": "04fe518885206ffdc63820afd4dc0f088aa19c2d8cddfbcd17167db5e13f8bd9"
+      },
+      {
+        "width": 60,
+        "height": 18,
+        "area": 837,
+        "sha": "e44d6c475e9a9570640ea751b5884908557ac7d8335ee68b7b865dd215aa51a3"
+      },
+      {
+        "width": 38,
+        "height": 15,
+        "area": 391,
+        "sha": "c7a06b06b73e01013477e66727589d6dd0442251b88cde0183b6d72c67303d49"
+      },
+      {
+        "width": 36,
+        "height": 17,
+        "area": 443,
+        "sha": "decf1631088c50317fe2295c31718a304e61d3c64b50c9ad36477b6135cb164b"
+      },
+      {
+        "width": 36,
+        "height": 18,
+        "area": 472,
+        "sha": "aa03fa3991d44d0b0788c565ac251e677f6c691780421fe426c9aaef0000d5ab"
+      },
+      {
+        "width": 37,
+        "height": 17,
+        "area": 433,
+        "sha": "3ceb54a1296fdabf935508d31f53c09916d28d8c20faad86a37a36861712c8ad"
+      },
+      {
+        "width": 49,
+        "height": 18,
+        "area": 637,
+        "sha": "4b24771c3d697fdf2be40bc23452491b35120e28c8db655f12f98bd259726043"
+      },
+      {
+        "width": 48,
+        "height": 20,
+        "area": 690,
+        "sha": "6b364b58ecd9482868ff22e0eb21da05ccacc2cbf511109862678f3c6b31100f"
+      },
+      {
+        "width": 47,
+        "height": 21,
+        "area": 689,
+        "sha": "1a892c767b8b5749f19bf01f8f1dc64650949dcb670b35e0d6ac90e0315d9174"
+      },
+      {
+        "width": 50,
+        "height": 18,
+        "area": 628,
+        "sha": "0bf73a9da46fe451e52d3e14fef9b4859cee94096ddb68f189b1cff448fc0676"
+      },
+      {
+        "width": 41,
+        "height": 16,
+        "area": 467,
+        "sha": "ec5ec59923b36277f25f499d82e07b190811509caeda5a70567ca686ff015eb2"
+      },
+      {
+        "width": 42,
+        "height": 18,
+        "area": 540,
+        "sha": "a1918df18eb24af77c62702625fd7b05b11b381541ca66bb5e284a15f2b9b69f"
+      },
+      {
+        "width": 41,
+        "height": 20,
+        "area": 625,
+        "sha": "f40344ad3a64b6d08520138f9998451d7b38289c33d2094a04384f2d0b08e444"
+      },
+      {
+        "width": 42,
+        "height": 16,
+        "area": 477,
+        "sha": "7ef10beb7e2ee3e8ba746d3b2c3bbb80c03f0fe32c6c79c1ef24278925aeba84"
+      },
+      {
+        "width": 79,
+        "height": 39,
+        "area": 2166,
+        "sha": "6fcb4c1ee4ef284d688a292a631efa2fe6f6de5603b0d917d4b3b565959efcf3"
+      },
+      {
+        "width": 73,
+        "height": 26,
+        "area": 1488,
+        "sha": "b79592a5b802778902437e94393cdc8693bee388d5a3ad4b3aabfbe69d851bad"
+      },
+      {
+        "width": 67,
+        "height": 20,
+        "area": 998,
+        "sha": "62688298b9e849cc57cf63aa339bba62b5015ef9fa13074e858bdbc1ffda36e7"
+      },
+      {
+        "width": 63,
+        "height": 14,
+        "area": 688,
+        "sha": "a6971bbfab9508e25c282f9e2298033cce514a774d4afb3b656c7c1d9a75ddf8"
+      },
+      {
+        "width": 74,
+        "height": 42,
+        "area": 2147,
+        "sha": "bf14473869fdd18878d4582f5f796f5ebfb9e2a23195fb26bafe732fde6a66a3"
+      },
+      {
+        "width": 68,
+        "height": 32,
+        "area": 1614,
+        "sha": "15f4325f92b3c58458e89099effdaea1648873833b07eee289269cb1f6a26f9a"
+      },
+      {
+        "width": 63,
+        "height": 25,
+        "area": 1185,
+        "sha": "c515795f7d781b7284771b1ce8cadfeac7d548c935962aef7a0810f7bbc9152c"
+      },
+      {
+        "width": 57,
+        "height": 18,
+        "area": 779,
+        "sha": "f6c018192cf1d25bc3388a67eb0f17c433e15927b085566225059d42bc852e6e"
+      },
+      {
+        "width": 63,
+        "height": 42,
+        "area": 1820,
+        "sha": "03dae787a98853d9c48dc67ddb29a341b90494ae32f0f5c2990fe353a673f7e2"
+      },
+      {
+        "width": 58,
+        "height": 30,
+        "area": 1250,
+        "sha": "e928ea5cc8a836aa6ebe2f408660a0cdb35321c16aa4fe91492e5e4c1a6b8e10"
+      },
+      {
+        "width": 53,
+        "height": 23,
+        "area": 839,
+        "sha": "8d077e73f630cf28cd4871fc9815a2d6d477257d27ce3b044738793f6ddd651e"
+      },
+      {
+        "width": 49,
+        "height": 19,
+        "area": 639,
+        "sha": "2e0d82ebf884f283646af960f59281fc4809daa24bc5e972dada04be10fa811a"
+      },
+      {
+        "width": 39,
+        "height": 40,
+        "area": 1219,
+        "sha": "07229bf5f367d6b113f392e67573f0c37e1fd4a022ec26475f19f9079ab1aa6d"
+      },
+      {
+        "width": 36,
+        "height": 23,
+        "area": 640,
+        "sha": "5441440bdb547f8f54fb28c61bbe915235019f9425e40b98ee5fccc1bad802a6"
+      },
+      {
+        "width": 34,
+        "height": 15,
+        "area": 357,
+        "sha": "104778d0554ddf33e573d230f805b0f7d5f5feca04f4d60d2e9806c0b392fe78"
+      },
+      {
+        "width": 31,
+        "height": 11,
+        "area": 228,
+        "sha": "b1054170651c1e0a2c33646218600e8268f71af2d13585fa1e2eee0b009ef923"
+      },
+      {
+        "width": 44,
+        "height": 41,
+        "area": 1484,
+        "sha": "96baa4ef7ff76ef9b2e367918f950597065a65cfa497b6aa9daa35f50dc1b235"
+      },
+      {
+        "width": 41,
+        "height": 28,
+        "area": 929,
+        "sha": "2bdd0eef9ca9a4cb80e6df909bbffe581aebd54d36a0f1fba83ab5ffd41d6e49"
+      },
+      {
+        "width": 38,
+        "height": 19,
+        "area": 561,
+        "sha": "339e8eca3a3ca5527c38092b9dc70768305f7f0f20469c32872c091a678da7d0"
+      },
+      {
+        "width": 35,
+        "height": 16,
+        "area": 408,
+        "sha": "d4cd793a00306575a75bd46a0b9893a50f8677b6b5157c8a8a1f8df944cb2502"
+      }
+    ]
+  },
+  "w-adult": {
+    "file": "beaver-w-swim-animation.webp",
+    "landWidth": [
+      77.5,
+      70.0,
+      34.75,
+      59.5,
+      39.75
+    ],
+    "landHeight": [
+      39.5,
+      48.5,
+      49.5,
+      50.0,
+      49.0
+    ],
+    "frames": [
+      {
+        "width": 61,
+        "height": 16,
+        "area": 681,
+        "sha": "ca86a4c6d1e075eec8699c8fdcb9bbfd09f5a06d541d6fec725571fcf9f6b804"
+      },
+      {
+        "width": 59,
+        "height": 16,
+        "area": 740,
+        "sha": "9aa5134cdc735b641c71503d2373a7df1d411daede7ef5033046bad73a273bd3"
+      },
+      {
+        "width": 60,
+        "height": 20,
+        "area": 816,
+        "sha": "22467d29935a988f5626a4ffa6522e0cc4424b8e861301e525b31e056f1bb10e"
+      },
+      {
+        "width": 59,
+        "height": 16,
+        "area": 702,
+        "sha": "6984f61089229253573fb4e1cd901aaa11dc4d9db2d53d80cd1b4e25ff37e986"
+      },
+      {
+        "width": 54,
+        "height": 17,
+        "area": 729,
+        "sha": "f8dfe906486a9ae3cd3b68f61a3790e1da33bf5abbfc51c15136471f9c33012f"
+      },
+      {
+        "width": 54,
+        "height": 20,
+        "area": 797,
+        "sha": "e9934f433b77e47d9eeab005a0a4b67fa472c5db1a0189f7021f52b42be2ce84"
+      },
+      {
+        "width": 54,
+        "height": 22,
+        "area": 865,
+        "sha": "51ab657ee5a7d3f3482ab74cef25d04fbbf5bfe97af0ac9f7ebf847087dded61"
+      },
+      {
+        "width": 55,
+        "height": 19,
+        "area": 773,
+        "sha": "baf37be3494cf657df19b41fd30f49ca3ca44ba8e134afedba1894eb493ff2cd"
+      },
+      {
+        "width": 31,
+        "height": 11,
+        "area": 240,
+        "sha": "db082f07022c0545ebe1a5d074569612fee7f411baaa49fe5e2fb579a95500e2"
+      },
+      {
+        "width": 31,
+        "height": 10,
+        "area": 225,
+        "sha": "489ea468415961c86b020727ff405329f55b157b899a1878215634d838d8c9b1"
+      },
+      {
+        "width": 31,
+        "height": 13,
+        "area": 263,
+        "sha": "9660ecf70863f1a6cb853dd81292d165be15b00d59a206fe3037b5cb0f964b07"
+      },
+      {
+        "width": 31,
+        "height": 11,
+        "area": 237,
+        "sha": "4d3a99eadc51a26434e9ffb20f78a2d02785c5f1b170575e18accd0de8c0e3af"
+      },
+      {
+        "width": 46,
+        "height": 16,
+        "area": 504,
+        "sha": "0f2e299a372261e4c4a693b1389cbff0838f22a02580a49dfc36a1fd36854b20"
+      },
+      {
+        "width": 45,
+        "height": 17,
+        "area": 523,
+        "sha": "b5fbb7ae01a538389e2a78c98a5b4a5860f93540f8b182903cb1b08f89ac8894"
+      },
+      {
+        "width": 45,
+        "height": 21,
+        "area": 641,
+        "sha": "b9c10d129ade7e435790a0e208a0b4aafcc277955c4e35ffc928946d6b00eeb4"
+      },
+      {
+        "width": 46,
+        "height": 17,
+        "area": 531,
+        "sha": "45f3ff41e340f1d052a6f858612430ed74e888fbe003a8a16cc0499d0f32f60b"
+      },
+      {
+        "width": 35,
+        "height": 15,
+        "area": 384,
+        "sha": "fadc2cfb47698bb86f14cfed1fcaca5b1763e4d7aea13127875e3230a1f78184"
+      },
+      {
+        "width": 36,
+        "height": 15,
+        "area": 386,
+        "sha": "3ccb4ba0f130ddb27febfba36df19c85b8d3db9e2c025cd5471212ee92116f7b"
+      },
+      {
+        "width": 36,
+        "height": 16,
+        "area": 436,
+        "sha": "fba65d554180ec0f9f8007cd1f88916c54f473526589a277534917a078e95243"
+      },
+      {
+        "width": 35,
+        "height": 14,
+        "area": 361,
+        "sha": "f152677434aadcfc5f08b234ba87e85ce0f2fdca88f0ba3307cc7263d746e49d"
+      },
+      {
+        "width": 76,
+        "height": 37,
+        "area": 2114,
+        "sha": "ef8b104b61fbd355e03c6a2f307eeeda55299694e52504f8c0190a43c108ffef"
+      },
+      {
+        "width": 70,
+        "height": 33,
+        "area": 1769,
+        "sha": "a000f7522ae48d0c7a24510f661eeb1acd5a7a5a8647369bedf3137df0517625"
+      },
+      {
+        "width": 65,
+        "height": 23,
+        "area": 1056,
+        "sha": "6793d510c53e4621f101120b39398800c4be8c277dacff7689c3da6d9131defc"
+      },
+      {
+        "width": 60,
+        "height": 15,
+        "area": 671,
+        "sha": "a2cd5f9a0a4eb34c6e446132f393ae37621cd0dd36f2b36aa5289cf2e63898d2"
+      },
+      {
+        "width": 68,
+        "height": 41,
+        "area": 2264,
+        "sha": "c506aad9347fa413abae003f53bf193f253458e5c71dd6ab0344ebd5c9ee24a3"
+      },
+      {
+        "width": 63,
+        "height": 37,
+        "area": 1841,
+        "sha": "81de3ba283824f4c9bd8714e4a7bf21e9aafc2dd96ce76e65439e621b1f56963"
+      },
+      {
+        "width": 59,
+        "height": 25,
+        "area": 1052,
+        "sha": "bb22d46b900edbf5c9b766c2ac0639df2b7da74295b785baebe4de15fd53e2ee"
+      },
+      {
+        "width": 54,
+        "height": 17,
+        "area": 696,
+        "sha": "ab4d490f46756dfd9f700489955efd3e73a954dfa71214e547bbf737a7b9f72e"
+      },
+      {
+        "width": 58,
+        "height": 36,
+        "area": 1527,
+        "sha": "8dccb1c3af69cc52888a7d41a2c5c39f437165d638b6e654cc92fdc5e16f0bb4"
+      },
+      {
+        "width": 54,
+        "height": 33,
+        "area": 1314,
+        "sha": "5a8113017e3a38ef66af93dd28258f1be08e5abc4eebde0b178c27707df0b7ed"
+      },
+      {
+        "width": 50,
+        "height": 23,
+        "area": 799,
+        "sha": "0c328de21180a9a469a659d38e8adc28cdb2bbac07048d6c0f5fc1df5f4dbaf7"
+      },
+      {
+        "width": 46,
+        "height": 17,
+        "area": 528,
+        "sha": "8de79d00985385361d7bf0d1beb9c5ef84d21df8958a64ab9a97869bd3775362"
+      },
+      {
+        "width": 34,
+        "height": 20,
+        "area": 530,
+        "sha": "79b7717e1462d8fce7591e4af897493db03ae5b3cb50101df9df7dc6df3a9f1a"
+      },
+      {
+        "width": 32,
+        "height": 18,
+        "area": 440,
+        "sha": "fc4bf969f81ac22dcd4ff7d1e1ac065b936237bacba56434b51cf5a7cf4dc44f"
+      },
+      {
+        "width": 28,
+        "height": 13,
+        "area": 268,
+        "sha": "84f156e9f74bd0488ed1fa6ca08a8b0e02ba5fcdd07cfc70687b30c8af159ba1"
+      },
+      {
+        "width": 26,
+        "height": 10,
+        "area": 185,
+        "sha": "2bdef69631f265e968aa5ade5fe46c31ef59e5ec1ce0f4b31b89f9fba586c216"
+      },
+      {
+        "width": 38,
+        "height": 29,
+        "area": 874,
+        "sha": "49b57eeb40a11279c6e09e18b9ed15d2f1a7fac41608f3b7542334a1c4f72b04"
+      },
+      {
+        "width": 36,
+        "height": 25,
+        "area": 739,
+        "sha": "c4be7c7049041c64b562f4e2e7b988c7e48b734e2495a1440f709a5f29530fab"
+      },
+      {
+        "width": 32,
+        "height": 15,
+        "area": 381,
+        "sha": "cf99c3295dd7807ba95af8eeea58f8653aebba863a11ba1a9471a4aa1230a0cb"
+      },
+      {
+        "width": 30,
+        "height": 12,
+        "area": 268,
+        "sha": "5ff4c7e915f148deea029061ae935fc0d693936ff85eeb90d3ce5072434efb31"
+      }
+    ]
+  },
+  "juvenile": {
+    "file": "beaver-cub-swim-animation.webp",
+    "landWidth": [
+      51.75,
+      48.25,
+      23.75,
+      43.0,
+      25.75
+    ],
+    "landHeight": [
+      27.75,
+      30.0,
+      32.75,
+      32.5,
+      33.5
+    ],
+    "frames": [
+      {
+        "width": 40,
+        "height": 11,
+        "area": 313,
+        "sha": "a738554953a240c2160b071260e77a61bda1053bb7ad65098be5a290812a1845"
+      },
+      {
+        "width": 39,
+        "height": 12,
+        "area": 333,
+        "sha": "359d2d47d453f93989361bba6f00907cfef77269024cda5573a7a288303860f0"
+      },
+      {
+        "width": 39,
+        "height": 13,
+        "area": 356,
+        "sha": "72f5fc2d9e7298dee64743cd85aff4e39b8488586313e6ff5b19867803c07cb6"
+      },
+      {
+        "width": 40,
+        "height": 13,
+        "area": 378,
+        "sha": "ac5ed10a7ac4555657419451021e95eafc57db39c383b3316395c3a153b9ea12"
+      },
+      {
+        "width": 36,
+        "height": 11,
+        "area": 321,
+        "sha": "d2e9678a138941570af4fa1f42fc820f7494648d3cafa79bed05bef37ed37641"
+      },
+      {
+        "width": 36,
+        "height": 13,
+        "area": 374,
+        "sha": "e66cd5c2de241a9b3164d4ed729c73b104af499c4d9f7e20ab5d18ec7fc903d3"
+      },
+      {
+        "width": 37,
+        "height": 14,
+        "area": 388,
+        "sha": "bf09b3b1febbe15012dceaf75e76d26a211dbe4859c6ecf68b271f3991d50647"
+      },
+      {
+        "width": 37,
+        "height": 14,
+        "area": 389,
+        "sha": "12972cf0cf630f75824b974d8b871f93ffc34167275ea33c8b23ca609a8a4638"
+      },
+      {
+        "width": 20,
+        "height": 9,
+        "area": 126,
+        "sha": "62650bd24c8b84798a0c72318fa5e92799c92ec0d9eec92b284b5a12fec6c602"
+      },
+      {
+        "width": 21,
+        "height": 10,
+        "area": 147,
+        "sha": "ab4aa00181af983477674b56254d4e533d75c4dd1968a9b09e80aa56b533170f"
+      },
+      {
+        "width": 22,
+        "height": 11,
+        "area": 171,
+        "sha": "0549fd583d1a54632a7c4a2d17db56a8747451c634a065268824a4294d5735ed"
+      },
+      {
+        "width": 21,
+        "height": 10,
+        "area": 148,
+        "sha": "059b6deb9a9acaa83324966cb2e84b835067e981f0e786762ab0d816a3742b72"
+      },
+      {
+        "width": 33,
+        "height": 11,
+        "area": 264,
+        "sha": "000dc6e82c660a1b5912d6f8249b821150e67d62027784f0e0c1585c4b18881b"
+      },
+      {
+        "width": 32,
+        "height": 13,
+        "area": 302,
+        "sha": "702ab3f088937e1d0d62dc5de1254855efda4c1681201ecded4f5183f7a77f48"
+      },
+      {
+        "width": 31,
+        "height": 16,
+        "area": 362,
+        "sha": "12697bf0187e5df4942608405ccc6cd880fd8d7c90617dccd8ceecd7235659ba"
+      },
+      {
+        "width": 32,
+        "height": 13,
+        "area": 288,
+        "sha": "f6f0863ebc20faabc7f0cd09c5301e2804bdf7829d98c9c1301e3b17099cef4a"
+      },
+      {
+        "width": 23,
+        "height": 11,
+        "area": 188,
+        "sha": "533c0e36cfe149404f4f5fadcbea6e8100464a26b418164aae286521c3605008"
+      },
+      {
+        "width": 22,
+        "height": 12,
+        "area": 201,
+        "sha": "cf1be67fa631a8ce671fd4920660b1c3e8dcbd4f6ca8e6bc11ccd904c0e753b1"
+      },
+      {
+        "width": 23,
+        "height": 12,
+        "area": 214,
+        "sha": "5814b31dea518e45ac8bb90285558dbc940f6bb371633f1a8827b6b55a99c62b"
+      },
+      {
+        "width": 23,
+        "height": 11,
+        "area": 187,
+        "sha": "f956d48bab3c6bd2bb645f25b213293696c2294911f0abb1742d97353752dbce"
+      },
+      {
+        "width": 50,
+        "height": 25,
+        "area": 978,
+        "sha": "8e1d64eab4ffa4de7c22715e6e3e41c5b485e44d0e166ce7674beeea6a62f6f4"
+      },
+      {
+        "width": 46,
+        "height": 18,
+        "area": 602,
+        "sha": "97e0c8321295f63ad5dd9ac8820b9c967b79ba430424f471e94dba2cb762aa4f"
+      },
+      {
+        "width": 45,
+        "height": 14,
+        "area": 489,
+        "sha": "140dcc35cb9d8c668e58d90b71c43342e7cb53a81bb95513dc818bb716c28342"
+      },
+      {
+        "width": 39,
+        "height": 10,
+        "area": 336,
+        "sha": "08ff720612fa521b50d4a6a9d63bae4dafed0dd63c4e0b80ee496518c5559fb5"
+      },
+      {
+        "width": 46,
+        "height": 27,
+        "area": 981,
+        "sha": "e8915d09c8cef7f15985ed39e4140738dbf771ca87fd70bbecdfaf8cab80b739"
+      },
+      {
+        "width": 43,
+        "height": 21,
+        "area": 650,
+        "sha": "cd8b446bb23f8831dbd076e4c2c846231f0ce1c7b15404e86b3fd5114c1f4040"
+      },
+      {
+        "width": 41,
+        "height": 17,
+        "area": 541,
+        "sha": "1d6b6a48087c181cb4403d191d296cdd665685adcc0762b37f3936d5a6068a71"
+      },
+      {
+        "width": 37,
+        "height": 14,
+        "area": 396,
+        "sha": "3b3fbbcae5406fa43e57cf0557519b11cbf70068eb89a8fd90262d511e75aaa6"
+      },
+      {
+        "width": 41,
+        "height": 25,
+        "area": 768,
+        "sha": "01cd7721b745bd98800e9ae4f329d457e90096c73d3cb7f67aa51508640d42dc"
+      },
+      {
+        "width": 38,
+        "height": 20,
+        "area": 565,
+        "sha": "d70d139fc70cbf7ab6391692cb050592db594d09cc07a7d9040acdc37176fc22"
+      },
+      {
+        "width": 35,
+        "height": 15,
+        "area": 383,
+        "sha": "ef1f9ad31752d661f7636180f5eddf5769951fe84db9129d330fa3599f907e2d"
+      },
+      {
+        "width": 32,
+        "height": 14,
+        "area": 326,
+        "sha": "21e810a33dd0e53741518ecc482d8a09569cc4539860867fe3d06ed4c1f2f836"
+      },
+      {
+        "width": 23,
+        "height": 14,
+        "area": 253,
+        "sha": "7f7f73f118cabd3b8ef077d5fe15622dc137281aee3e52510a7c2a10877ff22e"
+      },
+      {
+        "width": 22,
+        "height": 12,
+        "area": 180,
+        "sha": "471b44ca88e5e3679888a52da88a25d5f41bb08ca299054c6896c3579f20d459"
+      },
+      {
+        "width": 21,
+        "height": 10,
+        "area": 145,
+        "sha": "28d3bf906fed69ffe26b5c9dbc09e3653ce97f479eb5896887de3171e705c4f5"
+      },
+      {
+        "width": 19,
+        "height": 8,
+        "area": 105,
+        "sha": "6f58ad1e67d1d9da2e84a4a4c71cbd4b1f6373d800facfb61d6f8075bb960a24"
+      },
+      {
+        "width": 25,
+        "height": 16,
+        "area": 294,
+        "sha": "2abf9240ce9dc8f19f0dc922902157c89666afc3644d86df0a013d0cbfc80d68"
+      },
+      {
+        "width": 24,
+        "height": 13,
+        "area": 219,
+        "sha": "1fd71766470f92056b5c6fa9c384a1931c140baec35861035ecf62b36ee1ccd1"
+      },
+      {
+        "width": 21,
+        "height": 11,
+        "area": 161,
+        "sha": "5ab14bd2de5af81b05ff3686087498f56411eddc6536bec5d0d3ae634e5b5a61"
+      },
+      {
+        "width": 21,
+        "height": 9,
+        "area": 124,
+        "sha": "e41fecea4a836b990f28858b0a988cbad4316660a3a195ccb4711545fa74b4e0"
+      }
+    ]
+  },
+  "m-adult-albino": {
+    "file": "albino-swim-animation.webp",
+    "landWidth": [
+      78.75,
+      69.75,
+      39.0,
+      70.25,
+      45.75
+    ],
+    "landHeight": [
+      42.0,
+      52.0,
+      54.75,
+      53.5,
+      54.25
+    ],
+    "frames": [
+      {
+        "width": 61,
+        "height": 14,
+        "area": 629,
+        "sha": "3924d003d111a26861af5c0a8dccef9699955307decc69838d121ee137fc5fa7"
+      },
+      {
+        "width": 61,
+        "height": 16,
+        "area": 701,
+        "sha": "37a6dc1273dc7cd38b3e206b7f76bcc58abf36b26885bd76599ebd126f9c7041"
+      },
+      {
+        "width": 61,
+        "height": 18,
+        "area": 835,
+        "sha": "8101d4dff64ebea42a569e31cac106af97f573a5653a5e478f2eef4cef1276e4"
+      },
+      {
+        "width": 61,
+        "height": 19,
+        "area": 862,
+        "sha": "741447f7a00c86b6a36784ea7bd447891c6c4e1211f117dfb123b4c8cbfd1750"
+      },
+      {
+        "width": 52,
+        "height": 19,
+        "area": 711,
+        "sha": "d0a46c0f0b61f8951f50465b551e723cfbef5ce6868c0af691dcebe926388aca"
+      },
+      {
+        "width": 54,
+        "height": 19,
+        "area": 792,
+        "sha": "548c37843072f106eaa52bcafa867967e73cd0500b7fc34f8fe315ce1da3057f"
+      },
+      {
+        "width": 55,
+        "height": 21,
+        "area": 903,
+        "sha": "799353cbcc0af1b480af5f713afcc4b37ece30fab4e72dca747f14e5f6eb6731"
+      },
+      {
+        "width": 54,
+        "height": 23,
+        "area": 970,
+        "sha": "112408f3cb1d9341ef02bc7c2f2aac1ccc742eecce99957255879d9780a66263"
+      },
+      {
+        "width": 35,
+        "height": 15,
+        "area": 358,
+        "sha": "6650f4c9c1dfc2a85f20c7fd132cda7ca349fa710139fde5eda946acba98586a"
+      },
+      {
+        "width": 36,
+        "height": 16,
+        "area": 399,
+        "sha": "fce7c324cfd20a328cc36dc116e46c6b8da8c023f68d8a7fdf64a1cc032e608c"
+      },
+      {
+        "width": 34,
+        "height": 17,
+        "area": 420,
+        "sha": "8e6c3037b826e0d6398475e461959bcfe259c110b73a1b26d7f4c40f3ac45eb7"
+      },
+      {
+        "width": 34,
+        "height": 18,
+        "area": 451,
+        "sha": "46f5a0391ffcaeeccb23e75afc47bddc932c106945ea43b4562ea11998b56d48"
+      },
+      {
+        "width": 55,
+        "height": 18,
+        "area": 665,
+        "sha": "58ebe7cedcb85088cc35aff230f6a1e2e9ac9bb17467053d69a241725495b8a9"
+      },
+      {
+        "width": 55,
+        "height": 20,
+        "area": 743,
+        "sha": "1f29df7f68ae1a733cbabe2f65227c68ff20c40457a956d49d84292689559ef0"
+      },
+      {
+        "width": 55,
+        "height": 24,
+        "area": 911,
+        "sha": "df00bd326a0b45b7ea89b5cffef85a73239f1cf797d7942243b67605eada4f28"
+      },
+      {
+        "width": 54,
+        "height": 24,
+        "area": 944,
+        "sha": "c7f0b352e3278196b1131af8b087e95ff6fa4abac04089535e4f5f072cc12317"
+      },
+      {
+        "width": 41,
+        "height": 18,
+        "area": 537,
+        "sha": "40ac3c73d008d2df67ad70320fb064d11039c04f5da7420fc5011783fd7a9f77"
+      },
+      {
+        "width": 41,
+        "height": 18,
+        "area": 545,
+        "sha": "5b655522e8206f8309a444695b5085a15f4cd8b67a1bb6f11d972ed09d7cd444"
+      },
+      {
+        "width": 41,
+        "height": 19,
+        "area": 576,
+        "sha": "22cda1fd9fba1f749ba9042412dab7e6597cf5ca072964bb74c826be06b04349"
+      },
+      {
+        "width": 41,
+        "height": 20,
+        "area": 627,
+        "sha": "1dfc160ef59f94698a1532ed157abe237cd2ef2e15f028f3086e0486e0bbf17f"
+      },
+      {
+        "width": 76,
+        "height": 39,
+        "area": 2331,
+        "sha": "7202dcb0d44249bebfd0e9401b4ae038de60296bf69e6ce097d60ac0100ee56b"
+      },
+      {
+        "width": 72,
+        "height": 25,
+        "area": 1367,
+        "sha": "244e59503dac8a1c1b4351261c972937abda2d22e47982111126df632ce4903e"
+      },
+      {
+        "width": 66,
+        "height": 17,
+        "area": 824,
+        "sha": "2e70c2ebc453f98f112929e5ca82a1c072bd82809af0806c29253238d24d4486"
+      },
+      {
+        "width": 61,
+        "height": 14,
+        "area": 651,
+        "sha": "2225c87cc986fc88bdc776419768651f89d1ef7a95a0b19c0658076c228d399d"
+      },
+      {
+        "width": 68,
+        "height": 43,
+        "area": 2259,
+        "sha": "eee61fb03b42a250455b1442aa3649318c384cc2655253b4c1ca9d3ea5a7c144"
+      },
+      {
+        "width": 63,
+        "height": 30,
+        "area": 1502,
+        "sha": "d894c3d18515045309b8d5bf5e232ee89bc7d706befc81560f27c2a9822bc33d"
+      },
+      {
+        "width": 58,
+        "height": 23,
+        "area": 1008,
+        "sha": "6d5eb97e0c8637c844f529196165435deda77816dde55f6258262f293fa94ac7"
+      },
+      {
+        "width": 54,
+        "height": 18,
+        "area": 727,
+        "sha": "42b13d896017296871a397a327d56cb9aad7b91ed3f4d714f4c5f9e0a71de29b"
+      },
+      {
+        "width": 68,
+        "height": 45,
+        "area": 2300,
+        "sha": "476e41d383296487179b9658ac30cfcd5a8e8c1952a5a47011800bbe23e07e09"
+      },
+      {
+        "width": 65,
+        "height": 34,
+        "area": 1618,
+        "sha": "3a4bb33ca2b3894fec9f29784e05df37c44557bf13754972e521ed5f3b0fd090"
+      },
+      {
+        "width": 59,
+        "height": 25,
+        "area": 1039,
+        "sha": "b94c107dae2a423d74a80fe965a3a8c23555ac63b10f30109ab69cc88938a1ed"
+      },
+      {
+        "width": 54,
+        "height": 18,
+        "area": 662,
+        "sha": "14ee75be9c2f1131cb2742566bb3980191bb1e9db43a2db7afe4e73652e18a7b"
+      },
+      {
+        "width": 38,
+        "height": 24,
+        "area": 713,
+        "sha": "c73f754b51bc40acd06f5c07bb355f0e72bb2173dcffc93a305a1816d6450ef4"
+      },
+      {
+        "width": 35,
+        "height": 19,
+        "area": 513,
+        "sha": "aec53ffd23f0b8c29aa5fcaf9107c88c2dfd4dbe2c606fa08bdaf314fbdfdd73"
+      },
+      {
+        "width": 33,
+        "height": 15,
+        "area": 340,
+        "sha": "0b60ff06a37aeed332a1fc7750e0c85678b836b8954d2424a512804d1484014d"
+      },
+      {
+        "width": 29,
+        "height": 12,
+        "area": 252,
+        "sha": "266c4b960879191ad16003fc7776f9b2a49f54b8e88dce9c193d9f67079b013b"
+      },
+      {
+        "width": 45,
+        "height": 31,
+        "area": 1107,
+        "sha": "44a26d4674273cf4941a6532973991d215087e04a7323f27c209cb26404fd90e"
+      },
+      {
+        "width": 41,
+        "height": 23,
+        "area": 759,
+        "sha": "2ea3117f184c8706bec99507809c1b4c1146a2be03bf1de7a1970e2c6d8be8d4"
+      },
+      {
+        "width": 38,
+        "height": 17,
+        "area": 499,
+        "sha": "ebbe863241d4f8dbf6d8e269754dea6e875fdeb1381dc885f84c5f769bf7ee9b"
+      },
+      {
+        "width": 35,
+        "height": 13,
+        "area": 358,
+        "sha": "86707531b29e5495303631f6806fd53f1499b42c1efb82493637296dd1922b03"
+      }
+    ]
+  },
+  "w-adult-albino": {
+    "file": "beaver-w-albino-swim-animation.webp",
+    "landWidth": [
+      76.0,
+      65.25,
+      36.75,
+      67.5,
+      41.0
+    ],
+    "landHeight": [
+      41.0,
+      49.5,
+      50.0,
+      49.25,
+      49.5
+    ],
+    "frames": [
+      {
+        "width": 59,
+        "height": 15,
+        "area": 714,
+        "sha": "ae19dd59784a7bb5ddf543defb336f57f0881ab1d103d0ddde9a0bb8483fceee"
+      },
+      {
+        "width": 59,
+        "height": 17,
+        "area": 767,
+        "sha": "1bd38e7de964bf8ba77c7627d35f62a0c819f114ffa20d706b73d4f4965e34fd"
+      },
+      {
+        "width": 59,
+        "height": 21,
+        "area": 908,
+        "sha": "c08c3e228035499e39fa79afbe3adb88b9eb4403b2f9d693cfa7b9609b08fa6a"
+      },
+      {
+        "width": 59,
+        "height": 16,
+        "area": 732,
+        "sha": "0efcab469610160d96651fefd703328ac27dbd258c4c72779226443270257aa4"
+      },
+      {
+        "width": 50,
+        "height": 17,
+        "area": 680,
+        "sha": "4c965c962a2913639bc9fc2a08a253dd89979c7bd42850940918268d7233103d"
+      },
+      {
+        "width": 50,
+        "height": 19,
+        "area": 742,
+        "sha": "e55e60fca2098be24c878eabed09eb437a04c41f62abf4df919a6b3f22b8cf13"
+      },
+      {
+        "width": 50,
+        "height": 22,
+        "area": 805,
+        "sha": "e2860c4bcbb314fb9890ca4241213958044e7aa880ab0fa6f25ee6cea6195ec4"
+      },
+      {
+        "width": 50,
+        "height": 18,
+        "area": 721,
+        "sha": "2580101a9cdb5d945c733f6ebbf2bbbf7dacb467c11fe860e88b8637c7191eaf"
+      },
+      {
+        "width": 33,
+        "height": 14,
+        "area": 330,
+        "sha": "094a6660fd2d1ce0b59f7428862c061feb1af132493662cf8e1c7f9f419d5ccc"
+      },
+      {
+        "width": 34,
+        "height": 16,
+        "area": 378,
+        "sha": "79004db81178f7079c618d6059aff31504cdfcfa06c29398e6f9bbde3eaed8b9"
+      },
+      {
+        "width": 33,
+        "height": 18,
+        "area": 425,
+        "sha": "3ff69e52f86885d9b478edcd3934fe01346386df1722ba160336084e9bdd96bb"
+      },
+      {
+        "width": 33,
+        "height": 15,
+        "area": 365,
+        "sha": "fb852cabdfae2e4a218ba6d0953fd3339b0529e0100cf7ec06e5a79ed1a4909e"
+      },
+      {
+        "width": 52,
+        "height": 23,
+        "area": 841,
+        "sha": "e5eaee31a006adeb275a506d8c715ad4adee3954ae58ad5a6df8588ea474ebf1"
+      },
+      {
+        "width": 52,
+        "height": 25,
+        "area": 926,
+        "sha": "074edd6cd88eeb48e51194eabafd9709ebbe78a7404ea08170bc15d831491988"
+      },
+      {
+        "width": 53,
+        "height": 26,
+        "area": 981,
+        "sha": "b30bcc2e1c53e2de5205b55633ff549fa3898f994643b546be269727d1175957"
+      },
+      {
+        "width": 52,
+        "height": 23,
+        "area": 868,
+        "sha": "383a37d20b250d0c54d54ada22f0f4bb5eea971219d7415694ed5f708bc579ef"
+      },
+      {
+        "width": 37,
+        "height": 17,
+        "area": 444,
+        "sha": "9f83fb8ab4b9fe438261ff60f4a7e3004853e793b9127519897c4e7f8daa1f74"
+      },
+      {
+        "width": 36,
+        "height": 18,
+        "area": 455,
+        "sha": "12efe0cb1db1ec0faa6aea3011d7f69574352d7a6bfa64809b2ecdb80958b0d1"
+      },
+      {
+        "width": 36,
+        "height": 19,
+        "area": 501,
+        "sha": "c67f75a28372393b488e4f4c80560ac83b06a88e827c99160dbc46e14311cd92"
+      },
+      {
+        "width": 37,
+        "height": 17,
+        "area": 442,
+        "sha": "40b255f609fe7fc5c48ba649852ddd9fb8b5829b418506b3eb0cd4feed14e4cf"
+      },
+      {
+        "width": 70,
+        "height": 41,
+        "area": 2244,
+        "sha": "01ec644222462efa2d700744cef8e2ae74076ab4848d06af55c87fe029a53f81"
+      },
+      {
+        "width": 69,
+        "height": 30,
+        "area": 1489,
+        "sha": "dfa80acaf4eda6a5a52f974d9266da960fa0da3b0afe3cdc8eeb099893c98fbe"
+      },
+      {
+        "width": 64,
+        "height": 19,
+        "area": 931,
+        "sha": "2b8b70009637d800242b1dec36ca85ceb4e30e4f02fc282a4b5981e18eedefe3"
+      },
+      {
+        "width": 59,
+        "height": 15,
+        "area": 699,
+        "sha": "756b8ff16853190b339fa7f3172e0dd4faaf62e91ebecdb4e4b661d76c48b774"
+      },
+      {
+        "width": 63,
+        "height": 42,
+        "area": 2018,
+        "sha": "1134e44487350a348dcc9f92d323e306f6b49a3c43c3d235e5104634ad36223c"
+      },
+      {
+        "width": 59,
+        "height": 29,
+        "area": 1303,
+        "sha": "8d2a85d81988e4eb8133e78ec1d8582391b6b3e6e9b42d98fe1c0bca3ab376fa"
+      },
+      {
+        "width": 55,
+        "height": 22,
+        "area": 941,
+        "sha": "46fc47a6006d92bd4afedfd420643d8f29116fb677d89b717e40ce2c431e953d"
+      },
+      {
+        "width": 50,
+        "height": 17,
+        "area": 668,
+        "sha": "f3d1c14d52ea2b305dd2153550bf9803f5231eccaae319e1a5a0e682f5dc0933"
+      },
+      {
+        "width": 66,
+        "height": 47,
+        "area": 2330,
+        "sha": "90d2baa9acc102457808f8632916632ceda9e453395a308bd52b290080121145"
+      },
+      {
+        "width": 61,
+        "height": 33,
+        "area": 1462,
+        "sha": "4c83a8dfa6a5f09fb2c6ab6fe7fa339d258832d84b2f059d7c9571c543db73c5"
+      },
+      {
+        "width": 56,
+        "height": 25,
+        "area": 999,
+        "sha": "e6fbf49e891cdb2467a581f89d2ecdcb6a11ced7cbfff5e74cb9b26befe41e23"
+      },
+      {
+        "width": 53,
+        "height": 21,
+        "area": 771,
+        "sha": "560688381b446bc9fbff3164eb0eddd3538c5bffa74d5cc48b1567d76c5dbfd4"
+      },
+      {
+        "width": 36,
+        "height": 34,
+        "area": 956,
+        "sha": "b8a937be1dd54cd5b5df7ce089c36f94bc1bc3a27c088d3f5d42f2020fbfdeac"
+      },
+      {
+        "width": 33,
+        "height": 23,
+        "area": 601,
+        "sha": "c8a91f40325ab639ca590f691d57b0b3e1439357230acfb35e0316f31046dfe7"
+      },
+      {
+        "width": 31,
+        "height": 17,
+        "area": 385,
+        "sha": "400da5eba6cc8cb5033de3a0425ab929bcd71e693b1806fea0308136a4cf8d87"
+      },
+      {
+        "width": 28,
+        "height": 12,
+        "area": 248,
+        "sha": "8dd6c89f76a8fd8d41299112ff064d35e4cd807d80221c00aab9c8ee4f0af5a6"
+      },
+      {
+        "width": 39,
+        "height": 35,
+        "area": 1096,
+        "sha": "7132c52b647339bfb254c985407c29b97a2c2d2908744df3cebf15898e684ecd"
+      },
+      {
+        "width": 37,
+        "height": 22,
+        "area": 664,
+        "sha": "3c27dc21fc1cf8b62574ca9bb9f4f3c951f56522282b24304e20d0e8fce73508"
+      },
+      {
+        "width": 34,
+        "height": 16,
+        "area": 436,
+        "sha": "8e5f4092e34bf4cb3197f0bf7998c020868dd50d3c5203bd278251eb7baa48a0"
+      },
+      {
+        "width": 32,
+        "height": 12,
+        "area": 284,
+        "sha": "f1e774bb23f28e215050796d9b3f6e2b7f40a0515a327bd1e2f7f77e895b5ffc"
+      }
+    ]
+  },
+  "juvenile-albino": {
+    "file": "beaver-cub-albino-swim-animation.webp",
+    "landWidth": [
+      51.25,
+      44.5,
+      24.25,
+      40.5,
+      25.5
+    ],
+    "landHeight": [
+      27.5,
+      31.75,
+      33.5,
+      32.5,
+      32.0
+    ],
+    "frames": [
+      {
+        "width": 39,
+        "height": 12,
+        "area": 338,
+        "sha": "02bcf54c6ea05dc55e24539df925e69d00f5acbf18c7b9b3453a97cf3724059f"
+      },
+      {
+        "width": 39,
+        "height": 13,
+        "area": 358,
+        "sha": "67eab99d5bc6e59b2e001ae33b2da2f33305cce21345c363ff731112e0863974"
+      },
+      {
+        "width": 39,
+        "height": 15,
+        "area": 394,
+        "sha": "23805984ca260aaa6087680cdec10d269374213e687db20272f0999ef6fe3497"
+      },
+      {
+        "width": 39,
+        "height": 12,
+        "area": 333,
+        "sha": "93973c87bc8eab609bf48d3c9d32eb815c4f5418fefd6048aa66ce2c614edce0"
+      },
+      {
+        "width": 34,
+        "height": 11,
+        "area": 301,
+        "sha": "c34993db1b8930efd47224762cdd297c9e46e30dabe01975207f4f91a4ae7d91"
+      },
+      {
+        "width": 34,
+        "height": 13,
+        "area": 330,
+        "sha": "817aa0aa23cdbc3cff48bca7622b7f3a513333f670bca7fce74c6bc26e0c0050"
+      },
+      {
+        "width": 33,
+        "height": 14,
+        "area": 343,
+        "sha": "83c52d7058f416fda4c928df0d5c3f7c67a85e7b5059a4cb70c8e522d161eb05"
+      },
+      {
+        "width": 33,
+        "height": 12,
+        "area": 306,
+        "sha": "fc6ea42b76e58dcfb71d19a8644a47f908ba4ac59f449e1ee280852d5700c3d3"
+      },
+      {
+        "width": 21,
+        "height": 9,
+        "area": 132,
+        "sha": "303de5c01dc0d4b639496f61cc14179c13a56722555af31ae75533d6bda387ce"
+      },
+      {
+        "width": 21,
+        "height": 10,
+        "area": 137,
+        "sha": "fd2134757b2e7187712d2cb6dfe400e0a658ccfe6266f24951d65868bf52bf71"
+      },
+      {
+        "width": 21,
+        "height": 10,
+        "area": 153,
+        "sha": "ce93a30e0f85e342a966610f2e9d352593d1f0e26b2e4da9e20a07681b36c12d"
+      },
+      {
+        "width": 21,
+        "height": 8,
+        "area": 130,
+        "sha": "b08e49e198fa0f1f9919add7c2b582090286c06b0a79a3108a32539b5e4b3ebe"
+      },
+      {
+        "width": 30,
+        "height": 11,
+        "area": 243,
+        "sha": "674edda34459bda7a9d816e8ec0c8401289d289f4dddb517fa117d4dc97b914a"
+      },
+      {
+        "width": 31,
+        "height": 13,
+        "area": 286,
+        "sha": "11ccfeb3b997fefb85f4524729bc72403325a1bbeec586b21fb62d27a8c12f64"
+      },
+      {
+        "width": 30,
+        "height": 15,
+        "area": 302,
+        "sha": "0f339ed213d3ace309affa42eeb8522ce424f6f5a434f75fa2cb47da2e577b00"
+      },
+      {
+        "width": 30,
+        "height": 12,
+        "area": 262,
+        "sha": "c6db81d98cb89da2419932504265da5ae972f780c28bc62ed9fbd1599adeb60e"
+      },
+      {
+        "width": 22,
+        "height": 9,
+        "area": 146,
+        "sha": "b745813f69f801c5b372ced5ba26b6574bc67664ea6232225a0d0623322deaca"
+      },
+      {
+        "width": 22,
+        "height": 10,
+        "area": 146,
+        "sha": "d07c2c09331ac7bf94f3afb9912ad7cf75192248ad73837a60d4ecd210d61dd4"
+      },
+      {
+        "width": 22,
+        "height": 12,
+        "area": 174,
+        "sha": "b194997d10d29034809f605b95af550fcdcdc6600619c864f0737bf7188c61d0"
+      },
+      {
+        "width": 22,
+        "height": 10,
+        "area": 150,
+        "sha": "cf4b7fc96d604cbb1f53d71a4f389ddc5a60c787970d2a6c09cfe2e7eb4e2139"
+      },
+      {
+        "width": 49,
+        "height": 27,
+        "area": 1030,
+        "sha": "80ab90cc5db000dab745ccbbfc282563a329302a9e74d9f6a3c8c41918c44cd3"
+      },
+      {
+        "width": 46,
+        "height": 20,
+        "area": 674,
+        "sha": "f289942751b94e5230b66aad1176140ac2de4868dc7c89eee873cb90e8e5fdba"
+      },
+      {
+        "width": 42,
+        "height": 15,
+        "area": 495,
+        "sha": "3a570edff1a9011d80cbdce72dfb0683b2baa0428e4970dcb147c5dd6320d510"
+      },
+      {
+        "width": 39,
+        "height": 10,
+        "area": 324,
+        "sha": "b77b4bca4992dc768ed5e3a62c850c832377ab41ef940befd97f538c3b95fae6"
+      },
+      {
+        "width": 42,
+        "height": 27,
+        "area": 855,
+        "sha": "59b1da7a3bc4e364b1f5ebfdfcddde66b2b84b751fa41576bd8ddfb39d3a66ba"
+      },
+      {
+        "width": 40,
+        "height": 21,
+        "area": 597,
+        "sha": "23860e93f487f701566a522854736b2cedbd9b77fa339dbae4d03f290b2ee95a"
+      },
+      {
+        "width": 37,
+        "height": 17,
+        "area": 491,
+        "sha": "751bc13c221bd37bebd10e84a5904357a7998fd4a74848799f91ae4737d2d87c"
+      },
+      {
+        "width": 34,
+        "height": 12,
+        "area": 329,
+        "sha": "12aef165cfe9fe2bfc3638d4bc259e72ac7c7f68d9b10a464bac086f17d101da"
+      },
+      {
+        "width": 38,
+        "height": 25,
+        "area": 724,
+        "sha": "7f61751b2bbb38fea9c460a66c7b7f7b5362f1d9cea1f2006f071038b9db888b"
+      },
+      {
+        "width": 36,
+        "height": 21,
+        "area": 570,
+        "sha": "1c1e7fe4e17fc0da032c3feee5ab7f5dccc025d011542db66cc988f7476f8630"
+      },
+      {
+        "width": 33,
+        "height": 17,
+        "area": 412,
+        "sha": "d50e0dceefe38f1001f5406bedf47184302052ca453020cd18ed226ec50f47d3"
+      },
+      {
+        "width": 30,
+        "height": 12,
+        "area": 273,
+        "sha": "f3a6e0870022dd730c9f874e86aafc2dc785c129310b331ff5a7716fdd38335f"
+      },
+      {
+        "width": 24,
+        "height": 19,
+        "area": 326,
+        "sha": "637a097604a6858ea8f21345c7c1ccadcc560e5f408b4432ff3d54aa28884de9"
+      },
+      {
+        "width": 22,
+        "height": 16,
+        "area": 274,
+        "sha": "f988d093647b294258c7b93fe8934abd5ea6da54d641abc04ad2c9869e478850"
+      },
+      {
+        "width": 19,
+        "height": 11,
+        "area": 147,
+        "sha": "b8ab29700e0bb8ad579e030b1fc9196c65ca473822f1031f38c6779e357d3e93"
+      },
+      {
+        "width": 17,
+        "height": 8,
+        "area": 93,
+        "sha": "ce45872b6f07766c7844e37b7b09941345acffd1a6eb9d8f4fcc76b5c0ffa164"
+      },
+      {
+        "width": 24,
+        "height": 18,
+        "area": 365,
+        "sha": "29d54199068773af4ec10c97494dd6f20d34a4c20580e1dc00a72b4ae769d949"
+      },
+      {
+        "width": 23,
+        "height": 17,
+        "area": 310,
+        "sha": "c13e8f50ccd8ff4d0b0337797fd59730d6d8d75cac134dacab16e2edb90df29f"
+      },
+      {
+        "width": 20,
+        "height": 10,
+        "area": 139,
+        "sha": "208a3b71927be1edec37f5c11d4177a60bc0dd72e3a20a3d95050196a84c2e05"
+      },
+      {
+        "width": 18,
+        "height": 9,
+        "area": 108,
+        "sha": "77328154a1f1fc21d2ba54f56062d12d9f5f86858111bd2fcea7afb7005acd36"
+      }
+    ]
+  }
+}

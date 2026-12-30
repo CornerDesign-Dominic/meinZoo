@@ -1,0 +1,386 @@
+{
+  "nodes": {
+    "leftBank": [
+      17,
+      63
+    ],
+    "logGnaw": [
+      19,
+      55
+    ],
+    "lodgeApproach": [
+      27,
+      52.5
+    ],
+    "middleLeft": [
+      24,
+      70
+    ],
+    "grassCenter": [
+      38,
+      72.5
+    ],
+    "shore": [
+      56,
+      73
+    ],
+    "rightBank": [
+      70,
+      75
+    ],
+    "rightGrass": [
+      83,
+      75.5
+    ],
+    "frontRight": [
+      75,
+      79.8
+    ],
+    "frontCenter": [
+      53,
+      79.8
+    ],
+    "frontLeft": [
+      31,
+      79.8
+    ],
+    "leftGrass": [
+      14.5,
+      73.5
+    ],
+    "midFront": [
+      55,
+      75.7
+    ],
+    "groomBank": [
+      38,
+      77
+    ],
+    "leftWaterAccess": [
+      57,
+      69.0
+    ],
+    "rightWaterAccess": [
+      75,
+      70.0
+    ],
+    "waterWestGate": [
+      57,
+      64.0
+    ],
+    "waterEastGate": [
+      75,
+      64.0
+    ],
+    "waterWest": [
+      51,
+      54
+    ],
+    "waterMid": [
+      64,
+      54
+    ],
+    "waterEast": [
+      75,
+      56.5
+    ],
+    "waterDeep": [
+      67,
+      44
+    ],
+    "waterSouth": [
+      65,
+      62
+    ]
+  },
+  "connections": [
+    [
+      "leftBank",
+      "logGnaw"
+    ],
+    [
+      "logGnaw",
+      "lodgeApproach"
+    ],
+    [
+      "leftBank",
+      "middleLeft"
+    ],
+    [
+      "middleLeft",
+      "grassCenter"
+    ],
+    [
+      "grassCenter",
+      "shore"
+    ],
+    [
+      "shore",
+      "rightBank"
+    ],
+    [
+      "rightBank",
+      "rightGrass"
+    ],
+    [
+      "rightGrass",
+      "frontRight"
+    ],
+    [
+      "frontRight",
+      "frontCenter"
+    ],
+    [
+      "frontCenter",
+      "frontLeft"
+    ],
+    [
+      "frontLeft",
+      "leftGrass"
+    ],
+    [
+      "leftGrass",
+      "leftBank"
+    ],
+    [
+      "middleLeft",
+      "frontLeft"
+    ],
+    [
+      "grassCenter",
+      "groomBank"
+    ],
+    [
+      "groomBank",
+      "frontLeft"
+    ],
+    [
+      "groomBank",
+      "midFront"
+    ],
+    [
+      "shore",
+      "midFront"
+    ],
+    [
+      "midFront",
+      "frontCenter"
+    ],
+    [
+      "midFront",
+      "rightBank"
+    ],
+    [
+      "shore",
+      "leftWaterAccess"
+    ],
+    [
+      "rightBank",
+      "rightWaterAccess"
+    ],
+    [
+      "leftWaterAccess",
+      "waterWestGate"
+    ],
+    [
+      "rightWaterAccess",
+      "waterEastGate"
+    ],
+    [
+      "waterWestGate",
+      "waterWest"
+    ],
+    [
+      "waterWestGate",
+      "waterSouth"
+    ],
+    [
+      "waterSouth",
+      "waterMid"
+    ],
+    [
+      "waterMid",
+      "waterWest"
+    ],
+    [
+      "waterMid",
+      "waterDeep"
+    ],
+    [
+      "waterDeep",
+      "waterEast"
+    ],
+    [
+      "waterMid",
+      "waterEast"
+    ],
+    [
+      "waterEast",
+      "waterEastGate"
+    ],
+    [
+      "waterSouth",
+      "waterEastGate"
+    ]
+  ],
+  "places": {
+    "lodge": {
+      "point": [
+        24,
+        53.8
+      ],
+      "access": "lodgeApproach",
+      "pose": 2,
+      "action": "sleep"
+    },
+    "sunnyGrass": {
+      "point": [
+        65,
+        78
+      ],
+      "access": "rightBank",
+      "pose": 2,
+      "action": "lie"
+    },
+    "bank": {
+      "point": [
+        45,
+        74.5
+      ],
+      "access": "grassCenter",
+      "pose": 1,
+      "action": "stand"
+    },
+    "leftRest": {
+      "point": [
+        17,
+        69.5
+      ],
+      "access": "leftBank",
+      "pose": 2,
+      "action": "lie"
+    },
+    "rightRest": {
+      "point": [
+        86,
+        79.2
+      ],
+      "access": "rightGrass",
+      "pose": 2,
+      "action": "sleep"
+    }
+  },
+  "placeOrder": [
+    "sunnyGrass",
+    "lodge",
+    "bank",
+    "leftRest",
+    "rightRest"
+  ],
+  "playNodes": [
+    "middleLeft",
+    "groomBank",
+    "midFront"
+  ],
+  "playKinds": [
+    "circle"
+  ],
+  "playDurations": {
+    "circle": 1.8
+  },
+  "nodeActions": {
+    "logGnaw": {
+      "action": "gnaw",
+      "chance": 0.76,
+      "duration": [
+        2.8,
+        5.5
+      ]
+    },
+    "groomBank": {
+      "action": "groom",
+      "chance": 0.67,
+      "duration": [
+        2.1,
+        4.2
+      ]
+    }
+  },
+  "pauseAction": "groom",
+  "glassTop": 83.5,
+  "residentWidth": 11,
+  "speed": [
+    4.5,
+    6.8
+  ],
+  "pauses": {
+    "1": [
+      5,
+      12
+    ],
+    "2": [
+      15,
+      32
+    ]
+  },
+  "waterNodes": [
+    "waterWestGate",
+    "waterEastGate",
+    "waterWest",
+    "waterMid",
+    "waterEast",
+    "waterDeep",
+    "waterSouth"
+  ],
+  "swimEdges": [
+    [
+      "leftWaterAccess",
+      "waterWestGate"
+    ],
+    [
+      "rightWaterAccess",
+      "waterEastGate"
+    ],
+    [
+      "waterWestGate",
+      "waterWest"
+    ],
+    [
+      "waterWestGate",
+      "waterSouth"
+    ],
+    [
+      "waterSouth",
+      "waterMid"
+    ],
+    [
+      "waterMid",
+      "waterWest"
+    ],
+    [
+      "waterMid",
+      "waterDeep"
+    ],
+    [
+      "waterDeep",
+      "waterEast"
+    ],
+    [
+      "waterMid",
+      "waterEast"
+    ],
+    [
+      "waterEast",
+      "waterEastGate"
+    ],
+    [
+      "waterSouth",
+      "waterEastGate"
+    ]
+  ],
+  "swimSpeed": [
+    5.7,
+    8.0
+  ],
+  "swimChance": 0.42
+}
