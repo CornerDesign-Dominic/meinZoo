@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {animations, habitatLayouts} from '../habitat-layouts.js';
 import {animalAnimationFrame, animalFrameFacing} from '../animal-animation.js';
 
@@ -135,5 +137,34 @@ test('first two ibex stand in the visible meadow; rendering aligns original art 
   const css=readFileSync(new URL('../species.css',import.meta.url),'utf8');
   assert.match(css,/\.pixel-panel\.pixel-ibex \s*\.pixel-habitat\{transform:translateY\(1\.71875%\)\}/);
   assert.match(css,/data-habitat-kind="ibex"\] \.pixel-animal\{/);
-  assert.match(css,/data-habitat-kind="ibex"\] \.pixel-animal\[class\$="-albino"\]/);
+  assert.match(css,/data-habitat-kind="ibex"\] \.pixel-animal\{\s*filter:none;\s*image-rendering:pixelated;/);
+  assert.doesNotMatch(css.match(/data-habitat-kind="ibex"\] \.pixel-animal\{[^}]+\}/)?.[0]??'',/drop-shadow|blur\(/);
+});
+
+// Validate decoded alpha, not just the WebP container. ImageMagick is an
+// optional QA dependency; this test detects any rectangular alpha haze.
+const decoder=['magick','convert'].find(cmd=>spawnSync(cmd,['-version']).status===0);
+test('all 240 ibex frames have clear background alpha outside their silhouettes', {skip:!decoder},()=>{
+  for (const variant of ['', 'ibex-w-', 'ibex-cub-']) for(const coat of ['', 'albino-']) {
+    const file=fileURLToPath(new URL('images/'+variant+coat+'animation.webp',draft));
+    const {status,stdout,stderr}=spawnSync(decoder,[file,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:400000});
+    assert.equal(status,0,stderr.toString());assert.equal(stdout.length,384*720);
+    for(let row=0;row<10;row++)for(let col=0;col<4;col++){
+      const alpha=(x,y)=>stdout[(row*72+y)*384+col*96+x];
+      let haze=0,body=0;
+      for(let y=0;y<72;y++)for(let x=0;x<96;x++){
+        const a=alpha(x,y);
+        if(a>=128){body++;continue;}
+        if(!a)continue;
+        let edge=false;
+        for(let dy=-2;dy<=2&&!edge;dy++)for(let dx=-2;dx<=2;dx++){
+          if(dx*dx+dy*dy>=9||x+dx<0||x+dx>=96||y+dy<0||y+dy>=72)continue;
+          if(alpha(x+dx,y+dy)>=128){edge=true;break;}
+        }
+        if(!edge)haze++;
+      }
+      assert.ok(body>=500,'missing or damaged silhouette '+file+' frame '+(row*4+col));
+      assert.ok(haze<=2,'background alpha haze '+file+' frame '+(row*4+col)+': '+haze+' pixels');
+    }
+  }
 });
