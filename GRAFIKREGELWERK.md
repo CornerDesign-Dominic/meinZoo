@@ -1,5 +1,5 @@
 # meinZoo · Grafikregelwerk für neue und überarbeitete Tierarten
-**Version 2.0 · 31.12.2026 · verbindlicher Produktionsstandard**
+**Version 2.1 · 31.12.2026 · verbindlicher Produktionsstandard**
 
 Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Gehege und Animationen – auch bei paralleler Entwicklung durch mehrere Agenten. Es konkretisiert die bisherige [Notion-Gestaltungsrichtlinie](https://www.notion.so/4460f5e95a34817f909ccb05a8fd74d6). Die freigegebenen Alpensteinbock- und Dachsgrafiken sind die Referenz für Detailqualität, Ausrichtung, Fellfarben, Kontrast, Kanten und Figurengröße. Die bestehenden Dateien [TIERGRAFIKEN.md](TIERGRAFIKEN.md) und [TIERANIMATIONEN.md](TIERANIMATIONEN.md) enthalten ergänzende historische und technische Erläuterungen; bei Widersprüchen hat dieses Regelwerk Vorrang. Spielwerte stammen aus der aktuellen [V5-Balancing-Spezifikation](https://www.notion.so/4460f5e95a3481a6a66aea1e3594d5e7), nicht aus grafischen Größenangaben.
 
@@ -69,14 +69,28 @@ Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Geh
 
 | Tierart | residentWidth | Zusätzliche Faktoren | Visueller Bezug |
 | --- | ---: | --- | --- |
-| Alpensteinbock | 16,5 % | Weibchen 0,9; Jungtier 0,8; mobil 1,10 | bei 390 × 844 px Modell: erwachsener Besucher ca. 92 px, Bock inkl. Hörner 76 px, Geiß 59 px, Jungtier 42 px |
+| Alpensteinbock | 16,5 % | Weibchen 0,9; Jungtier 0,8; mobil 1,10 | bei 390 × 844 px Modell: erwachsener Besucher ca. 91 px, Bock inkl. Hörner 76 px, Geiß 59 px, Jungtier 42 px |
 | Dachs | 6,4 % | Weibchen/Jungtier im Atlas skaliert (1/1); mobil 1,10 | Klein, bodennah; Modell seitliche sichtbare Körperlänge etwa 39–43 px |
-| Wombat (Bestand) | 13,4 % | mobil 1,12; Bestand gesondert prüfen | neu gezeichnete HD-Atlanten; bestehende zwei gemeinsame Körperatlanten je Fellfarbe bleiben erhalten |
-| Braunbär | 16,5 % (zuvor 20 %) | Männchen 1,00; Weibchen 0,88; Jungtier 0,64 | Sechs separate Atlanten; Normalfell und Albino gleich groß; am Besuchermaßstab prüfen |
+| Wombat (Bestand) | 13,4 % | mobil 1,25; sonst 1,00; Gehegebreite min(90vw,54dvh,500px) | HD-Atlanten; zwei gemeinsame Körperatlanten; Modell 48 × 32 px beim erwachsenen Tier |
+| Braunbär | 16,5 % (zuvor 20 %) | Männchen 1,00; Weibchen 0,88; Jungtier 0,64 | 102 × 73 px im Modell |
+| Biber | 11 % | Körpergröße im Atlas | 58 × 37 px inkl. sichtbar gezeichnetem Schwanz |
+| Wolf | 12,8 % | Körpergröße im Atlas | 61 × 49 px; Albino-Männchen an Normalform angeglichen |
+| Eurasischer Luchs | 10,9 % | Körpergröße im Atlas | 45 × 38 px |
+| Rothirsch | 22 % | Körpergröße im Atlas | 79 × 90 px inkl. Geweih |
+| Koala | 10,5 % | Weibchen 0,86; Jungtier 0,64; mobil 1,10 | 39 × 36 px |
+| Amur-Tiger | 22,2 % | Weibchen 0,86; Jungtier 0,62; mobil 1,00 | 104 × 74 px; keine zusätzliche mobile Vergrößerung |
 
 Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen Handy. Bei jeder Art tatsächlichen finalen Atlas vermessen und Größe anhand der finalen Alpha-Silhouette justieren. Braunbär-Männchen, Weibchen und Jungtier müssen sowohl im Ganztier- als auch im Detailmaßstab plausibel wirken. Grafikmaßstab verändert **keine** Spielwerte (Körperlängengen, Kauf, Zucht, Wirtschaft).
 
-### 6.1 Pflichtprüfung Mobil, Desktop und Detailansicht
+### 6.1 Größen- und Kontrast-Audit (verbindlich seit V2.1)
+
+- Referenz ist das vollständige **tatsächliche Zoo-Layout**, nicht die Breite eines auf 390 px begrenzten Desktop-Preview-Fensters. Im Modell 390 × 844 CSS-px, ca. 121 px HUD/Navigation, 18 % Weganteil, sichtbarer Erwachsener ca. 91 px. Die reale Gehegebreite hängt von der jeweiligen Art und CSS ab (z. B. Wombat 351 px, die meisten Arten ca. 694 px, Braunbär ca. 771 px). Medienabfragen und Perspektive einrechnen. Die Werte sind Modellwerte, keine Gerätemessung.
+- Vergleiche Stand (Atlaszelle 20), die vier seitlichen Gehframes sowie Ruhestellungen, andere Laufrichtungen und Sonderzustände je Körperform und Fellfarbe. Gleiches Geschlecht/Lebensalter soll nicht allein durch Farbe größer/kleiner erscheinen. Beim Farbvergleich sind seitlicher Stand und durchschnittliche Gehzyklus-Silhouette möglichst innerhalb 5 % Länge/Höhe; abweichende Kopf-, Schwanz- und Gliedmaßenhaltung separat prüfen. Keine pauschale Streckung aller Zellen wegen eines einzelnen abweichenden Blickwinkels. Fußanker und Zellraster müssen gleich bleiben.
+- **Kontrast auf echten Wegpunkten prüfen:** nicht nur vor neutralem Hintergrund. Vergleich von sichtbarer innerer Tierkontur und tatsächlichem Gehegehintergrund an Lauf-, Ruhe-, Kletter-, Wasser- und Übergangspunkten. Heuristisch schwache Kontur: Lab-Farbabstand ΔE76 < 20 **und** Helligkeitsdifferenz ΔL* < 12. Pro Art/Fellfarbe Mittel, 90. Perzentil und problematische Einzelposen nennen. Dies ist ein internes Grafik-Screening, keine WCAG-Norm und kein Ersatz für Sichtprüfung.
+- Ziel: Reduzierung des schwachen Konturanteils, besonders an den schlechtesten Stellen. Einzelne natürliche Tarnsituationen sind zulässig; keine Vergrößerung ausschließlich für Lesbarkeit, kein künstlicher dicker Rand, keine Leuchtsilhouette, keine globalen CSS-Helligkeits-, Schärfe- oder Schattenfilter. Feine abgestufte Schatten/Highlights und Fellstruktur **in die originalgetreuen HD-Dateien exportieren**; subtile Kontrastkorrektur auf sichtbare RGB-Werte begrenzen, Alpha-Kanal erhalten. Helle Albino-Fellpartien nicht auswaschen, Augen/Hautmerkmale erhalten.
+- Reproduzierbar mit `python3 scripts/audit-sprite-visibility.py --output /tmp/visibility.json` (Pillow, NumPy, SciPy optional für lokale QA, nicht im PWA-Runtime-Bundle). Die Skriptmessung verwendet repräsentative Bewegungsframes und originale Gehegedaten, keine künstliche Hintergrundplatte. Technische Farbrevision `scripts/refine-sprite-tones.mjs`: nur auf separatem unverändertem Quellstand anwenden, niemals mehrfach auf bereits korrigierte Ausgabe.
+
+### 6.2 Pflichtprüfung Mobil, Desktop und Detailansicht
 
 1. 390 × 844 px (Smartphone-Referenz), zusätzliche schmale und hohe Viewports, z. B. 360 × 800 und 430 × 932. Querformat ergänzend, Desktop zweitrangig.
 2. Zooübersicht mit einem erwachsenen Besucher am Weg, Kind und mindestens einer bereits freigegebenen Art; Gehege-Detailansicht und Tiertafel.

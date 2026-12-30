@@ -9,7 +9,10 @@ h1{font-size:1.55rem;margin:0 0 4px}p{margin:0 0 14px}h2{font-size:1.1rem;margin
 .controls button{font:inherit;padding:8px 12px;color:#3f3021;background:#fff;border:1px solid #a48e75;border-radius:6px;min-height:44px}
 .controls button[aria-pressed=true]{color:white;background:#345a42}
 #walkway{height:540px;--human-height:92px;border:1px solid #bcae93;border-radius:7px;isolation:isolate}
-#walkway.mobile{height:650px;width:min(390px,100%);margin-inline:auto}
+#walkway.mobile{height:723px;width:min(390px,100%);margin-inline:auto;--human-height:92.84px}
+#walkway.mobile .pixel-panel.pixel-wombat{--habitat-width:351px;--resident-display-scale:1.25}
+#walkway.mobile .pixel-habitat[data-habitat-kind="ibex"],#walkway.mobile .pixel-habitat[data-habitat-kind="badger"],#walkway.mobile .pixel-habitat[data-habitat-kind="koala"]{--resident-display-scale:1.10}
+#walkway.mobile .pixel-habitat[data-habitat-kind="tiger"]{--resident-display-scale:1}
 #walkway .pixel-track{min-width:100%}#walkway .pixel-panel{pointer-events:none}
 #walkway .pixel-panel .pixel-art{pointer-events:none}
 #walkway .sim-visitor{left:28px;top:3px}
@@ -29,7 +32,7 @@ h1{font-size:1.55rem;margin:0 0 4px}p{margin:0 0 14px}h2{font-size:1.1rem;margin
 <p>Sechs Körper- und Fellvarianten. Regler verändern nur die isolierte Vorschau, keinen Spielstand.</p>
 <div class="controls"><label>Tierart <select id="species-choice" style="font:inherit;padding:8px"></select></label><button id="desktop" aria-pressed="true">Zooansicht</button><button id="mobile" aria-pressed="false">390-px-Ansicht</button><button id="poses" aria-pressed="false">Standvergleich</button></div>
 <div class="pixel-zoo" id="walkway"><div class="pixel-backdrop"></div><div class="pixel-midground"></div><div class="pixel-scroll"><div class="pixel-track"><div class="pixel-panels"><div class="pixel-panel pixel-bear" id="bearpanel"></div></div><div class="pixel-path"></div><div class="visitor-layer"><div class="sim-visitor"></div></div></div></div></div>
-<h2>Vergleich auf gleicher Referenztiefe</h2><p>Modell eines 390 × 844 px Viewports: erwachsener Besucherrahmen 92 px, Gehegebreite 720 px, Vorderwiese y=75 %. Die sichtbare Silhouette ist etwas kleiner als der Rahmen.</p>
+<h2>Vergleich auf gleicher Referenztiefe</h2><p>Modell 390 × 844 CSS-px: erwachsener Besucherrahmen 93 px (sichtbar ca. 91 px), artspezifische Gehegebreite und Mobilskalierung, Vorderwiese y=75 %.</p>
 <div id="standings"></div>
 <h2>Gehege-Detailbild</h2><div class="enclosure-scene"><div id="detail" class="pixel-preview"></div></div>
 </main><script type="module" src="species-drafts/hd-preview/preview.js"></script></body></html>

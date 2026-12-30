@@ -2,6 +2,4 @@
 .pixel-panel.pixel-tiger{overflow:visible}
 .pixel-panel.pixel-tiger .pixel-habitat{transform:translateY(.46875%)}
 .pixel-habitat[data-habitat-kind="tiger"] .pixel-animal{filter:none;image-rendering:pixelated}
-@media (max-width:600px), (max-height:600px) and (pointer:coarse){
-  .pixel-habitat[data-habitat-kind="tiger"]{--resident-display-scale:1.10}
-}
+/* Mobile uses the same resident scale as desktop; visitor reference determines the size. */

@@ -52,7 +52,9 @@ variants.map(([label,sex,young,albino])=>{
   const prefix=young?cfg.juvenile:sex==='w'?cfg.female:null;
   const atlas=(prefix?prefix+'-':'')+(albino?'albino-':'')+'animation';
   const scale=young?(cfg.juvenileScale??.64):sex==='w'?(cfg.femaleScale??1):1;
-  const width=720*layout.residentWidth/100*habitatDepthScale(75)*scale;
+  const panelWidth=kind==='wombat'?351:723*.82*(kind==='bear'?1.30:1.17);
+  const mobileScale=kind==='wombat'?1.25:['ibex','badger','koala'].includes(kind)?1.10:1;
+  const width=panelWidth*layout.residentWidth/100*habitatDepthScale(75)*scale*mobileScale;
   return '<div class="figure"><div class="frame"><div class="sprite" style="--frame-width:'+width+'px;--atlas:url('+speciesImage(kind,atlas)+')"></div></div><p>'+label+'</p></div>';
 }).join('');
 
