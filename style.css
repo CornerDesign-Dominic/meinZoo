@@ -293,7 +293,7 @@ dialog::backdrop{background:#30271fa8}
 .pixel-scroll::-webkit-scrollbar{display:none}
 .pixel-track{position:relative;isolation:isolate;width:max-content;min-width:100%;height:100%;overflow:hidden}
 .pixel-panels{height:calc(100% - var(--path-height));display:flex}
-.pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:1.17;min-height:0;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden}
+.pixel-panel{display:block;position:relative;flex:0 0 auto;height:100%;aspect-ratio:calc(var(--habitat-base-aspect, 1.17) * var(--habitat-scale, 1));min-height:0;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden}
 button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-art{display:block;position:absolute;inset:auto 0 0;aspect-ratio:3 / 2;max-height:100%;pointer-events:none}
 .pixel-painting{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;pointer-events:none;user-select:none}
@@ -322,7 +322,7 @@ button.pixel-panel:focus-visible{outline-offset:-4px}
 .pixel-sprite{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);transform:translate(-50%,-100%);pointer-events:none}
 .pixel-sprite img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;opacity:0}
 .pixel-sprite img:first-child{opacity:1}
-.pixel-resident{position:absolute;left:var(--x);top:var(--y);width:calc(var(--resident-width) * var(--depth-scale) * var(--age-scale) * var(--resident-display-scale, 1));aspect-ratio:4 / 3;transform:translate(-50%,-100%);pointer-events:none}
+.pixel-resident{position:absolute;left:var(--x);top:var(--y);width:calc(var(--resident-width) * var(--depth-scale) * var(--age-scale) * var(--resident-display-scale, 1) / var(--habitat-scale, 1));aspect-ratio:4 / 3;transform:translate(-50%,-100%);pointer-events:none}
 .pixel-resident .pixel-sprite{inset:0;transform:none}
 @media(prefers-reduced-motion:no-preference){
   .pixel-cashier img:first-child{animation:pixel-cashier-rest 8s step-end infinite}

@@ -1,6 +1,6 @@
 /* Painting ends six pixels above the bottom of its 960×640 image.
    Move the full scene (including anchors) together to close the gap to the path. */
-.pixel-panel.pixel-badger{overflow:visible}
+.pixel-panel.pixel-badger{overflow:visible;--habitat-scale:0.85}
 .pixel-panel.pixel-badger .pixel-habitat{transform:translateY(.9375%)}
 .pixel-habitat[data-habitat-kind="badger"] .pixel-animal{
   filter:none;

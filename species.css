@@ -1,6 +1,8 @@
 /* Automatisch erstellt mit npm run species. */
 .pixel-panel.pixel-wombat{
-  --habitat-width:min(90vw,54dvh,500px);
+  --habitat-base-width:min(90vw,54dvh,500px);
+  --habitat-scale:1.15;
+  --habitat-width:calc(var(--habitat-base-width) * var(--habitat-scale));
   width:var(--habitat-width);aspect-ratio:auto;overflow:visible;
 }
 /* Compensate for the transparent margin below the Wombat's painted fence. */
@@ -14,7 +16,7 @@
 }
 
 /* Same enclosure painting and walkway position; only the bear art/scale changes. */
-.pixel-panel.pixel-bear{aspect-ratio:1.30}
+.pixel-panel.pixel-bear{--habitat-base-aspect:1.30;--habitat-scale:1.10}
 /* The updated bear atlas contains fully cleaned alpha and finer fur detail.
    Keep the real sprite free of blur and drop-shadow compositing. */
 .pixel-habitat[data-habitat-kind="bear"] .pixel-animal{
@@ -24,7 +26,7 @@
 
 /* The original 960 × 640 painting ends at y=629 (11 transparent pixels).
    Move the full scene and its path coordinates together down to the walkway. */
-.pixel-panel.pixel-ibex{overflow:visible}
+.pixel-panel.pixel-ibex{overflow:visible;--habitat-scale:1.05}
 .pixel-panel.pixel-ibex .pixel-habitat{transform:translateY(1.71875%)}
 /* All six atlases have cleaned alpha, individually corrected tones and
    sharper edges. Do not apply a CSS blur or drop-shadow to the sprite:
@@ -39,7 +41,7 @@
 
 /* Painting ends six pixels above the bottom of its 960×640 image.
    Move the full scene (including anchors) together to close the gap to the path. */
-.pixel-panel.pixel-badger{overflow:visible}
+.pixel-panel.pixel-badger{overflow:visible;--habitat-scale:0.85}
 .pixel-panel.pixel-badger .pixel-habitat{transform:translateY(.9375%)}
 .pixel-habitat[data-habitat-kind="badger"] .pixel-animal{
   filter:none;
@@ -50,7 +52,7 @@
 }
 
 /* Translate the full scene and its path anchors together to close the bottom gap. */
-.pixel-panel.pixel-beaver{overflow:visible}
+.pixel-panel.pixel-beaver{overflow:visible;--habitat-scale:1.00}
 .pixel-panel.pixel-beaver .pixel-habitat{transform:translateY(.625%)}
 .pixel-habitat[data-habitat-kind="beaver"] .pixel-animal{
  filter:none;
@@ -59,7 +61,7 @@
 /* A single measured display width is used at all viewport sizes. */
 
 /* Translate the full scene and its path anchors together to close the bottom gap. */
-.pixel-panel.pixel-deer{overflow:visible}
+.pixel-panel.pixel-deer{overflow:visible;--habitat-scale:1.10}
 .pixel-panel.pixel-deer .pixel-habitat{transform:translateY(.78125%)}
 .pixel-habitat[data-habitat-kind="deer"] .pixel-animal{
  filter:none;
@@ -67,16 +69,16 @@
 }
 /* A single measured display width is used at all viewport sizes. */
 
-.pixel-panel.pixel-wolf{overflow:visible}
+.pixel-panel.pixel-wolf{overflow:visible;--habitat-scale:1.00}
 .pixel-panel.pixel-wolf .pixel-habitat{transform:translateY(1.875%)}
 .pixel-habitat[data-habitat-kind="wolf"] .pixel-animal{filter:none;image-rendering:pixelated}
 
-.pixel-panel.pixel-lynx{overflow:visible}
+.pixel-panel.pixel-lynx{overflow:visible;--habitat-scale:1.05}
 .pixel-panel.pixel-lynx .pixel-habitat{transform:translateY(4.0625%)}
 .pixel-habitat[data-habitat-kind="lynx"] .pixel-animal{filter:none;image-rendering:pixelated}
 
 /* The foreground wall reaches the artwork's lower edge. No scene offset. */
-.pixel-panel.pixel-koala{overflow:visible}
+.pixel-panel.pixel-koala{overflow:visible;--habitat-scale:0.90}
 .pixel-habitat[data-habitat-kind="koala"] .pixel-animal{filter:none;image-rendering:pixelated}
 @media (max-width:600px), (max-height:600px) and (pointer:coarse){
   .pixel-habitat[data-habitat-kind="koala"]{--resident-display-scale:1.10}
@@ -85,7 +87,7 @@
 .pixel-habitat[data-habitat-kind="koala"] .pixel-animal{transform:rotate(var(--climb-angle,0deg)) scaleX(var(--facing));transform-origin:50% 100%}
 
 /* The habitat alpha bbox ends three pixels above bottom in the original 960x640 game frame. */
-.pixel-panel.pixel-tiger{overflow:visible}
+.pixel-panel.pixel-tiger{overflow:visible;--habitat-scale:1.10}
 .pixel-panel.pixel-tiger .pixel-habitat{transform:translateY(.46875%)}
 .pixel-habitat[data-habitat-kind="tiger"] .pixel-animal{filter:none;image-rendering:pixelated}
 /* Mobile uses the same resident scale as desktop; visitor reference determines the size. */

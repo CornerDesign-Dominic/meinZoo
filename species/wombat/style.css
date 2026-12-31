@@ -1,5 +1,7 @@
 .pixel-panel.pixel-wombat{
-  --habitat-width:min(90vw,54dvh,500px);
+  --habitat-base-width:min(90vw,54dvh,500px);
+  --habitat-scale:1.15;
+  --habitat-width:calc(var(--habitat-base-width) * var(--habitat-scale));
   width:var(--habitat-width);aspect-ratio:auto;overflow:visible;
 }
 /* Compensate for the transparent margin below the Wombat's painted fence. */

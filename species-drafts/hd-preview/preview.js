@@ -6,7 +6,7 @@ import {attachHabitatResidents,habitatDepthScale,climbVisual} from '../../habita
 import {animalAnimationFrame,animalFrameFacing,usesSwimAtlas} from '../../animal-animation.js';
 import {speciesImage} from '../../species-images.js';
 import {species,enclosurePlans} from '../../species-data.js';
-import {variants,previewPopulation,previewAnimals,compensatedResidentWidth} from './population.js';
+import {variants,previewPopulation,previewAnimals} from './population.js';
 
 const zoo=newGame(0);let kind='tiger';let layout,cfg,animals;
 const panel=document.getElementById('bearpanel'), detail=document.getElementById('detail'),wrap=document.getElementById('walkway');
@@ -17,23 +17,23 @@ const scenarioOptions=()=>[['live','Bewegungsablauf'],['sleep','Schlafpose'],['l
 function mobileFactor(){return kind==='wombat'?1.25:['ibex','badger','koala'].includes(kind)?1.10:1;}
 function mobile(){return wrap.classList.contains('mobile')||matchMedia('(max-width:600px), (max-height:600px) and (pointer:coarse)').matches;}
 function isStand(){return mode==='variants'||document.getElementById('poses').getAttribute('aria-pressed')==='true';}
+// Production and preview use the same CSS factor and reciprocal sprite compensation.
+function approvedSize(){
+  panel.style.removeProperty('--habitat-scale');
+  return Math.round(Number(getComputedStyle(panel).getPropertyValue('--habitat-scale').trim()||1)*100);
+}
 function applySize(){
-  panel.style.removeProperty('width');panel.style.removeProperty('--habitat-width');
+  if(!layout)return;
+  // Measure the old reference (100%) and cap previews at the natural 3:2 height.
+  panel.style.setProperty('--habitat-scale','1');
   const base=panel.getBoundingClientRect().width;
-  if(!base||!layout)return;
-  // Keep the 3:2 picture inside the available scene height rather than cropping its top.
+  if(!base)return;
   const ceiling=Math.floor((panel.getBoundingClientRect().height*1.5/base)*100/5)*5;
   size.max=String(Math.max(100,Math.min(kind==='wombat'?150:125,ceiling)));
   if(Number(size.value)>Number(size.max))size.value=size.max;
-  const ratio=Number(size.value)/100;
-  const width=base*ratio;
-  panel.style.width=width+'px';
-  if(kind==='wombat')panel.style.setProperty('--habitat-width',width+'px');
+  panel.style.setProperty('--habitat-scale',String(Number(size.value)/100));
   const habitat=panel.querySelector('.pixel-habitat');
-  if(habitat){
-    habitat.style.setProperty('--resident-width',compensatedResidentWidth(layout.residentWidth,ratio)+'%');
-    habitat.style.setProperty('--resident-display-scale',mobile()?mobileFactor():1);
-  }
+  if(habitat)habitat.style.setProperty('--resident-display-scale',mobile()?mobileFactor():1);
   document.getElementById('size-value').textContent=size.value+' %';
 }
 function inspectionPosition(value){
@@ -98,17 +98,23 @@ document.getElementById('poses').onclick=event=>{
   else setScene(isStand());
 };
 size.oninput=applySize;
-document.getElementById('reset-size').onclick=()=>{size.value='100';applySize();};
+document.getElementById('reset-size').onclick=()=>{size.value=String(approvedSize());applySize();};
 window.addEventListener('resize',applySize);
 chooser.innerHTML=Object.entries(species).map(([id,a])=>'<option value="'+id+'">'+a.name+'</option>').join('');
 chooser.value=kind;
 function refresh(){
+  const previousKind=layout?kind:null,previousSize=size.value;
   kind=chooser.value;layout=habitatLayouts[kind];cfg=animations[kind];
   const previous=scenario.value;scenario.innerHTML=scenarioOptions().map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');if(scenarioOptions().some(([v])=>v===previous))scenario.value=previous;
   const plan=enclosurePlans[kind], group=species[kind].adultGroup;
   population.innerHTML=[['single','1 Tier'],['pair','Zuchtpaar · 2 Tiere'],['start','Startgehege voll · '+plan.min],['max','Maximalbelegung · '+plan.max],['variants','Alle 6 Grafikvarianten (Stand)']].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');
   population.value=mode;
   panel.className='pixel-panel pixel-'+kind;
+  const approved=approvedSize();
+  // Ensure the native slider accepts the release size even when switching from a smaller maximum.
+  size.max='150';
+  size.value=previousKind===kind?previousSize:String(approved);
+  document.getElementById('reset-size').textContent='Freigabe · '+approved+' %';
   animals=previewAnimals(kind,mode);
   const roster=previewPopulation(kind,mode);
   const young=roster.filter(v=>v[2]).length;
@@ -128,6 +134,6 @@ function refresh(){
   }).join('');
 }
 population.onchange=()=>{mode=population.value;document.getElementById('poses').setAttribute('aria-pressed',String(mode==='variants'));refresh();};
-chooser.onchange=()=>{size.value='100';scenario.value='live';refresh();};
+chooser.onchange=()=>{scenario.value='live';refresh();};
 scenario.onchange=()=>setScene(isStand());
 refresh();

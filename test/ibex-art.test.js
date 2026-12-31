@@ -182,7 +182,7 @@ test('actual visitor and ibex silhouettes fit the approved mobile scale model', 
   const css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
   assert.match(css,/--human-height:clamp\(48px,11dvh,120px\)/);
   assert.match(css,/--path-height:18%/);
-  assert.match(css,/\.pixel-panel\{[^}]*aspect-ratio:1\.17/);
+  assert.match(css,/\.pixel-panel\{[^}]*aspect-ratio:calc\(var\(--habitat-base-aspect, 1\.17\) \* var\(--habitat-scale, 1\)\)/);
   const depth=.82+(72-48)*.0045;
   for(const coat of ['', 'albino-'])for(const [prefix,factor,min,max] of [
     ['',1,.75,.88],['ibex-w-',animations.ibex.femaleScale,.58,.72],['ibex-cub-',animations.ibex.juvenileScale,.40,.52]

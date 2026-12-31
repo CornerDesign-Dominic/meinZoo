@@ -1,5 +1,5 @@
 /* Same enclosure painting and walkway position; only the bear art/scale changes. */
-.pixel-panel.pixel-bear{aspect-ratio:1.30}
+.pixel-panel.pixel-bear{--habitat-base-aspect:1.30;--habitat-scale:1.10}
 /* The updated bear atlas contains fully cleaned alpha and finer fur detail.
    Keep the real sprite free of blur and drop-shadow compositing. */
 .pixel-habitat[data-habitat-kind="bear"] .pixel-animal{

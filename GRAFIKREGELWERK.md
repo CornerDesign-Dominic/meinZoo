@@ -1,5 +1,5 @@
 # meinZoo · Grafikregelwerk für neue und überarbeitete Tierarten
-**Version 2.2 · 31.12.2026 · verbindlicher Produktionsstandard**
+**Version 2.3 · 31.12.2026 · verbindlicher Produktionsstandard**
 
 Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Gehege und Animationen – auch bei paralleler Entwicklung durch mehrere Agenten. Es konkretisiert die bisherige [Notion-Gestaltungsrichtlinie](https://www.notion.so/4460f5e95a34817f909ccb05a8fd74d6). Die freigegebenen Alpensteinbock- und Dachsgrafiken sind die Referenz für Detailqualität, Ausrichtung, Fellfarben, Kontrast, Kanten und Figurengröße. Die bestehenden Dateien [TIERGRAFIKEN.md](TIERGRAFIKEN.md) und [TIERANIMATIONEN.md](TIERANIMATIONEN.md) enthalten ergänzende historische und technische Erläuterungen; bei Widersprüchen hat dieses Regelwerk Vorrang. Spielwerte stammen aus der aktuellen [V5-Balancing-Spezifikation](https://www.notion.so/4460f5e95a3481a6a66aea1e3594d5e7), nicht aus grafischen Größenangaben.
 
@@ -63,7 +63,7 @@ Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Geh
 - Erwachsener Besucher (nicht Kind, Gehegebreite oder transparentes Sprite-Rechteck) ist die gemeinsame Größenreferenz. Miss **sichtbare Alpha-Silhouette** in neutraler seitlicher Pose; Schulterhöhe, Kopf-Rumpf-Länge, Gesamthöhe und bei Hörnern/Geweihen die zusätzliche Höhe separat vergleichen.
 - Berücksichtige natürliche Körpergröße, Geschlechtsdimorphismus, Jungtierproportionen und Perspektive. Tiere hinten sind perspektivisch kleiner. Keine anatomische Überhöhung für Lesbarkeit.
 - Technisch: `residentWidth` in `species/<id>/habitat.json` ist der Prozentwert der Gehegebildbreite für den vollständigen 192×144-Rahmen; optional `--resident-display-scale` in der Art-CSS für Mobilgeräte. `habitatDepthScale(y) = 0.82 + (y - 48) * 0.0045`. Der sichtbare Teil ist der Anteil des Alpha-Motivs am Rahmen, **nicht** der komplette 192px-Rahmen.
-- Berechnung: Rahmenbreite = gerenderte Gehegebreite × residentWidth/100 × Perspektivfaktor × Alters-/Geschlechtsfaktor × optionaler Mobilfaktor. Sichtbare Länge/Höhe = Rahmenbreite × sichtbare Alpha-Breite/-Höhe der Zelle / 192. Messung bei vergleichbarer Tiefe; aufgerichtete und liegende Posen separat.
+- Berechnung: Rahmenbreite im Zoo = gerenderte Gehegebreite × residentWidth/100 × Perspektivfaktor × Alters-/Geschlechtsfaktor × optionaler Mobilfaktor / optischer Gehegefaktor. In der Detailansicht gilt weiterhin Faktor 1, da sie unabhängig in ihren verfügbaren Bildrahmen eingepasst wird. Sichtbare Länge/Höhe = Rahmenbreite × sichtbare Alpha-Breite/-Höhe der Zelle / 192. Messung bei vergleichbarer Tiefe; aufgerichtete und liegende Posen separat.
 - Besucherhöhe im Zoo: CSS `clamp(48px, 11dvh, 120px)` für den ganzen Besucherrahmen; auch hier zählt die sichtbare Silhouette. Keine pauschale Skalierung aller Arten über denselben Prozentwert.
 - Verbindliche Referenz aus dem vorhandenen Spiel und genehmigte Modelle:
 
@@ -97,6 +97,25 @@ Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen 
 3. Je neutraler Stand, Bewegung, Ruhe; sichtbare Länge/Höhe dokumentieren. Männchen, Weibchen, Jungtier, beide Fellfarben in gleicher Tiefe vergleichen.
 4. Transparente Unterkante des Geheges prüfen und **gesamte Szene samt Wegpunkten** ggf. korrigieren, damit Zaun unmittelbar am Gehweg endet. Kein Spalt, kein Sprung der relativen Tierposition.
 5. Mobile PWA am echten Gerät nach technischer Prüfung separat sichten. Nicht als bestanden melden, wenn nur Desktop-Browser oder Größenmodell vorliegt.
+
+### 6.3 Freigegebene optische Gehegegrößen (V2.3)
+
+Die Größen wurden im interaktiven Belegungsvergleich festgelegt. 100 % bezeichnet die vorherige artspezifische Zoogehegebreite. Die Bildfläche wird proportional in 3:2 skaliert und am Gehweg verankert; die Umkehrung des Faktors in der Sprite-Breite erhält den bisherigen Besuchermaßstab für jedes Alter, Geschlecht, jede Fellfarbe und Tiefe. Die relative räumliche Verteilung der Wege, Ruheplätze und Aktionspunkte bleibt bestehen. Kein Eingriff in Spielkapazität, Ausbaukosten, Zucht- oder Wirtschaftsparameter.
+
+| Tierart | Freigabe |
+| --- | ---: |
+| Wombat | 115 % |
+| Braunbär | 110 % |
+| Alpensteinbock | 105 % |
+| Dachs | 85 % |
+| Biber | 100 % |
+| Rothirsch | 110 % |
+| Wolf | 100 % |
+| Eurasischer Luchs | 105 % |
+| Koala | 90 % |
+| Amur-Tiger | 110 % |
+
+Die Faktoren stehen direkt in den Art-CSS-Dateien (`--habitat-scale`). Spiel und Vorschau verwenden dieselben Werte und reziproke Kompensation; die Vorschau startet bei der jeweiligen Freigabe und kann ohne Speicherauswirkung zurückgesetzt werden. Beispiel: Ein 10 % größeres Gehege verwendet für die Tierrahmen 1 / 1,10 des bisherigen relativen Breitenanteils, damit ihre sichtbare absolute Größe gleich bleibt.
 
 ## 7. Gehege und Wege
 
@@ -140,7 +159,7 @@ Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen 
 - Fellkonturen aus natürlichen Material-/Lichtkanten, nicht durch schwarze oder dicke durchgehende Linien. Kanten und Details ohne Weichzeichner gestalten; normale und Albino-Atlanten bei gleicher Form in gleicher sichtbarer Größe und am gleichen Anker prüfen.
 - Baumkletterer: artgerechte Griffposen für steile und schräge Flächen, horizontale Laufpose auf tragfähigem Balken. Sichtbarer Winkel aus der tatsächlichen 3:2-Gehegegeometrie ableiten, Drehung um festen Pfoten-/Körperanker; kein Größenwechsel durch Bildschirmhöhe. Separat stehende Bäume durch glaubwürdige Holzgerüste verbinden statt eines durchgehenden künstlichen lebenden Astes. Lauf-/Kletterwege anhand der fertigen Grafik ausrichten.
 - Schwimmer: trockenes Ufer, flaches, mittleres und tiefes Wasser als eigenständige Zonen. Eintritt/Austritt ausschließlich über grafisch abgeglichene Uferkanten, vor Wasserkontakt normales Landbild. Erst hinter der Wasserlinie stufenweise in passende Tiefenbilder übergehen; im tiefen Wasser Schwimmzyklus, beim Treiben feste Pose. Derselbe Tiefenwert steuert Atlas und Frame. Kein Versinken auf trockenem Boden, keine Abkürzungen durch Wasser.
-- Prüfsituationen für alle obigen Zustände in der isolierten Grafikvorschau auswählbar. Gehegegröße, Kapazität, Tiermünzen, Spielwerte und Savegames bleiben bei reinen Grafikänderungen unangetastet.
+- Prüfsituationen für alle obigen Zustände in der isolierten Grafikvorschau auswählbar. Kapazität, Tiermünzen, Spielwerte und Savegames bleiben bei reinen Grafikänderungen unangetastet. Änderungen an optischen Gehegegrößen nur nach separater Freigabe (siehe 6.3).
 
 ## 9. Technische Abnahme und Ablage
 

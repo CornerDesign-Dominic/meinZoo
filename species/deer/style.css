@@ -1,5 +1,5 @@
 /* Translate the full scene and its path anchors together to close the bottom gap. */
-.pixel-panel.pixel-deer{overflow:visible}
+.pixel-panel.pixel-deer{overflow:visible;--habitat-scale:1.10}
 .pixel-panel.pixel-deer .pixel-habitat{transform:translateY(.78125%)}
 .pixel-habitat[data-habitat-kind="deer"] .pixel-animal{
  filter:none;

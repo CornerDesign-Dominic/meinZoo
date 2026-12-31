@@ -1,6 +1,6 @@
 /* The original 960 × 640 painting ends at y=629 (11 transparent pixels).
    Move the full scene and its path coordinates together down to the walkway. */
-.pixel-panel.pixel-ibex{overflow:visible}
+.pixel-panel.pixel-ibex{overflow:visible;--habitat-scale:1.05}
 .pixel-panel.pixel-ibex .pixel-habitat{transform:translateY(1.71875%)}
 /* All six atlases have cleaned alpha, individually corrected tones and
    sharper edges. Do not apply a CSS blur or drop-shadow to the sprite:

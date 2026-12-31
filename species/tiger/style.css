@@ -1,5 +1,5 @@
 /* The habitat alpha bbox ends three pixels above bottom in the original 960x640 game frame. */
-.pixel-panel.pixel-tiger{overflow:visible}
+.pixel-panel.pixel-tiger{overflow:visible;--habitat-scale:1.10}
 .pixel-panel.pixel-tiger .pixel-habitat{transform:translateY(.46875%)}
 .pixel-habitat[data-habitat-kind="tiger"] .pixel-animal{filter:none;image-rendering:pixelated}
 /* Mobile uses the same resident scale as desktop; visitor reference determines the size. */

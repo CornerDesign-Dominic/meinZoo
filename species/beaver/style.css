@@ -1,5 +1,5 @@
 /* Translate the full scene and its path anchors together to close the bottom gap. */
-.pixel-panel.pixel-beaver{overflow:visible}
+.pixel-panel.pixel-beaver{overflow:visible;--habitat-scale:1.00}
 .pixel-panel.pixel-beaver .pixel-habitat{transform:translateY(.625%)}
 .pixel-habitat[data-habitat-kind="beaver"] .pixel-animal{
  filter:none;
