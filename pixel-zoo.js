@@ -57,7 +57,7 @@ function habitatAnimals(kind, residents, zoo, interactive, defer) {
     return '<' + tag + ' class="pixel-resident" data-animal-id="' + animal.id + '"' + action +
       ' data-pose="' + pose + '" data-animal-frame="' + frame + '"' + (young ? ' data-juvenile' : '') + ' style="--x:' + x +
       '%;--y:' + y + '%;--age-scale:' + ageScale + ';--depth-scale:' + habitatDepthScale(position.depthY ?? y) + ';--facing:' + facing +
-      ';z-index:' + Math.round(y * 10) + frameStyle + '">' + artwork + '</' + tag + '>';
+      ';z-index:' + Math.round((position.depthY ?? y) * 10) + frameStyle + '">' + artwork + '</' + tag + '>';
   }).join('');
 }
 

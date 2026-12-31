@@ -2,7 +2,8 @@
 import {newGame} from '../../game.js';
 import {habitatLayouts,animations} from '../../habitat-layouts.js';
 import {pixelScene} from '../../pixel-zoo.js';
-import {attachHabitatResidents,habitatDepthScale} from '../../habitat-motion.js';
+import {attachHabitatResidents,habitatDepthScale,climbVisual} from '../../habitat-motion.js';
+import {animalAnimationFrame,animalFrameFacing,usesSwimAtlas} from '../../animal-animation.js';
 import {speciesImage} from '../../species-images.js';
 import {species,enclosurePlans} from '../../species-data.js';
 import {variants,previewPopulation,previewAnimals,compensatedResidentWidth} from './population.js';
@@ -11,6 +12,8 @@ const zoo=newGame(0);let kind='tiger';let layout,cfg,animals;
 const panel=document.getElementById('bearpanel'), detail=document.getElementById('detail'),wrap=document.getElementById('walkway');
 const chooser=document.getElementById('species-choice'),population=document.getElementById('population-choice'),size=document.getElementById('size-choice');
 let mode='pair';
+const scenario=document.getElementById('scenario-choice');
+const scenarioOptions=()=>[['live','Bewegungsablauf'],['sleep','Schlafpose'],['lie','Liegepose'],...Object.keys(cfg.actionFrames??{}).filter(a=>['graze','gnaw','drink'].includes(a)).map(a=>[a,{graze:'Fressen',gnaw:'Nagen',drink:'Trinken'}[a]]),...(kind==='tiger'?['Seite','Schräg vorne','Hinten','Schräg hinten','Vorne'].map((a,i)=>['walk'+i,a]):[]),...(kind==='koala'?[['vertical','Senkrechter Pfosten'],['diagonal','Schräge Rampe'],['beam','Querbalken']]:[]),...(kind==='beaver'?[['water0','Ufer · trocken'],['water1','Flaches Wasser'],['water2','Mittlere Tiefe'],['water3','Tiefes Wasser']]:[])];
 function mobileFactor(){return kind==='wombat'?1.25:['ibex','badger','koala'].includes(kind)?1.10:1;}
 function mobile(){return wrap.classList.contains('mobile')||matchMedia('(max-width:600px), (max-height:600px) and (pointer:coarse)').matches;}
 function isStand(){return mode==='variants'||document.getElementById('poses').getAttribute('aria-pressed')==='true';}
@@ -33,9 +36,41 @@ function applySize(){
   }
   document.getElementById('size-value').textContent=size.value+' %';
 }
+function inspectionPosition(value){
+  const pos={x:52,y:74,pose:1,action:value,waiting:3,pauseDuration:6,walkRow:0,facing:1,walkDistance:0};
+  if(value.startsWith('walk'))Object.assign(pos,{pose:0,walkRow:Number(value.slice(4))});
+  if(['vertical','diagonal','beam'].includes(value)){
+    const [from,to]={vertical:['leftTrunkLow','leftTrunkHigh'],diagonal:['rampMiddle','branchMiddle'],beam:['branchLeft','branchMiddle']}[value];
+    const [x,y]=layout.nodes[from],[tx,ty]=layout.nodes[to];
+    Object.assign(pos,{x:(x+tx)/2,y:(y+ty)/2,depthY:56,pose:0,climb:.5,...climbVisual(tx-x,(ty-y)*2/3)});
+  }
+  if(value.startsWith('water')){
+    const depth=Number(value.slice(5)),name=['leftWaterAccess','waterWestGate','waterSouth','waterMid'][depth];
+    const [x,y]=layout.nodes[name];
+    Object.assign(pos,{x,y,pose:0,swim:{phase:'float',depth,elapsed:0}});
+  }
+  return pos;
+}
+function paintInspection(container,value){
+  const el=container.querySelector('.pixel-resident'),p=inspectionPosition(value);
+  const frame=animalAnimationFrame(kind,p),sprite=el.querySelector('.pixel-animal');
+  const swim=usesSwimAtlas(p);
+  for(const [prop,v] of Object.entries({'--x':p.x+'%','--y':p.y+'%','--depth-scale':habitatDepthScale(p.depthY??p.y),'--animal-column':frame%4,'--animal-row':Math.floor(frame/4),'--facing':p.climbFacing??animalFrameFacing(frame,p.facing,swim),'--climb-angle':(p.climbAngle??0)+'deg'}))el.style.setProperty(prop,v);
+  if(swim)sprite.style.setProperty('--animal-atlas','url('+sprite.dataset.swimAtlas+')');
+  el.style.zIndex=Math.round((p.depthY??p.y)*10);el.dataset.animalFrame=frame;
+}
 function setScene(stand=false){
-  panel.innerHTML=pixelScene(kind,animals,zoo);
-  if(stand){
+  const inspect=scenario.value!=='live'&&scenario.value!=='';
+  panel.innerHTML=pixelScene(kind,inspect?animals.slice(0,1):animals,zoo);
+  if(inspect){
+    paintInspection(panel,scenario.value);
+    detail.innerHTML=pixelScene(kind,animals.slice(0,1),zoo);
+    paintInspection(detail,scenario.value);
+  } else {
+    detail.innerHTML=pixelScene(kind,animals,zoo);
+    detail.querySelector('[data-habitat-kind]').removeAttribute('data-habitat-kind');
+  }
+  if(stand&&!inspect){
     for(const [i,el] of [...panel.querySelectorAll('.pixel-resident')].entries()){
       // The six-variant reference is a visual group, not a valid simulation population.
       const cols=animals.length===1?1:animals.length===2?2:3;
@@ -44,10 +79,10 @@ function setScene(stand=false){
       el.style.setProperty('--depth-scale',habitatDepthScale(y));el.style.setProperty('--animal-column',0);el.style.setProperty('--animal-row',5);
       el.style.setProperty('--facing',1);el.style.zIndex=Math.round(y*10);
     }
-    panel.querySelector('[data-habitat-kind]').removeAttribute('data-habitat-kind');
   }
   applySize();
-  attachHabitatResidents(document);
+  document.getElementById('scenario-choice').title=inspect?'Ein Tier in der ausgewählten festen Prüfsituation.':'Normale laufende Simulation.';
+  attachHabitatResidents(stand||inspect?document.createElement('div'):document);
 }
 for(const [id,mobileView] of [['desktop',false],['mobile',true]])document.getElementById(id).onclick=()=>{
   wrap.classList.toggle('mobile',mobileView);
@@ -68,6 +103,7 @@ chooser.innerHTML=Object.entries(species).map(([id,a])=>'<option value="'+id+'">
 chooser.value=kind;
 function refresh(){
   kind=chooser.value;layout=habitatLayouts[kind];cfg=animations[kind];
+  const previous=scenario.value;scenario.innerHTML=scenarioOptions().map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');if(scenarioOptions().some(([v])=>v===previous))scenario.value=previous;
   const plan=enclosurePlans[kind], group=species[kind].adultGroup;
   population.innerHTML=[['single','1 Tier'],['pair','Zuchtpaar · 2 Tiere'],['start','Startgehege voll · '+plan.min],['max','Maximalbelegung · '+plan.max],['variants','Alle 6 Grafikvarianten (Stand)']].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('');
   population.value=mode;
@@ -91,5 +127,6 @@ function refresh(){
   }).join('');
 }
 population.onchange=()=>{mode=population.value;if(mode==='variants')document.getElementById('poses').setAttribute('aria-pressed','true');refresh();};
-chooser.onchange=()=>{size.value='100';refresh();};
+chooser.onchange=()=>{size.value='100';scenario.value='live';refresh();};
+scenario.onchange=()=>setScene(isStand());
 refresh();

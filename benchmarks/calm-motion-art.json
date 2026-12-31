@@ -1,0 +1,170 @@
+{
+  "wombat": [
+    {
+      "name": "animation.webp",
+      "max_bbox_change": 1
+    },
+    {
+      "name": "albino-animation.webp",
+      "max_bbox_change": 1
+    }
+  ],
+  "tiger": [
+    {
+      "name": "albino-animation.webp",
+      "before": [
+        87.0,
+        105.0,
+        126.0,
+        106.0,
+        121.0
+      ],
+      "after": [
+        87.0,
+        90.0,
+        89.0,
+        90.0,
+        92.5
+      ],
+      "standing_before": 98,
+      "standing_after": 98,
+      "standing_directions": [
+        98,
+        104,
+        103,
+        103,
+        103
+      ]
+    },
+    {
+      "name": "animation.webp",
+      "before": [
+        83.0,
+        103.5,
+        127.0,
+        107.0,
+        124.0
+      ],
+      "after": [
+        83.0,
+        86.0,
+        85.0,
+        86.0,
+        89.0
+      ],
+      "standing_before": 98,
+      "standing_after": 98,
+      "standing_directions": [
+        98,
+        104,
+        103,
+        103,
+        103
+      ]
+    },
+    {
+      "name": "tiger-cub-albino-animation.webp",
+      "before": [
+        89.0,
+        107.5,
+        128.0,
+        108.5,
+        123.0
+      ],
+      "after": [
+        89.0,
+        92.0,
+        91.0,
+        93.0,
+        94.0
+      ],
+      "standing_before": 102,
+      "standing_after": 102,
+      "standing_directions": [
+        102,
+        108,
+        109,
+        107,
+        107
+      ]
+    },
+    {
+      "name": "tiger-cub-animation.webp",
+      "before": [
+        89.0,
+        105.5,
+        127.0,
+        104.5,
+        120.0
+      ],
+      "after": [
+        89.0,
+        92.5,
+        90.0,
+        93.5,
+        95.0
+      ],
+      "standing_before": 98,
+      "standing_after": 98,
+      "standing_directions": [
+        98,
+        103,
+        103,
+        103,
+        103
+      ]
+    },
+    {
+      "name": "tiger-w-albino-animation.webp",
+      "before": [
+        87.0,
+        106.0,
+        126.5,
+        107.5,
+        123.0
+      ],
+      "after": [
+        87.0,
+        90.0,
+        88.5,
+        90.0,
+        93.0
+      ],
+      "standing_before": 100,
+      "standing_after": 100,
+      "standing_directions": [
+        100,
+        106,
+        106,
+        105,
+        106
+      ]
+    },
+    {
+      "name": "tiger-w-animation.webp",
+      "before": [
+        86.5,
+        106.0,
+        127.5,
+        108.5,
+        121.0
+      ],
+      "after": [
+        86.5,
+        89.0,
+        88.0,
+        89.5,
+        92.5
+      ],
+      "standing_before": 99,
+      "standing_after": 99,
+      "standing_directions": [
+        99,
+        105,
+        103,
+        104,
+        104
+      ]
+    }
+  ]
+}

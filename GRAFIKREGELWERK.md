@@ -1,5 +1,5 @@
 # meinZoo · Grafikregelwerk für neue und überarbeitete Tierarten
-**Version 2.1 · 31.12.2026 · verbindlicher Produktionsstandard**
+**Version 2.2 · 31.12.2026 · verbindlicher Produktionsstandard**
 
 Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Gehege und Animationen – auch bei paralleler Entwicklung durch mehrere Agenten. Es konkretisiert die bisherige [Notion-Gestaltungsrichtlinie](https://www.notion.so/4460f5e95a34817f909ccb05a8fd74d6). Die freigegebenen Alpensteinbock- und Dachsgrafiken sind die Referenz für Detailqualität, Ausrichtung, Fellfarben, Kontrast, Kanten und Figurengröße. Die bestehenden Dateien [TIERGRAFIKEN.md](TIERGRAFIKEN.md) und [TIERANIMATIONEN.md](TIERANIMATIONEN.md) enthalten ergänzende historische und technische Erläuterungen; bei Widersprüchen hat dieses Regelwerk Vorrang. Spielwerte stammen aus der aktuellen [V5-Balancing-Spezifikation](https://www.notion.so/4460f5e95a3481a6a66aea1e3594d5e7), nicht aus grafischen Größenangaben.
 
@@ -123,15 +123,24 @@ Die genannten Vergleichspixel sind Modelle, keine Messungen an einem physischen 
 | 5 | 16–19 | direkt frontal |
 | 6 | 20–23 | Neutralstand, Geste, Zwischenpose, Sitzen/Ruhe |
 | 7 | 24–27 | Hocke/Übergang, wach liegen, eingerollt, Schlaf |
-| 8 | 28–31 | artspezifische Aktion/Spiel, Schlafatmung, weitere Aktionsframes |
+| 8 | 28–31 | artspezifische Aktion/Spiel, Reserve (keine Schlafatmung), weitere Aktionsframes |
 | 9 | 32–35 | ruhige Richtungsposen (schräg vorne, hinten, schräg hinten, frontal) |
 | 10 | 36–39 | Umschau-/artabhängige Posen |
 
 - Die genaue Zuordnung von Sonderaktionen muss mit `animal-animation.js` und artbezogenem `actionFrames` übereinstimmen. Dachs z. B. Schnuppern 21/30, Graben 22/28/31/28; nicht jede Art benötigt Graben, Klettern oder Springen. Keine optionalen Spezialframes neu belegen, wenn sie noch von aktivem Standardverhalten genutzt werden.
 - Schrittfolge mit glaubwürdigem Abrollen/Umsetzen der Pfoten, Geschwindigkeit und Schrittlänge passend zum Tier (kein Gleiten, Hüpfen ohne Grund, Schritt in Zeitlupe). Tiere starten/stoppen unabhängig. Neutrale Zwischenposen und echte Artenhandlungen: z. B. Schnuppern/Graben, Weiden, Schwimmen, Klettern, Ruhen.
-- Alle Frames einer Fellform identischer Maßstab, matte Palette, konsistenter Bodenanker, keine Größen- oder Helligkeitssprünge. Bei Ruhebewegungen Ort stabil halten. Normal und Albino synchron; bei gleicher Körperform identische sichtbare Größe.
+- Alle Frames einer Fellform identischer Maßstab, matte Palette, konsistenter Bodenanker, keine Größen- oder Helligkeitssprünge. Bei Ruhebewegungen Ort stabil halten. Feste Zielposen statt wiederholter Ruhebildwechsel. Normal und Albino synchron; bei gleicher Körperform identische sichtbare Größe.
 - Artabhängige Eigenbewegung: Pause auf Weg, reservierter Ruheplatz und eigene spezifische Aktion an geeignetem Punkt. Reduzierte Bewegung respektieren (ruhiger Stand/Liegen/Sitzen).
 - Integrierte Animationen heißen `animation.webp`, `albino-animation.webp`, `<id>-w-animation.webp`, `<id>-w-albino-animation.webp`, `<id>-cub-animation.webp`, `<id>-cub-albino-animation.webp`. In `animation.json` entsprechende Präfixe `female`, `juvenile`; `extendedPoses`, `stride`, `pauseChance`, optional `actionFrames` gemäß Runtime.
+
+### 8.1 Ruhige Posen, Ausrichtung und Tiefenstaffelung (V2.2)
+
+- Fressen, Trinken, Nagen, Liegen, Sitzen und Schlafen: genau eine artgerechte Zielpose pro Haltung. Einmalig 1–3 Übergangsbilder hinein und rückwärts hinaus, kurze Übergänge insgesamt höchstens die Hälfte selbst kurzer Pausen; kein Loop für Atmung, Kauen oder wechselnde Ruhegesten. Genuin aktive Handlungen (Graben, Laufen, Klettern, Spielen, Schnuppern, Putzen usw.) dürfen sinnvoll animiert bleiben.
+- Bewegung und Stand über alle fünf Richtungsansichten separat bei gleicher Bodentiefe prüfen. Ziel: mediane sichtbare Höhe jeder Vierer-Schrittfolge und Höhe neutraler Richtungsstände jeweils höchstens ±8 % von der seitlichen Referenz; natürliche perspektivische Verkürzung der Breite beibehalten. Gleicher Skalierungsfaktor pro Laufrichtung, keine frameweise Größenpulsation; Pfotenanker unverändert. Abweichende Körperhaltungen (z. B. Liegen) werden nicht künstlich gleich hoch gemacht. Bislang freigegebene Besucher- und Seitenstandgröße bleibt konstant.
+- Fellkonturen aus natürlichen Material-/Lichtkanten, nicht durch schwarze oder dicke durchgehende Linien. Kanten und Details ohne Weichzeichner gestalten; normale und Albino-Atlanten bei gleicher Form in gleicher sichtbarer Größe und am gleichen Anker prüfen.
+- Baumkletterer: artgerechte Griffposen für steile und schräge Flächen, horizontale Laufpose auf tragfähigem Balken. Sichtbarer Winkel aus der tatsächlichen 3:2-Gehegegeometrie ableiten, Drehung um festen Pfoten-/Körperanker; kein Größenwechsel durch Bildschirmhöhe. Separat stehende Bäume durch glaubwürdige Holzgerüste verbinden statt eines durchgehenden künstlichen lebenden Astes. Lauf-/Kletterwege anhand der fertigen Grafik ausrichten.
+- Schwimmer: trockenes Ufer, flaches, mittleres und tiefes Wasser als eigenständige Zonen. Eintritt/Austritt ausschließlich über grafisch abgeglichene Uferkanten, vor Wasserkontakt normales Landbild. Erst hinter der Wasserlinie stufenweise in passende Tiefenbilder übergehen; im tiefen Wasser Schwimmzyklus, beim Treiben feste Pose. Derselbe Tiefenwert steuert Atlas und Frame. Kein Versinken auf trockenem Boden, keine Abkürzungen durch Wasser.
+- Prüfsituationen für alle obigen Zustände in der isolierten Grafikvorschau auswählbar. Gehegegröße, Kapazität, Tiermünzen, Spielwerte und Savegames bleiben bei reinen Grafikänderungen unangetastet.
 
 ## 9. Technische Abnahme und Ablage
 

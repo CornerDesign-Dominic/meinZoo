@@ -82,6 +82,8 @@
   .pixel-habitat[data-habitat-kind="koala"]{--resident-display-scale:1.10}
 }
 
+.pixel-habitat[data-habitat-kind="koala"] .pixel-animal{transform:rotate(var(--climb-angle,0deg)) scaleX(var(--facing));transform-origin:50% 100%}
+
 /* The habitat alpha bbox ends three pixels above bottom in the original 960x640 game frame. */
 .pixel-panel.pixel-tiger{overflow:visible}
 .pixel-panel.pixel-tiger .pixel-habitat{transform:translateY(.46875%)}

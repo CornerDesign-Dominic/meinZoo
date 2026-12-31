@@ -1,4 +1,5 @@
 {
   "stride": 4.8,
-  "pauseChance": 0.46
+  "pauseChance": 0.46,
+  "extendedPoses": true
 }

@@ -30,7 +30,7 @@ for(const kind of ['koala','tiger','ibex','badger','wombat','bear']){
         assert.equal(a.lift||0,0,'Koala must not jump');
         assert.ok(Number.isFinite(a.depthY),'Koala depth scale remains defined');
         if(a.leg&&a.leg.depthFrom===56&&a.leg.depthTo===56)assert.equal(a.depthY,56,'No perspective shrink during vertical climbing');
-        assert.ok([28,30,31].includes(f),'continuous climbing frames');
+        assert.ok((a.climbSurface==='beam'?[0,1,2,3]:[28,30,31]).includes(f),'surface-specific continuous climbing frames');
         if(a.leg&&layout.climbEdges.some(([x,y])=>[x,y].includes(a.node)&&[x,y].includes(a.leg.end))){
           const k=[a.node,a.leg.end].sort().join('|');assert.ok(!climbingEdges.has(k),'Trunk edge reserved');climbingEdges.add(k)
         }

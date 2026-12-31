@@ -1,6 +1,6 @@
 // Automatisch erstellt mit npm run species. Quellen unter species/<id>/.
 export const imageVersions = {
-  "wombat": "537a395a4e209baa",
+  "wombat": "fce9f944f94f2c8d",
   "bear": "d267f9772c4c4565",
   "ibex": "54fa1f36a3d2ed52",
   "badger": "16a1a2f5466de385",
@@ -8,6 +8,6 @@ export const imageVersions = {
   "deer": "71ed2b3ae438c857",
   "wolf": "f778da687c3fa669",
   "lynx": "7bc53c53dd382780",
-  "koala": "b7e5cc4a7377dd05",
-  "tiger": "c5c84dbc14a862d0"
+  "koala": "2705990f554ee042",
+  "tiger": "fe73e9619a10833b"
 };

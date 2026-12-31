@@ -113,6 +113,10 @@ export function compileSpecies(entries){
         && positive(animation.swimming?.stride)&&animation.swimming?.frames===40,'Schwimmwege');
       const gates=new Set(h.swimEdges.filter(([x,y])=>wet.has(x)!==wet.has(y)).map(([x,y])=>wet.has(x)?y:x));
       check(gates.size>=2,'Schwimmeinstiege');
+      check(h.waterDepth && Object.keys(h.waterDepth).length===wet.size
+        && h.waterNodes.every(n=>Number.isInteger(h.waterDepth[n])&&h.waterDepth[n]>=0&&h.waterDepth[n]<=3)
+        && h.swimEdges.filter(([x,y])=>wet.has(x)!==wet.has(y)).every(([x,y])=>h.waterDepth[wet.has(x)?x:y]===0)
+        && [0,1,2,3].every(d=>Object.values(h.waterDepth).includes(d)),'Wassertiefen und trockene Uferübergänge');
       const connected=new Set([h.waterNodes[0]]);
       for(const n of connected)for(const [x,y] of h.swimEdges){
         if(n===x&&wet.has(y))connected.add(y);if(n===y&&wet.has(x))connected.add(x);

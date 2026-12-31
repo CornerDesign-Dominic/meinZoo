@@ -1,5 +1,5 @@
 import { animations, habitatLayouts } from './habitat-layouts.js';
-import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow, climbTakeoff, climbLanding } from './animal-animation.js';
+import { animalAnimationFrame, animalAtlasColumns, animalFrameFacing, animalWalkRow, climbTakeoff, climbLanding, usesSwimAtlas } from './animal-animation.js';
 
 export function prepareHabitatLayout(layout) {
   layout.neighbors = Object.fromEntries(Object.keys(layout.nodes).map(node => [node, []]));
@@ -22,7 +22,7 @@ export function habitatPlace(kind, index) {
   }
   const [x, y] = place.point;
   return { x, y, facing: x < 50 ? 1 : -1, pose: place.pose,
-    ...(place.action && {action:place.action, waiting:1, pauseDuration:1}),
+    ...(place.action && {action:place.action, waiting:3, pauseDuration:6}),
     ...(place.treeRest && {treeRest:true}),
     ...(place.depthY!==undefined && {depthY:place.depthY}) };
 }
@@ -41,8 +41,15 @@ function pathBetween(neighbors, start, destination) {
   }
 }
 
+// Visual orientation follows the actual surface in the 3:2 artwork, in both directions.
+export function climbVisual(dx, dy) {
+  const incline = Math.atan2(Math.abs(dy),Math.abs(dx))*180/Math.PI;
+  if(incline <= 20) return {climbSurface:'beam',climbAngle:Math.atan2(dy*(Math.sign(dx)||1),Math.abs(dx))*180/Math.PI,climbFacing:Math.sign(dx)||1};
+  const up = dy > 0 ? -1 : 1;
+  return {climbSurface:'grip',climbAngle:Math.atan2(dx*up,-dy*up)*180/Math.PI,climbFacing:Math.sign(dx*up)||1};
+}
 export function createHabitatMotion(kind, count, random = Math.random) {
-  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], surfaceDepth={}, playDurations = {}, nodeActions = {}, waterNodes = [], swimEdges = [], swimSpeed, swimChance = 0 } = habitatLayouts[kind];
+  const { nodes, neighbors, places, placeOrder, speed, pauses, playNodes, playKinds, pauseAction, climbEdges = [], climbSpeed, climbStyle, climbNodes=[], surfaceDepth={}, playDurations = {}, nodeActions = {}, waterNodes = [], swimEdges = [], swimSpeed, swimChance = 0, waterDepth={} } = habitatLayouts[kind];
   const continuous = climbStyle === 'continuous';
   const climbEdge = (first,second) => climbEdges.some(([a,b]) => (a===first && b===second)||(a===second && b===first));
   const treeRest = name => continuous && Boolean(places[name]?.treeRest);
@@ -137,7 +144,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
         : climbing ? Math.max(.85, length / (between(...speed) * .78))
         : swimming ? Math.max(transition==='swim'?.45:.65,length/between(...swimSpeed))
         : length / between(...speed), length, climbing,
-      ...(swimming?{swimming,transition}:{}),
+      ...(swimming?{swimming,transition,waterFrom:waterDepth[animal.node]??0,waterTo:waterDepth[end]??0}:{}),
     };
     animal.facing = Math.sign(dx) || animal.facing;
     animal.pose = 0;
@@ -145,7 +152,8 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     animal.treeHold = false;
     animal.walkRow = animalWalkRow(dx, dy);
     animal.climb = climbing ? 0 : null;
-    if(swimming)animal.swim={phase:transition,progress:0,elapsed:0};
+    if(continuous) Object.assign(animal,climbing?climbVisual(dx,dy):{climbSurface:null,climbAngle:0,climbFacing:null});
+    if(swimming)animal.swim={phase:transition,progress:0,elapsed:0,depth:animal.leg.waterFrom};
     else if(swimmingEnabled)delete animal.swim;
   }
 
@@ -201,9 +209,12 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     animal.lift = 0;
     animal.treeHold = continuous && climbNodes.includes(leg.end);
     animal.treeRest = treeRest(leg.end);
+    if(continuous && (animal.treeRest || !animal.treeHold)){
+      animal.climbAngle=0;animal.climbSurface=null;animal.climbFacing=null;
+    }
     if(swimmingEnabled&&wet.has(animal.node)){
       animal.pose=0;
-      animal.swim={phase:'float',progress:1,elapsed:0};
+      animal.swim={phase:'float',progress:1,elapsed:0,depth:waterDepth[animal.node]??0};
       if(random()<.30)animal.waiting=animal.pauseDuration=between(.7,1.8);
       return;
     }
@@ -275,7 +286,7 @@ export function createHabitatMotion(kind, count, random = Math.random) {
     const progress = Math.min(1, leg.progress + seconds / leg.duration);
     animal.walkDistance += (progress - leg.progress) * leg.length;
     leg.progress = progress;
-    if(leg.swimming&&animal.swim)animal.swim.progress=progress;
+    if(leg.swimming&&animal.swim){animal.swim.progress=progress;animal.swim.depth=leg.waterFrom+(leg.waterTo-leg.waterFrom)*progress;}
     let travel = progress;
     if (leg.climbing) animal.climb = progress;
     if (leg.climbing && !continuous) {
@@ -305,8 +316,11 @@ function paintResident(resident, position, kind) {
   const { x, y, pose, lift = 0, depthY = y } = position;
   const { element, last } = resident;
   const tile = animalAnimationFrame(kind, position);
-  const swimming=Boolean(position.swim);
-  const facing = animalFrameFacing(tile, position.facing, swimming);
+  const swimming=usesSwimAtlas(position);
+  const climbing=kind==='koala'&&(position.climb!=null||position.treeHold)&&!position.treeRest;
+  const facing = climbing?(position.climbFacing??position.facing):animalFrameFacing(tile, position.facing, swimming);
+  const angle=climbing?(position.climbAngle??0):0;
+  if(angle!==last.angle){element.style.setProperty('--climb-angle',angle+'deg');last.angle=angle;}
   if(animations[kind].swimming&&last.swimming!==swimming){
     const sprite=element.querySelector('.pixel-animal');
     if(sprite?.dataset.swimAtlas){
@@ -333,7 +347,7 @@ function paintResident(resident, position, kind) {
   element.style.setProperty('--y', y - lift + '%');
   element.style.setProperty('--facing', facing);
   element.style.setProperty('--depth-scale', habitatDepthScale(depthY));
-  element.style.zIndex = Math.round(y * 10);
+  element.style.zIndex = Math.round(depthY * 10);
   element.dataset.pose = pose;
   Object.assign(last, { x, y, depthY, lift, facing, pose });
 }

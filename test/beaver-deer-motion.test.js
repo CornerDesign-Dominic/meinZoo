@@ -60,8 +60,10 @@ for(const kind of ['beaver','deer']){
   assert.equal(visitedActivities.size,Object.keys(layout.nodeActions).length);
   assert.ok(play>0&&visits>0);
   for(const action of ['stand','lie','sleep',...new Set(Object.values(layout.nodeActions).map(a=>a.action))])assert.ok(actions.has(action),kind+' missing '+action);
-  for(const f of [21,30,25,27,29])assert.ok(frames.has(f),'frame '+f);
+  for(const f of [21,25,27])assert.ok(frames.has(f),'frame '+f);
   if(kind==='beaver')for(const f of [22,31])assert.ok(frames.has(f),'groom frame '+f);
   assert.equal(walkRows.size,5);
+  assert.ok(!frames.has(29),"no alternating breathing frame");
+  assert.ok(!frames.has(30),"feeding uses one fixed target pose");
  });
 }

@@ -77,8 +77,9 @@ test('five animals walk, rest, sniff, dig and juveniles play without climbing ov
   }
   assert.equal(dug.size,2);assert.ok(play>0&&visits>0);
   for(const a of ['stand','lie','sleep','sniff','dig'])assert.ok(actions.has(a),a);
-  for(const f of [21,30,22,28,31,25,27,29])assert.ok(frames.has(f),'frame '+f);
+  for(const f of [21,30,22,28,31,25,27])assert.ok(frames.has(f),'frame '+f);
   assert.equal(walkRows.size,5);
+  assert.ok(!frames.has(29),"no alternating breathing frame");
 });
 test('forced digging shows three alternating paw frames without moving position and then resumes the route',()=>{
   const m=createHabitatMotion('badger',1,()=>.2),a=m.animals[0];

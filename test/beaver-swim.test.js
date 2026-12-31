@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {habitatLayouts,animations} from '../habitat-layouts.js';
 import {createHabitatMotion} from '../habitat-motion.js';
-import {animalAnimationFrame,animalFrameFacing} from '../animal-animation.js';
+import {animalAnimationFrame,animalFrameFacing,animalSwimDepthStage,usesSwimAtlas} from '../animal-animation.js';
 import {pixelScene} from '../pixel-zoo.js';
 import {newGame,DAY} from '../game.js';
 import {compileSpecies,readSpecies} from '../scripts/build-species.js';
@@ -19,7 +19,7 @@ test('all water edges explicit, exactly two land accesses and independent connec
  for(const n of Object.keys(h.nodeActions))assert.ok(!wet.has(n));
 });
 test('16 seeded five-resident simulations: enter, float/swim and exit; no land walk on water or water shortcut',()=>{
- let entries=0,exits=0;const frames=new Set(),modes=new Set(),gateVisits=new Set();
+ let entries=0,exits=0;const frames=new Set(),modes=new Set(),gateVisits=new Set(),depths=new Set();
  const swimCounts=[];
  for(let seed=1;seed<=16;seed++){
   const m=createHabitatMotion(kind,5,rng(seed));m.animals[3].juvenile=m.animals[4].juvenile=true;
@@ -42,8 +42,12 @@ test('16 seeded five-resident simulations: enter, float/swim and exit; no land w
      const f=animalAnimationFrame(kind,a);
      assert.ok(f>=0&&f<40);frames.add(f);
      assert.ok([-1,1].includes(animalFrameFacing(f,a.facing,true)));
-     if(phase==='enter'||phase==='exit')assert.ok(f>=20);
-     else assert.ok(f<20);
+     const depth=animalSwimDepthStage(a);depths.add(depth);
+     assert.equal(usesSwimAtlas(a),depth>0);
+     if(phase==='enter'||phase==='exit')assert.equal(depth,0,'dry path to lip never submerges');
+     if(depth===1||depth===2)assert.equal(f,[20,24,32,28,36][a.walkRow]+depth);
+     if(depth===3)assert.ok(phase==='float'?f>=20:f<20);
+     if(a.leg&&a.leg.waterFrom===0&&a.leg.waterTo===0)assert.equal(depth,0);
      if(phase==='float')assert.ok(wet.has(a.node));
     }
     prior.set(a,a.swim?.phase??null);
@@ -56,6 +60,7 @@ test('16 seeded five-resident simulations: enter, float/swim and exit; no land w
  assert.deepEqual([...modes].sort(),['enter','exit','float','swim']);
  assert.equal(gateVisits.size,2);
  assert.ok(frames.size>=20);
+ assert.deepEqual([...depths].sort(),[0,1,2,3]);
  console.log('swim entries/exits',entries,exits,'per seed',swimCounts);
 });
 test('optional swim atlas selected for every age/sex/albino while other species stay land-only',()=>{
@@ -78,6 +83,7 @@ test('species builder rejects water graph mismatch and missing dedicated swim at
  assert.doesNotThrow(()=>compileSpecies(entries));
  const broken=structuredClone(entries);broken.find(x=>x.id===kind).habitat.swimEdges.pop();
  assert.throws(()=>compileSpecies(broken),/Schwimmwege/);
+ const depths=structuredClone(entries);depths.find(x=>x.id===kind).habitat.waterDepth.waterWestLip=3;assert.throws(()=>compileSpecies(depths),/Wassertiefen/);
  const missing=structuredClone(entries);delete missing.find(x=>x.id===kind).images['swim-animation'];
  assert.throws(()=>compileSpecies(missing),/swim-animation/);
 });

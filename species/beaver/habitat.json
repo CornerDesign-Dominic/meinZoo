@@ -91,6 +91,14 @@
     "waterSouth": [
       65,
       62
+    ],
+    "waterWestLip": [
+      57,
+      66.8
+    ],
+    "waterEastLip": [
+      75,
+      67.1
     ]
   },
   "connections": [
@@ -180,10 +188,18 @@
     ],
     [
       "leftWaterAccess",
+      "waterWestLip"
+    ],
+    [
+      "waterWestLip",
       "waterWestGate"
     ],
     [
       "rightWaterAccess",
+      "waterEastLip"
+    ],
+    [
+      "waterEastLip",
       "waterEastGate"
     ],
     [
@@ -330,15 +346,25 @@
     "waterMid",
     "waterEast",
     "waterDeep",
-    "waterSouth"
+    "waterSouth",
+    "waterWestLip",
+    "waterEastLip"
   ],
   "swimEdges": [
     [
       "leftWaterAccess",
+      "waterWestLip"
+    ],
+    [
+      "waterWestLip",
       "waterWestGate"
     ],
     [
       "rightWaterAccess",
+      "waterEastLip"
+    ],
+    [
+      "waterEastLip",
       "waterEastGate"
     ],
     [
@@ -382,5 +408,16 @@
     5.7,
     8.0
   ],
-  "swimChance": 0.42
+  "swimChance": 0.42,
+  "waterDepth": {
+    "waterWestGate": 1,
+    "waterEastGate": 1,
+    "waterWest": 2,
+    "waterMid": 3,
+    "waterEast": 3,
+    "waterDeep": 3,
+    "waterSouth": 2,
+    "waterWestLip": 0,
+    "waterEastLip": 0
+  }
 }

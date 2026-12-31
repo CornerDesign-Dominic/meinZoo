@@ -5,8 +5,8 @@
       66
     ],
     "logFoot": [
-      40,
-      66
+      37,
+      62
     ],
     "rearCenter": [
       53,
@@ -49,48 +49,56 @@
       69
     ],
     "leftTreeFoot": [
-      28.5,
-      57.8
+      27,
+      59
     ],
     "leftTrunkLow": [
-      17,
-      45.5
+      26.5,
+      46
     ],
     "leftTrunkHigh": [
-      20,
-      35.5
+      26.5,
+      36
     ],
     "leftFork": [
-      22,
-      26.8
+      26.5,
+      31.2
     ],
     "branchLeft": [
-      35,
-      28.3
+      36,
+      31.2
     ],
     "branchMiddle": [
-      48,
-      29.5
+      50,
+      31.2
     ],
     "branchRight": [
-      62,
-      26.7
+      61,
+      31.2
     ],
     "rightFork": [
-      78,
-      26.5
+      73.5,
+      31.2
     ],
     "rightTrunkHigh": [
-      81,
-      36.5
+      73.5,
+      40.5
     ],
     "rightTrunkLow": [
-      79.5,
-      46.6
+      73.5,
+      48
     ],
     "rightTreeFoot": [
-      78.5,
-      55
+      73.5,
+      59
+    ],
+    "rampFoot": [
+      39,
+      60
+    ],
+    "rampMiddle": [
+      44.5,
+      44.5
     ]
   },
   "connections": [
@@ -213,6 +221,18 @@
     [
       "logFoot",
       "leftTreeFoot"
+    ],
+    [
+      "logFoot",
+      "rampFoot"
+    ],
+    [
+      "rampFoot",
+      "rampMiddle"
+    ],
+    [
+      "rampMiddle",
+      "branchMiddle"
     ]
   ],
   "climbStyle": "continuous",
@@ -244,6 +264,30 @@
     [
       "logFoot",
       "leftTreeFoot"
+    ],
+    [
+      "leftFork",
+      "branchLeft"
+    ],
+    [
+      "branchLeft",
+      "branchMiddle"
+    ],
+    [
+      "branchMiddle",
+      "branchRight"
+    ],
+    [
+      "branchRight",
+      "rightFork"
+    ],
+    [
+      "rampFoot",
+      "rampMiddle"
+    ],
+    [
+      "rampMiddle",
+      "branchMiddle"
     ]
   ],
   "climbNodes": [
@@ -253,13 +297,17 @@
     "rightFork",
     "rightTrunkHigh",
     "rightTrunkLow",
-    "leftTreeFoot"
+    "leftTreeFoot",
+    "branchLeft",
+    "branchMiddle",
+    "branchRight",
+    "rampMiddle"
   ],
   "places": {
     "leftCanopy": {
       "point": [
-        21,
-        28.8
+        24.5,
+        31.55
       ],
       "access": "leftFork",
       "pose": 2,
@@ -269,8 +317,8 @@
     },
     "rightCanopy": {
       "point": [
-        80.5,
-        29
+        76,
+        31.55
       ],
       "access": "rightFork",
       "pose": 2,
@@ -298,10 +346,10 @@
     },
     "branchRest": {
       "point": [
-        49,
-        30.2
+        63,
+        31.2
       ],
-      "access": "branchMiddle",
+      "access": "branchRight",
       "pose": 1,
       "action": "sit",
       "depthY": 56
@@ -353,6 +401,8 @@
     "rightFork": 56,
     "rightTrunkHigh": 56,
     "rightTrunkLow": 56,
-    "rightTreeFoot": 56
+    "rightTreeFoot": 56,
+    "rampFoot": 60,
+    "rampMiddle": 56
   }
 }
