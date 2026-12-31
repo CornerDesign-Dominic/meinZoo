@@ -24,7 +24,7 @@ function errorMessage(error) {
     case 'auth/weak-password': return 'Wähle ein Passwort mit mindestens sechs Zeichen.';
     case 'auth/too-many-requests': return 'Zu viele Versuche. Bitte warte kurz und versuche es erneut.';
     case 'auth/network-request-failed': return 'Für diese Aktion brauchst du eine Internetverbindung.';
-    case 'auth/operation-not-allowed': return 'Die Anmeldung ist in Firebase noch nicht freigeschaltet.';
+    case 'auth/operation-not-allowed': return 'Die Anmeldung ist zurzeit nicht verfügbar. Spiele als Gast weiter.';
     default: return 'Das hat gerade nicht geklappt. Bitte versuche es erneut.';
   }
 }

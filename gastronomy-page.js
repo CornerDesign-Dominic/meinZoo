@@ -16,7 +16,7 @@ export function standPage(zoo, stand) {
     '<h1 tabindex="-1">'+stage.name+'</h1><p>'+escapeText(design.label)+' · Stufe '+stand.level+'/'+levels.length+'</p></section>'+
     '<section class="detail-panel card shop-ledger"><h2>Dieser Zoo-Monat</h2><dl>'+
     rows([['Verkäufe',sold],['Abbrüche',stand.lost??0],['In Bedienung & Warteschlange',stand.queue?.length??0],
-      ['Kapazität / Monat',stage.capacity],['Umsatz',gold(sold*info.price)],['Wareneinsatz',gold(sold*info.goods)],
+      ['Max. Verkäufe pro Monat',stage.capacity],['Umsatz',gold(sold*info.price)],['Wareneinsatz',gold(sold*info.goods)],
       ['Personal / Monat',gold(stage.staff)],['Bedienzeit',Math.ceil(stage.service/1000)+' s']])+
     '</dl>'+standAction(zoo,stand.kind,stand,stats(zoo).reputation)+'</section></div></article>';
 }
@@ -35,11 +35,11 @@ function standAction(zoo,kind,stand,reputation) {
   if(!next)return '<p>Maximale Ausbaustufe erreicht.</p>';
   const locked=reputation<next.reputation;
   const action=stand?'stand-upgrade':'stand';
-  return '<p>'+next.name+' · bis zu '+format.format(next.capacity)+' Verkäufe pro Monat · '+next.staff+' Zoogeld Personal</p>'+
+  return '<p>'+next.name+' · bis zu '+format.format(next.capacity)+' Verkäufe pro Monat · '+next.staff+' Zoogeld Personalkosten</p>'+
     '<button type="button" class="primary wide gastronomy-build-action" data-action="'+action+'" data-kind="'+kind+
     '" data-id="'+(stand?.id??0)+'"'+(locked||zoo.cash<next.cost?' disabled':'')+'><span>'+(stand?'Ausbauen':'Bauen')+
     '</span>'+gold(next.cost)+'</button><p class="gastronomy-build-note">'+
-    (locked?'Ab '+format.format(next.reputation)+' Zoo-Ansehen.':'Zu wenig Zoogeld.')+'</p>';
+    (locked?'Ab '+format.format(next.reputation)+' Zoo-Ansehen.':zoo.cash<next.cost?'Dir fehlen '+format.format(Math.ceil(next.cost-zoo.cash))+' Zoogeld.':'')+'</p>';
 }
 
 export function gastronomyBuildPage(zoo) {
@@ -51,7 +51,7 @@ export function gastronomyBuildPage(zoo) {
       standScene(stand??{kind,id:0,level:1})+'</span><div><strong>'+status+'</strong><p>Preis '+info.price+
       ' · Wareneinsatz '+info.goods+'</p></div></div>'+standAction(zoo,kind,stand,reputation));
   }).join('');
-  return '<article class="office-home gastronomy-build-page"><h1 class="page-title" tabindex="-1">Gastronomie bauen</h1>'+
+  return '<article class="office-home gastronomy-build-page"><h1 class="page-title" tabindex="-1">Verkaufsstände bauen</h1>'+
     '<div class="detail-sections">'+cards+'</div></article>';
 }
 

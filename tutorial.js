@@ -1,39 +1,65 @@
-// Tutorial and task definitions are kept separate from the economy. The same
-// explanations are used by the in-game guide and the permanent FAQ.
+import { breedingPartners, canAssign, closeFamily, lifeStage, residents, isInHolding, species,
+  remainingPurchases, enclosurePlans, hasEnclosure, readyToConceive } from './game.js';
+
+// Der kurze Hinweis begleitet die Aktion. Die ausführliche Erklärung bleibt in der Hilfe.
 export const tutorialSteps = [
-  {
-    id: 'buy', title: 'Kaufe dein erstes Tier',
-    explanation: 'Im Tiermarkt kaufst du Tiere mit Tiermünzen. Gekaufte Tiere warten im Übergangslager. Plane auch Tiermünzen für ein zweites Tier derselben Art ein.',
-    faq: 'Ein erwachsenes Paar reicht zur Zucht. Die Haltungsgrenzen findest du im Tier-Wiki.',
-  },
-  {
-    id: 'build', title: 'Baue dein erstes Gehege',
-    explanation: 'Wähle ein Tier aus dem Übergangslager. Ein passendes Gehege kostet Zoogeld. Das ausgewählte Tier zieht nach dem Bau direkt ein.',
-    faq: 'Für jede Tierart gibt es ein eigenes Gehege. Später kannst du im Gehege unter Verwaltung weitere Plätze freischalten.',
-  },
-  {
-    id: 'settle', title: 'Lass ein zweites Tier einziehen',
-    explanation: 'Kaufe bei Bedarf ein weiteres Tier derselben Art, möglichst mit dem anderen Geschlecht. Lass es aus dem Übergangslager in dein Gehege einziehen.',
-    faq: 'In der Tiertafel kannst du weitere Tiere kaufen oder aus dem Lager in freie Plätze einziehen lassen.',
-  },
-  {
-    id: 'welfare', title: 'Prüfe die Haltungsgrenzen',
-    explanation: 'Unter Haltung in den Tierdetails siehst du, wie viele ausgewachsene Männchen und Weibchen zusammen leben dürfen.',
-    faq: 'Es gibt kein festes Verhältnis. Senioren zählen mit. Jungtiere brauchen nur einen Platz und wechseln beim Erwachsenwerden ins Lager, wenn ihre Grenze erreicht ist.',
-    manual: true,
-  },
-  {
-    id: 'stand', title: 'Eröffne einen Gastronomiestand',
-    explanation: 'Unter „Gastronomie bauen“ im Büro startest du mit einem Automaten ab 1.000 Zoogeld. Je mehr Ansehen dein Zoo hat, desto weiter kannst du ihn ausbauen.',
-    faq: 'Im Büro unter Finanzen siehst du, wie viel deine Stände einnehmen.',
-  },
-  {
-    id: 'breeding', title: 'Lerne die Zucht kennen',
-    explanation: 'Ein erwachsenes, nicht eng verwandtes Paar reicht aus. Die Art bestimmt die Basis, Fruchtbarkeit beeinflusst Versuche und Chance. Mit „Zucht pausieren“ stoppst du neue Versuche in diesem Gehege.',
-    faq: 'Im Übergangslager pausiert das Alter. Für 5.000 Zoogeld baust du die Aufzuchtstation mit einem Platz. Sie lässt sich auf zehn Plätze erweitern. Das Genlabor zeigt dir, welche Tiere die Albino-Anlage tragen.',
-    manual: true,
-  },
+  { id: 'buy', title: 'Wähle dein erstes Tier', explanation: 'Starte mit einer Art, für die du dir ein Paar leisten kannst.',
+    faq: 'Der Tiermarkt zeigt den Preis je Tier. Kaufe ein Männchen und ein Weibchen derselben Art. Gekaufte Tiere warten im Übergangslager. Über die Tierakte kannst du sie zum Kaufpreis zurückgeben.' },
+  { id: 'build', title: 'Baue deinem Tier ein Zuhause', explanation: 'Wähle dein Tier im Übergangslager.',
+    faq: 'Du bezahlst das Gehege mit Zoogeld. Dein Tier zieht sofort ein. Unter Verwaltung kannst du weitere Plätze kaufen.' },
+  { id: 'settle', title: 'Finde einen passenden Partner', explanation: 'Lass ein Männchen und ein Weibchen derselben Art zusammen einziehen.',
+    faq: 'Wähle auf der Tiertafel den freien Platz. Du kannst ein Tier kaufen oder aus dem Übergangslager holen. Nur erwachsene Tiere, die nicht eng verwandt sind, bilden ein Zuchtpaar.' },
+  { id: 'welfare', title: 'Entdecke die Eigenschaften deiner Tiere', explanation: 'Öffne eine Tierakte und sieh dir die Gene an.',
+    faq: 'Die Tierakte zeigt Gene, Alter und Haltungsgrenzen. Senioren zählen zur Grenze ihres Geschlechts. Ein Jungtier zieht bei der Geschlechtsreife ins Übergangslager, wenn die Grenze erreicht ist.', manual: true },
+  { id: 'stand', title: 'Eröffne deinen ersten Verkaufsstand', explanation: 'Wähle einen Automaten für deinen Zoo.',
+    faq: 'Im Büro unter „Verkaufsstände bauen“ startest du mit einem Automaten. Mehr Zoo-Ansehen schaltet den Ausbau frei. Den Umsatz findest du unter Finanzen.' },
+  { id: 'breeding', title: 'Schau nach deinem Zuchtpaar', explanation: 'Öffne die Zucht im Gehege.',
+    faq: 'Die Zucht läuft automatisch. Die Fruchtbarkeit beeinflusst die Versuche und die Chance auf Nachwuchs. Unter Automatik kannst du neue Versuche pausieren. Bestehende Trächtigkeiten laufen weiter.', manual: true },
 ];
+
+// Ein vorhandenes Paar zählt auch während einer Trächtigkeit oder Zuchtpause.
+export function pairInPen(zoo, pen) {
+  return residents(zoo,pen.id).some(a => a.sex === 'm' && breedingPartners(zoo,a).partners.length);
+}
+
+export function partnerChoice(zoo,pen) {
+  const adults = residents(zoo,pen.id).filter(a => lifeStage(zoo,a)==='Erwachsen');
+  const match = zoo.animals.find(a => isInHolding(a) && a.kind===pen.kind &&
+    lifeStage(zoo,a)==='Erwachsen' && (!adults.length || adults.some(b=>a.sex!==b.sex && !closeFamily(a,b))) && canAssign(zoo,a,pen));
+  const sex = adults.length ? (adults.some(a=>a.sex==='m') ? 'w' : 'm') : null;
+  const returnable = !match && zoo.tokens<species[pen.kind].price ?
+    zoo.animals.find(a=>!a.bred && a.kind===pen.kind && isInHolding(a)) ?? adults.find(a=>!a.bred) : null;
+  return {match,sex,returnable};
+}
+
+export function pairOffer(zoo,kind,now) {
+  const price = species[kind].price * 2;
+  return {price, affordable: zoo.tokens >= price && (hasEnclosure(zoo,kind) || zoo.cash >= enclosurePlans[kind].basePrice) &&
+    remainingPurchases(zoo,kind,now)>=2};
+}
+
+export function breedingOverview(zoo,pen) {
+  const group = residents(zoo,pen.id);
+  const fathers = group.filter(a=>a.sex==='m' && lifeStage(zoo,a)==='Erwachsen');
+  const females = new Set();
+  const males = [];
+  let related=false;
+  for(const male of fathers){
+    const pairs = breedingPartners(zoo,male);
+    related ||= pairs.familyOnly;
+    const ready = pairs.partners.filter(f=>readyToConceive(zoo,f));
+    if(ready.length)males.push(male);
+    ready.forEach(f=>females.add(f));
+  }
+  const due = group.filter(a=>a.pregnancy).map(a=>a.pregnancy.due);
+  const active = !pen.breedingPaused && males.length>0;
+  const status = pen.breedingPaused ? 'Zucht pausiert' : active ? 'Zucht aktiv' :
+    due.length ? 'Nachwuchs erwartet' : pairInPen(zoo,pen) ? 'Noch kein Weibchen bereit' :
+    related ? 'Tiere sind eng verwandt' : 'Kein passender Partner';
+  const times = males.map(a=>a.nextAttempt).filter(Number.isFinite);
+  return {status,males:males.length,females:females.size,
+    next:active && times.length ? Math.min(...times) : null, due:due.length ? Math.min(...due) : null};
+}
 
 const stepIds = new Set(tutorialSteps.map(step => step.id));
 export const tutorialStep = id => tutorialSteps.find(step => step.id === id);
@@ -59,7 +85,7 @@ export function syncTutorialProgress(zoo) {
   const completed = new Set(state.completed);
   if (zoo.animals.length || zoo.pens.length) completed.add('buy');
   if (zoo.pens.length) completed.add('build');
-  if (zoo.pens.some(pen => zoo.animals.filter(animal => animal.pen === pen.id).length >= 2)) completed.add('settle');
+  if (!completed.has('settle') && zoo.pens.some(pen => pairInPen(zoo,pen))) completed.add('settle');
   if (zoo.stands.length) completed.add('stand');
   state.completed = tutorialSteps.map(step => step.id).filter(id => completed.has(id));
   if (state.completed.includes(state.selected)) state.selected = null;

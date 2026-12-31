@@ -306,27 +306,6 @@
   outline-color: #fff2da;
 }
 
-.market-reset {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 7px;
-  margin: 6px 0 9px;
-  padding: 8px 11px;
-  border-image: var(--wood-birch) 24 fill / 9px stretch;
-  color: #482e20;
-  font-size: .88rem;
-}
-
-.market-reset .chrome-icon {
-  width: 25px;
-  height: 25px;
-}
-
-.market-reset small {
-  display: block;
-}
-
 .market-groups {
   display: grid;
   gap: 8px;

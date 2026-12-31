@@ -22,6 +22,8 @@ export function financesPage(zoo, pending) {
   const panel=(name,data)=>woodPanel(name,'<dl>'+rows(ledgerRows(data))+'</dl>',{bodyClass:'office-finance-body'});
   return '<article class="office-home"><h1 class="page-title" tabindex="-1">Finanzen</h1>'+
     (zoo.outstanding?'<p>Offene Betriebskosten werden mit den nächsten Einnahmen verrechnet. '+gold(-cashBalance(zoo))+'</p>':'')+
-    pending+panel('Dieser Monat · bisher',zoo.ledger)+(zoo.lastLedger?panel('Vormonat',zoo.lastLedger):'')+
-    woodPanel('Prognose pro Zoo-Monat','<p>Bei gleichem Bestand und ohne Einmalausgaben etwa '+gold(projection.net)+'. Wartezeiten und Spenden können den Saldo verändern.</p>')+'</article>';
+    pending+woodPanel('Monatsbilanz','<dl>'+rows([
+      [zoo.ledger.net<0?'Verlust bisher':'Gewinn bisher',gold(Math.abs(zoo.ledger.net))],['Prognose pro Zoo-Monat',gold(projection.net)]
+    ])+'</dl><details><summary>Wie entsteht die Prognose?</summary><p>Sie gilt für den aktuellen Bestand ohne Einmalausgaben. Wartezeiten und Spenden verändern das Ergebnis.</p></details>')+
+    panel('Dieser Monat',zoo.ledger)+(zoo.lastLedger?panel('Vormonat',zoo.lastLedger):'')+'</article>';
 }

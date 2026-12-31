@@ -612,7 +612,7 @@ export function returnAnimal(zoo, id) {
   updateRecords(zoo, animal, animalBookEntry(zoo, animal));
   zoo.animals = zoo.animals.filter(item => item.id !== id);
   zoo.tokens += species[animal.kind].price;
-  log(zoo, animal.name + ' wurde an die Tiervermittlung zurückgegeben.');
+  log(zoo, animal.name + ' wurde am Tiermarkt zurückgegeben.');
   return true;
 }
 
@@ -730,7 +730,7 @@ export function breedingPartners(zoo, animal) {
   return { familyOnly: candidates.length > 0 && !partners.length, partners };
 }
 
-const readyToConceive = (zoo, animal) => !animal.pregnancy && Math.max(animal.recoveryUntil ?? 0, animal.retryAt ?? 0) <= zoo.time;
+export const readyToConceive = (zoo, animal) => !animal.pregnancy && Math.max(animal.recoveryUntil ?? 0, animal.retryAt ?? 0) <= zoo.time;
 
 export function unlockResearch(zoo) {
   if (zoo.research.unlocked || zoo.cash < researchStationCost) return false;
@@ -856,7 +856,7 @@ function settleRelease(zoo,a,report) {
   }
   if(!release(zoo,a.id,required)) return false;
   if(report) report.expenses+=cost;
-  addDiaryEntry(zoo,'release',a.name+' automatisch ausgewildert · '+cost+' Zoogeld',zoo.time);
+  addDiaryEntry(zoo,'release',a.name+' · automatisch ausgewildert · '+cost+' Zoogeld',zoo.time);
   return true;
 }
 
@@ -886,11 +886,9 @@ function deliver(zoo, mother, report) {
   const count = randomInt(...(mother.pregnancy.litter??reproduction.litter));
   let free = pen ? Math.max(0, pen.capacity - residents(zoo, pen.id).length) : 0;
   let stored = 0, released=0;
-  const newborns = [];
   for (let n = 0; n < count; n++) {
     const baby = addAnimal(zoo, mother.kind, null, Math.random() < 0.5 ? 'w' : 'm', [mother, father]);
     baby.born=due;
-    newborns.push(baby.name);
     if(pen?.autoRelease && shouldReleaseBaby(baby,pen.autoRelease)) {
       baby.pendingRelease={pen:pen.id,stage:'Jungtier'};
       if(settleRelease(zoo,baby,report)) released++;
@@ -903,8 +901,8 @@ function deliver(zoo, mother, report) {
   delete mother.pregnancy;
   mother.recoveryUntil = due + reproduction.birthInterval - reproduction.gestation;
   const placement = (stored ? ' · ' + stored + ' im Übergangslager' : '') + (released?' · '+released+' ausgewildert':'');
-  log(zoo, mother.name + ' hat ' + count + ' Jungtiere bekommen' + placement + '.');
-  addDiaryEntry(zoo, 'birth', 'Geburt bei ' + mother.name + ' · ' + newborns.join(', '), due);
+  log(zoo, mother.name + ' · ' + count + (count === 1 ? ' Jungtier' : ' Jungtiere') + placement + '.');
+  addDiaryEntry(zoo, 'birth', mother.name + ' · ' + count + (count === 1 ? ' Jungtier' : ' Jungtiere') + placement, due);
 }
 
 function advanceBreeding(zoo, pen, group) {
@@ -1100,7 +1098,7 @@ function simulate(zoo, delta, report, preview=false) {
     const records = animalBookEntry(zoo, animal);
     records.died = (records.died ?? 0) + 1;
     updateRecords(zoo, animal, records);
-    const message = animal.name + ' ist im hohen Alter gestorben.';
+    const message = animal.name + ' · im hohen Alter gestorben';
     log(zoo, message);
     addDiaryEntry(zoo, 'death', message, zoo.time);
     return false;

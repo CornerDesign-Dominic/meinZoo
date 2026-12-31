@@ -19,7 +19,7 @@ const sortFields = {
     genes: ['Genqualität', true], appeal: ['Ansehen', true] },
 };
 const animalLocations = {
-  storage: ['Lager', 'animal-holding'], pen: ['Gehege', 'build-enclosure'], nursery: ['Aufzucht', 'office-nursery'],
+  storage: ['Übergangslager', 'animal-holding'], pen: ['Gehege', 'build-enclosure'], nursery: ['Aufzucht', 'office-nursery'],
 };
 const animalFilterFields = {
   sex: ['Geschlecht', Object.entries(sexes)],
@@ -102,7 +102,7 @@ function groupContent(group, filtered, query) {
   const standCount = filtered.length - penCount;
   const counts = [
     penCount ? penCount + ' Gehege' : '',
-    standCount ? standCount + (standCount === 1 ? ' Bude' : ' Buden') : '',
+    standCount ? standCount + (standCount === 1 ? ' Verkaufsstand' : ' Verkaufsstände') : '',
   ].filter(Boolean).join(' · ');
   const open = query.length || mapState.expanded.has(group.id);
   return '<details class="directory-area" data-directory-area="' + esc(group.id) + '"' + (open ? ' open' : '') +
@@ -128,7 +128,7 @@ export function renderZooMap(zoo) {
   return '<section class="zoo-directory" data-zoo-directory="map">' + heading('Karte', 'shop-area') +
     '<div class="directory-body"><label class="wood-search"><span class="wood-search-icon" aria-hidden="true"></span>' +
     '<span class="sr-only">Karte durchsuchen</span><input type="search" data-directory-search autocomplete="off" ' +
-    'placeholder="Gehege, Bude oder Gruppe suchen" value="' + esc(mapState.query) + '"></label>' +
+    'placeholder="Gehege, Verkaufsstand oder Gruppe suchen" value="' + esc(mapState.query) + '"></label>' +
     '<div class="directory-results" data-directory-results>' + mapResults(zoo) + '</div></div></section>';
 }
 
@@ -208,10 +208,10 @@ function managementResults(zoo, view) {
   const filtered = view === 'animals' && (managementState.animalLocation || Object.values(managementState.animalFilters).some(Boolean));
   if (!entries.length) return '<p class="directory-empty">' + (query.length || filtered
     ? 'Keine passenden Einträge gefunden.'
-    : { pens: 'Es gibt noch keine Gehege.', stands: 'Es gibt noch keine Buden.', animals: 'Es gibt noch keine Tiere.' }[view]) + '</p>';
+    : { pens: 'Es gibt noch keine Gehege.', stands: 'Es gibt noch keine Verkaufsstände.', animals: 'Es gibt noch keine Tiere.' }[view]) + '</p>';
 
   return '<p class="directory-count">' + number.format(entries.length) + ' ' +
-    ({ pens: 'Gehege', stands: entries.length === 1 ? 'Bude' : 'Buden', animals: entries.length === 1 ? 'Tier' : 'Tiere' }[view]) +
+    ({ pens: 'Gehege', stands: entries.length === 1 ? 'Verkaufsstand' : 'Verkaufsstände', animals: entries.length === 1 ? 'Tier' : 'Tiere' }[view]) +
     '</p><ul class="directory-list directory-register">' +
     entries.map(entry => view === 'animals' ? '<li>' + detailButton(zoo, entry, entry.kindName, entry.locationIcon) +
       '<div class="directory-animal-metrics">' + entryMetrics(entry, view) + '</div></li>' :
@@ -233,7 +233,7 @@ function sortControls(view) {
 }
 
 function animalLocationFilters() {
-  const options = [['storage', 'Nur im Lager'], ['pen', 'Nur im Gehege'], ['nursery', 'Aufzucht']];
+  const options = [['storage', 'Nur im Übergangslager'], ['pen', 'Nur im Gehege'], ['nursery', 'Aufzucht']];
   return '<div class="directory-storage" role="group" aria-label="Aufenthaltsort">' + options.map(([key, label]) =>
     '<label><input type="checkbox" data-directory-location="' + key + '"' +
     (managementState.animalLocation === key ? ' checked' : '') + '> ' + label + '</label>').join('') + '</div>';

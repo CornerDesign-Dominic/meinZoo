@@ -1,4 +1,4 @@
-import { isInHolding } from './game.js';
+import { isInHolding, traitStatus } from './game.js';
 import { managementPages } from './routes.js';
 import { entranceScene } from './pixel-zoo.js';
 import { chromeIcon } from './zoo-view.js';
@@ -6,29 +6,33 @@ import { format } from './view-helpers.js';
 
 export function officePage(zoo) {
   const waiting = zoo.animals.filter(isInHolding).length;
+  const unknown = zoo.animals.filter(a => traitStatus(a) === 'unknown').length;
+  const counts = { pens: zoo.pens.length, animals: zoo.animals.length, stands: zoo.stands.length };
   const sections = [
-    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, officeMotif, description }]) =>
-      ['zoo-management-' + slug, officeMotif, title, description])],
+    ['Verwaltung', Object.entries(managementPages).map(([slug, { title, officeMotif, view }]) =>
+      ['zoo-management-' + slug, officeMotif, title, String(counts[view])])],
     ['Tiere', [
-      ['market', 'animal-market', 'Tiere kaufen', 'Mit Tiermünzen kaufen. Neue Tiere kommen zuerst ins Lager.'],
-      ['nursery', 'office-nursery', 'Aufzuchtstation', zoo.nurseryPlaces ? zoo.animals.filter(a => a.nursery).length + ' von ' + zoo.nurseryPlaces + ' Plätzen belegt.' : 'Station mit erstem Platz bauen.'],
-      ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet auf ein Gehege.' :
-        waiting ? format.format(waiting) + ' Tiere warten auf ein Gehege.' : 'Hier siehst du Tiere ohne Gehege.'],
-      ['genlabor', 'forschung', 'Genlabor', 'Tiere auf die Albino-Anlage untersuchen.'],
+      ['market', 'animal-market', 'Tiermarkt'],
+      ['nursery', 'office-nursery', 'Aufzuchtstation', zoo.nurseryPlaces ?
+        zoo.animals.filter(a => a.nursery).length + ' / ' + zoo.nurseryPlaces + ' Plätze belegt' : 'Noch nicht gebaut'],
+      ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet' :
+        waiting ? format.format(waiting) + ' Tiere warten' : 'Leer'],
+      ['genlabor', 'forschung', 'Genlabor', !zoo.research.unlocked ? 'Gesperrt' :
+        unknown ? unknown + (unknown === 1 ? ' Analyse möglich' : ' Analysen möglich') : 'Alle Befunde bekannt'],
     ]],
-    ['Bauarbeiten', [
-      ['build', 'build-enclosure', 'Gehege bauen', 'Ein Tier aus dem Übergangslager auswählen.'],
-      ['zoo-layout', 'zoo-layout', 'Zoo-Aufbau', 'Gehegereihenfolge festlegen'],
-      ['zoo-gastronomy-build', 'office-stand-build', 'Gastronomie bauen', 'Essensstände, Getränkestände und Souvenirshops bauen.'],
+    ['Bauen', [
+      ['build', 'build-enclosure', 'Gehege bauen'],
+      ['zoo-layout', 'zoo-layout', 'Zoo gestalten'],
+      ['zoo-gastronomy-build', 'office-stand-build', 'Verkaufsstände bauen'],
     ]],
     ['Betrieb', [
-      ['finances', 'office-finances', 'Finanzen', 'Monatsbilanz, Einnahmen und laufende Kosten ansehen.'],
-      ['diary', 'diary', 'Zoo-Tagebuch', 'Geburten, Todesfälle und automatische Auswilderungen.'],
+      ['finances', 'office-finances', 'Finanzen'],
+      ['diary', 'diary', 'Zoo-Tagebuch'],
     ]],
-    ['Wissen und Einstellungen', [
-      ['account', 'office-animals', 'Spielerkonto', 'Gastzoo verknüpfen oder anmelden.'],
-      ['faq', 'office-faq', 'FAQ', 'Häufige Fragen zu Zucht, Aufzucht und deinem Zoo.'],
-      ['settings', 'settings', 'Einstellungen', 'Nach Updates suchen.'],
+    ['Mehr', [
+      ['account', 'office-animals', 'Spielerkonto'],
+      ['faq', 'office-faq', 'Hilfe'],
+      ['settings', 'settings', 'Einstellungen'],
     ]],
   ];
   return '<div class="shop-scene">' + entranceScene(zoo.entranceDesign) +
@@ -40,8 +44,7 @@ export function officePage(zoo) {
       actions.map(([key, symbol, label, description]) =>
         '<button class="office-action" data-open="' + key + '"><span class="office-icon">' +
         chromeIcon(symbol) +
-        '</span><span><strong>' + label + '</strong><small>' + description +
-        '</small></span><span class="office-chevron" aria-hidden="true">›</span></button>'
+        '</span><span><strong>' + label + '</strong>' + (description ? '<small>' + description + '</small>' : '') + '</span><span class="office-chevron" aria-hidden="true">›</span></button>'
       ).join('') + '</div></section>'
     ).join('') + '</div></div>';
 }
