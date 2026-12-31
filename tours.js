@@ -26,7 +26,9 @@ export function attractions(zoo, housed, appeal) {
     p.chance=stopChance(p.weight,total/pens.size);
     for(const a of p.animals) a.range=donationRange(total ? a.weight*housed.length/total : 0);
   }
-  return {total,pens,sorted,arrival,shops:new Map(zoo.stands.map(s=>[s.id,s])),route:zooLayoutSections(zoo).flatMap(s=>s.items.map(i=>i.id))};
+  const geometry=tourGeometry(zoo);
+  return {total,pens,sorted,geometry,arrival:(g,i)=>arrival(g,i,geometry),
+    shops:new Map(zoo.stands.map(s=>[s.id,s])),route:geometry.route};
 }
 
 // Die Gruppe erhält beim Eintritt einen festen Zufallsablauf. Pro Gast gewinnen
@@ -37,7 +39,7 @@ export function planTour(group, site, rate=rules.giftChance) {
   const draw=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
   group.route=site.route;
   group.cursor=0;
-  group.baseEnd=group.until;
+  if (!site.geometry) group.baseEnd=group.until;
   group.stops={};
   group.gifts=[];
   for(const p of site.sorted) if(draw()<p.chance) group.stops[p.id]=true;
@@ -50,6 +52,10 @@ export function planTour(group, site, rate=rules.giftChance) {
     choices.sort((a,b)=>a.rank-b.rank);
     for(const {pen} of choices.slice(0,2)) group.gifts.push({pen,member,target:draw(),amount:draw()});
   }
+  if(site.geometry) {
+    group.pace=walkingPace(group.id);
+    group.until=group.start+remainingDuration(group,site.geometry);
+  }
   group.wants={};
   for(const [kind,info] of Object.entries(concessions)) {
     let count=0;
@@ -58,10 +64,150 @@ export function planTour(group, site, rate=rules.giftChance) {
   }
 }
 
-export function arrival(group,index) {
+// Layoutkoordinaten in Gehsekunden bei normalem Tempo. Die einmalige
+// Skalierung auf die gemessenen Pixel bleibt im Renderer, sodass Spieler
+// auf verschiedenen Geräten dieselben Besuche und Einnahmen bekommen.
+const habitatScale = {
+  wombat: .79, bear: 1.10*1.30/1.17, ibex: 1.05, badger: .85,
+  beaver: 1, deer: 1.10, wolf: 1, lynx: 1.05, koala: .90, tiger: 1.10,
+};
+// Wird eine Station angehängt, wächst nur die Reststrecke. Die Ankunft
+// an bereits eingeplanten Stationen bleibt dabei unverändert.
+export const stepLength = item => Object.hasOwn(concessions,item.kind) ? rules.visitSeconds.stand :
+  rules.visitSeconds.enclosure*(habitatScale[item.kind] ?? 1);
+const walkingPace = id => 850 + (id * 73 % 31)*10;
+const pauseAt = (g,id) => g.stops?.[id] ? 5000 + ((g.id*73 + id*47)%9)*1000 : 0;
+
+// Gruppen desselben Eintrittsschritts teilen bereits eine Route. Die
+// zugehörige Geometrie muss nicht tausendfach im Spielstand stehen.
+const pathByRoute=new WeakMap();
+export function tourGeometry(zoo) {
+  return geometryOf(zooLayoutSections(zoo).flatMap(section=>section.items));
+}
+
+function geometryOf(items) {
+  const route=[], distances=new Map(), centers=new Map(), widths=new Map();
+  let length=rules.visitSeconds.entrance/2;
+  for (const item of items) {
+    const width=stepLength(item);
+    widths.set(item.id,width);
+    distances.set(item.id,length+width/2);
+    route.push(item.id);
+    length+=width;
+  }
+  length+=rules.visitSeconds.entrance/2;
+  for(const [id,d] of distances) centers.set(id,d/length);
+  const geometry={route,centers,distances,widths,length};
+  pathByRoute.set(route,geometry);
+  return geometry;
+}
+
+function remainingDuration(g,geometry) {
+  let duration=Math.round((geometry.length-(g.origin??0))*g.pace);
+  for(const id of g.route) duration+=pauseAt(g,id);
+  return duration;
+}
+
+// Die Standwartezeit steht erst an der Kasse fest. Pausen vor dem Cursor
+// werden fortgeschrieben. So kostet die nächste Ankunft auch im großen Zoo
+// nur einen Karten-Zugriff, ohne pro Gast einen zweiten Fahrplan zu speichern.
+export function arrival(group,index,geometry=pathByRoute.get(group.route)) {
+  if (group.pace && geometry) {
+    let delay=group.rest??0;
+    for(let i=group.cursor; i<index; i++) delay+=pauseAt(group,group.route[i])+(group.waits?.[i]?.duration??0);
+    for(let i=group.cursor-1; i>=index; i--) delay-=pauseAt(group,group.route[i])+(group.waits?.[i]?.duration??0);
+    const distance=geometry.distances.get(group.route[index]) ?? geometry.length;
+    return (group.resume??group.start)+delay+Math.round((distance-(group.origin??0))*group.pace);
+  }
+  // Spielstände vor V214 und reine Simulationsdaten ohne Geometrie.
   let delay=0;
   if(group.waits) for(const key in group.waits) if(Number(key)<index) delay+=group.waits[key].duration;
   return group.start+delay+Math.floor(((group.baseEnd??group.until)-group.start)*(index+1)/(group.route.length+1));
+}
+
+export function walkSegment(g,clock,geometry) {
+  const index=(g.cursor??0)-1;
+  const route=g.route??[];
+  const from=index<0 ? (g.origin??0)/geometry.length : geometry.centers.get(route[index]) ?? (index+1)/(route.length+1);
+  let to=Math.max(from,geometry.centers.get(route[index+1]) ?? 1);
+  const start=index<0 ? (g.anchorTime??g.start) : arrival(g,index,geometry);
+  let end=index+1<route.length ? arrival(g,index+1,geometry) : g.until;
+  // V213 speicherte neu gebaute Abschnitte einzeln hinter dem alten Ausgang.
+  if (index+1===route.length && g.extensions) {
+    for(let i=g.extensions.length-1;i>=0;i--) {
+      const {id,duration}=g.extensions[i];
+      const next=end-duration;
+      const left=Math.max(from,to-(geometry.widths.get(id)??0)/geometry.length);
+      if(clock>=next) return {from:left,to,start:next,depart:next,end,index:-1,
+        fraction:Math.min(1,(clock-next)/Math.max(1,duration))};
+      end=next;
+      to=left;
+    }
+  }
+  const wait=g.waits?.[index];
+  const depart=index<0 ? (g.resume??start) : start+(wait?.duration??
+    (g.pace ? pauseAt(g,route[index]) : g.stops?.[route[index]] ? Math.min(9000,(end-start)*.55) : 0));
+  const fraction=Math.min(1,Math.max(0,(clock-depart)/Math.max(1,end-depart)));
+  return {from,to,start,depart,end,index,wait,fraction};
+}
+
+// Nach dem Umbau ist nur der noch offene Teil der ursprünglichen Route
+// zulässig. Keine Neuauslosung und keine zweite Chance auf bereits bezahlte
+// Käufe oder Spenden. Am verschobenen Stand wird eine laufende Bestellung
+// noch abgerechnet, aber die Gruppe bleibt an ihrer bisherigen Position.
+export function rerouteVisitors(zoo,previous,next,removedId) {
+  if(previous.route.length===next.route.length && previous.route.every((id,i)=>next.route[i]===id)) return;
+  for(const g of zoo.gate.groups) {
+    if(!g.route || g.until<=zoo.time) continue;
+    if(removedId!=null && !g.pace && !g.route.includes(removedId)) continue;
+    rerouteGroup(g,zoo.time,previous,next);
+  }
+}
+
+// Alte Spielstände können nach einem früheren Umbau noch gegenläufige
+// Routen enthalten. Nur diese Routen einmalig beim Laden korrigieren.
+export function repairLegacyTours(zoo) {
+  if(!zoo.gate.groups?.some(g=>g.route && !g.pace)) return;
+  const next=tourGeometry(zoo);
+  const items=new Map([...zoo.pens,...zoo.stands].map(item=>[item.id,item]));
+  for(const g of zoo.gate.groups) {
+    if(!g.route || g.pace || g.until<=zoo.time) continue;
+    const ids=g.route.concat((g.extensions??[]).map(part=>part.id));
+    if(ids.length===next.route.length && ids.every((id,i)=>next.route[i]===id)) continue;
+    const previous=geometryOf(ids.map(id=>items.get(id)??{id}));
+    rerouteGroup(g,zoo.time,previous,next);
+  }
+}
+
+function rerouteGroup(g,clock,previous,next) {
+  const {from,to,fraction,index,start,depart,wait}=walkSegment(g,clock,previous);
+  const origin=Math.min(next.length,(from+(to-from)*fraction)*previous.length);
+  const pending=new Set(g.route.slice(g.cursor));
+  const route=next.route.filter(id=>pending.has(id) && next.distances.get(id)>origin+.001);
+  const current=g.route[index];
+  const keep=depart>clock && Math.abs(next.distances.get(current)-origin)<.001;
+  g.pace??=walkingPace(g.id);
+  g.cursor=keep ? 1 : 0;
+  g.route=keep ? [current,...route] : route;
+  // Vergangene Entscheidungen brauchen nach dem Umbau keinen Speicher.
+  pending.clear();
+  const stops={};
+  for(const id of g.route) {
+    pending.add(id);
+    if(g.stops?.[id]) stops[id]=true;
+  }
+  g.stops=stops;
+  g.gifts=(g.gifts??[]).filter(gift=>pending.has(gift.pen) && gift.pen!==current);
+  pathByRoute.set(g.route,next);
+  g.origin=origin;
+  g.anchorTime=clock;
+  g.resume=keep ? start : Math.max(clock,depart);
+  g.rest=keep ? (wait?.duration??pauseAt(g,current)) : 0;
+  if(keep && wait) g.waits={0:wait};
+  else delete g.waits;
+  delete g.extensions;
+  delete g.baseEnd;
+  g.until=g.resume+remainingDuration(g,next)+(keep && wait ? wait.duration : 0);
 }
 
 export function visitPens(zoo,site,end) {
@@ -71,8 +217,9 @@ export function visitPens(zoo,site,end) {
   let donations=0;
   for(const g of gate.groups) {
     if(!g.route) continue; // already admitted before the update
-    while(g.cursor<g.route.length && arrival(g,g.cursor)<=end) {
-      const time=arrival(g,g.cursor), id=g.route[g.cursor++];
+    while(g.cursor<g.route.length && arrival(g,g.cursor,site.geometry)<=end) {
+      const time=arrival(g,g.cursor,site.geometry), id=g.route[g.cursor++];
+      if (g.pace) g.rest=(g.rest??0)+pauseAt(g,id)+(g.waits?.[g.cursor-1]?.duration??0);
       const p=site.pens.get(id);
       if(!p) continue;
       const r=records[id]??={passed:0,stops:0,donors:0,total:0};

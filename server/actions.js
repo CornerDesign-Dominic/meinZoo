@@ -1,4 +1,3 @@
-import {getZooLayout} from '../zoo-layout.js';
 import * as game from '../game.js';
 import { entranceDesigns, standDesigns } from '../pixel-zoo.js';
 import { activateTutorial, skipTutorial, acknowledgeTutorialStep, tutorialStep } from '../tutorial.js';
@@ -54,7 +53,7 @@ export function apply(z,{action,args:a},now) {
   const b = a.standId && z.stands.find(x=>x.globalId===a.standId);
   if((a.animalId&&!subject)||(a.penId&&!p)||(a.standId&&!b))return false;
   switch(action) {
-    case 'layout':z.zooPlacement=getZooLayout({...z,zooPlacement:a.placement});return true;
+    case 'layout': return game.applyZooLayout(z,a.placement);
     case 'resume': return true;
     case 'buy': return game.buy(z,a.kind,a.sex,now);
     case 'build-habitat': return !!game.buildHabitat(z,a.kind);

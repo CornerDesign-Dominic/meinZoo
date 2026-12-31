@@ -24,7 +24,7 @@ import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-direc
 
 import { pairInPen, partnerChoice, pairOffer, breedingOverview, tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
-import { DAY, MONTH, economyRules, species, buildHabitat, moveCheck, assignGroup,
+import { applyZooLayout, DAY, MONTH, economyRules, species, buildHabitat, moveCheck, assignGroup,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
   tick, resumeZoo, buildStand, upgradeStand, offer, lifeStage, residentsByPen, residents, penName, adultCount, atAdultLimit, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, charismaBonus, sizeBonus, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners,
@@ -68,7 +68,7 @@ async function submitCloud(action,args={}){
   if(!navigator.onLine){pauseCloud();return false;}
   const epoch=connectionEpoch;
   cloudBusy=action;
-  const waiting=setTimeout(()=>{if(!connection.locked)toast('Dein Zoo wird synchronisiert …')},900);
+  const waiting=setTimeout(()=>{if(!connection.locked)toast(action==='layout'?'Zoo wird eingerichtet …':'Dein Zoo wird synchronisiert …')},900);
   try{
     const reply=await cloud.command(zoo,action,args);
     if(connection.locked||epoch!==connectionEpoch)return false;
@@ -149,6 +149,7 @@ function save() {
     store.save(zoo);
   } catch {
     toast('Der Browser konnte deinen Spielstand nicht speichern.');
+    return false;
   }
 }
 
@@ -446,11 +447,18 @@ function renderPage() {
     }
     else if (editingLayout) {
       app.innerHTML = renderZooLayout(zoo, zooItemName, openPlacementGroups);
-      bindZooLayout(app, () => zoo, openPlacementGroups, async message => {
-        if(cloud&&!await submitCloud('layout',{placement:zoo.zooPlacement}))return;
-        save();
+      bindZooLayout(app, () => zoo, openPlacementGroups, async (message, placement) => {
+        // Erst bis zum Umbau auf dem alten Weg laufen, dann neue Ziele festlegen.
+        if (cloud) {
+          if (!await submitCloud('layout',{placement})) return false;
+        } else {
+          syncTime(false, false);
+          applyZooLayout(zoo, placement);
+          if (save() === false) return false;
+        }
         renderPage();
         toast(message);
+        return true;
       });
     }
     else app.innerHTML = officePage(zoo);
@@ -2209,7 +2217,7 @@ function goToPage(next, hash = next === 'map' ? '#karte' : '', historyState = {}
   showDetail();
 }
 
-function syncTime(returning = false) {
+function syncTime(returning = false, persist = true) {
   if(cloud){
     if(connection.locked)return null;
     const now=performance.now();
@@ -2223,7 +2231,7 @@ function syncTime(returning = false) {
   if (!Array.isArray(zoo.zooPlacement?.order)) zoo.zooPlacement = getZooLayout(zoo);
   const report = returning ? collectReturnReport(zoo, resumeZoo(zoo)) : null;
   const wasPaused = !returning && tick(zoo);
-  save();
+  if (persist) save();
   if (wasPaused) toast('Dein Zoo ist aus der Winterpause zurück.');
   return report;
 }

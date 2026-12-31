@@ -141,9 +141,14 @@ export function bindZooLayout(root, getZoo, openGroups, onChange) {
   let drag = null;
   let dialogTrigger = null;
 
-  function commit(zoo, layout, status, focusSelector, reveal = false) {
-    zoo.zooPlacement = layout;
-    onChange(status);
+  async function commit(layout, status, focusSelector, reveal = false) {
+    if (editor.inert) return;
+    editor.inert = true;
+    try {
+      if (!await onChange(status, layout)) return;
+    } finally {
+      editor.inert = false;
+    }
     const control = root.querySelector(focusSelector);
     control?.focus({ preventScroll: true });
     if (reveal) control?.scrollIntoView({ block: 'center' });
@@ -159,7 +164,7 @@ export function bindZooLayout(root, getZoo, openGroups, onChange) {
     if (from < 0 || to < 0 || to >= entries.length || from === to) return;
     const [moved] = entries.splice(from, 1);
     entries.splice(to, 0, moved);
-    commit(zoo, layout, 'Reihenfolge gespeichert.', '[data-placement-handle="' + key + '"]');
+    commit(layout, 'Reihenfolge gespeichert.', '[data-placement-handle="' + key + '"]');
   }
 
   editor.addEventListener('submit', event => {
@@ -181,7 +186,7 @@ export function bindZooLayout(root, getZoo, openGroups, onChange) {
       layout.groups.push(group);
       layout.order.splice(index, 1, group.id);
       dialog.close();
-      commit(zoo, layout, 'Gruppe angelegt.', '[data-placement-toggle="' + group.id + '"]');
+      commit(layout, 'Gruppe angelegt.', '[data-placement-toggle="' + group.id + '"]');
     } else if (form.dataset.placementRename) {
       const group = layout.groups.find(entry => entry.id === form.dataset.placementRename);
       if (!group) return;
@@ -190,7 +195,7 @@ export function bindZooLayout(root, getZoo, openGroups, onChange) {
         layout.groups = layout.groups.filter(entry => entry !== group);
         openGroups.delete(group.id);
         dialog.close();
-        commit(zoo, layout, 'Gruppe aufgelöst.', group.items.length ?
+        commit(layout, 'Gruppe aufgelöst.', group.items.length ?
           '[data-placement-assignment="' + group.items[0] + '"]' : 'h1');
         return;
       }
@@ -201,7 +206,7 @@ export function bindZooLayout(root, getZoo, openGroups, onChange) {
       }
       group.name = name;
       dialog.close();
-      commit(zoo, layout, 'Gruppenname gespeichert.', '[data-placement-edit="' + group.id + '"]');
+      commit(layout, 'Gruppenname gespeichert.', '[data-placement-edit="' + group.id + '"]');
     } else if (form.dataset.placementMove) {
       const itemId = Number(form.dataset.placementMove);
       const source = layout.groups.find(group => group.items.includes(itemId));
@@ -216,7 +221,7 @@ export function bindZooLayout(root, getZoo, openGroups, onChange) {
       else layout.order.splice(layout.order.indexOf(source.id) + 1, 0, itemId);
       const focus = target ? '[data-placement-toggle="' + target.id + '"]' :
         '[data-placement-assignment="' + itemId + '"]';
-      commit(zoo, layout, 'Gruppe geändert.', focus, true);
+      commit(layout, 'Gruppe geändert.', focus, true);
     }
   });
 

@@ -61,6 +61,10 @@ Tiere können aus dem Gehege oder Übergangslager ausgewildert werden. Nachzucht
 
 Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Gehege und Stände zu entdecken, und tippe sie für Details an. Über das Kartensymbol unten rechts springst du direkt zum gewünschten Ort. Gruppen und Reihenfolge am Weg änderst du unter **Büro → Zoo gestalten**. Weitere Plätze schaltest du im Gehegedetail frei.
 
+Nach einem Umbau gehen Gäste in ihrem bisherigen Tempo weiter. Bereits besuchte Ziele und Stationen hinter ihnen entfallen. Vor Verkaufsständen bleibt auf den beiden unteren Spuren Platz zum Vorbeigehen.
+
+Mit `node scripts/visitor-load.mjs` prüfst du unter anderem 100 Gehege mit wiederholten Tierarten und zwölf Umbauten. Für den zusätzlichen Test der Besucherdarstellung mit Playwright nutze `CHROMIUM=/pfad/zu/chromium node scripts/visitor-load.mjs --browser`.
+
 ## Vergleichsrechnung
 
 `node scripts/release-balance.js` simuliert den Zehnerplan aus Notion unabhängig vom aktiven Katalog. Je Szenario starten 10.000 Zoos mit unverwandten erwachsenen Zuchttieren. Feste Besetzung, ein Versuchstermin pro Monat, keine Alterung der Eltern. Die 70/30-Erlöse sind erwartete Bruttowerte je Geburtstag ohne Wartezeit, Platz- oder Budgetgrenzen. Spalte 12 ist der feste Planwert, 11 und 13 sind die historischen V3-Grenzen.

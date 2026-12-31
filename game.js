@@ -2,7 +2,8 @@ import { globalId, founderOrChild, ensureIdentities, departing } from './identit
 import { offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
 import { operating } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
-import { attractions, planTour, visitPens } from './tours.js';
+import { attractions, planTour, visitPens, tourGeometry, rerouteVisitors, stepLength, repairLegacyTours } from './tours.js';
+import { getZooLayout } from './zoo-layout.js';
 import { DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
   releaseByStage, concessions, species, enclosurePlans,
   dailyPurchaseLimit, genetics, economyRules as rules } from './balance.js';
@@ -163,6 +164,7 @@ export function loadGame(saved, now = Date.now()) {
     log(zoo,'Doppelte Verkaufsstellen zusammengelegt. '+refund+' Zoogeld erstattet. Alle Designs bleiben wählbar.');
   }
   zoo.gate ??= newGate();
+  repairLegacyTours(zoo);
   for (const animal of zoo.animals) {
     delete animal.enteredAt;
     // The old UI exposed the trait. Never charge for previously visible information.
@@ -405,13 +407,24 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
   return animal;
 }
 
+export function applyZooLayout(zoo, placement) {
+  const before=tourGeometry(zoo);
+  zoo.zooPlacement=getZooLayout({...zoo,zooPlacement:placement});
+  rerouteVisitors(zoo,before,tourGeometry(zoo));
+  return true;
+}
+
 // Eingelassene Gruppen behalten ihren Plan. Für den neuen Weg hinter dem
 // bisherigen Ausgang bekommen sie Gehzeit, ohne weitere Käufe oder Spenden.
-function extendWalk(zoo, id, type) {
+function extendWalk(zoo, item, type) {
   for (const group of zoo.gate.groups) {
     if (!group.route || group.until <= zoo.time) continue;
+    if(group.pace) {
+      group.until+=Math.round(stepLength(item)*group.pace);
+      continue;
+    }
     const duration = Math.round(rules.visitSeconds[type] * 1000 * (.85 + (group.id * 73 % 31) / 100));
-    (group.extensions ??= []).push({id, duration});
+    (group.extensions ??= []).push({id:item.id, duration});
     group.until += duration;
   }
 }
@@ -419,7 +432,7 @@ function extendWalk(zoo, id, type) {
 function openEnclosure(zoo, config) {
   const pen = { ...config, id: zoo.nextId++, globalId: globalId('pen') };
   zoo.pens.push(pen);
-  extendWalk(zoo, pen.id, 'enclosure');
+  extendWalk(zoo, pen, 'enclosure');
   log(zoo, penName(zoo, pen) + ' eröffnet.');
   return pen;
 }
@@ -457,7 +470,9 @@ export function upgradeEnclosure(zoo, penId) {
 export function demolish(zoo, id) {
   const index = zoo.pens.findIndex(pen => pen.id === id);
   if (index === -1 || residents(zoo, id).length > 0) return false;
+  const before=tourGeometry(zoo);
   const [pen] = zoo.pens.splice(index, 1);
+  rerouteVisitors(zoo,before,tourGeometry(zoo),id);
   for (const group of zoo.gate.groups) {
     const i=group.extensions?.findIndex(part=>part.id===id);
     if (i>=0) group.until-=group.extensions.splice(i,1)[0].duration;
@@ -685,7 +700,7 @@ export function buildStand(zoo,kind) {
   if(!stage || zoo.cash<stage.cost || zoo.stands.some(s=>s.kind===kind)) return false;
   spend(zoo,stage.cost);
   zoo.stands.push({globalId:globalId('shop'),id:zoo.nextId++,kind,level:1,invested:stage.cost});
-  extendWalk(zoo, zoo.stands.at(-1).id, 'stand');
+  extendWalk(zoo, zoo.stands.at(-1), 'stand');
   log(zoo,stage.name+' eröffnet.');
   return true;
 }
@@ -1049,9 +1064,7 @@ function admit(zoo, economy, delta) {
   const end = zoo.time + delta;
   const monthEnd = end % MONTH === 0;
   const { guests, ticketPrice } = economy;
-  const duration = rules.visitSeconds;
-  const stay = 1000 * (duration.entrance + zoo.pens.length * duration.enclosure +
-    zoo.stands.length * duration.stand);
+
   let count = 0;
   if (!guests) gate.progress = 0;
   gate.progress += guests * delta;
@@ -1063,8 +1076,7 @@ function admit(zoo, economy, delta) {
     gate.progress -= size * MONTH;
     const start = end - Math.floor(gate.progress / guests);
     const id = ++gate.sequence;
-    const until = start + Math.round(stay * (.85 + (id * 73 % 31) / 100));
-    const group={ id, size, start, until };
+    const group={ id, size, start };
     planTour(group,economy.site);
     gate.groups.push(group);
     count += size;
