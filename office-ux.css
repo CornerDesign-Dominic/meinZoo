@@ -306,27 +306,6 @@
   outline-color: #fff2da;
 }
 
-.market-reset {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 7px;
-  margin: 6px 0 9px;
-  padding: 8px 11px;
-  border-image: var(--wood-birch) 24 fill / 9px stretch;
-  color: #482e20;
-  font-size: .88rem;
-}
-
-.market-reset .chrome-icon {
-  width: 25px;
-  height: 25px;
-}
-
-.market-reset small {
-  display: block;
-}
-
 .market-groups {
   display: grid;
   gap: 8px;
@@ -336,37 +315,33 @@
   padding: 12px 10px 9px;
 }
 
-.market-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.market-price .chrome-icon {
-  width: 18px;
-  height: 18px;
-}
-
-.market-card {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  line-height: 1.25;
-}
-
-.market-card > img {
+.market-page h2 > img {
   width: 44px;
   height: 40px;
   border-radius: 4px;
   object-fit: cover;
 }
 
-.market-card p {
+.market-page .market-pick {
+  color: #23391a;
+  background: #e2edbc;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.market-page .wood-panel-body p {
   color: #482e20;
   font-size: .9rem;
+}
+
+.market-page .wood-panel-body .chrome-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.market-page p .chrome-icon {
+  margin-inline-end: 4px;
 }
 
 .market-buy-actions {
@@ -377,7 +352,12 @@
 }
 
 .market-buy-actions button {
-  padding: 5px 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1px 5px;
+  padding: 7px 5px;
   font-size: .85rem;
 }
 

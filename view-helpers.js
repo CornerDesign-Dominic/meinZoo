@@ -12,8 +12,10 @@ const icons = {
   lab: '<path d="M9 3h6m-5 0v7l-5 8c-.7 1 .1 3 1.5 3h11c1.4 0 2.2-2 1.5-3l-5-8V3M8 14h8m-5 3h.01m3 1h.01"/>',
 };
 export const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
+const units = { coin: 'Zoogeld', token: 'Tiermünzen' };
 export const money = (value, type = 'coin', illustrated = false) => '<span class="currency ' + type + '">' +
-  (illustrated ? chromeIcon(type) : icon(type)) + (typeof value === 'number' ? format.format(value) : value) + '</span>';
+  (illustrated ? chromeIcon(type) : icon(type)) + (typeof value === 'number' ? format.format(value) : value) +
+  (units[type] ? '<span class="sr-only"> ' + (type === 'token' && value === 1 ? 'Tiermünze' : units[type]) + '</span>' : '') + '</span>';
 export function rows(entries) {
   return entries.map(([label, value]) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('');
 }

@@ -1,0 +1,17 @@
+/* One visual hierarchy across the wood panels, including small touch screens. */
+.wood-panel-heading :is(h2,h3) { font-family: var(--title-font); line-height: 1.15; overflow-wrap: anywhere; }
+.wood-panel-body :is(p,dt,dd,summary), .nursery-summary { font-family: var(--text-font); }
+.wood-panel-body dd, .currency, .animal-badge { font-variant-numeric: tabular-nums; }
+.wood-panel-body dd { font-weight: 700; }
+.wood-panel-body dd small { font-size: .88em; font-weight: 400; }
+.currency img.chrome-icon, img.detail-icon { width: 1.35em; height: 1.35em; flex: none; vertical-align: middle; }
+#notice .detail-icon, .dialog-notice .detail-icon, .nursery-slot-meta .detail-icon { margin-right: .25em; }
+.diary-months ul { padding: 0; list-style: none; }
+.diary-months li { display: flex; align-items: flex-start; gap: .45rem; overflow-wrap: anywhere; }
+.diary-months li .chrome-icon { width: 1.5em; height: 1.5em; flex: none; }
+.empty-holding { text-align: center; }
+.empty-holding .chrome-icon { width: 64px; height: 64px; }
+.nursery-slot:disabled { opacity: 1; cursor: default; }
+img.detail-icon { display: inline-block; margin-inline-end: .2em; }
+.enclosure-section-button img.detail-icon { margin: 0; }
+.diary-months li img.detail-icon { margin: 0; }

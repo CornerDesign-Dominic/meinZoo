@@ -89,7 +89,7 @@ function itemRow(item, itemLabel) {
     '" aria-label="' + escapeText('Gruppe für ' + label) + '">' +
     '<img class="placement-item-art" decoding="async" data-thumbnail="' + image + '" alt="" width="42" height="38" draggable="false">' +
     '<span class="placement-row-label"><strong>' + escapeText(label) +
-    '</strong><small>' + (item.area ? 'Gehege' : 'Bude') + '</small></span>' + chromeIcon('map-chevron') + '</button></li>';
+    '</strong><small>' + (item.area ? 'Gehege' : 'Verkaufsstand') + '</small></span>' + chromeIcon('map-chevron') + '</button></li>';
 }
 
 function groupRow(group, itemLabel, expanded) {
@@ -110,12 +110,12 @@ export function renderZooLayout(zoo, itemLabel, openGroups) {
   const rows = zooRootEntries(zoo).map(entry => entry.items ?
     groupRow(entry, itemLabel, openGroups.has(entry.id)) : itemRow(entry, itemLabel)).join('');
   return '<div class="zoo-placement enclosure-world" data-zoo-placement>' +
-    '<section class="enclosure-plaque"><h1 tabindex="-1">Zoo-Aufbau</h1>' +
+    '<section class="enclosure-plaque"><h1 tabindex="-1">Zoo gestalten</h1>' +
     '<p id="placement-help">Am Griff ziehen oder mit den Pfeiltasten verschieben.</p></section>' +
     '<div class="placement-entrance"><img src="./assets/ui-zoo.webp" alt="" width="36" height="36"><strong>Eingang</strong>' +
     '<small>Fester Startpunkt</small></div>' +
     '<ol class="placement-items" data-placement-list="">' + rows + '</ol>' +
-    (rows ? '' : '<p class="placement-empty">Hier erscheinen deine Gehege und Buden.</p>') +
+    (rows ? '' : '<p class="placement-empty">Hier erscheinen deine Gehege und Verkaufsstände.</p>') +
     '<dialog class="placement-dialog" aria-labelledby="placement-dialog-title"></dialog></div>';
 }
 

@@ -23,9 +23,9 @@ export const marketRoute = '#buero/tierkauf';
 export const marketRouteMatch = (hash = window.location.hash) => hash.match(/^#buero\/tierkauf(?:\/(\d+))?$/);
 export const managementRoute = '#buero/verwaltung';
 export const managementPages = {
-  gehege: { view: 'pens', title: 'Gehege', motif: 'verwaltung', officeMotif: 'office-pens', description: 'Ansehen und freie Plätze prüfen.' },
-  tiere: { view: 'animals', title: 'Tiere', motif: 'tiere', officeMotif: 'office-animals', description: 'Tiere finden und ihren Aufenthaltsort prüfen.' },
-  gastronomie: { view: 'stands', title: 'Stände', motif: 'shop-design', officeMotif: 'office-stands', description: 'Essensstände, Getränkestände und Souvenirshops verwalten.' },
+  gehege: { view: 'pens', title: 'Gehege', motif: 'verwaltung', officeMotif: 'office-pens' },
+  tiere: { view: 'animals', title: 'Tiere', motif: 'tiere', officeMotif: 'office-animals' },
+  gastronomie: { view: 'stands', title: 'Verkaufsstände', motif: 'shop-design', officeMotif: 'office-stands' },
 };
 export const managementPage = (hash = window.location.hash) => {
   if (hash === managementRoute) return managementPages.gehege;

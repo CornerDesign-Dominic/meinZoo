@@ -1,5 +1,7 @@
 # meinZoo
 
+[Textregelwerk für neue und überarbeitete Spielansichten](TEXTREGELWERK.md)
+
 Ein Zoo-Aufbauspiel fürs Handy. Die PWA läuft als statische Website und speichert den Zoo lokal im Browser.
 
 ## Lokal starten
@@ -20,10 +22,10 @@ Bis FB-04 liegen die Spielstände ausschließlich lokal unter einem Schlüssel j
 
 ## Spielstart
 
-1. Unter **Büro → Tiere kaufen** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
+1. Unter **Büro → Tiermarkt** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
 2. Im Zoo **+ Gehege** antippen und ein Tier aus dem Übergangslager auswählen, für dessen Art es noch kein Gehege gibt. Jedes neue Gehege startet mit drei Plätzen. Das ausgewählte Tier zieht direkt in sein Gehege ein.
 3. Weitere Tiere derselben Art ziehen über das **Übergangslager** oder über **Tiere einziehen lassen** im Gehegedetail ein.
-4. Unter Haltung in den Tierdetails die Haltungsgrenzen prüfen. Die Kapazität lässt sich später ausbauen.
+4. Unter Haltung in der Tierakte die Haltungsgrenzen prüfen. Die Kapazität lässt sich später ausbauen.
 
 Ein erwachsenes, nicht eng verwandtes Paar reicht für die Zucht. Die männliche Fruchtbarkeit bestimmt die Versuche je Runde, die weibliche Fruchtbarkeit verändert die Artchance relativ um bis zu 25 %. Zuerst werden unterschiedliche geeignete Weibchen berücksichtigt. Nach einem Fehlschlag ist ein weiterer Versuch beim selben Weibchen möglich. Auch im vollen Gehege ist Zucht möglich. Unter Automatik stoppt „Zucht pausieren“ neue Versuche in diesem Gehege. Bestehende Trächtigkeiten laufen weiter.
 
@@ -33,7 +35,7 @@ Das Genlabor im Büro prüft die Albino-Anlage. Onlinehandel, Festpreisangebote,
 
 ## Aufgabenbuch und Tutorial
 
-Das Aufgabenbuch öffnest du über das Buchsymbol direkt über der Zoo-Karte. Neue Spieler erhalten eine kurze, kontextbezogene Anleitung in sechs Schritten. Kauf, Gehegebau, Einzug und Gastronomie werden automatisch erkannt; die Erklärungen zu Haltungsgrenzen und Zucht bestätigst du nach dem Aufrufen der passenden Ansicht. Du kannst das Tutorial jederzeit überspringen, im Aufgabenbuch fortsetzen oder unter Büro → FAQ → Erste Schritte nachlesen. Bestehende Spielstände starten ohne eingeblendete Anleitung.
+Das Aufgabenbuch öffnest du über das Buchsymbol direkt über der Zoo-Karte. Neue Spieler erhalten eine kurze, kontextbezogene Anleitung in sechs Schritten. Kauf, Gehegebau, ein geeignetes Zuchtpaar und der erste Verkaufsstand werden automatisch erkannt; die Schritte zu Tierakte und Zucht bestätigst du nach dem Aufrufen der passenden Ansicht. Du kannst das Tutorial jederzeit überspringen, im Aufgabenbuch fortsetzen oder unter Büro → Hilfe → Erste Schritte nachlesen. Bestehende Spielstände starten ohne eingeblendete Anleitung.
 
 Die Aufgabengruppen sind für spätere einmalige und wiederkehrende Aufgaben vorbereitet. Zielwerte und Belohnungen werden erst beim Balancing festgelegt. Die Spielfortschrittslogik ist in `tutorial.js` getrennt von der Darstellung; mit `npm test` lassen sich die Tutorialregeln prüfen.
 
@@ -57,7 +59,7 @@ Tiere können aus dem Gehege oder Übergangslager ausgewildert werden. Nachzucht
 
 ## Zoo-Ansichten
 
-Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Gehege und Stände zu entdecken, und tippe sie für Details an. Über das Kartensymbol unten rechts springst du direkt zum gewünschten Ort. Gruppen und Reihenfolge am Weg änderst du unter **Büro → Zoo-Aufbau**. Weitere Plätze schaltest du im Gehegedetail frei.
+Unter **Zoo** beginnt der durchgehende Weg an der Kasse. Wische seitlich, um Gehege und Stände zu entdecken, und tippe sie für Details an. Über das Kartensymbol unten rechts springst du direkt zum gewünschten Ort. Gruppen und Reihenfolge am Weg änderst du unter **Büro → Zoo gestalten**. Weitere Plätze schaltest du im Gehegedetail frei.
 
 ## Vergleichsrechnung
 
@@ -77,7 +79,7 @@ Die Zahl oben zählt die Eintritte seit Monatsbeginn. Antippen zeigt zusätzlich
 
 Unter **Gehege → Verwaltung** stehen die Besucherzahlen und Spenden des laufenden Monats. Gruppen halten gemeinsam an, jedes Mitglied hat eigene Spenden- und Kaufentscheidungen. Die Auswahl der Spendenziele erfolgt vor dem Rundgang unabhängig von der Position. Erst am Gehege wird ein ausgestelltes Tier nach Ansehen gewichtet ausgewählt.
 
-Unter **Büro → Gastronomie bauen** gibt es je Kategorie einen Standort. Ausbau ist dort und direkt am Stand möglich. Die fünf Stufen benötigen 0, 50, 150, 400 und 1.000 Ansehen. Die Ausbaupreise entsprechen dem 2-, 4-, 8- und 16-Fachen des Automatenpreises. Personalkosten pro Monat und Standort liegen bei 0, 25, 65, 125 und 230 Zoogeld. Der Preis und der Wareneinsatz werden erst nach Bedienung verbucht. Die Kapazität ist eine Obergrenze bei durchgehender Nachfrage. Gruppen warten auf das letzte bediente Mitglied.
+Unter **Büro → Verkaufsstände bauen** gibt es je Kategorie einen Standort. Ausbau ist dort und direkt am Stand möglich. Die fünf Stufen benötigen 0, 50, 150, 400 und 1.000 Ansehen. Die Ausbaupreise entsprechen dem 2-, 4-, 8- und 16-Fachen des Automatenpreises. Personalkosten pro Monat und Standort liegen bei 0, 25, 65, 125 und 230 Zoogeld. Der Preis und der Wareneinsatz werden erst nach Bedienung verbucht. Die Kapazität ist eine Obergrenze bei durchgehender Nachfrage. Gruppen warten auf das letzte bediente Mitglied.
 
 Bei Mehrfachständen bleibt die erste gebaute Verkaufsstelle mit Design erhalten. Weitere Designs bleiben auswählbar und werden am ersten Standort vermerkt. Zusätzliche Standorte werden einmalig erstattet. Ohne gespeicherten Bauwert zählt vor ZG-02 der historische Preis von 450, 550 oder 700 Zoogeld und ab ZG-02 der Automatenpreis. Der Zeitpunkt einzelner Käufe ist in älteren Spielständen nicht gespeichert.
 

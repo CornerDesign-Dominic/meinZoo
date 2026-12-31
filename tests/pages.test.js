@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-import { newGame, species, buildStand, levels, offer, genetics } from '../game.js';
+import { buy, newGame, species, buildStand, levels, offer, genetics } from '../game.js';
 import { speciesList, findSpecies } from '../species-catalog.js';
 import { habitatLayouts } from '../habitat-layouts.js';
 import { wikiPage, wikiTabKeys } from '../wiki-page.js';
@@ -57,4 +57,18 @@ test('PWA enthält alle Module, Tierbilder werden erst bei Bedarf geladen',async
     }
   }
   assert.ok(files.every(path=>!path.includes('species/') && !path.includes('/portraits/')));
+});
+
+test('Büro meldet offene Analysen und Belegung, ohne den Trägerstatus vorwegzunehmen',()=>{
+  const zoo=newGame(0);
+  buy(zoo,'ibex','m',0);
+  const a=zoo.animals[0];
+  Object.assign(a,{bred:true,traitKnown:false,carrier:true});
+  zoo.research.unlocked=true;
+  const html=officePage(zoo);
+  assert.match(html,/1 Tier wartet/);
+  assert.match(html,/1 Analyse möglich/);
+  assert.doesNotMatch(html,/Albino-Träger|<small>(undefined|null)?<\/small>/);
+  a.traitKnown=true;
+  assert.match(officePage(zoo),/Alle Befunde bekannt/);
 });
