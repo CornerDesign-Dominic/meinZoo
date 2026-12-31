@@ -11,7 +11,7 @@ import {variants,previewPopulation,previewAnimals,compensatedResidentWidth} from
 const zoo=newGame(0);let kind='tiger';let layout,cfg,animals;
 const panel=document.getElementById('bearpanel'), detail=document.getElementById('detail'),wrap=document.getElementById('walkway');
 const chooser=document.getElementById('species-choice'),population=document.getElementById('population-choice'),size=document.getElementById('size-choice');
-let mode='pair';
+let mode='pair',populationInfo='';
 const scenario=document.getElementById('scenario-choice');
 const scenarioOptions=()=>[['live','Bewegungsablauf'],['sleep','Schlafpose'],['lie','Liegepose'],...Object.keys(cfg.actionFrames??{}).filter(a=>['graze','gnaw','drink'].includes(a)).map(a=>[a,{graze:'Fressen',gnaw:'Nagen',drink:'Trinken'}[a]]),...(kind==='tiger'?['Seite','Schräg vorne','Hinten','Schräg hinten','Vorne'].map((a,i)=>['walk'+i,a]):[]),...(kind==='koala'?[['vertical','Senkrechter Pfosten'],['diagonal','Schräge Rampe'],['beam','Querbalken']]:[]),...(kind==='beaver'?[['water0','Ufer · trocken'],['water1','Flaches Wasser'],['water2','Mittlere Tiefe'],['water3','Tiefes Wasser']]:[])];
 function mobileFactor(){return kind==='wombat'?1.25:['ibex','badger','koala'].includes(kind)?1.10:1;}
@@ -82,6 +82,7 @@ function setScene(stand=false){
   }
   applySize();
   document.getElementById('scenario-choice').title=inspect?'Ein Tier in der ausgewählten festen Prüfsituation.':'Normale laufende Simulation.';
+  document.getElementById('population-info').textContent=inspect?'Prüfsituation: ein Tier; Besetzung im Bewegungsablauf bleibt unverändert.':populationInfo;
   attachHabitatResidents(stand||inspect?document.createElement('div'):document);
 }
 for(const [id,mobileView] of [['desktop',false],['mobile',true]])document.getElementById(id).onclick=()=>{
@@ -111,7 +112,7 @@ function refresh(){
   animals=previewAnimals(kind,mode);
   const roster=previewPopulation(kind,mode);
   const young=roster.filter(v=>v[2]).length;
-  document.getElementById('population-info').textContent=mode==='variants'?'Grafikvergleich, keine zulässige Haltungskonfiguration.':animals.length+' Tiere in der Vorschau · '+(animals.length-young)+' Erwachsene, '+young+' Jungtiere · Start: '+plan.min+' Plätze, max.: '+plan.max+' Plätze · max. '+group.m[1]+' Männchen und '+group.w[1]+' Weibchen (erwachsen).';
+  populationInfo=mode==='variants'?'Grafikvergleich, keine zulässige Haltungskonfiguration.':animals.length+' Tiere in der Vorschau · '+(animals.length-young)+' Erwachsene, '+young+' Jungtiere · Start: '+plan.min+' Plätze, max.: '+plan.max+' Plätze · max. '+group.m[1]+' Männchen und '+group.w[1]+' Weibchen (erwachsen).';
   detail.innerHTML=pixelScene(kind,animals,zoo);
   detail.querySelector('[data-habitat-kind]').removeAttribute('data-habitat-kind');
   setScene(isStand());
@@ -126,7 +127,7 @@ function refresh(){
     return '<div class="figure"><div class="frame"><div class="sprite" style="--frame-width:'+width+'px;--atlas:url('+speciesImage(kind,atlas)+')"></div></div><p>'+label+'</p></div>';
   }).join('');
 }
-population.onchange=()=>{mode=population.value;if(mode==='variants')document.getElementById('poses').setAttribute('aria-pressed','true');refresh();};
+population.onchange=()=>{mode=population.value;document.getElementById('poses').setAttribute('aria-pressed',String(mode==='variants'));refresh();};
 chooser.onchange=()=>{size.value='100';scenario.value='live';refresh();};
 scenario.onchange=()=>setScene(isStand());
 refresh();
