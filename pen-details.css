@@ -15,3 +15,46 @@
 .animal-file-cover .detail-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .animal-file .currency .chrome-icon { width: 20px; height: 20px; }
 .enclosure-world dd .detail-icon { display: inline-block; vertical-align: middle; margin-right: 4px; }
+
+/* Nur die Detailansicht erhält einen Weg. Die Maßstäbe im Zoo bleiben erhalten. */
+.enclosure-overview .enclosure-scene { overflow: hidden; }
+.enclosure-overview .enclosure-scene::after {
+  content: ""; display: block; height: clamp(16px,5vw,32px);
+  background: #d7a476 url('./assets/pixel-path.webp') center top / auto 100% repeat-x;
+  image-rendering: pixelated;
+}
+.enclosure-overview .enclosure-scene .pixel-habitat { width: min(102%, calc(1.51 * clamp(235px, 75vw, 56dvh))); margin-inline: auto; left: 50%; right: auto; transform: translateX(-50%); bottom: -1%; }
+.enclosure-overview .enclosure-fence-sign > div:nth-child(2) { justify-content: center; }
+.enclosure-overview .enclosure-fence-sign .wiki-sex { font-size: 1.25em; }
+.enclosure-overview .enclosure-choices { grid-template-columns: repeat(5,minmax(0,1fr)); }
+@media (max-width: 479px) {
+  .enclosure-overview .enclosure-choices { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .enclosure-overview .enclosure-section-button { grid-column: span 2; min-height: 74px; }
+  .enclosure-overview .enclosure-section-button:nth-child(n+4) { grid-column: span 3; }
+}
+.animal-add-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.build-option,.move-row {
+  display: grid; align-items: center; grid-template-columns: 48px minmax(0,1fr) auto;
+  width: 100%; gap: 8px; padding: 8px 4px; background: transparent;
+  color: #482e20; border: 0; text-align: left; overflow-wrap: anywhere;
+}
+.build-option+.build-option,.move-row+.move-row { border-top: 1px solid #70492e38; }
+.build-option img:not(.chrome-icon) { width: 100%; height: 48px; object-fit: contain; }
+.build-option:active,.move-row:has(:checked) { background: #49782f22; }
+.build-confirm { display: grid; gap: .55rem; }
+.build-confirm #config-note:empty { display: none; }
+.build-confirm .primary { display: flex; justify-content: space-between; align-items: center; }
+.move-picker { display: grid; gap: .35rem; min-width: 0; }
+.move-list { max-height: min(45dvh,420px); overflow-y: auto; overscroll-behavior: contain; }
+.move-row { cursor: pointer; }
+.move-row small { display: block; }
+.move-row input { width: 25px; height: 25px; accent-color: var(--green); }
+.move-row .detail-portrait { width: 48px; height: 48px; }
+.move-row.blocked { opacity: .6; cursor: default; }
+.move-picker footer { position: sticky; bottom: 0; background: #fff0cf; padding: .3em; border-radius: 6px; }
+.move-picker footer p { font-size: .9rem; margin-bottom: .3em; }
+@media (max-width: 380px) {
+  .build-option { grid-template-columns: 44px minmax(0,1fr); gap: 1px 9px; }
+  .build-option > img { grid-row: span 2; }
+  .build-option > .currency { font-size: .9rem; }
+}

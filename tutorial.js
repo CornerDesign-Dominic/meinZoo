@@ -5,10 +5,10 @@ import { breedingPartners, canAssign, closeFamily, lifeStage, residents, isInHol
 export const tutorialSteps = [
   { id: 'buy', title: 'Wähle dein erstes Tier', explanation: 'Bei „Empfohlen“ reicht dein Geld für ein Paar und das Gehege.',
     faq: 'Jeder Kauf bringt dir ein Tier. Für ein Paar brauchst du ein Männchen (♂) und ein Weibchen (♀) derselben Art. Gekaufte Tiere warten im Übergangslager. Über die Tierakte kannst du sie zum Kaufpreis zurückgeben.' },
-  { id: 'build', title: 'Baue deinem Tier ein Zuhause', explanation: 'Wähle dein Tier im Übergangslager.',
-    faq: 'Du bezahlst das Gehege mit Zoogeld. Dein Tier zieht sofort ein. Unter Verwaltung kannst du weitere Plätze kaufen.' },
+  { id: 'build', title: 'Baue deinem Tier ein Zuhause', explanation: 'Wähle das passende Gehege.',
+    faq: 'Du bezahlst das Gehege mit Zoogeld. Du kannst auch vor dem Tierkauf bauen. Unter „Tiere“ setzt du die Tiere ein. Unter Verwaltung kannst du weitere Plätze kaufen.' },
   { id: 'settle', title: 'Finde einen passenden Partner', explanation: 'Lass ein Männchen und ein Weibchen derselben Art zusammen einziehen.',
-    faq: 'Wähle auf der Tiertafel den freien Platz. Du kannst ein Tier kaufen oder aus dem Übergangslager holen. Nur erwachsene Tiere, die nicht eng verwandt sind, bilden ein Zuchtpaar.' },
+    faq: 'Tippe unter „Tiere“ auf „Tier einsetzen“. Du kannst ein Tier kaufen oder aus dem Übergangslager holen. Nur erwachsene Tiere, die nicht eng verwandt sind, bilden ein Zuchtpaar.' },
   { id: 'welfare', title: 'Entdecke die Eigenschaften deiner Tiere', explanation: 'Öffne eine Tierakte und sieh dir die Gene an.',
     faq: 'Die Tierakte zeigt Gene, Alter und Haltungsgrenzen. Senioren zählen zur Grenze ihres Geschlechts. Ein Jungtier zieht bei der Geschlechtsreife ins Übergangslager, wenn die Grenze erreicht ist.', manual: true },
   { id: 'stand', title: 'Eröffne deinen ersten Verkaufsstand', explanation: 'Wähle einen Automaten für deinen Zoo.',
@@ -83,7 +83,7 @@ export function ensureTaskBook(zoo, newPlayer = false) {
 export function syncTutorialProgress(zoo) {
   const state = ensureTaskBook(zoo);
   const completed = new Set(state.completed);
-  if (zoo.animals.length || zoo.pens.length) completed.add('buy');
+  if (zoo.animals.length) completed.add('buy');
   if (zoo.pens.length) completed.add('build');
   if (!completed.has('settle') && zoo.pens.some(pen => pairInPen(zoo,pen))) completed.add('settle');
   if (zoo.stands.length) completed.add('stand');

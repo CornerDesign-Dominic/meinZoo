@@ -2,8 +2,8 @@ import { species } from './balance.js';
 
 // Nur die Adresse auswerten. Ob das Ziel im Spielstand existiert und wohin
 // „Zurück“ führt, entscheidet app.js anhand von Zoo und Browserverlauf.
-export const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiertafel', zucht: 'Zucht', automatik: 'Automatik' };
-const penRoute = (hash = window.location.hash) => hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|zucht|automatik))?$/);
+export const penSections = { verwaltung: 'Gehege verwalten', tiere: 'Tiere', statistik: 'Statistiken', zucht: 'Zucht', automatik: 'Automatik' };
+const penRoute = (hash = window.location.hash) => hash.match(/^#gehege-(\d+)(?:\/(verwaltung|tiere|statistik|zucht|automatik))?$/);
 export const penFromHash = (hash = window.location.hash) => Number(penRoute(hash)?.[1]) || null;
 export const penSection = (hash = window.location.hash) => penRoute(hash)?.[2] ?? '';
 export const animalFromHash = (hash = window.location.hash) => Number(hash.match(/^#tier-(\d+)$/)?.[1]) || null;

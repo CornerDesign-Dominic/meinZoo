@@ -23,8 +23,8 @@ Bis FB-04 liegen die Spielstände ausschließlich lokal unter einem Schlüssel j
 ## Spielstart
 
 1. Unter **Büro → Tiermarkt** Tiere mit Tiermünzen kaufen. Sie kommen zuerst ins **Übergangslager**.
-2. Im Zoo **+ Gehege** antippen und ein Tier aus dem Übergangslager auswählen, für dessen Art es noch kein Gehege gibt. Jedes neue Gehege startet mit drei Plätzen. Das ausgewählte Tier zieht direkt in sein Gehege ein.
-3. Weitere Tiere derselben Art ziehen über das **Übergangslager** oder über **Tiere einziehen lassen** im Gehegedetail ein.
+2. Unter **+ Gehege** die gewünschte Tierart wählen. Du kannst auch vor dem Tierkauf bauen. Das neue Gehege öffnet sich mit drei Plätzen. Beim Bau direkt aus der Tierakte oder dem Lager zieht das gewählte Tier ein.
+3. Unter **Tiere → Tier einsetzen → Aus Lager hinzufügen** ein oder mehrere Tiere auswählen und mit **Ins Gehege** bestätigen. **Statistiken** zeigt Besucher und Spenden des Geheges.
 4. Unter Haltung in der Tierakte die Haltungsgrenzen prüfen. Die Kapazität lässt sich später ausbauen.
 
 Ein erwachsenes, nicht eng verwandtes Paar reicht für die Zucht. Die männliche Fruchtbarkeit bestimmt die Versuche je Runde, die weibliche Fruchtbarkeit verändert die Artchance relativ um bis zu 25 %. Zuerst werden unterschiedliche geeignete Weibchen berücksichtigt. Nach einem Fehlschlag ist ein weiterer Versuch beim selben Weibchen möglich. Auch im vollen Gehege ist Zucht möglich. Unter Automatik stoppt „Zucht pausieren“ neue Versuche in diesem Gehege. Bestehende Trächtigkeiten laufen weiter.

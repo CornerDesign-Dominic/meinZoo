@@ -405,9 +405,21 @@ function addAnimal(zoo, kind, pen, sex, parents = null) {
   return animal;
 }
 
+// Eingelassene Gruppen behalten ihren Plan. Für den neuen Weg hinter dem
+// bisherigen Ausgang bekommen sie Gehzeit, ohne weitere Käufe oder Spenden.
+function extendWalk(zoo, id, type) {
+  for (const group of zoo.gate.groups) {
+    if (!group.route || group.until <= zoo.time) continue;
+    const duration = Math.round(rules.visitSeconds[type] * 1000 * (.85 + (group.id * 73 % 31) / 100));
+    (group.extensions ??= []).push({id, duration});
+    group.until += duration;
+  }
+}
+
 function openEnclosure(zoo, config) {
   const pen = { ...config, id: zoo.nextId++, globalId: globalId('pen') };
   zoo.pens.push(pen);
+  extendWalk(zoo, pen.id, 'enclosure');
   log(zoo, penName(zoo, pen) + ' eröffnet.');
   return pen;
 }
@@ -415,12 +427,17 @@ function openEnclosure(zoo, config) {
 export function buildEnclosure(zoo, animalId) {
   const animal = zoo.animals.find(item => item.id === animalId);
   if (!canBuildEnclosure(zoo, animal)) return null;
-  const { kind } = animal;
+  const pen = buildHabitat(zoo, animal.kind);
+  if (pen) assign(zoo, animalId, pen.id);
+  return pen;
+}
+
+export function buildHabitat(zoo, kind) {
+  if (!Object.hasOwn(enclosurePlans, kind) || hasEnclosure(zoo, kind)) return null;
   const { min: capacity, area, fence, basePrice: price } = enclosurePlans[kind];
   if (zoo.cash < price) return null;
   spend(zoo,price);
   const pen = openEnclosure(zoo, { kind, capacity, area, fence, climate: species[kind].climate });
-  assign(zoo, animalId, pen.id);
   return pen;
 }
 
@@ -441,6 +458,10 @@ export function demolish(zoo, id) {
   const index = zoo.pens.findIndex(pen => pen.id === id);
   if (index === -1 || residents(zoo, id).length > 0) return false;
   const [pen] = zoo.pens.splice(index, 1);
+  for (const group of zoo.gate.groups) {
+    const i=group.extensions?.findIndex(part=>part.id===id);
+    if (i>=0) group.until-=group.extensions.splice(i,1)[0].duration;
+  }
   for(const a of zoo.animals) if(a.pendingRelease?.pen===id) delete a.pendingRelease;
   log(zoo, penName(zoo, pen) + ' wurde abgerissen.');
   return true;
@@ -482,6 +503,37 @@ export function canAssign(zoo, animal, pen) {
   const housedElsewhere = zoo.animals.some(item => item.kind === animal.kind && item.pen !== null && item.pen !== pen.id);
   return !housedElsewhere && animals.length < pen.capacity && !atAdultLimit(zoo, pen, animal) &&
     (!animals.length || animals[0].kind === animal.kind);
+}
+
+// Prüfe die ganze Auswahl vor dem ersten Umzug. Jungtiere brauchen nur Platz.
+// Ein Index pro Auswahlvorgang, auch bei vielen Tieren im Übergangslager.
+export function moveCheck(zoo, pen) {
+  const members = residents(zoo,pen.id);
+  const byId = new Map(zoo.animals.map(a=>[a.id,a]));
+  const group = species[pen.kind].adultGroup;
+  const males = group.m[1] - adultCount(zoo,pen,'m');
+  const females = group.w[1] - adultCount(zoo,pen,'w');
+  const conflict = members.some(a=>a.kind!==pen.kind) ||
+    zoo.animals.some(a=>a.kind===pen.kind && a.pen!==null && a.pen!==pen.id);
+  return ids => {
+    if (conflict || new Set(ids).size !== ids.length) return 'Bitte neu auswählen.';
+    if (members.length + ids.length > pen.capacity) return 'Alle freien Plätze ausgewählt.';
+    const remaining = {m:males, w:females};
+    for (const id of ids) {
+      const a = byId.get(id);
+      if (!isInHolding(a) || a.kind !== pen.kind) return 'Tier nicht mehr verfügbar.';
+      if (lifeStage(zoo,a) !== 'Jungtier' && --remaining[a.sex] < 0)
+        return (a.sex === 'm' ? 'Männchen' : 'Weibchen') + ' · Grenze erreicht.';
+    }
+    return '';
+  };
+}
+
+export function assignGroup(zoo, ids, penId) {
+  const pen = zoo.pens.find(p => p.id === penId);
+  if (!pen || !ids.length || moveCheck(zoo,pen)(ids)) return false;
+  for (const id of ids) assign(zoo, id, penId);
+  return true;
 }
 
 export function assign(zoo, id, penId) {
@@ -633,6 +685,7 @@ export function buildStand(zoo,kind) {
   if(!stage || zoo.cash<stage.cost || zoo.stands.some(s=>s.kind===kind)) return false;
   spend(zoo,stage.cost);
   zoo.stands.push({globalId:globalId('shop'),id:zoo.nextId++,kind,level:1,invested:stage.cost});
+  extendWalk(zoo, zoo.stands.at(-1).id, 'stand');
   log(zoo,stage.name+' eröffnet.');
   return true;
 }

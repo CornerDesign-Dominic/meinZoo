@@ -52,18 +52,41 @@ function spawn(x, {id, size}) {
 }
 
 const panels=new Map();
+const panelWidths=new Map();
+
+// Das bisherige Wegende bleibt beim Anbau an derselben Stelle. Auch bei
+// mehreren Käufen läuft die Gruppe jeden zusätzlichen Abschnitt einzeln.
+export function exitSegment(group, clock, width, panelWidths) {
+  let end = group.until, right = width;
+  for (let i=(group.extensions?.length ?? 0)-1; i>=0; i--) {
+    const {id,duration} = group.extensions[i];
+    const start = end - duration, left = right - (panelWidths.get(id) ?? 0);
+    if (clock >= start) return {end, right, start, left};
+    end = start;
+    right = left;
+  }
+  return {end, right};
+}
 let clock=0;
 function position(v) {
   const g=v.group;
   const route=g.route??[];
   const index=(g.cursor??0)-1;
   const id=route[index];
+  const exit = index+1 >= route.length && g.extensions ? exitSegment(g,clock,width,panelWidths) : null;
+  if (exit?.start != null) {
+    v.x = exit.left + (exit.right-exit.left)*Math.min(1,(clock-exit.start)/(exit.end-exit.start));
+    v.state='walk';
+    v.direction='right';
+    v.y=laneY(v.lane);
+    return;
+  }
   const start=index<0?g.start:arrival(g,index);
-  const end=index+1<route.length?arrival(g,index+1):g.until;
+  const end=index+1<route.length?arrival(g,index+1):exit?.end??g.until;
   const wait=g.waits?.[index];
   const pause=wait?.duration??(g.stops?.[id]?Math.min(9000,(end-start)*.55):0);
   const left=panels.get(id)??width*(index+1)/(route.length+1);
-  const right=panels.get(route[index+1])??width*(index+2)/(route.length+1);
+  const right=exit?.right??panels.get(route[index+1])??width*(index+2)/(route.length+1);
   const fraction=Math.min(1,Math.max(0,(clock-start-pause)/(end-start-pause)));
   v.x=left+(right-left)*fraction;
   if(wait && clock<start+pause) {
@@ -160,7 +183,9 @@ export function attachVisitors(root,zoo) {
   scale=(parseFloat(getComputedStyle(layer).fontSize)||C.referenceHeight)/C.referenceHeight;
   width=track.clientWidth;
   panels.clear();
+  panelWidths.clear();
   for(const panel of track.querySelectorAll('[data-visitor-type]')) {
+    panelWidths.set(Number(panel.dataset.id),panel.offsetWidth);
     panels.set(Number(panel.dataset.id),panel.offsetLeft+panel.offsetWidth/2);
   }
   syncVisitors(zoo);

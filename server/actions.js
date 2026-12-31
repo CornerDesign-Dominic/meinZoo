@@ -27,6 +27,7 @@ const commands = {
     }))
   })},
   resume:{}, buy:{kind:known(game.species),sex:oneOf('m','w')},
+  'build-habitat':{kind:known(game.species)}, 'assign-group':{animalIds:selection,...pen},
   build:animal, assign:{...animal,...pen}, move:animal, raise:{...animal,slot:n=>n===null||count(n)},
   release:animal, 'release-holding':{animalIds:selection}, 'return':animal, analyze:animal,
   'cancel-release':animal, 'retry-release':animal, 'enclosure-upgrade':pen, demolish:pen,
@@ -56,6 +57,11 @@ export function apply(z,{action,args:a},now) {
     case 'layout':z.zooPlacement=getZooLayout({...z,zooPlacement:a.placement});return true;
     case 'resume': return true;
     case 'buy': return game.buy(z,a.kind,a.sex,now);
+    case 'build-habitat': return !!game.buildHabitat(z,a.kind);
+    case 'assign-group': {
+      const byId = new Map(z.animals.map(animal => [animal.globalId,animal.id]));
+      return game.assignGroup(z,a.animalIds.map(id=>byId.get(id)),p.id);
+    }
     case 'build': return !!game.buildEnclosure(z,subject.id);
     case 'assign': return game.assign(z,subject.id,p.id);
     case 'move': return game.moveToHolding(z,subject.id);
