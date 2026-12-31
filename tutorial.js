@@ -3,8 +3,8 @@ import { breedingPartners, canAssign, closeFamily, lifeStage, residents, isInHol
 
 // Der kurze Hinweis begleitet die Aktion. Die ausführliche Erklärung bleibt in der Hilfe.
 export const tutorialSteps = [
-  { id: 'buy', title: 'Wähle dein erstes Tier', explanation: 'Starte mit einer Art, für die du dir ein Paar leisten kannst.',
-    faq: 'Der Tiermarkt zeigt den Preis je Tier. Kaufe ein Männchen und ein Weibchen derselben Art. Gekaufte Tiere warten im Übergangslager. Über die Tierakte kannst du sie zum Kaufpreis zurückgeben.' },
+  { id: 'buy', title: 'Wähle dein erstes Tier', explanation: 'Bei „Empfohlen“ reicht dein Geld für ein Paar und das Gehege.',
+    faq: 'Jeder Kauf bringt dir ein Tier. Für ein Paar brauchst du ein Männchen (♂) und ein Weibchen (♀) derselben Art. Gekaufte Tiere warten im Übergangslager. Über die Tierakte kannst du sie zum Kaufpreis zurückgeben.' },
   { id: 'build', title: 'Baue deinem Tier ein Zuhause', explanation: 'Wähle dein Tier im Übergangslager.',
     faq: 'Du bezahlst das Gehege mit Zoogeld. Dein Tier zieht sofort ein. Unter Verwaltung kannst du weitere Plätze kaufen.' },
   { id: 'settle', title: 'Finde einen passenden Partner', explanation: 'Lass ein Männchen und ein Weibchen derselben Art zusammen einziehen.',

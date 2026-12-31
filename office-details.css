@@ -1,0 +1,27 @@
+/* The stand preview has its own image size. Prices stay inline at text height. */
+.gastronomy-build-summary .currency .chrome-icon,
+.stand-offer .currency .chrome-icon,
+.gastronomy-build-note .currency .chrome-icon,
+.office-finance-body .currency .chrome-icon,
+.finances-page .currency .chrome-icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.gastronomy-build-summary p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3em;
+}
+
+.gastronomy-build-summary strong,
+.stand-offer {
+  overflow-wrap: anywhere;
+}
+
+.stand-offer {
+  line-height: 1.4;
+  margin-bottom: .45rem;
+}

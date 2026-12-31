@@ -31,3 +31,13 @@ Ein Spieler soll am nächsten sichtbaren Schritt erkennen, wie er weiterspielt. 
 3. Zeige leere Aufgabenbereiche und inaktive Unteroptionen nicht an. Beim Zuklappen bleiben die gespeicherten Werte erhalten. Kosten, endgültige Folgen und aktive Regeln bleiben sichtbar.
 4. Prüfe jede Ansicht auf kleinen Handys, mit langen Tiernamen, großen Zahlen und leeren Beständen. Kein abgeschnittener Text, keine waagerechte Verschiebung. Ein Hinweis braucht neben Farbe eine verständliche Beschriftung.
 5. Prüfe dieselben Regeln für lokale und Cloud-Spielstände. Spieltexte dürfen versteckte Gene nicht verraten. Bei Änderungen an Navigation oder Begriffen auch Tutorial, Hilfe, Suche und zugängliche Beschriftungen abgleichen.
+
+## Kurze Beschriftungen und Bildsprache
+
+- Verwende die Spielschrift für Überschriften, die Leseschrift für Werte, Schaltflächen und Hinweise. Hebe Werte hervor und halte Einheit und Zahl zusammen. Das Prozentzeichen steht am Eingabefeld.
+- Zeige die Belegung im Titel der Tiertafel. Das Geschlecht steht einmal am Porträt. In Filtern und für Screenreader bleiben die Wörter erhalten. Lasse leere Gruppen, doppelte Überschriften und Personalkosten von null weg.
+- Ein Kaufbutton im Tiermarkt steht für genau ein Tier und zeigt Geschlecht, Aktion, Währung und Einzelpreis. „Empfohlen“ setzt ein bezahlbares Paar und Gehege voraus. Zeige den Zeitpunkt der Auffüllung erst beim Tageslimit.
+- Zeige bei Platzmangel den Ausbau, bei einer Sperre den fehlenden Betrag oder das fehlende Ansehen. Unterscheide ein fehlendes Geschlecht von Verwandtschaft, Erholung und pausierter Zucht. Eine Zuchtrunde garantiert keine Geburt.
+- Trenne sofort wirksame Schalter von Regeln, die gespeichert werden müssen. Zeige beim Auswildern Kosten je Tier, die Grenze zum Behalten und die endgültige Folge. Bewahre Entwürfe beim Schalten.
+- Herz mit Pfote steht für Zucht, Uhr für Wartezeit, Blatt mit Pfote für Auswilderung, Schloss für eine Sperre und Haken für bestätigtes Speichern. Im Tagebuch stehen Jungtier, Kerze und Münze für Geburt, Tod und Erstattung. Die Transportkiste kennzeichnet das Übergangslager.
+- Nutze ein Symbol nur, wenn es beim Erkennen hilft. Dekorative Bilder erhalten leeren Alternativtext. Prüfe neue Symbole bei 320 px und im PWA-Cache. Teste auch verborgene Optionen, fehlende Partner, die letzte Kaufmöglichkeit und den Wechsel über Mitternacht.

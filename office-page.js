@@ -1,3 +1,4 @@
+import { detailIcon } from './detail-icons.js';
 import { isInHolding, traitStatus } from './game.js';
 import { managementPages } from './routes.js';
 import { entranceScene } from './pixel-zoo.js';
@@ -14,10 +15,10 @@ export function officePage(zoo) {
     ['Tiere', [
       ['market', 'animal-market', 'Tiermarkt'],
       ['nursery', 'office-nursery', 'Aufzuchtstation', zoo.nurseryPlaces ?
-        zoo.animals.filter(a => a.nursery).length + ' / ' + zoo.nurseryPlaces + ' Plätze belegt' : 'Noch nicht gebaut'],
+        zoo.animals.filter(a => a.nursery).length + ' / ' + zoo.nurseryPlaces + ' belegt' : 'Station bauen'],
       ['holding', 'animal-holding', 'Übergangslager', waiting === 1 ? '1 Tier wartet' :
         waiting ? format.format(waiting) + ' Tiere warten' : 'Leer'],
-      ['genlabor', 'forschung', 'Genlabor', !zoo.research.unlocked ? 'Gesperrt' :
+      ['genlabor', 'forschung', 'Genlabor', !zoo.research.unlocked ? detailIcon('lock') + ' Freischalten' :
         unknown ? unknown + (unknown === 1 ? ' Analyse möglich' : ' Analysen möglich') : 'Alle Befunde bekannt'],
     ]],
     ['Bauen', [

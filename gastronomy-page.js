@@ -1,3 +1,4 @@
+import { detailIcon } from './detail-icons.js';
 import { concessions, levels, offer, stats } from './game.js';
 import { activeStandDesign, standDesigns, standScene } from './pixel-zoo.js';
 import { chromeIcon, escapeText } from './zoo-view.js';
@@ -15,9 +16,9 @@ export function standPage(zoo, stand) {
     '<div class="enclosure-fence-controls"><section class="enclosure-plaque shop-sign">' +
     '<h1 tabindex="-1">'+stage.name+'</h1><p>'+escapeText(design.label)+' · Stufe '+stand.level+'/'+levels.length+'</p></section>'+
     '<section class="detail-panel card shop-ledger"><h2>Dieser Zoo-Monat</h2><dl>'+
-    rows([['Verkäufe',sold],['Abbrüche',stand.lost??0],['In Bedienung & Warteschlange',stand.queue?.length??0],
-      ['Max. Verkäufe pro Monat',stage.capacity],['Umsatz',gold(sold*info.price)],['Wareneinsatz',gold(sold*info.goods)],
-      ['Personal / Monat',gold(stage.staff)],['Bedienzeit',Math.ceil(stage.service/1000)+' s']])+
+    rows([['Verkäufe',sold],['Abbrüche',stand.lost??0],['Anstehende Gäste',stand.queue?.length??0],
+      ['Max. Verkäufe pro Monat',stage.capacity],['Umsatz',gold(sold*info.price)],['Wareneinkauf',gold(sold*info.goods)],
+      ...(stage.staff ? [['Personal pro Monat',gold(stage.staff)]] : []),['Bedienzeit',Math.ceil(stage.service/1000)+' s']])+
     '</dl>'+standAction(zoo,stand.kind,stand,stats(zoo).reputation)+'</section></div></article>';
 }
 
@@ -35,21 +36,25 @@ function standAction(zoo,kind,stand,reputation) {
   if(!next)return '<p>Maximale Ausbaustufe erreicht.</p>';
   const locked=reputation<next.reputation;
   const action=stand?'stand-upgrade':'stand';
-  return '<p>'+next.name+' · bis zu '+format.format(next.capacity)+' Verkäufe pro Monat · '+next.staff+' Zoogeld Personalkosten</p>'+
+  const missing = Math.ceil(Math.round((next.reputation-reputation)*1e6)/1e5)/10;
+  const note = locked ?
+    '<span title="Ab '+format.format(next.reputation)+' Zoo-Ansehen">'+detailIcon('lock')+' Noch '+format.format(missing)+' Ansehen nötig</span>' :
+    zoo.cash<next.cost ? 'Noch '+gold(Math.ceil(next.cost-zoo.cash))+' nötig' : '';
+  return '<p class="stand-offer"><strong>'+next.name+'</strong> · Max. '+format.format(next.capacity)+' Verkäufe pro Monat'+
+    (next.staff?' · Personal '+gold(next.staff)+' pro Monat':'')+'</p>'+
     '<button type="button" class="primary wide gastronomy-build-action" data-action="'+action+'" data-kind="'+kind+
     '" data-id="'+(stand?.id??0)+'"'+(locked||zoo.cash<next.cost?' disabled':'')+'><span>'+(stand?'Ausbauen':'Bauen')+
-    '</span>'+gold(next.cost)+'</button><p class="gastronomy-build-note">'+
-    (locked?'Ab '+format.format(next.reputation)+' Zoo-Ansehen.':zoo.cash<next.cost?'Dir fehlen '+format.format(Math.ceil(next.cost-zoo.cash))+' Zoogeld.':'')+'</p>';
+    '</span>'+gold(next.cost)+'</button>'+(note?'<p class="gastronomy-build-note">'+note+'</p>':'');
 }
 
 export function gastronomyBuildPage(zoo) {
   const {reputation}=stats(zoo);
   const cards=Object.entries(concessions).map(([kind,info])=>{
     const stand=zoo.stands.find(s=>s.kind===kind);
-    const status=stand?offer(kind,stand.level).name+' · Stufe '+stand.level+'/'+levels.length:'Noch nicht gebaut';
+    const status=stand?'<strong>'+offer(kind,stand.level).name+' · Stufe '+stand.level+'/'+levels.length+'</strong>':'';
     return woodPanel(info.label,'<div class="gastronomy-build-summary"><span class="shop-thumb">'+
-      standScene(stand??{kind,id:0,level:1})+'</span><div><strong>'+status+'</strong><p>Preis '+info.price+
-      ' · Wareneinsatz '+info.goods+'</p></div></div>'+standAction(zoo,kind,stand,reputation));
+      standScene(stand??{kind,id:0,level:1})+'</span><div>'+status+'<p>Verkauf '+gold(info.price)+
+      '</p><p>Einkauf '+gold(info.goods)+'</p></div></div>'+standAction(zoo,kind,stand,reputation));
   }).join('');
   return '<article class="office-home gastronomy-build-page"><h1 class="page-title" tabindex="-1">Verkaufsstände bauen</h1>'+
     '<div class="detail-sections">'+cards+'</div></article>';

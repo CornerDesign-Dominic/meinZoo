@@ -11,19 +11,19 @@ export function ledgerRows(report) {
     ...(report.support?[['Gutschriften',gold(report.support)]]:[]),
     ['Einnahmen gesamt',gold(gross)],
     ...Object.entries({personnel:'Personal',feed:'Futter',medical:'Tiermedizin',maintenance:'Instandhaltung',
-      cleaning:'Reinigung',facilities:'Anlagenunterhalt',goods:'Wareneinsatz'}).map(([k,label])=>[label,gold(costs[k]??0)]),
+      cleaning:'Reinigung',facilities:'Anlagenunterhalt',goods:'Wareneinkauf'}).map(([k,label])=>[label,gold(costs[k]??0)]),
     ['Laufende Kosten',gold(sum(costs))],['Einmalausgaben',gold(report.expenses??0)],
-    ['Saldo',gold(report.net??gross-sum(costs))],
+    ['Saldo',gold(report.net??gross-sum(costs)-(report.expenses??0))],
   ];
 }
 
 export function financesPage(zoo, pending) {
   const projection=stats(zoo);
   const panel=(name,data)=>woodPanel(name,'<dl>'+rows(ledgerRows(data))+'</dl>',{bodyClass:'office-finance-body'});
-  return '<article class="office-home"><h1 class="page-title" tabindex="-1">Finanzen</h1>'+
+  return '<article class="office-home finances-page"><h1 class="page-title" tabindex="-1">Finanzen</h1>'+
     (zoo.outstanding?'<p>Offene Betriebskosten werden mit den nächsten Einnahmen verrechnet. '+gold(-cashBalance(zoo))+'</p>':'')+
     pending+woodPanel('Monatsbilanz','<dl>'+rows([
-      [zoo.ledger.net<0?'Verlust bisher':'Gewinn bisher',gold(Math.abs(zoo.ledger.net))],['Prognose pro Zoo-Monat',gold(projection.net)]
-    ])+'</dl><details><summary>Wie entsteht die Prognose?</summary><p>Sie gilt für den aktuellen Bestand ohne Einmalausgaben. Wartezeiten und Spenden verändern das Ergebnis.</p></details>')+
+      ['Bisheriger Saldo',gold(zoo.ledger.net)],['Prognose je Zoo-Monat',gold(projection.net)]
+    ])+'</dl><details><summary>Was zählt zur Prognose?</summary><p>Die Prognose zeigt den laufenden Betrieb deines Zoos. Einmalausgaben wie der Gehegebau zählen nur zum Saldo. Wartezeiten und Spenden können das Ergebnis verändern.</p></details>')+
     panel('Dieser Monat',zoo.ledger)+(zoo.lastLedger?panel('Vormonat',zoo.lastLedger):'')+'</article>';
 }

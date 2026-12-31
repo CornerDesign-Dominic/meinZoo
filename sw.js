@@ -1,7 +1,9 @@
-const cacheName = 'meinzoo-v210-7485c294538c5c9f';
+const cacheName = 'meinzoo-v211-7485c294538c5c9f';
 const files = ['./', './index.html', './app.js', './game.js', './genetics.js', './routes.js', './identity.js', './balance.js', './tours.js', './trading.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './species.css', './species-data.js', './species-rules.js', './species-images.js', './image-versions.js',
   './species-catalog.js', './wiki-page.js', './office-page.js', './finance-page.js', './gastronomy-page.js', './view-helpers.js',
+  './detail-icons.js', './details.css', './pen-details.css', './office-details.css',
+  ...['breeding', 'clock', 'release', 'lock', 'saved', 'death'].map(name => './assets/ui-detail-' + name + '.webp'),
   './tutorial.js', './tutorial-ux.css', './assets/ui-task-book.webp',
   './app-check.js', './cloud-status.js', './cloud-status.css', './cloud-client.js', './account-page.js', './test-grant.js', './account-session.js', './firebase-auth.js', './firebase-config.js',
   './assets/pixel-visitor-atlas.webp',

@@ -6,7 +6,7 @@ import { escapeText } from './zoo-view.js';
 const forms = {
   login: { title: 'Anmelden', alternate: 'register', alternateLabel: 'Gastzoo verknüpfen' },
   register: { title: 'Gastzoo verknüpfen', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
-  reset: { title: 'Link zum Zurücksetzen senden', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
+  reset: { title: 'Link senden', alternate: 'login', alternateLabel: 'Zur Anmeldung' },
 };
 
 function errorMessage(error) {
@@ -42,7 +42,7 @@ function signedOutForm(mode, email) {
 }
 
 function signedInControls(user) {
-  const status = user.emailVerified ? 'E-Mail bestätigt' : 'Bitte bestätige deine E-Mail-Adresse über den Link in der Bestätigungsmail.';
+  const status = user.emailVerified ? 'E-Mail bestätigt' : 'Bestätige deine E-Mail-Adresse über den Link in der E-Mail.';
   return '<strong class="account-email">' + escapeText(user.email ?? '') + '</strong><p>' + status + '</p>' +
     '<div class="account-actions">' + (user.emailVerified ? '' :
       '<button type="button" class="secondary" data-account-action="resend">Bestätigung erneut senden</button>' +
@@ -66,8 +66,9 @@ function deletionForm(user){
 
 export function mountAccountPage(container, localTest=null) {
   container.innerHTML = '<section class="office-home account-page"><h1 class="page-title" tabindex="-1">Spielerkonto</h1>' +
-    '<div class="wood-panel"><div class="wood-panel-heading"><h2>MeinZoo-Konto</h2></div><div class="wood-panel-body">' +
-    (cloudEnabled?'<p>Dein Zoo wird in der Cloud gespeichert.</p>':'<p>Dein Zoo ist aktuell nur auf diesem Gerät gespeichert. Es gibt noch keine Cloud-Sicherung.</p>')+'<div class="account-content"></div>' +
+    '<div class="wood-panel"><div class="wood-panel-heading"><h2>' +
+    (cloudEnabled ? 'Cloud-Speicherung' : 'Nur auf diesem Gerät') +
+    '</h2></div><div class="wood-panel-body"><div class="account-content"></div>' +
     '<p class="account-status" role="status"></p></div></div></section>';
   const page = container.querySelector('.account-page');
   const content = page.querySelector('.account-content');
@@ -80,9 +81,9 @@ export function mountAccountPage(container, localTest=null) {
   function render() {
     const user = account.auth.currentUser;
     content.innerHTML = user.isAnonymous ?
-      '<strong>Du spielst als Gast</strong><p>' + (mode === 'register' ?
-        'Verknüpfe diesen Zoo mit deiner E-Mail-Adresse. Dein Fortschritt bleibt erhalten.' :
-        'Bei der Anmeldung wechselst du zum Zoo dieses Kontos. Dein Gastzoo bleibt auf diesem Gerät getrennt gespeichert.') +
+      '<strong>Gast</strong><p>' + (mode === 'reset' ? 'Passwort per E-Mail zurücksetzen.' :
+        mode === 'register' ? 'Verknüpfe deinen Zoo mit deiner E-Mail-Adresse. Dein Fortschritt bleibt erhalten.' :
+        'Du wechselst zum Zoo des Kontos. Dein Gastzoo bleibt auf diesem Gerät getrennt gespeichert.') +
       '</p>' + signedOutForm(mode, email) : signedInControls(user);
     if(localTest?.available())content.insertAdjacentHTML('beforeend',
       '<details><summary>Testguthaben einlösen</summary><form class="account-form" data-test-grant><label>Testcode<input name="code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" required></label><button class="secondary" type="submit">Einlösen</button></form></details>');
