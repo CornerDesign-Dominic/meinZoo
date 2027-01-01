@@ -26,13 +26,13 @@ test('one store per type, thresholds, funds and maximum level',()=>{
   z.cash=0;
   assert.ok(!upgradeStand(z,s.id));
   z.cash=100000;
-  for(const level of [2,3,4,5]){
+  for(const level of [2,3]){
     const before=z.cash;
     assert.ok(upgradeStand(z,s.id));
     assert.equal(before-z.cash,offer(s.kind,level).cost);
   }
   assert.ok(!upgradeStand(z,s.id));
-  assert.equal(s.level,5);
+  assert.equal(s.level,3);
 });
 
 test('legacy duplicates refund only once and preserve designs and first ID',()=>{
@@ -50,36 +50,20 @@ test('legacy duplicates refund only once and preserve designs and first ID',()=>
   }
 });
 
-test('a family orders once per person, abandons excessive waits, pays at completion',()=>{
-  const s={kind:'drinks',level:1},g={wants:{drinks:3},until:90000};
-  processOrder(s,g,0,0);
-  processOrder(s,g,0,100);
-  assert.equal(s.requests,3);
+test('Family checkout is atomic, full lines reject exactly once',()=>{
+  const s=setup().stands[0], a={id:1,size:3,wants:{drinks:2},until:0};
+  processOrder(s,a,0,0);
+  const b={id:2,size:1,wants:{drinks:1},until:0};
+  processOrder(s,b,0,0);
+  processOrder(s,b,0,0);
   assert.equal(s.lost,1);
-  const tick=end=>trade({stands:[s],gate:{groups:[]}}, {},end);
-  assert.equal(tick(29999).sales.drinks,0);
-  assert.equal(tick(30000).sales.drinks,2);
-  assert.equal(tick(30000).sales.drinks,0);
-  assert.equal(tick(60000).costs.goods,1);
-  assert.equal(s.sold,2);
-});
-
-for(const [kind,info] of Object.entries(concessions))test(kind+' improves after staff and goods at high demand',()=>{
-  let prior=0;
-  const results=[];
-  for(const level of [1,2,3,4,5]){
-    const s={kind,level};
-    const stage=offer(kind,level);
-    for(let t=0;t<MONTH;t+=2000)processOrder(s,{wants:{[kind]:1},until:t+90000},0,t);
-    const ledger=trade({stands:[s],gate:{groups:[]}}, {},MONTH);
-    const profit=ledger.sales[kind]-ledger.costs.goods-stage.staff;
-    assert.ok(profit>prior);
-    assert.ok(s.sold<=stage.capacity && s.sold>=stage.capacity-1);
-    assert.ok(s.lost>0);
-    results.push(profit);
-    prior=profit;
-  }
-  console.log(info.label,results);
+  assert.equal(s.declined,1);
+  const run=t=>trade({stands:[s],gate:{groups:[]}},null,t);
+  assert.equal(run(a.until-1).sales.drinks,0);
+  const result=run(a.until);
+  assert.equal(result.sales.drinks,4);
+  assert.equal(result.costs.goods,2);
+  assert.equal(run(a.until+1).sales.drinks,0);
 });
 
 test('adult and juvenile operating rates, thresholds and idle pens',()=>{
@@ -109,7 +93,7 @@ test('online, offline and repeated reload agree on receipts, queues, expenses an
   close(report.net,report.tickets+report.donations+sum(report.sales)-sum(report.costs));
   close(report.net,cashBalance(z)-before);
   close(z.lastLedger.net,cashBalance(z)-100000);
-  assert.equal(z.lastLedger.expenses,8000);
+  assert.equal(z.lastLedger.expenses,6000);
   assert.equal(z.ledger.net,0);
   collectReturnReport(z,report);
   const reload=loadGame(JSON.parse(JSON.stringify(z)));

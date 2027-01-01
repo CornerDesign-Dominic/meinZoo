@@ -1,6 +1,6 @@
 import { globalId, founderOrChild, ensureIdentities, departing } from './identity.js';
-import { offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
-import { operating } from './balance.js';
+import { averageService, menuOf, priceOf, chanceAt, offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
+import { operating, standExtras, levels } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
 import { attractions, planTour, visitPens, tourGeometry, rerouteVisitors, stepLength, repairLegacyTours } from './tours.js';
 import { getZooLayout } from './zoo-layout.js';
@@ -151,7 +151,7 @@ export function loadGame(saved, now = Date.now()) {
   let refund=0;
   zoo.stands=zoo.stands.filter(stand=>{
     const existing=byKind.get(stand.kind);
-    const info=concessions[stand.kind];
+    const info=concessions[stand.kind]??{cost:2000,legacy:700};
     stand.level??=1;
     stand.invested??=zoo.gate?info.cost:info.legacy;
     if(!existing){byKind.set(stand.kind,stand);return true;}
@@ -165,6 +165,7 @@ export function loadGame(saved, now = Date.now()) {
   }
   zoo.gate ??= newGate();
   repairLegacyTours(zoo);
+  migrateStands(zoo);
   for (const animal of zoo.animals) {
     delete animal.enteredAt;
     // The old UI exposed the trait. Never charge for previously visible information.
@@ -323,11 +324,19 @@ export function stats(zoo) {
   const {site, occupied, staff, reputation, guests, ticketPrice, feed, shops, animalCount} = economyBase(zoo);
   const tickets = guests * ticketPrice;
   let goods=0;
-  const sales=Object.fromEntries(shops.map(({kind,info,stand,stage})=>{
-    const demand=guests*info.demand;
-    const units=Math.min(demand,stage?.capacity??0);
-    goods+=units*info.goods;
-    return [kind,{units,coverage:demand?units/demand:0,revenue:units*info.price,perStand:stand?[{stand,units}]:[]}];
+  // Monatsprognose. Nur abgeschlossene Käufe fließen in die echte Bilanz ein.
+  const sales=Object.fromEntries(shops.map(({kind,stand})=>{
+    if(!stand)return [kind,{units:0,coverage:0,revenue:0,perStand:[]}];
+    const menu=menuOf(stand);
+    const expected=f=>menu.reduce((n,p)=>n+chanceAt(p,priceOf(stand,p))*f(p)/100,0)/menu.length;
+    const chance=expected(()=>1), demand=guests*chance;
+    const groups=rules.groupSizes;
+    const buyers=groups.reduce((n,size)=>n+1-(1-chance)**size,0);
+    const batch=buyers ? chance*sum(groups)/buyers : 0;
+    const units=Math.min(demand,MONTH*batch/(averageService(stand)+1000));
+    const coverage=demand?units/demand:0;
+    goods+=guests*coverage*expected(p=>p.goods);
+    return [kind,{units,coverage,revenue:guests*coverage*expected(p=>priceOf(stand,p)),perStand:[{stand,units}]}];
   }));
   const costs=runningCosts(occupied,animalCount,guests,feed,staff,Math.max(0,guests-operating.threshold));
   costs.goods=goods;
@@ -693,6 +702,73 @@ export function credit(zoo,amount) {
   book(zoo,amount,0,0);
   zoo.ledger.support+=amount;
   zoo.ledger.net+=amount;
+}
+
+// Alte Ausgaben einmalig gutschreiben, bevor die neuen Laufwege berechnet werden.
+export function migrateStands(zoo) {
+  const changed=zoo.stands.some(s=>s.kind==='merch'||s.level>levels.length);
+  const old=changed&&tourGeometry(zoo);
+  let refund=0;
+  zoo.stands=zoo.stands.filter(s=>{
+    if(s.kind==='merch'){
+      refund+=(s.invested??2000)+5*(s.queue?.length??0);
+      return false;
+    }
+    const info=concessions[s.kind];
+    if(s.level>levels.length){
+      const cap=levels.reduce((n,l)=>n+l.factor*info.cost,0);
+      refund+=Math.max(0,(s.invested??cap)-cap);
+      s.invested=Math.min(cap,s.invested??cap);
+      s.level=levels.length;
+    }
+    if(s.lines?.[1]){
+      s.lines={0:[...s.lines[0]??[],...s.lines[1]].sort((a,b)=>a-b)};
+    }
+    if(s.sold && s.revenue==null){
+      const p=info.products[0];
+      s.revenue=s.sold*p.price;
+      s.goods=s.sold*p.goods;
+      s.units={[p.id]:s.sold};
+    }
+    return true;
+  });
+  if(refund){
+    credit(zoo,refund);
+    log(zoo,'Standumbau abgeschlossen. '+refund+' Zoogeld erstattet.');
+  }
+  if(changed){
+    zoo.zooPlacement=getZooLayout(zoo);
+    rerouteVisitors(zoo,old,tourGeometry(zoo));
+  }
+  return refund;
+}
+
+export function configureStand(zoo,id,setting,product,value) {
+  const s=zoo.stands.find(b=>b.id===id);
+  if(!s || !Number.isSafeInteger(value))return false;
+  const stage=offer(s.kind,s.level);
+  if(setting==='places'||setting==='register'){
+    const start=setting==='places'?1:0, current=s[setting]??start;
+    const cost=standExtras[setting][current-start];
+    if(product || value!==current+1 || value>stage[setting] || !cost || zoo.cash<cost)return false;
+    spend(zoo,cost);
+    s[setting]=value;
+    return true;
+  }
+  const p=concessions[s.kind].products.find(p=>p.id===product);
+  if(!p)return false;
+  if(setting==='price'){
+    if(value<p.goods || value>p.price+3 || value===priceOf(s,p))return false;
+    (s.prices??={})[product]=value;
+    return true;
+  }
+  if(setting!=='menu'||![0,1].includes(value))return false;
+  const active=menuOf(s).map(x=>x.id);
+  if(active.includes(product)===Boolean(value))return false;
+  const menu=value ? [...(stage.slots===1?[]:active),product] : active.filter(x=>x!==product);
+  if(!menu.length || menu.length>stage.slots)return false;
+  s.menu=menu;
+  return true;
 }
 
 export function buildStand(zoo,kind) {
@@ -1112,6 +1188,8 @@ function simulate(zoo, delta, report, preview=false) {
     const fixed=runningCosts(economy.occupied,economy.animalCount,0,economy.feed,economy.staff,0);
     const variable=runningCosts(economy.occupied,0,count,0,0,extra);
     variable.personnel=extra*operating.extra*economy.occupied;
+    if(economy.occupied)for(const {stand,stage} of economy.shops)if(stand)
+      stand.staffPaid=(stand.staffPaid??0)+stage.staff*share;
     ledger.tickets=paid;
     ledger.donations=donations;
     for(const k of Object.keys(fixed)) ledger.costs[k]=fixed[k]*share+variable[k];
@@ -1127,7 +1205,8 @@ function simulate(zoo, delta, report, preview=false) {
       zoo.lastLedger=zoo.ledger;
       zoo.ledger=newLedger();
       for(const s of zoo.stands){
-        s.sold=s.requests=s.lost=0;
+        s.sold=s.requests=s.lost=s.declined=s.staffPaid=s.goods=s.revenue=0;
+        s.units={};
       }
     }
   }

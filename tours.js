@@ -1,3 +1,4 @@
+import { planOrders } from './trading.js';
 import { concessions, economyRules as rules, standWidth } from './balance.js';
 import { zooLayoutSections } from './zoo-layout.js';
 
@@ -56,12 +57,7 @@ export function planTour(group, site, rate=rules.giftChance) {
     group.pace=walkingPace(group.id);
     group.until=group.start+remainingDuration(group,site.geometry);
   }
-  group.wants={};
-  for(const [kind,info] of Object.entries(concessions)) {
-    let count=0;
-    for(let i=0;i<group.size;i++) if(draw()<info.demand) count++;
-    group.wants[kind]=count;
-  }
+  planOrders(group,site.shops?.values()??[],draw);
 }
 
 // Layoutkoordinaten in Gehsekunden bei normalem Tempo. Die einmalige
@@ -73,7 +69,7 @@ const habitatScale = {
 };
 // Wird eine Station angehängt, wächst nur die Reststrecke. Die Ankunft
 // an bereits eingeplanten Stationen bleibt dabei unverändert.
-export const stepLength = item => Object.hasOwn(concessions,item.kind) ?
+export const stepLength = item => (item.kind==='merch'||Object.hasOwn(concessions,item.kind)) ?
   rules.visitSeconds.stand*standWidth(item.level??1)/70 :
   rules.visitSeconds.enclosure*(habitatScale[item.kind] ?? 1);
 const walkingPace = id => 850 + (id * 73 % 31)*10;

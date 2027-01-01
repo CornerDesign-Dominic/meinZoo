@@ -1,90 +1,97 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, loadGame, buildStand, upgradeStand, buy, buildEnclosure, concessions, standWidth } from '../game.js';
-import { processOrder, laneCount, serviceTime, waitingParties, previewStand, trade, advanceTime } from '../trading.js';
-import { tourGeometry, planTour, attractions, arrival, walkSegment, visitPens, stepLength } from '../tours.js';
+import { newGame, loadGame, buildStand, configureStand, standWidth } from '../game.js';
+import { processOrder, planOrders, menuOf, averageService, chanceAt, serviceTime, waitingParties, trade } from '../trading.js';
+import { tourGeometry, planTour, attractions, arrival, walkSegment, visitPens } from '../tours.js';
 
-function order(stand,id,time=0,count=1) {
-  const group={id,size:count,wants:{[stand.kind]:count},until:time};
-  processOrder(stand,group,0,time);
-  return group;
-}
+import { buttonCommand } from '../cloud-client.js';
+import { validate, apply } from '../server/actions.js';
 
-test('All 15 stands have shared widths, reproducible party times and the intended number of sellers',()=>{
-  for(const kind of Object.keys(concessions)) for(let level=1;level<=5;level++){
-    const stand={id:37,kind,level};
-    const width=[30,40,50,60,70][level-1];
-    assert.equal(standWidth(level),width);
-    assert.equal(stepLength(stand),18*width/70);
-    assert.equal(laneCount(stand),level>=4?2:1);
-    const durations=new Set();
-    for(let id=1;id<=100;id++){
-      const g=order({...stand},id,0,3);
-      const duration=serviceTime(stand,g);
-      assert.ok(duration>=2500 && duration<=3500);
-      assert.equal(g.until,duration);
-      assert.equal(g.waits[0].service,duration);
-      assert.equal(order({...stand},id).until,duration);
-      durations.add(duration);
-    }
-    assert.ok(durations.size>50);
-  }
-});
-
-test('Two counters select shortest line, favor earlier finish on ties, one shared limit',()=>{
-  const stand={id:11,kind:'drinks',level:4};
-  const first=order(stand,1),second=order(stand,2);
-  assert.equal(first.waits[0].lane,0);
-  assert.equal(second.waits[0].lane,1);
-  assert.equal(first.waits[0].position,0);
-  assert.equal(second.waits[0].position,0);
-  const ahead=first.until<second.until ? first : second;
-  const before=structuredClone(stand), forecast=order(previewStand(stand),3);
-  assert.deepEqual(stand,before);
-  const third=order(stand,3),fourth=order(stand,4);
-  assert.deepEqual(forecast,third);
-  assert.equal(third.waits[0].lane,ahead.waits[0].lane);
-  assert.equal(third.waits[0].position,1);
-  assert.equal(third.until,ahead.until+advanceTime+third.waits[0].service);
-  assert.notEqual(fourth.waits[0].lane,third.waits[0].lane);
-  order(stand,5); order(stand,6);
-  assert.equal(order(stand,7).waits,undefined);
-  assert.equal(waitingParties(stand),6);
-  assert.equal(stand.queue.length,6);
-  const z={stands:[stand],gate:{groups:[]}};
-  trade(z,{},ahead.until);
-  assert.equal(waitingParties(stand),5);
-  trade(z,{},100000);
-  assert.equal(waitingParties(stand),0);
-  assert.equal(stand.sold,6);
-  assert.equal(stand.lost,1);
-});
-
-test('Upgrading an occupied stand preserves current serving time and opens a second lane',()=>{
+test('Stand settings are validated against the server zoo and paid only once',()=>{
   const z=newGame(0);
-  z.cash=1e6;
+  buildStand(z,'food');
+  const id=z.stands[0].id;
+  function command(setting,value,product=''){
+    const [action,args]=buttonCommand(z,{action:'stand-setting',setting,id,product,value:String(value)});
+    return validate({action,args,zooId:'z',requestId:'r',revision:0});
+  }
+  assert.ok(apply(z,command('price',6,'burger')));
+  assert.equal(z.stands[0].prices.burger,6);
+  assert.ok(!apply(z,command('price',3,'orange')));
+  assert.throws(()=>command('price',-1,'burger'));
+  assert.ok(!apply(z,command('places',2)));
+  const cash=z.cash, upgrade=command('register',1);
+  assert.ok(apply(z,upgrade));
+  assert.ok(!apply(z,upgrade));
+  assert.equal(z.cash,cash-100);
+});
+
+test('Each visitor picks one product, then rolls once at the price on entry',()=>{
+  const z=newGame(0);
+  buildStand(z,'food');
+  const s=z.stands[0],g={id:2,size:3,until:0};
+  const set=(k,p,v)=>configureStand(z,s.id,k,p,v);
+  assert.ok(set('menu','burger',1));
+  assert.deepEqual(menuOf(s).map(p=>p.id),['burger']);
+  assert.ok(!set('menu','burger',0));
+  assert.ok(!set('price','lemon',2));
+  assert.ok(!set('price','burger',2));
+  s.level=2;
+  assert.ok(set('menu','hotdog',1));
+  assert.ok(set('price','burger',6));
+  const draws=[0,.69,.8,.55,.99,.54];
+  planOrders(g,[s],()=>draws.shift());
+  assert.deepEqual(draws,[]);
+  assert.deepEqual(g.orders.food,[{id:'hotdog',price:4},{id:'burger',price:6}]);
+  assert.ok(set('menu','burger',0));
+  assert.ok(set('price','burger',3));
+  processOrder(s,g,0,0);
+  const restored=loadGame(JSON.parse(JSON.stringify(z)));
+  assert.equal(trade(restored,null,g.until).sales.food,10);
+  assert.deepEqual(restored.stands[0].units,{hotdog:1,burger:1});
+  assert.equal(restored.stands[0].goods,5);
+  assert.equal(chanceAt(menuOf(s)[0],2),100);
+});
+
+test('Upgrades require funds and respect each level. Existing visits retain service duration',()=>{
+  const z=newGame(0);
   buildStand(z,'drinks');
-  buy(z,'ibex','m',0);
-  buildEnclosure(z,z.animals[0].id);
-  for(let i=0;i<200;i++)z.animals.push({...z.animals[0],id:100+i});
-  const stand=z.stands[0];
-  stand.level=3;
-  const site=attractions(z,[],()=>0);
-  const g={id:11,start:0,size:1};
-  planTour(g,site);
-  g.wants.drinks=1;
-  z.gate.groups.push(g);
-  z.time=arrival(g,0)+1000;
-  trade(z,site,z.time);
-  visitPens(z,site,z.time);
-  const before=walkSegment(g,z.time,site.geometry);
-  assert.ok(upgradeStand(z,stand.id));
-  const next=tourGeometry(z);
-  const after=walkSegment(g,z.time,next);
-  assert.equal(after.depart,before.depart);
-  assert.equal(after.from,next.centers.get(stand.id));
-  assert.equal(order(stand,1,z.time).waits[0].lane,1);
-  assert.equal(stand.requests,2);
+  const s=z.stands[0], set=(k,v)=>configureStand(z,s.id,k,'',v);
+  const g={id:4,until:0,wants:{drinks:1}};
+  processOrder(s,g,0,0);
+  const finish=serviceTime(s,g);
+  z.cash=0;
+  assert.ok(!set('register',1));
+  z.cash=10000;
+  for(let i=1;i<=3;i++){
+    s.level=i;
+    assert.equal(standWidth(i),20+i*10);
+    if(i>1)assert.ok(set('places',i));
+    assert.ok(!set('places',i+1));
+    assert.ok(!set('register',2*i));
+    assert.ok(set('register',2*i-1));
+    assert.ok(set('register',2*i));
+    assert.ok(!set('register',2*i+1));
+    assert.equal(averageService(s),5000-i*200);
+  }
+  assert.equal(s.queue[0].finish,finish);
+  assert.equal(serviceTime(s,g),finish-600);
+  assert.equal(z.cash,7900);
+});
+
+test('V215 refunds retired buildings and upper levels only once',()=>{
+  const z=newGame(0);
+  buildStand(z,'drinks');
+  const cash=z.cash;
+  Object.assign(z.stands[0],{level:5,invested:31000,lines:{0:[1],1:[2]},queue:[1,2]});
+  z.stands.push({id:42,level:2,kind:'merch',invested:6000,lines:{},queue:[1]});
+  const a=loadGame(z), b=loadGame(structuredClone(a));
+  for(const copy of [a,b]){
+    assert.equal(copy.cash,cash+30005);
+    assert.deepEqual(copy.stands.map(s=>s.level),[3]);
+    assert.deepEqual(copy.stands[0].lines,{0:[1,2]});
+    assert.ok(!buildStand(copy,'merch'));
+  }
 });
 
 test('V214 stand resize on load preserves pending sales and current checkout exactly once',()=>{

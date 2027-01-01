@@ -127,7 +127,7 @@ export function initialDocuments(z,uid) {
     const summary=enclosureDocument(z,p,groups.get(p.id));
     put(paths.enclosures(id,p.globalId),summary);
   }
-  for(const {queue,lines,requests,lost,sold,...building} of z.stands)
+  for(const {queue,lines,requests,lost,sold,declined,staffPaid,goods,revenue,units,...building} of z.stands)
     put(paths.buildings(id,building.globalId),building);
   for(const [kind,records] of Object.entries(z.breedingBook))put(paths.records(id,kind),records);
   if(z.taskBook)put(paths.missions(id,'book'),z.taskBook);

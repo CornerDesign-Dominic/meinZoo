@@ -27,7 +27,7 @@ import { pairInPen, partnerChoice, pairOffer, breedingOverview, tutorialSteps, t
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { applyZooLayout, DAY, MONTH, economyRules, species, buildHabitat, moveCheck, assignGroup,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
-  tick, resumeZoo, buildStand, upgradeStand, offer, lifeStage, residentsByPen, residents, penName, adultCount, atAdultLimit, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
+  tick, resumeZoo, buildStand, configureStand, upgradeStand, offer, lifeStage, residentsByPen, residents, penName, adultCount, atAdultLimit, enclosurePlans, buildEnclosure, enclosureInfo, enclosureUpgradePrice, upgradeEnclosure, canBuildEnclosure, hasEnclosure,
   geneQuality, animalAppeal, charismaBonus, sizeBonus, visibleAlbinoChance, traitStatus, analyzeAnimal, pregnancyRate, breedingPartners,
   researchStationCost, unlockResearch, setBreedingAutomation,
   collectReturnReport,
@@ -1908,6 +1908,7 @@ function runAction(data) {
       stand.design = data.design;
       return 'Design übernommen.';
     }
+    case 'stand-setting': return configureStand(zoo,id,data.setting,data.product??'',Number(data.value)) && 'Gespeichert.';
     case 'stand-upgrade': return upgradeStand(zoo,id) && 'Verkaufsstand ausgebaut.';
     case 'stand': return buildStand(zoo, data.kind) && 'Stand eröffnet.';
     case 'buy': return buy(zoo, data.kind, data.sex) && 'Tier wartet im Übergangslager.';
@@ -2257,7 +2258,7 @@ function refresh(returning = false) {
     return JSON.stringify([zoo.log[0],
       office==='finanzen' && zoo.ledger.net,
       office==='gastronomie-bauen' && zoo.cash,
-      activeStandId && [standById(activeStandId)?.sold,standById(activeStandId)?.lost,waitingParties(standById(activeStandId)??{}),zoo.cash],
+      activeStandId && [standById(activeStandId)?.declined,standById(activeStandId)?.sold,standById(activeStandId)?.lost,waitingParties(standById(activeStandId)??{}),zoo.cash],
       section==='zucht' && zoo.animals.filter(a=>a.pen===activePenId).map(a=>[a.retryAt>zoo.time, a.nextAttempt && realDuration(a.nextAttempt-zoo.time), a.pregnancy && realDuration(a.pregnancy.due-zoo.time)]),
       section==='statistik' && zoo.gate.records?.[activePenId],
       selected && zoo.gate.animals?.[selected.id],

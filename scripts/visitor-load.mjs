@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import {
   newGame, species, enclosurePlans, concessions, buildStand, advance, resumeZoo,
-  loadGame, stats, visitorCounts, applyZooLayout, DAY, MONTH, offer
+  loadGame, stats, visitorCounts, applyZooLayout, DAY, MONTH
 } from '../game.js';
 import { tourGeometry, walkSegment } from '../tours.js';
 
@@ -34,7 +34,7 @@ function fixture(count) {
   const order = z.pens.map(p=>p.id);
   for (const [i,kind] of Object.keys(concessions).entries()) {
     assert.ok(buildStand(z,kind));
-    z.stands.at(-1).level=5;
+    Object.assign(z.stands.at(-1),{level:3,places:3,register:6,menu:concessions[kind].products.map(p=>p.id)});
     order.splice(Math.round(count*(.15+.3*i)),0,z.stands.at(-1).id);
   }
   z.zooPlacement = { order, groups:[] };
@@ -89,7 +89,7 @@ function benchmark(count) {
     for(const [id,x] of positions(z)) {
       if(before.has(id)) assert.ok(x+1e-7>=before.get(id),'backtracking: '+id);
     }
-    for(const s of z.stands) assert.ok((s.queue?.length??0)<=offer(s.kind,s.level).queue);
+    for(const s of z.stands) assert.ok((s.queue?.length??0)<=s.places);
   }
   assert.ok(z.stands.every(s=>s.sold>0));
   const restored=loadGame(JSON.parse(JSON.stringify(z)),z.updated);

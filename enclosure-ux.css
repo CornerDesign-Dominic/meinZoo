@@ -948,3 +948,23 @@
 .pending-release{padding:10px 0;border-top:1px solid #a87c50}
 .pending-release .detail-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pending-release .chrome-icon,.release-settings .chrome-icon{width:20px;height:20px}
+
+.shop-product,.shop-extra {
+  border-top: 1px solid #99653166;
+  padding: 8px 0;
+}
+.shop-product > div,.shop-extra,.shop-price {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.shop-product > div + div {margin-top:5px}
+.shop-ledger button[data-action="stand-setting"] {
+  width:auto;
+  min-width:44px;
+  min-height:44px;
+  padding:4px 10px;
+}
+.shop-price button {font-size:1.3rem}

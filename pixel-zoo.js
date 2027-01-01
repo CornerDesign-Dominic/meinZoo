@@ -87,7 +87,6 @@ function orientations(normal, reverse) {
   return { [normal]: {label:'Original'}, [reverse]: {label:'Gespiegelt', mirror:true} };
 }
 export const standDesigns = {
-  merch: orientations('plush','balloons'),
   drinks: orientations('lemonade','coffee'),
   food: orientations('bakery','grill'),
 };

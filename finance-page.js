@@ -6,7 +6,7 @@ export function ledgerRows(report) {
   const gross=report.tickets+report.donations+sum(report.sales)+(report.support??0);
   return [
     ['Eintritt',gold(report.tickets)],
-    ...Object.entries(report.sales).map(([kind,value])=>[concessions[kind].label,gold(value)]),
+    ...Object.entries(report.sales).filter(([kind,v])=>concessions[kind]||v).map(([kind,value])=>[concessions[kind]?.label??'Frühere Verkäufe',gold(value)]),
     ['Spenden',gold(report.donations)],
     ...(report.support?[['Gutschriften',gold(report.support)]]:[]),
     ['Einnahmen gesamt',gold(gross)],

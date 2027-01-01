@@ -34,6 +34,7 @@ const commands = {
   'breeding-automation':{...pen,setting:oneOf('breedingPaused','storeMatured','refillBreeders'),enabled:v=>typeof v==='boolean'},
   'configure-release':{...pen,reserve:count,settings:v=>exact(v,settings)},
   stand:{kind:known(game.concessions)}, 'stand-upgrade':stand,
+  'stand-setting':{...stand,setting:oneOf('places','register','price','menu'),product:oneOf('',...Object.values(game.concessions).flatMap(c=>c.products.map(p=>p.id))),value:count},
   'entrance-design':{design:known(entranceDesigns)}, 'stand-design':{...stand,design:id},
   'tutorial-skip':{}, 'tutorial-select':{step:v=>v===null||!!tutorialStep(v)},
   'tutorial-read':{step:v=>!!tutorialStep(v)?.manual},
@@ -84,6 +85,7 @@ export function apply(z,{action,args:a},now) {
     case 'analyze': return game.analyzeAnimal(z,subject.id);
     case 'breeding-automation': return !!p[a.setting]===a.enabled || game.setBreedingAutomation(p,a.setting);
     case 'stand': return game.buildStand(z,a.kind);
+    case 'stand-setting': return game.configureStand(z,b.id,a.setting,a.product,a.value);
     case 'stand-upgrade': return game.upgradeStand(z,b.id);
     case 'entrance-design': z.entranceDesign=a.design; return true;
     case 'stand-design':

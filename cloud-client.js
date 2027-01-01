@@ -61,6 +61,7 @@ export function buttonCommand(z,data,selection,holding){
   switch(action){
     case 'buy':return [action,{kind,sex}];
     case 'stand':return [action,{kind}];
+    case 'stand-setting':return [action,{standId,setting,product:data.product??'',value:Number(data.value)}];
     case 'stand-upgrade':return [action,{standId}];
     case 'stand-design':return [action,{standId,design}];
     case 'entrance-design':return [action,{design}];

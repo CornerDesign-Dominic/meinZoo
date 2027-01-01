@@ -20,23 +20,27 @@ export const operating = {
     {through:Infinity, rate:142},
   ],
 };
+// Startsortiment. Preis und Nachfrage sind je Produkt separat justierbar.
 export const levels = [
-  { reputation:0, capacity:400, factor:1, staff:0, queue:3, patience:45000 },
-  { reputation:50, capacity:800, factor:2, staff:25, queue:4, patience:50000 },
-  { reputation:150, capacity:1300, factor:4, staff:65, queue:5, patience:55000 },
-  { reputation:400, capacity:2000, factor:8, staff:125, queue:6, patience:60000 },
-  { reputation:1000, capacity:3200, factor:16, staff:230, queue:8, patience:65000 },
+  { reputation:0, factor:1, staff:0, slots:1, places:1, register:2 },
+  { reputation:50, factor:2, staff:25, slots:2, places:2, register:4 },
+  { reputation:150, factor:4, staff:65, slots:2, places:3, register:6 },
 ];
-// Spielweg und sichtbare Standfläche wachsen mit derselben Stufe.
 export const standWidth = (level=1) => 20 + 10 * level;
-
+export const standExtras={places:[250,500],register:[100,150,200,250,300,350]};
 export const concessions = {
-  drinks: { name:'Limonadenwagen', label:'Getränke', demand:.60, price:2, goods:1, cost:1000, legacy:450,
-    names:['Limonadenwagen','Getränkewagen','Getränkebude','Saftbar','Getränkepavillon'] },
-  food: { name:'Hotdog-Wagen', label:'Essen', demand:.35, price:4, goods:2, cost:1500, legacy:550,
-    names:['Hotdog-Wagen','Imbisswagen','Imbissbude','Grillstand','Imbisspavillon'] },
-  merch: { name:'Andenkenwagen', label:'Souvenirs', demand:.15, price:8, goods:3, cost:2000, legacy:700,
-    names:['Andenkenwagen','Souvenirwagen','Souvenirbude','Zooshop','Souvenirpavillon'] },
+  drinks: { name:'Limonadenwagen', label:'Getränke', cost:1000, legacy:450,
+    names:['Limonadenwagen','Getränkewagen','Getränkebude'],
+    products:[
+      {id:'lemon',name:'Zitronenlimo',goods:1,price:2,chance:85},
+      {id:'orange',name:'Orangenlimo',goods:1,price:3,chance:65}
+    ] },
+  food: { name:'Hotdog-Wagen', label:'Essen', cost:1500, legacy:550,
+    names:['Hotdog-Wagen','Imbisswagen','Imbissbude'],
+    products:[
+      {id:'hotdog',name:'Hotdog',goods:2,price:4,chance:70},
+      {id:'burger',name:'Burger',goods:3,price:5,chance:75}
+    ] },
 };
 
 export function adultGroupLabel({ m, w }) {

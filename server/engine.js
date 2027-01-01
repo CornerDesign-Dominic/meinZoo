@@ -1,7 +1,7 @@
 import {callableOptions,requirePlayer} from './access.js';
 import { isDeepStrictEqual } from 'node:util';
 import { repairLegacyTours } from '../tours.js';
-import { cashBalance, newGame, resumeZoo, migrateRetiredSpecies, applyHoldingLimits, DAY } from '../game.js';
+import { migrateStands, cashBalance, newGame, resumeZoo, migrateRetiredSpecies, applyHoldingLimits, DAY } from '../game.js';
 import { ensureTaskBook, syncTutorialProgress } from '../tutorial.js';
 import { collectArchives, schemaVersion } from './firestore-model.js';
 import { CommandError, apply, validate } from './actions.js';
@@ -43,9 +43,10 @@ export function createCommandHandler(store,clock=Date.now) {
         }
         const serverTime=Math.max(z.updated,now);
         repairLegacyTours(z);
+        const standRefund=migrateStands(z);
         const report=resumeZoo(z,serverTime);
-        report.support+=refund.construction+refund.research;
-        report.net+=refund.construction+refund.research;
+        report.support+=refund.construction+refund.research+standRefund;
+        report.net+=refund.construction+refund.research+standRefund;
         const before=cashBalance(z),tokens=z.tokens;
         // A state-dependent rejection still checkpoints elapsed time. It
         // cannot be used to reroll births or skip expenses on the next call.

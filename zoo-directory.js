@@ -164,7 +164,7 @@ function managementEntries(zoo, view) {
       places: animals.length + ' / ' + capacity, appeal: animals.reduce((sum, animal) => sum + animalAppeal(animal), 0) };
   });
 
-  return zoo.stands.map(stand => ({ ...mapItem(zoo, stand, location.get(stand.id)), income: (stand.sold??0)*concessions[stand.kind].price }));
+  return zoo.stands.map(stand => ({ ...mapItem(zoo, stand, location.get(stand.id)), income: stand.revenue??0 }));
 }
 
 function entryMetrics(entry, view) {
