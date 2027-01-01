@@ -40,12 +40,59 @@ export function mergeLedger(to,from) {
   return to;
 }
 
+// Ein Familienmitglied kauft für die gesamte Gruppe. Die feste Streuung
+// sorgt für dieselbe Bedienzeit in Vorschau, Spielstand und Offline-Lauf.
+export const advanceTime=1000;
+export const laneCount=stand=>stand.level>=4 ? 2 : 1;
+export function serviceTime(stand,group) {
+  const seed=Math.imul(group.id,2654435761)^Math.imul(stand.id,2246822519);
+  return 2500+(seed>>>0)%1001;
+}
+
+export function previewStand(stand) {
+  const {id,kind,level,queue=[],lines={}}=stand;
+  return {id,kind,level,queue:[...queue],lines:{0:[...lines[0]??[]],1:[...lines[1]??[]]}};
+}
+
+export function waitingParties(stand) {
+  return (stand.lines?.[0]?.length??0)+(stand.lines?.[1]?.length??0);
+}
+
+function trimLines(stand,time) {
+  for(const line of Object.values(stand.lines??{}))
+    while(line.length && line[0]<=time) line.shift();
+}
+
+function serve(stand,group,index,time) {
+  trimLines(stand,time);
+  const lines=stand.lines??={};
+  const left=lines[0]??=[];
+  let lane=0;
+  if(laneCount(stand)===2) {
+    const right=lines[1]??=[];
+    // Bei Gleichstand erst den früher freien Platz, dann abwechselnd
+    // nach Gruppen-ID wählen, damit beide Ausgaben genutzt werden.
+    const delta=left.length-right.length || (left.at(-1)??0)-(right.at(-1)??0);
+    if(delta>0 || (!delta && group.id%2===0)) lane=1;
+  }
+  const line=lines[lane];
+  const start=line.length ? line.at(-1)+advanceTime : time;
+  const service=serviceTime(stand,group);
+  const duration=start-time+service;
+  group.waits??={};
+  group.waits[index]={duration,position:line.length,service,lane};
+  line.push(start+service);
+  group.until+=duration;
+}
+
 export function processOrder(stand,group,index,time) {
   const kind=stand.kind;
   const count=group.wants?.[kind]??0;
   if(!count || group.purchased?.[kind])return;
   (group.purchased??={})[kind]=true;
   const stage=offer(kind,stand.level??1);
+  // Die Warenkapazität gilt weiter je Artikel für den ganzen Stand.
+  // Ein zweiter Verkäufer verdoppelt weder das Kontingent noch den Umsatz.
   const queue=stand.queue??=[];
   let finish=Math.max(time,queue.at(-1)??0);
   const before=queue.length;
@@ -58,11 +105,7 @@ export function processOrder(stand,group,index,time) {
     finish+=stage.service;
     queue.push(finish);
   }
-  if(queue.length===before)return;
-  const waiting=queue.filter(t=>t>time && t<=finish).length;
-  group.waits??={};
-  group.waits[index]={duration:finish-time,position:waiting-1,service:stage.service};
-  group.until+=finish-time;
+  if(queue.length>before) serve(stand,group,index,time);
 }
 
 // Traverse arrivals chronologically even if a single offline tick spans many
@@ -89,6 +132,7 @@ export function trade(zoo,site,end) {
     schedule(group,i+1);
   }
   for(const stand of zoo.stands){
+    trimLines(stand,end);
     const queue=stand.queue??=[];
     let sold=0;
     while(queue.length && queue[0]<=end){queue.shift();sold++;}

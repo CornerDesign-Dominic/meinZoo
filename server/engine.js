@@ -1,5 +1,6 @@
 import {callableOptions,requirePlayer} from './access.js';
 import { isDeepStrictEqual } from 'node:util';
+import { repairLegacyTours } from '../tours.js';
 import { cashBalance, newGame, resumeZoo, migrateRetiredSpecies, applyHoldingLimits, DAY } from '../game.js';
 import { ensureTaskBook, syncTutorialProgress } from '../tutorial.js';
 import { collectArchives, schemaVersion } from './firestore-model.js';
@@ -41,6 +42,7 @@ export function createCommandHandler(store,clock=Date.now) {
           applyHoldingLimits(z);
         }
         const serverTime=Math.max(z.updated,now);
+        repairLegacyTours(z);
         const report=resumeZoo(z,serverTime);
         report.support+=refund.construction+refund.research;
         report.net+=refund.construction+refund.research;

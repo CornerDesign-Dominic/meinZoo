@@ -134,12 +134,13 @@ async function browserBenchmark(zoo) {
     const result=await page.evaluate(async z=>{
       const {attachVisitors,syncVisitors}=await import('/visitors.js');
       const {applyZooLayout,advance}=await import('/game.js');
+      const {standAttributes}=await import('/pixel-zoo.js');
       const root=document.querySelector('.pixel-zoo');
       const items=new Map([...z.pens,...z.stands].map(item=>[item.id,item]));
       function render(){
         const panels=z.zooPlacement.order.map(id=>{
           const {kind,area}=items.get(id);
-          return '<button class="pixel-panel pixel-'+kind+'" data-visitor-type="'+(area?'pen':'stand')+'" data-id="'+id+'" data-visitor-kind="'+kind+'"></button>';
+          return '<button class="pixel-panel pixel-'+kind+'" '+(area?'':standAttributes(items.get(id)))+' data-visitor-type="'+(area?'pen':'stand')+'" data-id="'+id+'" data-visitor-kind="'+kind+'"></button>';
         }).join('');
         root.innerHTML='<div class="pixel-scroll"><div class="pixel-track"><div class="pixel-panels"><div class="pixel-panel pixel-entrance"></div>'+panels+
           '<div class="pixel-panel pixel-plot"></div></div><div class="pixel-path"></div><div class="visitor-layer"></div></div></div>';

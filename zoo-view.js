@@ -17,3 +17,8 @@ export function animalBadge(symbol, label, value = '') {
     (value === label ? '' : '<span class="sr-only">' + escapeText(label) + ' </span>') + artwork +
     (value ? '<span>' + escapeText(value) + '</span>' : '') + '</span>';
 }
+
+export function standImage(stand) {
+  return './assets/stand-' + stand.kind + '-' + (stand.level ?? 1) + '.webp';
+}
+

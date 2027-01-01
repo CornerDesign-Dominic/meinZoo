@@ -27,13 +27,16 @@ export const levels = [
   { reputation:400, capacity:2000, factor:8, staff:125, queue:6, patience:60000 },
   { reputation:1000, capacity:3200, factor:16, staff:230, queue:8, patience:65000 },
 ];
+// Spielweg und sichtbare Standfläche wachsen mit derselben Stufe.
+export const standWidth = (level=1) => 20 + 10 * level;
+
 export const concessions = {
-  drinks: { name:'Getränkeautomat', label:'Getränke', demand:.60, price:2, goods:1, cost:1000, legacy:450,
-    names:['Getränkeautomat','Getränkewagen','Getränkebude','Saftbar','Getränkehalle'] },
-  food: { name:'Snackautomat', label:'Essen', demand:.35, price:4, goods:2, cost:1500, legacy:550,
-    names:['Snackautomat','Imbisswagen','Imbissbude','Bistro','Restaurant'] },
-  merch: { name:'Souvenirautomat', label:'Souvenirs', demand:.15, price:8, goods:3, cost:2000, legacy:700,
-    names:['Souvenirautomat','Souvenirwagen','Souvenirbude','Zooshop','Souvenirhaus'] },
+  drinks: { name:'Limonadenwagen', label:'Getränke', demand:.60, price:2, goods:1, cost:1000, legacy:450,
+    names:['Limonadenwagen','Getränkewagen','Getränkebude','Saftbar','Getränkepavillon'] },
+  food: { name:'Hotdog-Wagen', label:'Essen', demand:.35, price:4, goods:2, cost:1500, legacy:550,
+    names:['Hotdog-Wagen','Imbisswagen','Imbissbude','Grillstand','Imbisspavillon'] },
+  merch: { name:'Andenkenwagen', label:'Souvenirs', demand:.15, price:8, goods:3, cost:2000, legacy:700,
+    names:['Andenkenwagen','Souvenirwagen','Souvenirbude','Zooshop','Souvenirpavillon'] },
 };
 
 export function adultGroupLabel({ m, w }) {

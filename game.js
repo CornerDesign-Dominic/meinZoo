@@ -699,7 +699,7 @@ export function buildStand(zoo,kind) {
   const stage=offer(kind,1);
   if(!stage || zoo.cash<stage.cost || zoo.stands.some(s=>s.kind===kind)) return false;
   spend(zoo,stage.cost);
-  zoo.stands.push({globalId:globalId('shop'),id:zoo.nextId++,kind,level:1,invested:stage.cost});
+  zoo.stands.push({globalId:globalId('shop'),id:zoo.nextId++,kind,level:1,lines:{},invested:stage.cost});
   extendWalk(zoo, zoo.stands.at(-1), 'stand');
   log(zoo,stage.name+' eröffnet.');
   return true;
@@ -712,7 +712,9 @@ export function upgradeStand(zoo,id) {
   if(!stage || zoo.cash<stage.cost || economyBase(zoo).reputation<stage.reputation) return false;
   spend(zoo,stage.cost);
   stand.invested+=stage.cost;
+  const previous=tourGeometry(zoo);
   stand.level++;
+  rerouteVisitors(zoo,previous,tourGeometry(zoo));
   log(zoo,stage.name+' eröffnet.');
   return true;
 }

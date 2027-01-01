@@ -45,7 +45,7 @@ function spawn(x, {id, size}) {
     });
   }
   const lane = randomLane();
-  // One adult uses the machine; the others stay alongside the buyer.
+  // One adult orders at the counter; the others stay alongside the buyer.
   const buyer=Math.floor(members.length/2);
   if (members[buyer].look.startsWith('child') && !members[0].look.startsWith('child')) {
     [members[buyer].look,members[0].look]=[members[0].look,members[buyer].look];
@@ -119,14 +119,24 @@ function preparePaths(zoo) {
   for (const {stand,people} of stands.values()) {
     const center=panels.get(stand.id);
     if (!people.length || center==null) continue;
-    const entries=planLine(stand,people,clock);
-    let extent=0;
+    const entries=planLine(stand,people,clock,panelWidths.get(stand.id),scale);
+    let left=Infinity, right=-Infinity;
     for (const entry of entries) {
       if (entry.time>clock+3000 || entry.finish<=clock) continue;
-      const tail=-queuePoint(entry,clock,scale).dx;
-      extent=Math.max(extent,tail+(entry.size+1)*16*scale);
+      const counter=center+entry.counter;
+      const tail=counter+queuePoint(entry,clock,scale).dx;
+      left=Math.min(left,tail-(entry.size+1)*16*scale);
+      right=Math.max(right,counter+45*scale);
     }
-    if (extent) lines.push({left:center-extent,right:center+45*scale});
+    if (left<right) lines.push({left,right});
+  }
+
+  // Shift both ends of a walk before interpolation. A right-hand buyer
+  // otherwise spends the first part of the purchase still walking over.
+  for (const v of visitors) {
+    if (v.atCounter) v.from+=v.atCounter.counter;
+    if (v.join) v.to+=v.join.counter;
+    v.to=Math.max(v.from,v.to);
   }
 }
 
@@ -137,7 +147,8 @@ function position(v) {
   let x=raw, y=throughLane(v.lane,v.id,x,lines,scale);
   let state=y>laneY(v.lane)+.01?'bypass':'walk';
   let nearby=0;
-  const approach=92*scale;
+  // Adjacent small carts must leave room for both turning movements.
+  const approach=Math.max(1,Math.min(92*scale,(v.to-v.from)*.48));
   if (depart>start && raw-v.from<approach) {
     const leaving=ease((raw-v.from)/approach);
     if (v.atCounter) {

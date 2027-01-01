@@ -1,8 +1,8 @@
 import { speciesImage } from './species-images.js';
 import { offer, DAY, traitStatus, animalAppeal, concessions, enclosureInfo, geneQuality, isInHolding, lifeStage, penName, species } from './game.js';
-import { activeStandDesign, pixelPortrait, standDesigns } from './pixel-zoo.js';
+import { pixelPortrait } from './pixel-zoo.js';
 import { zooLayoutSections } from './zoo-layout.js';
-import { animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-view.js';
+import { standImage, animalBadge, escapeText as esc, lifePhaseIcons, sexes } from './zoo-view.js';
 
 const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
 const alphabetical = new Intl.Collator('de-DE', { numeric: true, sensitivity: 'base' });
@@ -58,10 +58,8 @@ function mapItem(zoo, item, location) {
     const kindName = species[kind].name;
     return { id: item.id, name: penName(zoo, item), kindName, location, art: speciesImage(kind, 'pose-0'), open: 'pen' };
   }
-  const key = activeStandDesign(item);
-  const design = standDesigns[item.kind][key];
-  return { id: item.id, name: offer(item.kind,item.level).name, kindName: design.label, location,
-    art: './assets/pixel-stand-european-' + key + '.webp', open: 'stand-detail' };
+  return { id: item.id, name: offer(item.kind,item.level).name, kindName: concessions[item.kind].label, location,
+    art: standImage(item), open: 'stand-detail' };
 }
 
 function mapGroups(zoo) {

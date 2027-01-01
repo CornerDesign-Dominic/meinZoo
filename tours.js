@@ -1,4 +1,4 @@
-import { concessions, economyRules as rules } from './balance.js';
+import { concessions, economyRules as rules, standWidth } from './balance.js';
 import { zooLayoutSections } from './zoo-layout.js';
 
 export function stopChance(value, average) {
@@ -73,7 +73,8 @@ const habitatScale = {
 };
 // Wird eine Station angehängt, wächst nur die Reststrecke. Die Ankunft
 // an bereits eingeplanten Stationen bleibt dabei unverändert.
-export const stepLength = item => Object.hasOwn(concessions,item.kind) ? rules.visitSeconds.stand :
+export const stepLength = item => Object.hasOwn(concessions,item.kind) ?
+  rules.visitSeconds.stand*standWidth(item.level??1)/70 :
   rules.visitSeconds.enclosure*(habitatScale[item.kind] ?? 1);
 const walkingPace = id => 850 + (id * 73 % 31)*10;
 const pauseAt = (g,id) => g.stops?.[id] ? 5000 + ((g.id*73 + id*47)%9)*1000 : 0;
@@ -156,17 +157,35 @@ export function walkSegment(g,clock,geometry) {
 // Käufe oder Spenden. Am verschobenen Stand wird eine laufende Bestellung
 // noch abgerechnet, aber die Gruppe bleibt an ihrer bisherigen Position.
 export function rerouteVisitors(zoo,previous,next,removedId) {
-  if(previous.route.length===next.route.length && previous.route.every((id,i)=>next.route[i]===id)) return;
+  const sameOrder=previous.route.length===next.route.length && previous.route.every((id,i)=>next.route[i]===id);
+  if(sameOrder && previous.route.every(id=>previous.widths.get(id)===next.widths.get(id))) return;
   for(const g of zoo.gate.groups) {
     if(!g.route || g.until<=zoo.time) continue;
     if(removedId!=null && !g.pace && !g.route.includes(removedId)) continue;
-    rerouteGroup(g,zoo.time,previous,next);
+    rerouteGroup(g,zoo.time,previous,next,sameOrder);
   }
 }
 
 // Alte Spielstände können nach einem früheren Umbau noch gegenläufige
 // Routen enthalten. Nur diese Routen einmalig beim Laden korrigieren.
 export function repairLegacyTours(zoo) {
+  // Vor V215 waren sämtliche Standflächen gleich breit. Laufende Käufe
+  // behalten ihre Zusage und belegen bis zum Abschluss die erste Ausgabe.
+  const oldStands=zoo.stands.filter(stand=>!stand.lines);
+  if(oldStands.length) {
+    const previous=tourGeometry({...zoo,stands:zoo.stands.map(s=>s.lines?s:{...s,level:5})});
+    for (const stand of oldStands) stand.lines={};
+    const next=tourGeometry(zoo);
+    rerouteVisitors(zoo,previous,next);
+    const stands=new Map(oldStands.map(s=>[s.id,s]));
+    for(const g of zoo.gate.groups??[]) {
+      const current=g.cursor-1, stand=stands.get(g.route?.[current]);
+      if(!stand || !g.waits?.[current]) continue;
+      const {depart}=walkSegment(g,zoo.time,next);
+      if(depart>zoo.time) (stand.lines[0]??=[]).push(depart);
+    }
+    for(const stand of oldStands) stand.lines[0]?.sort((a,b)=>a-b);
+  }
   if(!zoo.gate.groups?.some(g=>g.route && !g.pace)) return;
   const next=tourGeometry(zoo);
   const items=new Map([...zoo.pens,...zoo.stands].map(item=>[item.id,item]));
@@ -179,9 +198,24 @@ export function repairLegacyTours(zoo) {
   }
 }
 
-function rerouteGroup(g,clock,previous,next) {
+// Beim Ausbau wandert die Theke mit dem Stand. Wer hier bedient wird,
+// bleibt an der Theke, andere Gruppen behalten ihren Fortschritt zwischen
+// den benachbarten Stationen. Beim Umsortieren gilt die absolute Position.
+function resizedDistance(previous,next,distance) {
+  let a=0, b=0;
+  for(const [id,d] of previous.distances) {
+    const target=next.distances.get(id);
+    if(d>=distance) return b+(distance-a)*(target-b)/(d-a);
+    a=d;
+    b=target;
+  }
+  return b+(distance-a)*(next.length-b)/(previous.length-a);
+}
+
+function rerouteGroup(g,clock,previous,next,resized=false) {
   const {from,to,fraction,index,start,depart,wait}=walkSegment(g,clock,previous);
-  const origin=Math.min(next.length,(from+(to-from)*fraction)*previous.length);
+  const distance=(from+(to-from)*fraction)*previous.length;
+  const origin=resized ? resizedDistance(previous,next,distance) : Math.min(next.length,distance);
   const pending=new Set(g.route.slice(g.cursor));
   const route=next.route.filter(id=>pending.has(id) && next.distances.get(id)>origin+.001);
   const current=g.route[index];

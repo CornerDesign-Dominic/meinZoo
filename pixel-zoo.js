@@ -1,6 +1,7 @@
+import { standWidth } from './balance.js';
 import { speciesImage } from './species-images.js';
 import { lifeStage, animalAppeal, species } from './game.js';
-import { escapeText, sexes, sexIcon } from './zoo-view.js';
+import { standImage, escapeText, sexes, sexIcon } from './zoo-view.js';
 import { habitatDepthScale, habitatPlace } from './habitat-motion.js';
 import { animations, habitatLayouts } from './habitat-layouts.js';
 import { animalAnimationFrame, animalAtlasColumns } from './animal-animation.js';
@@ -81,19 +82,14 @@ export function entranceScene(design) {
     sprite('cashier', 3, entranceDesigns[key].cashier, 'pixel-cashier') + '</span>';
 }
 
+// Die alten Design-IDs bleiben für bestehende lokale und Cloud-Spielstände gültig.
+function orientations(normal, reverse) {
+  return { [normal]: {label:'Original'}, [reverse]: {label:'Gespiegelt', mirror:true} };
+}
 export const standDesigns = {
-  merch: {
-    plush: { label: 'Plüschtierbude', menu: 'Kuscheltiere aus dem Zoo', hatch: [28, 51, 44, 24], vendor: 'woman' },
-    balloons: { label: 'Ballonbude', menu: 'Bunte Luftballons und Tierballons', hatch: [27, 45, 45, 27], vendor: 'man' },
-  },
-  drinks: {
-    lemonade: { label: 'Limonadenstand', menu: 'Zitronenlimonade und Zitronenwasser', hatch: [24, 39, 50, 29], vendor: 'woman' },
-    coffee: { label: 'Kaffee & Kakao', menu: 'Kaffee, Espresso und heißer Kakao', hatch: [33, 50, 37, 21], vendor: 'man' },
-  },
-  food: {
-    bakery: { label: 'Brezelbude', menu: 'Brezeln und frische Brötchen', hatch: [33, 51, 34, 21], vendor: 'woman' },
-    grill: { label: 'Bratwurst & Pommes', menu: 'Bratwurst vom Grill und Pommes', hatch: [28, 49, 39, 24], vendor: 'man' },
-  },
+  merch: orientations('plush','balloons'),
+  drinks: orientations('lemonade','coffee'),
+  food: orientations('bakery','grill'),
 };
 
 const previousAlternatives = { drinks: 'coffee', food: 'grill' };
@@ -104,78 +100,14 @@ export function activeStandDesign(stand) {
   return (stand.design === 'alternative' && previousAlternatives[stand.kind]) || Object.keys(designs)[0];
 }
 
-// Compact pixel façades share the selected stand's colour and product palette.
-function shopArt(level,key) {
-  const [trim,light]={
-    lemonade:['#54813c','#ffe456'],coffee:['#844736','#ffce83'],
-    bakery:['#954337','#ffc564'],grill:['#b3362e','#f58737'],
-    plush:['#40788c','#ffbe95'],balloons:['#6d5087','#ee87aa'],
-  }[key];
-  let art='';
-  const wood='#603721',cream='#ffedb9',glass='#39606b';
-  function rect(x,y,w,h,fill) {
-    art+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"/>';
-  }
-  function windowAt(x,y,w,h){
-    rect(x,y,w,h,wood);rect(x+1,y+1,w-2,h-2,glass);
-    rect(x+2,y+2,w-4,2,'#83bdbe');rect(x+2,y+4,2,3,'#83bdbe');
-    rect(x+Math.floor(w/2),y,1,h,wood);rect(x-1,y+h,w+2,1,cream);
-  }
-  function awning(x,y,w){
-    rect(x-1,y-1,w+2,7,wood);
-    for(let i=0;i<w;i+=4){
-      rect(x+i,y,4,5,i%8?cream:trim);
-      rect(x+i,y+5,3,1,i%8?'#dca465':trim);
-    }
-  }
-  function products(x,y,n){
-    for(let i=0;i<n;i++){
-      rect(x+i*4,y,3,4,[light,'#fa9165','#86ca7c'][i%3]);
-      rect(x+i*4+1,y-1,1,1,cream);rect(x+i*4,y+2,3,1,cream);
-    }
-  }
-  const span=[24,48,60,74,90][level-1];
-  rect(48-span/2,61,span,2,'#442e2180');
-  if(level===1){
-    rect(36,25,24,37,wood);rect(37,26,22,34,trim);
-    rect(38,27,20,4,light);rect(38,32,14,20,wood);rect(39,33,12,18,glass);
-    for(const y of [34,40,46])products(39,y+1,3);
-    rect(53,34,5,9,wood);rect(54,35,3,3,'#92dabc');rect(54,40,3,1,cream);
-    rect(40,54,16,5,wood);rect(41,55,14,1,'#291f21');
-  } else if(level===2){
-    rect(29,31,2,19,wood);rect(65,31,2,19,wood);
-    rect(26,44,44,13,wood);rect(27,46,42,10,trim);rect(38,48,20,5,light);
-    products(32,40,8);awning(24,28,48);
-    for(const x of [30,58]){rect(x,54,8,8,wood);rect(x+2,56,4,4,cream);}
-  } else {
-    const x=48-span/2;
-    rect(x,29,span,33,wood);rect(x+1,30,span-2,30,'#d39054');
-    if(level===5){
-      rect(13,11,70,19,wood);rect(14,12,68,17,cream);
-      for(let j=17;j<80;j+=13)windowAt(j,14,10,12);
-      rect(11,7,74,5,trim);rect(15,5,66,2,light);
-    }
-    rect(x-1,27,span+2,5,trim);rect(x+1,25,span-2,2,light);
-    for(const offset of [x+4,96-x-23])windowAt(offset,37,19,16);
-    rect(39,36,18,26,wood);windowAt(41,38,14,21);
-    awning(x-1,30,span+2);products(x+6,49,4);products(96-x-21,49,4);
-    for(const a of [x+3,96-x-12]){rect(a,55,9,6,wood);rect(a-1,53,11,4,'#59803e');}
-  }
-  return '<span class="pixel-art"><svg class="pixel-painting" viewBox="0 0 96 64" aria-hidden="true" shape-rendering="crispEdges">'+art+'</svg></span>';
+export function standScene(stand) {
+  const {mirror}=standDesigns[stand.kind][activeStandDesign(stand)];
+  return '<span class="pixel-art stand-art"><img class="pixel-painting'+(mirror?' mirrored':'')+
+    '" src="'+standImage(stand)+'" alt="" draggable="false"></span>';
 }
 
-export function standScene(stand) {
-  const key = activeStandDesign(stand);
-  if(stand.level && stand.level!==3) return shopArt(stand.level,key);
-  const { hatch, vendor } = standDesigns[stand.kind][key];
-  const [x, y, width, height] = hatch;
-  const phase = -((Date.now() / 1000 + stand.id * 3.7) % 24);
-  const worker = vendor === 'woman' ? asset('cashier-0') : asset('stand-vendor');
-  return '<span class="pixel-art"><img class="pixel-painting" src="' + asset('stand-european-' + key) +
-    '" alt="" draggable="false"><span class="stand-window" aria-hidden="true" style="--window-x:' + x +
-    '%;--window-y:' + y + '%;--window-width:' + width + '%;--window-height:' + height +
-    '%;--vendor-phase:' + phase.toFixed(1) + 's"><img class="stand-vendor" src="' + worker +
-    '" alt="" draggable="false"></span></span>';
+export function standAttributes(stand) {
+  return ' data-stand-level="'+(stand.level??1)+'" style="--stand-width:'+standWidth(stand.level)+'"';
 }
 
 const walkwaySign = name => '<span class="pixel-plaque" aria-hidden="true">' + escapeText(name) + '</span>';
@@ -184,8 +116,8 @@ export function pixelWalkway(zoo, entries) {
   const panels = entries.map(({ item, kind, name, residents }) => {
     const action = item.area ? 'pen' : 'stand-detail';
     return '<button class="pixel-panel pixel-' + kind + '" data-open="' + action + '" data-id="' + item.id +
-      '" data-visitor-type="' + (item.area ? 'pen' : 'stand') + '" data-visitor-kind="' + item.kind + '" data-visitor-appeal="' + residents.reduce((sum, animal) => sum + animalAppeal(animal), 0) + '" aria-label="' + escapeText(name) + '">' + (item.area ? pixelScene(kind, residents, zoo, false, true) : standScene(item)) +
-      walkwaySign(item.area ? species[kind].name : name) + '</button>';
+      '" ' + (item.area ? '' : standAttributes(item)) + ' data-visitor-type="' + (item.area ? 'pen' : 'stand') + '" data-visitor-kind="' + item.kind + '" data-visitor-appeal="' + residents.reduce((sum, animal) => sum + animalAppeal(animal), 0) + '" aria-label="' + escapeText(name) + '">' + (item.area ? pixelScene(kind, residents, zoo, false, true) : standScene(item)) +
+      (item.area ? walkwaySign(species[kind].name) : '') + '</button>';
   }).join('');
   return '<div class="pixel-backdrop" aria-hidden="true"></div><div class="pixel-midground" aria-hidden="true"></div><div class="pixel-scroll" tabindex="0" role="region" aria-label="Zooweg, nach links und rechts wischen">' +
     '<div class="pixel-track"><div class="pixel-panels">' +

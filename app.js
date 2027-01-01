@@ -1,3 +1,4 @@
+import { waitingParties } from './trading.js';
 import { detailIcon } from './detail-icons.js';
 import { speciesImage, observeThumbnails } from './species-images.js';
 import { gastronomyBuildPage, standDesignView, standPage } from './gastronomy-page.js';
@@ -2256,7 +2257,7 @@ function refresh(returning = false) {
     return JSON.stringify([zoo.log[0],
       office==='finanzen' && zoo.ledger.net,
       office==='gastronomie-bauen' && zoo.cash,
-      activeStandId && [standById(activeStandId)?.sold,standById(activeStandId)?.lost,standById(activeStandId)?.queue?.length,zoo.cash],
+      activeStandId && [standById(activeStandId)?.sold,standById(activeStandId)?.lost,waitingParties(standById(activeStandId)??{}),zoo.cash],
       section==='zucht' && zoo.animals.filter(a=>a.pen===activePenId).map(a=>[a.retryAt>zoo.time, a.nextAttempt && realDuration(a.nextAttempt-zoo.time), a.pregnancy && realDuration(a.pregnancy.due-zoo.time)]),
       section==='statistik' && zoo.gate.records?.[activePenId],
       selected && zoo.gate.animals?.[selected.id],

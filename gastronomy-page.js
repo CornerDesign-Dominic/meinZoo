@@ -1,3 +1,4 @@
+import { waitingParties } from './trading.js';
 import { detailIcon } from './detail-icons.js';
 import { concessions, levels, offer, stats } from './game.js';
 import { activeStandDesign, standDesigns, standScene } from './pixel-zoo.js';
@@ -7,27 +8,26 @@ import { format, gold, rows, woodPanel } from './view-helpers.js';
 export function standPage(zoo, stand) {
   const stage=offer(stand.kind,stand.level);
   const sold=stand.sold??0;
-  const design = standDesigns[stand.kind][activeStandDesign(stand)];
   const info = concessions[stand.kind];
   return '<article class="detail-page enclosure-world shop-detail">' +
     '<div class="shop-scene">' + standScene(stand) +
     '<button type="button" class="shop-design-button" data-open="stand-design" data-id="' + stand.id +
     '" aria-label="Design ändern">' + chromeIcon('shop-design') + '</button></div>' +
     '<div class="enclosure-fence-controls"><section class="enclosure-plaque shop-sign">' +
-    '<h1 tabindex="-1">'+stage.name+'</h1><p>'+escapeText(design.label)+' · Stufe '+stand.level+'/'+levels.length+'</p></section>'+
+    '<h1 tabindex="-1">'+stage.name+'</h1><p>Stufe '+stand.level+'/'+levels.length+'</p></section>'+
     '<section class="detail-panel card shop-ledger"><h2>Dieser Zoo-Monat</h2><dl>'+
-    rows([['Verkäufe',sold],['Abbrüche',stand.lost??0],['Anstehende Gäste',stand.queue?.length??0],
+    rows([['Verkäufe',sold],['Abbrüche',stand.lost??0],['Gruppen am Stand',waitingParties(stand)],
       ['Max. Verkäufe pro Monat',stage.capacity],['Umsatz',gold(sold*info.price)],['Wareneinkauf',gold(sold*info.goods)],
-      ...(stage.staff ? [['Personal pro Monat',gold(stage.staff)]] : []),['Bedienzeit',Math.ceil(stage.service/1000)+' s']])+
+      ...(stage.staff ? [['Personal pro Monat',gold(stage.staff)]] : []),['Ausgaben',stand.level>=4?2:1],['Kaufdauer','2,5–3,5 s']])+
     '</dl>'+standAction(zoo,stand.kind,stand,stats(zoo).reputation)+'</section></div></article>';
 }
 
 export function standDesignView(stand) {
   const current = activeStandDesign(stand);
-  return '<div class="stand-design-grid">' + Object.entries(standDesigns[stand.kind]).map(([design, { label, menu }]) => {
+  return '<div class="stand-design-grid">' + Object.entries(standDesigns[stand.kind]).map(([design, { label }]) => {
     const active = current === design;
     return '<button class="secondary stand-design-choice" aria-pressed="' + active + '" data-action="stand-design" data-id="' + stand.id + '" data-design="' + design + '">' +
-      standScene({ ...stand, design }) + '<strong>' + escapeText(label) + '</strong><small>' + escapeText(menu) + '</small>' +
+      standScene({ ...stand, design }) + '<strong>' + escapeText(label) + '</strong>' +
       '<small>' + (active ? 'Aktiv' : 'Auswählen') + '</small></button>';
   }).join('') + '</div>';
 }

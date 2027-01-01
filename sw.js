@@ -1,4 +1,4 @@
-const cacheName = 'meinzoo-v214-0e9d9f4d8f701753';
+const cacheName = 'meinzoo-v215-0e9d9f4d8f701753';
 const files = ['./', './index.html', './app.js', './game.js', './genetics.js', './routes.js', './identity.js', './balance.js', './tours.js', './trading.js', './wildlife.js', './zoo-view.js', './pixel-zoo.js', './habitat-motion.js', './animal-animation.js', './habitat-layouts.js', './visitors.js', './visitor-motion.js', './style.css', './office-ux.css', './wiki-ux.css', './enclosure-ux.css', './manifest.webmanifest',
   './species.css', './species-data.js', './species-rules.js', './species-images.js', './image-versions.js',
   './species-catalog.js', './wiki-page.js', './office-page.js', './finance-page.js', './gastronomy-page.js', './view-helpers.js',
@@ -25,9 +25,8 @@ const files = ['./', './index.html', './app.js', './game.js', './genetics.js', '
   ...['nursery', 'pens', 'animals', 'stands', 'stand-build', 'finances', 'faq'].map(name => './assets/ui-office-' + name + '.webp'),
   ...['juvenile', 'adult', 'senior', 'pregnant', 'ready', 'recovering'].map(name => './assets/ui-' + name + '.webp'),
   ...['entrance-lion', 'entrance-fox', 'entrance-meerkat', 'empty', 'path', 'grass', 'horizon', 'midground'].map(name => './assets/pixel-' + name + '.webp'),
-  './assets/pixel-stand-vendor.webp',
-  ...['plush', 'balloons', 'lemonade', 'coffee', 'bakery', 'grill']
-    .map(design => './assets/pixel-stand-european-' + design + '.webp'),
+  ...['drinks','food','merch'].flatMap(kind =>
+    [1,2,3,4,5].map(level => './assets/stand-' + kind + '-' + level + '.webp')),
   ...[0, 1, 2].map(frame => './assets/pixel-cashier-' + frame + '.webp')];
 
 self.addEventListener('install', event => {

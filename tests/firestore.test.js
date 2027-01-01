@@ -100,7 +100,7 @@ test('balances and trading activity change only the checkpoint, upgrades change 
   z.cash+=50;
   z.tokens+=1;
   z.updated+=1;
-  Object.assign(stand,{requests:11,sold:9,lost:1,queue:[5]});
+  Object.assign(stand,{requests:11,sold:9,lost:1,queue:[5],lines:{0:[1]}});
   assert.deepEqual(read(),first);
   assert.equal(stand.sold,9);
   assert.equal(read().get(paths.zoo(z.zooId)).ownerUid,'tester');

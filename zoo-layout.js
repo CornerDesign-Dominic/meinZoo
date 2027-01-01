@@ -1,5 +1,5 @@
 import { speciesImage } from './species-images.js';
-import { chromeIcon, climateGroups, escapeText } from './zoo-view.js';
+import { standImage, chromeIcon, climateGroups, escapeText } from './zoo-view.js';
 
 const ungroupedLabel = 'Ohne Gruppe';
 const nameLimit = 40;
@@ -83,7 +83,7 @@ function handle(key, label) {
 
 function itemRow(item, itemLabel) {
   const label = itemLabel(item);
-  const image = item.area ? speciesImage(item.kind, 'pose-0') : './assets/ui-placement-' + item.kind + '.webp';
+  const image = item.area ? speciesImage(item.kind, 'pose-0') : standImage(item);
   return '<li class="placement-row" data-placement-row="' + item.id + '">' + handle(item.id, label) +
     '<button type="button" class="placement-row-action" data-placement-assignment="' + item.id +
     '" aria-label="' + escapeText('Gruppe für ' + label) + '">' +
