@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stil E · Biber</title>
+<link rel="stylesheet" href="../ge-02/palette.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff3d8;color:var(--e-ink);font:14px system-ui}
+header{padding:14px 18px;background:var(--e-wood-2);color:var(--e-paper-5);border-bottom:3px solid var(--e-wood-1)}
+h1,h2{font:bold 23px Georgia,serif;margin:0}
+h2{font-size:18px;margin:17px 0 10px}
+main{padding:0 12px 12px}
+section{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;justify-items:center;gap:4px 0}
+#poses{grid-template-columns:repeat(3,1fr);background:var(--e-sage-4);padding:7px 0 10px;border:1px solid var(--e-sage-3);border-radius:8px}
+img{display:block;image-rendering:pixelated;width:76px;height:76px}
+#poses img{width:69.44px;height:52.08px}
+b{font-size:13px;font-weight:600}
+label{grid-column:1/-1;justify-self:stretch;font-size:12px;color:var(--e-wood-2);font-weight:600;padding-top:6px;border-top:1px solid var(--e-paper-2)}
+</style>
+<header><h1>Biber · Stil E</h1></header>
+<main>
+<h2>Standposen in Spielgröße</h2>
+<section id="poses"><b>Männchen</b><b>Weibchen</b><b>Jungtier</b></section>
+<h2>Porträts</h2>
+<section id="portraits"><b>♂ Braun</b><b>♀ Braun</b><b>♂ Albino</b><b>♀ Albino</b></section>
+</main>
+<script>
+function add(section,key){
+  const img=new Image();
+  img.src='../../../species-drafts/beaver/ge-03/images/'+key+'.webp';
+  img.alt=key;
+  section.append(img);
+}
+for(const coat of ['','-albino'])for(const kind of ['male','female','cub'])add(poses,kind+coat);
+for(const [age,title] of Object.entries({juvenile:'Jungtier',adult:'Erwachsen',senior:'Senior'})){
+  const label=document.createElement('label');
+  label.textContent=title;
+  portraits.append(label);
+  for(const coat of ['','-albino'])for(const sex of ['m','w'])add(portraits,sex+'-'+age+coat);
+}
+</script>
+</html>
