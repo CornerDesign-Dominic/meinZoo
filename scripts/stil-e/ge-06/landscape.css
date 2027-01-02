@@ -1,0 +1,40 @@
+/* Each layer spans the entire zoo. Reuse the game's scroll offsets. */
+.pixel-zoo .pixel-backdrop{
+  background-image:url(art/sky.webp);
+  background-size:auto 116%;
+  background-position:calc(var(--backdrop-shift,0px) - 4dvh) bottom;
+}
+.pixel-zoo .pixel-midground{
+  height:54%;
+  background-image:url(art/trees.webp);
+  background-position:calc(var(--midground-shift,0px) + 8dvh) bottom;
+}
+.pixel-zoo .pixel-path{
+  background-color:var(--e-path-2);
+  background-image:linear-gradient(to bottom,
+    #80421652 0 2%,#c16b2633 2% 5%,transparent 5% 92%,
+    #d4772930 92% 97%,#a6572444 97% 100%),
+    url(art/trail.webp);
+  background-size:100% 100%,auto 100%;
+}
+/* Keep the fifth lane at 85% clear. The plants start at 87.5%. */
+.pixel-zoo .pixel-verge{
+  inset:auto 0 0;
+  height:calc(var(--path-height) * .125);
+  transform:none;
+  overflow:hidden;
+}
+.pixel-zoo .pixel-verge img{display:none;animation:none}
+.pixel-zoo .pixel-verge::before,.pixel-zoo .pixel-verge::after{
+  content:"";
+  height:100%;
+  width:min(30vw,150px);
+  background:url(art/flowers.webp) no-repeat left bottom / auto 136%;
+  image-rendering:pixelated;
+}
+.pixel-zoo .pixel-verge::after{transform:scaleX(-1);height:78%;align-self:end}
+.pixel-zoo .pixel-plot .pixel-art{
+  background:url(art/plot.webp) center bottom / contain no-repeat;
+  image-rendering:pixelated;
+}
+.pixel-zoo .pixel-plot .pixel-art img{visibility:hidden}
