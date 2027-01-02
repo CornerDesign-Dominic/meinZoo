@@ -1,0 +1,29 @@
+/* Retain the game's text fallback, labels and accessible portrait descriptions. */
+body .wiki-sex {
+  display:inline-block;vertical-align:middle;line-height:1;
+  width:1em;height:1em;flex:none;color:transparent;overflow:hidden;
+  background:center / contain no-repeat;image-rendering:pixelated;text-shadow:none
+}
+body .wiki-sex-m {background-image:url(art/male.svg)}
+body .wiki-sex-w {background-image:url(art/female.svg)}
+body .portrait-sex .wiki-sex {width:86%;height:86%}
+body .portrait-sex {border-radius:5px;border-color:#70431f;background:#fff2cb}
+body .animal-board-values {grid-template-columns:repeat(2,minmax(0,1fr))}
+body .animal-board-values-albino {grid-template-columns:1.16fr 1fr 23px}
+body .animal-board-values>.animal-badge {padding-inline:1px;gap:2px}
+body .animal-board-values .chrome-icon {flex:none}
+body .animal-board-rows .animal-badge {gap:3px}
+body .animal-badge-recovering {color:#783715}
+body .animal-badge-pregnant {color:#803251}
+body .animal-badge-ready {color:#345529}
+body .animal-badge-albino .chrome-icon {background:#ffe5bd;border-radius:4px}
+@media (max-width:355px) {
+  body .animal-board-caption {padding-inline:5px}
+  body .animal-board-values {font-size:11px;gap:2px}
+}
+@media(forced-colors:active){
+  body .wiki-sex {background:none;color:CanvasText;overflow:visible}
+}
+body .market-buy-actions .wiki-sex {
+  background-color:#fff3d4;border-radius:4px;background-size:85%;vertical-align:middle
+}
