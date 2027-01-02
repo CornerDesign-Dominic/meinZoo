@@ -1,0 +1,82 @@
+/* GE-09. Keep the game’s controls, values, aria attributes and handlers. */
+header {
+  background: #874322 url(art/wood.webp) center / auto 100% repeat-x;
+  color: #fff3d4;
+  text-shadow: 0 1px #452112, 1px 1px #452112;
+  box-shadow: inset 0 -2px #4e2917, inset 0 -14px #5627129c;
+}
+#balances {
+  position:relative;
+  grid-template-columns: 1fr 1fr .86fr;
+  padding:4px clamp(8px,3vw,20px) 15px;
+  column-gap:clamp(4px,1vw,8px);
+  font: 400 clamp(15px,4.6vw,19px)/1 var(--text-font);
+  font-variant-numeric:tabular-nums;
+}
+#balances .hud-values {grid-template-rows:26px 26px;gap:0;justify-self:stretch}
+#balances .hud-values + .hud-values {justify-items:center}
+#balances .hud-row {width:100%; min-width:0; gap:2px; margin:0; padding:0}
+#balances .currency {white-space:nowrap;gap:4px;font-weight:400}
+#balances .chrome-icon {width:clamp(17px,5.2vw,22px);height:22px}
+#balances .guest-count {
+  min-height:26px; border-radius:4px; background:none;
+  text-align:left; color:inherit;
+}
+#balances .guest-count>span:last-child {color:#ffd68b;font-size:15px}
+#balances .guest-count:active {background:#51241190}
+#balances .hud-date {gap:6px;min-width:0;max-width:100%}
+#balances .hud-date .chrome-icon {width:clamp(22px,6.6vw,30px);height:30px}
+#balances .hud-date-values {display:grid;gap:0;line-height:26px}
+#balances .hud-month-timer {
+  position:absolute;bottom:2px;right:clamp(10px,6vw,34px);
+  color:#fff1cf;font:400 12px/13px var(--text-font);
+  letter-spacing:.5px
+}
+#navigation {
+  border-image:none;border-top:2px solid var(--e-wood-2);
+  background:linear-gradient(#fff0cc,#ffdfab);
+  box-shadow:inset 0 2px #fff6db,inset 0 -2px #e2ad71
+}
+#navigation button {
+  font:400 clamp(15px,4.5vw,19px)/1 var(--text-font);
+  gap:5px;color:var(--e-ink);padding:0; border-radius:6px
+}
+#navigation .chrome-icon {width:clamp(28px,9vw,38px);height:34px}
+#navigation .has-back button {font-size:clamp(13px,3.8vw,17px);gap:3px}
+#navigation .has-back .chrome-icon {width:clamp(22px,6.5vw,32px);height:28px}
+#navigation button[aria-current=page] {
+  border-color:var(--e-sage-2);color:#293e26;
+  background:linear-gradient(#f2f1c7,#cbd792);
+  box-shadow:inset 1px 2px #fffbe1,inset -1px -2px #9ea869;
+}
+.pixel-panel .pixel-plaque {
+  top:0;width:max-content;min-width:min(144px,94%);max-width:min(94%,92vw);
+  min-height:44px;padding:15px 26px 5px;
+  border-image:url(art/board.svg) 16 26 7 fill / 16px 26px 7px stretch;
+  font:400 clamp(16px,4.7vw,20px)/1.22 var(--text-font);
+  overflow-wrap:anywhere;white-space:normal;
+  color:var(--e-ink);filter:none;text-align:center
+}
+.pixel-zoo .pixel-task-button .chrome-icon,
+.pixel-zoo .pixel-map-button .chrome-icon,
+.pixel-zoo .pixel-entrance-button .chrome-icon {filter:drop-shadow(0 2px #48251452)}
+.pixel-zoo .pixel-task-button .chrome-icon {width:40px;height:40px}
+.pixel-zoo .pixel-map-button .chrome-icon {width:50px;height:46px}
+.pixel-zoo .pixel-entrance-button .chrome-icon {width:32px;height:30px}
+#navigation button:active img,.pixel-zoo button:active>.chrome-icon {translate:0 2px}
+#navigation button:focus-visible,#balances button:focus-visible,
+.pixel-zoo button:focus-visible {outline:3px solid var(--e-focus);outline-offset:-2px}
+#balances button:focus-visible {outline-color:var(--e-paper-5)}
+@media(max-width:350px){
+  #balances .currency {gap:2px}
+  #balances .hud-date {gap:3px}
+  #navigation .has-back button {gap:1px}
+}
+@media(max-height:500px){
+  .pixel-zoo .pixel-task-button {bottom:58px}
+  .pixel-zoo .pixel-map-button,.pixel-zoo .pixel-entrance-button {bottom:2px}
+}
+/* Increase the tap area without pushing the habitat down. */
+#balances .guest-count {position:relative}
+#balances .guest-count::before {content:"";position:absolute;inset:-5px 0 -13px}
+#balances .guests .chrome-icon {object-fit:fill;height:18px}
