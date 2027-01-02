@@ -182,3 +182,29 @@ export function acknowledgeTutorialStep(zoo, id) {
   syncTutorialProgress(zoo);
   return true;
 }
+
+// Ein gemeinsamer Kalendertag für alle Geräte, unabhängig von Zoozeit und Sommerzeit.
+const berlinDay = new Intl.DateTimeFormat('sv-SE', {
+  timeZone:'Europe/Berlin', year:'numeric', month:'2-digit', day:'2-digit',
+});
+export const chestDay = now => berlinDay.format(now);
+
+// Von 100 gleich wahrscheinlichen Losen entfallen 35/25 auf Zoogeld
+// und 20/12/7/1 auf Tiermünzen. Jede Kiste enthält genau einen Gewinn.
+const prizes = [
+  {until:35, cash:500}, {until:60, cash:1500},
+  {until:80, tokens:3}, {until:92, tokens:5},
+  {until:99, tokens:10}, {until:100, tokens:25},
+];
+
+export function claimDailyChest(zoo, now, requestedDay, random = Math.random) {
+  const day = chestDay(now);
+  if (requestedDay !== day || zoo.taskBook?.dailyChest?.day >= day) return false;
+  ensureTaskBook(zoo);
+  const ticket = Math.floor(random() * 100);
+  const {cash=0, tokens=0} = prizes.find(p => ticket < p.until);
+  if (cash) credit(zoo, cash);
+  zoo.tokens += tokens;
+  zoo.taskBook.dailyChest = {day, cash, tokens};
+  return true;
+}

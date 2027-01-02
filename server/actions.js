@@ -1,6 +1,6 @@
 import * as game from '../game.js';
 import { entranceDesigns, standDesigns } from '../pixel-zoo.js';
-import { claimTask, starterTask, activateTutorial, skipTutorial, acknowledgeTutorialStep, tutorialStep } from '../tutorial.js';
+import { claimDailyChest, claimTask, starterTask, activateTutorial, skipTutorial, acknowledgeTutorialStep, tutorialStep } from '../tutorial.js';
 
 export class CommandError extends Error {
   constructor(code) { super(code); this.code=code; }
@@ -36,6 +36,7 @@ const commands = {
   stand:{kind:known(game.concessions)}, 'stand-upgrade':stand,
   'stand-setting':{...stand,setting:oneOf('places','register','price','menu'),product:oneOf('',...Object.values(game.concessions).flatMap(c=>c.products.map(p=>p.id))),value:v=>Number.isFinite(v)&&count(v*10)},
   'entrance-design':{design:known(entranceDesigns)}, 'stand-design':{...stand,design:id},
+  'daily-chest':{day:v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v)},
   'task-claim':{id:v=>!!starterTask(v)},
   'tutorial-skip':{}, 'tutorial-select':{step:v=>v===null||!!tutorialStep(v)},
   'tutorial-read':{step:v=>!!tutorialStep(v)?.manual},
@@ -92,6 +93,7 @@ export function apply(z,{action,args:a},now) {
     case 'stand-design':
       if(!Object.hasOwn(standDesigns[b.kind],a.design))return false;
       b.design=a.design; return true;
+    case 'daily-chest': return claimDailyChest(z,now,a.day);
     case 'task-claim': return claimTask(z,a.id);
     case 'tutorial-skip': skipTutorial(z); return true;
     case 'tutorial-select': return !!activateTutorial(z,a.step);

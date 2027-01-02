@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, loadGame, buy, buildEnclosure, assign, buildStand, MONTH, upgradeEnclosure, resumeZoo, buildHabitat } from '../game.js';
 import { pairOffer, partnerChoice, breedingOverview, pairInPen, ensureTaskBook, syncTutorialProgress, currentTutorialStep, activateTutorial,
-  acknowledgeTutorialStep, skipTutorial, tutorialSteps, taskGroups, starterProgress, claimTask } from '../tutorial.js';
+  acknowledgeTutorialStep, skipTutorial, tutorialSteps, taskGroups, starterProgress, claimTask, chestDay, claimDailyChest } from '../tutorial.js';
 
 test('new players progress through actual purchases and construction', () => {
   const zoo = newGame(0);
@@ -188,4 +188,39 @@ test('Zoostart: all 12 rewards, both breeding records and no duplicate payouts',
   assert.equal(z.cash-cash,11000);
   assert.equal(z.tokens-tokens,125);
   assert.ok(starterProgress(z).every(t=>t.status==='claimed'));
+});
+
+test('Tageskiste: all 100 tickets match the six agreed prizes and pay exactly once',()=>{
+  const counts={};
+  for(let n=0;n<100;n++){
+    const z=newGame(0);
+    const {cash,tokens}=z;
+    assert.ok(claimDailyChest(z,0,chestDay(0),()=> (n+.5)/100));
+    const key=[z.cash-cash,z.tokens-tokens].join('/');
+    counts[key]=(counts[key]??0)+1;
+    const restored=loadGame(JSON.parse(JSON.stringify(z)),0);
+    assert.equal(claimDailyChest(restored,0,chestDay(0),()=>assert.fail('reroll')),false);
+    assert.deepEqual(restored.taskBook.dailyChest,z.taskBook.dailyChest);
+    assert.deepEqual(restored.taskBook.progress,{});
+  }
+  assert.deepEqual(counts,{'500/0':35,'1500/0':25,'0/3':20,'0/5':12,'0/10':7,'0/25':1});
+});
+
+test('Tageskiste: Berlin midnight, summer time, skipped days and clock rollback',()=>{
+  const z=newGame(0);
+  ensureTaskBook(z,true);
+  z.taskBook.progress.pair='claimed';
+  for(const [stamp,day] of [
+    ['2027-01-01T22:59:59Z','2027-01-01'], ['2027-01-01T23:00:00Z','2027-01-02'],
+    ['2027-07-12T21:59:59Z','2027-07-12'], ['2027-07-12T22:00:00Z','2027-07-13']
+  ]){
+    const time=Date.parse(stamp);
+    assert.equal(chestDay(time),day);
+    assert.ok(claimDailyChest(z,time,day,()=>.999));
+    assert.equal(claimDailyChest(z,time,day),false);
+  }
+  assert.equal(z.tokens,64+4*25);
+  assert.equal(claimDailyChest(z,0,chestDay(0)),false);
+  assert.equal(z.taskBook.progress.pair,'claimed');
+  assert.equal(z.taskBook.tutorial.status,'active');
 });

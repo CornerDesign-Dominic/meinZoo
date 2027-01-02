@@ -199,3 +199,25 @@ test('starter rewards use server progress, reject invented amounts and survive r
   assert.equal(state().tokens,start.tokens+15);
   assert.equal(state().taskBook.progress.pair,'claimed');
 });
+
+test('daily chest: server day, immutable retries, duplicate and stale claims',async t=>{
+  const {request,send,handle,state,at}=setup(t);
+  const day='1970-01-01';
+  for(const args of [{day,cash:500},{day,tokens:25},{day,now:0},{day:[]},{}])
+    await assert.rejects(send('daily-chest',args),{code:'invalid-argument'});
+  assert.equal((await send('daily-chest',{day:'1970-01-02'})).accepted,false);
+  const req=request('daily-chest',{day});
+  const first=await handle(req);
+  assert.ok(first.accepted);
+  const prize=state().taskBook.dailyChest;
+  assert.deepEqual(first.actionDelta,{cash:prize.cash,tokens:prize.tokens});
+  assert.deepEqual(await handle(req),first);
+  assert.equal((await send('daily-chest',{day})).accepted,false);
+  assert.deepEqual(state().taskBook.dailyChest,prize);
+  assert.equal(state().cash,8000+prize.cash);
+  assert.equal(state().tokens,64+prize.tokens);
+  at(23*3600000);
+  assert.equal((await send('daily-chest',{day})).accepted,false);
+  assert.ok((await send('daily-chest',{day:'1970-01-02'})).accepted);
+  assert.equal(state().taskBook.dailyChest.day,'1970-01-02');
+});

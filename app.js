@@ -23,7 +23,7 @@ import { animalBadge, chromeIcon, escapeText, lifePhaseIcons, sexIcon, sexes } f
 import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from './zoo-layout.js';
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 
-import { pairInPen, partnerChoice, pairOffer, breedingOverview, tutorialSteps, tutorialStep, taskGroups, starterProgress, claimTask, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
+import { pairInPen, partnerChoice, pairOffer, breedingOverview, tutorialSteps, tutorialStep, taskGroups, starterProgress, claimTask, claimDailyChest, chestDay, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { applyZooLayout, DAY, MONTH, economyRules, species, buildHabitat, moveCheck, assignGroup,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
@@ -1470,9 +1470,28 @@ function renderTutorialGuide() {
 
 const taskCounter = t => format.format(t.value) + ' / ' + format.format(t.target);
 
+// Zwischen Serverantworten läuft die Anzeige ohne zusätzliche Cloud-Abfragen.
+function dailyDay() {
+  return chestDay(cloud ? zoo.updated + (performance.now() - lastConfirmed) : Date.now());
+}
+
+function dailyChestPanel() {
+  const day = dailyDay();
+  const prize = zoo.taskBook.dailyChest;
+  const content = prize?.day >= day
+    ? '<div class="starter-row" data-claimed><span>✓ Abgeholt</span>' +
+      (prize.cash ? money(prize.cash,'coin',true) : money(prize.tokens,'token',true)) +
+      '</div><small>Neue Kiste ab 00:00 Uhr</small>'
+    : '<button type="button" class="primary wide" data-open-chest="' + day + '">Kiste öffnen</button>';
+  return woodPanel('Tageskiste', '<div data-chest-day="' + day + '">' + content + '</div>');
+}
+
 // Beim Zählen bleiben Scrollposition und Fokus im offenen Buch erhalten.
 function refreshTasks() {
   if (view?.key !== 'task-book') return;
+  const day = dailyDay();
+  if (modal.querySelector('[data-chest-day]')?.dataset.chestDay !== day ||
+      (zoo.taskBook.dailyChest?.day >= day && modal.querySelector('[data-open-chest]'))) return updateView();
   for (const t of starterProgress(zoo)) {
     const field = modal.querySelector('[data-task-value="' + t.id + '"]');
     if (!field) continue;
@@ -1513,7 +1532,7 @@ function taskBookView() {
         escapeText(t.title) + '<div class="starter-reward">' + money(t.cash,'coin',true) +
         money(t.tokens,'token',true) + '</div></div>' + action + '</li>';
     }).join('') + '</ul>', { detail:'<small>' + collected + ' / ' + list.length + '</small>' });
-  return '<div class="task-book">' + tutorial + tasks +
+  return '<div class="task-book">' + tutorial + dailyChestPanel() + tasks +
     '<button type="button" class="quiet" data-open="faq">Hilfe öffnen</button></div>';
 }
 
@@ -1661,6 +1680,7 @@ const confirmedActions = new Set(['analyze', 'demolish', 'release-holding', 'rel
 
 // Lokale Aktionen und abgelehnte Cloud-Befehle erklären denselben aktuellen Zustand.
 function actionProblem(action,animal,pen,kind) {
+  if (action === 'daily-chest') return 'Tageskiste aktualisiert.';
   const missing=cost=>'Dir fehlen '+format.format(Math.ceil(cost-zoo.cash))+' Zoogeld.';
   switch(action){
     case 'buy':
@@ -1974,6 +1994,34 @@ document.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
+  if (data.openChest && view?.key === 'task-book') {
+    if (cloud) {
+      if (!await submitCloud('daily-chest',{day:data.openChest})) return;
+    } else {
+      // Lokale Spielstände können in mehreren Tabs desselben Kontos offen sein.
+      const collect = () => {
+        if (!session.current() || session.deleting) return false;
+        syncTime(false, false);
+        const next = structuredClone(zoo);
+        if (!claimDailyChest(next, Date.now(), data.openChest)) return false;
+        try { store.save(next); } catch {
+          toast('Kiste konnte nicht gespeichert werden.');
+          return false;
+        }
+        zoo = next;
+        return true;
+      };
+      const ok = navigator.locks
+        ? await navigator.locks.request('meinzoo-daily-' + session.uid, collect)
+        : collect();
+      if (!ok) return updateView();
+    }
+    updateHeader();
+    updateView();
+    const prize = zoo.taskBook.dailyChest;
+    toast('+' + (prize.cash ? format.format(prize.cash) + ' Zoogeld' : prize.tokens + ' Tiermünzen'));
+    return;
+  }
   if (data.claimTask && view?.key === 'task-book') {
     syncTime();
     if (cloud) {
