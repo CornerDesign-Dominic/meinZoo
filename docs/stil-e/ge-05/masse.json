@@ -1,0 +1,109 @@
+{
+  "width": 686.9,
+  "height": 457.9,
+  "visiblePercent": 56.8,
+  "sizes": {
+    "./species/beaver/images/animation.webp?v=154f20f7d6f091a8": [
+      [
+        58.6,
+        28.2
+      ],
+      [
+        58.6,
+        28.2
+      ],
+      [
+        58.6,
+        29.3
+      ],
+      [
+        58.6,
+        29.3
+      ],
+      [
+        58.6,
+        29.3
+      ],
+      [
+        45.6,
+        26
+      ]
+    ],
+    "./species/beaver/images/beaver-w-animation.webp?v=154f20f7d6f091a8": [
+      [
+        57.5,
+        25
+      ],
+      [
+        57.5,
+        25
+      ],
+      [
+        57.5,
+        26
+      ],
+      [
+        57.5,
+        26
+      ],
+      [
+        57.5,
+        26
+      ],
+      [
+        45.6,
+        22.8
+      ]
+    ],
+    "./species/beaver/images/beaver-cub-animation.webp?v=154f20f7d6f091a8": [
+      [
+        38,
+        17.4
+      ],
+      [
+        38,
+        17.4
+      ],
+      [
+        38,
+        17.4
+      ],
+      [
+        38,
+        17.4
+      ],
+      [
+        38,
+        17.4
+      ],
+      [
+        30.4,
+        15.2
+      ]
+    ],
+    "/assets/pixel-visitor-child-gold.webp": [
+      [
+        40.6,
+        66.1
+      ]
+    ],
+    "/assets/pixel-visitor-man-green.webp": [
+      [
+        62.7,
+        91.7
+      ]
+    ],
+    "/assets/pixel-visitor-atlas.webp": [
+      [
+        54.5,
+        90.5
+      ]
+    ],
+    "/assets/pixel-visitor-man-blue.webp": [
+      [
+        62.7,
+        91.7
+      ]
+    ]
+  }
+}
