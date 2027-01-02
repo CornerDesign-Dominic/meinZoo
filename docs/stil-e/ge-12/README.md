@@ -1,0 +1,43 @@
+# GE-12 · Alpensteinbock
+
+Freigegebene Referenz GE-05, Basis f2d0bcb. Der Grafikzweig lädt die Artentwürfe ausschließlich im lokalen Testbrowser. Das Gehege bleibt bei 105 %, die Anfangskapazität bei drei, der Ausbau bei fünf. Wege, Geschwindigkeiten und Spielregeln bleiben erhalten.
+
+| Einzelbelegung | Bock, Geiß, drei Jungtiere | Sprung |
+|---|---|---|
+| ![Einzeln](1-einzeln.png) | ![Gruppe](5-gruppe.png) | ![Sprung](5-sprung.png) |
+
+| Obere Kante | Unterstand | Gesamtansicht |
+|---|---|---|
+| ![Gipfel](5-gipfel.png) | ![Unterstand](5-unterstand.png) | ![Detail](5-detail.png) |
+
+| Tiertafel | Markt | Wiki |
+|---|---|---|
+| ![Tiere](5-tiere.png) | ![Markt](5-markt.png) | ![Wiki](5-wiki.png) |
+
+## Umsetzung
+
+Die hochauflösenden Vorlagen für Felsen, Wiese, Unterstand, zwölf Porträts und sechs Standfiguren liegen im Artentwurf. Die Standpose des Bocks dient der Bauvorschau, sein Porträt dem Wiki. Die weiteren Bewegungsbilder übernehmen die vorhandenen Posen der jeweiligen Körperform. Für Stil E werden sie auf 96 × 72 Bildpunkte gerastert, in warme Fell- und Hornfarben umgesetzt und bei gleicher Auflage auf 192 × 144 ausgegeben. Die sechs Atlanten haben je 40 unterschiedliche Bilder, einschließlich Reserven. Die Sprungfolge nutzt unverändert Hocke, Flug und Landung. Beim Laufen wechseln die Bilder viermal pro Sekunde, in Ruhe bleibt pro Haltung genau ein Bild stehen.
+
+Im Testspielstand läuft der Bock über die drei vorhandenen Sprungkanten zum Aussichtspunkt. Die Gruppe enthält ein Albino-Jungtier. Die Kamera folgt den Felsstufen und schwenkt zum Unterstand. Erst die Detailansicht zeigt die volle Breite. In der Mitte des Zoos sind bei 390 × 844 CSS-Pixeln 54,1 % der 721,3 × 480,8 Pixel großen Fläche sichtbar. [Maße im Browser](masse.json)
+
+## Prüfung
+
+- Alle drei Sprungkanten in beiden Richtungen geprüft, einschließlich festem Start und Landung ohne Versatz. Im Browser wurden die drei Aufwärtssprünge zusätzlich am tatsächlich angezeigten Flugbild erkannt.
+- Einzel- und Vollbelegung bei 390 × 844 in Zoo, Gehege, Tierliste, Markt und Wiki. Touch-Prüfung bei 320 × 640, 360 × 800, 390 × 844, 430 × 932, 844 × 390 und 1280 × 800. Wo die Szene breiter als der Bildschirm ist, wurden beide Wischrichtungen geprüft.
+- [Kontrast an Wegpunkten](contrast.json) mit durchschnittlich 3–9 % schwacher Kontur, im 90. Perzentil 6–17 %. Der Übergang zum Unterstand ist für braunes Fell die schwächste Stelle, die helle mittlere Felskante teilweise für Albinos. Bei der visuellen Freigabe auf diese Stellen achten.
+- 232 Bestandstests bestanden, drei Firestore-Tests übersprungen. Keine Veröffentlichung.
+
+## Lokal starten
+
+Node mit Sharp und Python mit Playwright und Chromium verwenden. Für die Filmaufnahme wird FFmpeg benötigt. CHROMIUM kann den lokalen Browserpfad angeben.
+
+```sh
+d=scripts/stil-e/ge-12
+node "$d/build.cjs"
+node "$d/verify.cjs"
+node "$d/motion-test.mjs"
+python -B "$d/scene.py" /tmp/ge12 --play
+python -B "$d/scene.py" /tmp/ge12
+python -B "$d/scene.py" /tmp/ge12 --touch
+DPR=2 python -B "$d/scene.py" /tmp/ge12 --movie
+```
