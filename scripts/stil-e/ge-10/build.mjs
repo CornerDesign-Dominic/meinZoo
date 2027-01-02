@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+const read=name=>readFileSync(new URL(name,import.meta.url))
+const embed=(name,mime='image/webp')=>'data:'+mime+';base64,'+read(name).toString('base64')
+const page=read('demo.html').toString()
+  .replace('PALETTE',()=>read('../ge-02/palette.css').toString())
+  .replace('CONTROLS',()=>read('controls.css').toString())
+  .replace('FONT',embed('../../../assets/fonts/bree-serif.woff2','font/woff2'))
+  .replace('WOOD',embed('../ge-09/art/wood.webp'))
+  .replace('ZOO',embed('../ge-09/art/ui-zoo.webp'))
+  .replace('COIN',embed('../ge-09/art/ui-coin.webp'))
+  .replace('</html>',()=>'<!--'+read('../../../assets/fonts/bree-serif-OFL.txt').toString()+'--></html>')
+writeFileSync(process.argv[2],page)

@@ -1,0 +1,112 @@
+/* Load after GE-02 and GE-09. Keep all geometry of the zoo and its navigation. */
+:root {
+  --e-line:#94603a; --e-milk:#fff3d4; --e-dark:#362215;
+  --e-panel:linear-gradient(#fff1d2,#ffe6bc);
+  --e-raised:inset 0 2px #fff7db,inset 0 -3px #dca06a,0 2px #694021;
+}
+body:not(.show-pixel-zoo) {background:#ecd3a6;color:var(--e-dark)}
+body :is(.wood-panel-heading,.wiki-species-heading,.directory-heading,.page-title,.office-section>h2,
+ .directory-area>summary,.placement-group-head,.dialog-head,.placement-dialog>h2,.enclosure-plaque) {
+  border-image:none;border:2px solid var(--e-wood-1);border-radius:6px;
+  color:var(--e-dark);text-shadow:0 1px #ffe2aa;
+  background:radial-gradient(circle at 8px 50%,#ffe39c 1px,#733916 1px 3px,transparent 3px),
+    radial-gradient(circle at calc(100% - 8px) 50%,#ffe39c 1px,#733916 1px 3px,transparent 3px),
+    linear-gradient(#ffd899,#f1b56c 70%,#e9a057);
+  padding-inline:17px;box-shadow:inset 0 2px #ffedba,inset 0 -3px #bf7037,0 2px #643915;
+}
+body :is(.wood-panel-body,.card,.wood-dialog-panel,.placement-dialog>form,.placement-dialog-options,
+ .directory-map-row,.directory-entrance,.directory-register>li,.placement-entrance,.placement-row,
+ .office-action,.wiki-entry,.enclosure-fence-sign,.enclosure-section-button,.shop-ledger.detail-panel) {
+  border-image:none;border:2px solid var(--e-line);border-radius:6px;
+  background:var(--e-panel);color:var(--e-dark);
+  box-shadow:inset 0 2px #fffae5,inset 0 -2px #edc28a,0 1px #794629;
+}
+body .wood-panel-body {margin:0 3px;padding:12px;border-top:0;border-radius:0 0 6px 6px}
+body :is(.wood-panel-body,.wood-dialog-panel,.card,.shop-ledger) :is(p,small) {color:#62462e}
+body :is(.wiki-list,.office-actions,.directory-list) {gap:6px}
+body :is(.wiki-entry,.office-action,.directory-map-row,.directory-register>li) {min-height:48px}
+body :is(.shop-product,.shop-extra,.automation-rule+.automation-rule,dl>div) {border-color:#be915e}
+body :is(.primary,.secondary,.secondary.stand-design-choice,button[role=tab],[data-dialog-cancel]) {
+  border-image:none;border:2px solid var(--e-wood-1);border-radius:6px;
+  min-height:44px;background:var(--e-panel);color:var(--e-ink);
+  box-shadow:var(--e-raised);font-family:var(--text-font);
+}
+body button.primary:enabled,body [data-confirm].primary {
+  background:linear-gradient(#628348,#436334);color:#fff7d9;text-shadow:0 1px #1f341a;
+  border-color:#283f1f;box-shadow:inset 0 2px #a5bb69,inset 0 -3px #304d29,0 2px #28371a;
+}
+body [data-confirm][data-action=demolish] {background:#933d23;box-shadow:inset 0 -3px #702610;border-color:#582319}
+body :is(button[role=tab][aria-selected=true],button.secondary[aria-pressed=true]) {
+  color:#243c21;border-color:#314425;background:var(--e-sage-4);
+  box-shadow:inset 0 -4px var(--e-sage-2),inset 0 2px #f7ffcf;
+  text-decoration:underline 2px;text-underline-offset:3px
+}
+body :is(.primary,.secondary,.wiki-entry,.office-action,[role=tab],[data-dialog-cancel]):enabled:active {
+  transform:translateY(2px);box-shadow:inset 0 3px #4b2d1840
+}
+:is(#app,#modal) :is(button,input,select,textarea):is(:disabled,[aria-disabled=true]) {
+  opacity:1;color:#635341;background:#e4d6bb;border-image:none;border:2px dashed #836948;
+  box-shadow:none;text-shadow:none;cursor:not-allowed
+}
+:is(#app,#modal) :is(button,input,select,summary,textarea,a):focus-visible {
+  outline:3px solid var(--e-focus);outline-offset:-3px;box-shadow:inset 0 0 0 5px #fffce6
+}
+body :is(main,dialog) :is(select,input:not([type]),input:is([type=number],[type=text],[type=search]),textarea) {
+  min-height:44px;min-width:0;max-width:100%;border:2px solid var(--e-line);border-radius:5px;
+  background-color:#fff8df;color:var(--e-dark);box-shadow:inset 0 3px #e7c592;
+  padding:6px 9px;font:400 16px/1.2 var(--text-font)
+}
+body .wood-search{background:none;border-image:none;padding:0 0 0 6px}
+body .wood-search input[type=search]{padding-left:10px}
+body :is(main,dialog) input[type=checkbox] {
+  appearance:none;display:inline-grid;place-content:center;width:24px;height:24px;
+  flex:none;margin:0;border:2px solid var(--e-wood-1);border-radius:4px;
+  background:#fff6d8;box-shadow:inset 0 2px #deb27a;cursor:pointer
+}
+body :is(main,dialog) input[type=checkbox]:checked {background:#48672e;box-shadow:inset 0 -2px #2c4721}
+body input[type=checkbox]:checked::after {
+  content:"";width:13px;height:6px;transform:translateY(-2px) rotate(-45deg);
+  border:solid #fffaca;border-width:0 0 3px 3px
+}
+body .enclosure-automation-toggle .enclosure-switch {
+  width:44px;height:24px;border:2px solid var(--e-wood-1);border-radius:7px;
+  background:#c99968;box-shadow:inset 0 2px #49281444;flex:none
+}
+body .enclosure-automation-toggle .enclosure-switch::after {
+  width:14px;height:14px;background:#ffe5a7;border:1px solid #5b351c;
+  box-shadow:inset 0 2px #fff7d7,inset 0 -2px #de9952;border-radius:4px
+}
+body .enclosure-automation-toggle[aria-pressed=true] .enclosure-switch {background:#4b6c37;justify-content:flex-end}
+body .shop-price {font-variant-numeric:tabular-nums;gap:8px;color:var(--e-dark)}
+body .shop-price button {min-width:44px;line-height:1;font-size:22px}
+body progress {appearance:none;width:100%;height:17px;border:2px solid #694321;
+  border-radius:5px;overflow:hidden;background:#d3ad79;accent-color:#53743d}
+body progress::-webkit-progress-bar {background:#d3ad79;box-shadow:inset 0 2px #926139}
+body progress::-webkit-progress-value {background:linear-gradient(#a7c166 25%,#628843 25% 80%,#476635 80%)}
+body progress::-moz-progress-bar {background:#628843}
+body dialog {--dialog-surface:#f9ddab;border:3px solid var(--e-wood-1);border-radius:9px;
+  padding:8px;color:var(--e-dark);box-shadow:inset 0 0 0 3px #db9855,0 6px #37231266}
+body dialog::backdrop {background:#231b13a6}
+body .dialog-head {top:0;margin:0 0 8px;gap:6px;padding-block:4px}
+body .dialog-head .close {border:1px solid #673612;border-radius:5px;background:#ffe1a3;color:#4b2810}
+body .dialog-head h2 {font:400 20px/1.2 var(--text-font)}
+body :is(.dialog-notice,.empty,.care,.gastronomy-build-note,[role=alert]):not(:empty) {
+  color:#394525;background:#eff0c8;padding:9px 12px;border-radius:4px;border-left:5px solid #627337
+}
+body #notice:not(:empty) {background:#3f321e;color:#fff4cb;border:2px solid #efb665;border-radius:6px}
+body :is(main,dialog) [aria-invalid=true],body :is(main,dialog) input:user-invalid {border:3px double #932d16}
+body [role=alert]:not(:empty) {background:#ffe5cc;color:#7e2614;border-color:#9c381b}
+body [role=alert]:not(:empty)::before {content:"!";display:inline-block;text-align:center;width:1.35em;
+  background:#902e17;color:white;border-radius:50%;margin-right:7px}
+@media (forced-colors:active) {
+  body :is(main,dialog) input[type=checkbox] {appearance:auto}
+  body input[type=checkbox]:checked::after {display:none}
+}
+body .wiki-age-track {border-radius:3px;background:#dcb983;box-shadow:inset 0 1px #976039}
+body .wiki-tabs button[aria-selected=true] {border-image:none}
+body label:has(>input[type=checkbox]) {cursor:pointer}
+body :is(.wood-panel,.wiki-entry,.shop-product,.shop-extra,.wood-dialog-panel) {overflow-wrap:anywhere}
+body :is(.wood-panel-heading,.wiki-species-heading,.page-title,.directory-heading) h1,
+body .wood-panel-heading h2 {font-family:var(--text-font)}
+body :is(.wood-panel-body,.shop-ledger) :is(.currency,.shop-price) {overflow-wrap:normal}
+body :is(main,dialog) :is(button,label,input,select) {-webkit-tap-highlight-color:#818e4030}

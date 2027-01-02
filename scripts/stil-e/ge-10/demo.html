@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>meinZoo · Bedienelemente</title>
+<style>
+@font-face{font-family:Bree;src:url(FONT)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.35 Bree,serif;--text-font:Bree,serif}
+main{width:min(100%,440px);padding:10px;margin:auto}
+header{background:#713819 url(WOOD) center / auto 100%;color:#fff3d4;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+header img,button img,h2 img{height:28px;max-width:38px;object-fit:contain;vertical-align:middle}
+header span{display:flex;align-items:center;gap:8px;font-size:19px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:6px 12px}
+h2,h3,p{margin:0}h2{font-size:19px;padding:10px 0}
+h3{font-size:17px}
+nav,.wood-panel-body,.wood-dialog-panel,section:not([hidden]){display:grid;gap:10px}
+nav{grid-template-columns:1fr 1fr;margin-bottom:12px}
+label,.enclosure-automation-toggle,.enclosure-automation-state,.shop-price,.row,.dialog-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+label,.row{min-height:44px}
+.row+.row{border-top:1px solid #c78d57}
+label.check{justify-content:flex-start}
+.enclosure-automation-toggle{background:none;border:none;text-align:left;padding:0}
+.enclosure-switch{display:flex;align-items:center;padding:2px}
+.enclosure-switch::after{content:""}
+input[type=number]{width:90px}
+.dialog-head h2{flex:1}
+.wood-dialog-panel{padding:12px}.close{background:none;border:none}
+dialog{width:min(94%,400px)}
+.shop-price button{padding:0}
+progress{display:block;margin:6px 0}
+footer{text-align:center;font-size:14px;color:#684624;padding:12px}
+[hidden],p:empty{display:none}
+</style>
+<style>PALETTE
+CONTROLS</style>
+<header><span><img src="ZOO" alt="">meinZoo</span>Lokale Vorschau</header>
+<main id="app">
+<nav role="tablist" aria-label="Beispiele"><button role="tab" id="a" aria-controls="pen" aria-selected="true">Gehege</button><button role="tab" id="b" aria-controls="shop" aria-selected="false" tabindex="-1">Verkauf</button></nav>
+<section id="pen" role="tabpanel" aria-labelledby="a">
+<div><h2 class="wood-panel-heading"><span id="species">Biber</span> · Automatik</h2>
+<div class="wood-panel-body">
+<button class="enclosure-automation-toggle" aria-pressed="true" id="toggle">Zucht pausieren<span class="enclosure-automation-state"><span id="state">An</span><span class="enclosure-switch"></span></span></button>
+<label class="check"><input type="checkbox" checked>Albinos immer behalten</label>
+<label>Gehege<select><option>Biber</option><option>Wombat</option><option>Braunbär</option></select></label>
+<label>Gendurchschnitt in %<input type="number" value="50" min="0" max="100" step="1" required id="quality" aria-describedby="error"></label>
+<p role="alert" id="error"></p>
+<p class="care">Gib zum Testen einen Wert über 100 ein.</p>
+<button class="primary" id="save">Änderungen prüfen</button>
+</div></div>
+<div><h2 class="wood-panel-heading">Aufgabenbuch</h2><div class="wood-panel-body"><label for="progress">Einmalige Aufgaben <span>3 von 5</span></label><progress id="progress" max="5" value="3"></progress><button class="secondary" disabled>Belohnung abholen</button></div></div>
+</section>
+<section id="shop" role="tabpanel" aria-labelledby="b" hidden>
+<div><h2 class="wood-panel-heading">Getränkewagen · Stufe 2</h2>
+<div class="wood-panel-body"><h3>Zitronenlimo</h3>
+<div class="row">Einkauf <span>0,3</span></div>
+<div class="row">Preis<span class="shop-price"><button class="secondary" id="minus" aria-label="Preis senken">−</button><img src="COIN" alt="Zoogeld" width="21"><output id="price">0,5</output><button class="secondary" id="plus" aria-label="Preis erhöhen">+</button></span></div>
+<p class="care">Beim Einkaufspreis wird die Minustaste deaktiviert.</p>
+<button class="primary" id="reset">Preis zurücksetzen</button></div></div>
+</section>
+<p class="dialog-notice" id="notice" role="status"></p>
+<footer>Die Vorschau ändert keinen Spielstand.</footer></main>
+<dialog id="modal" aria-labelledby="title"><div class="dialog-head"><h2 id="title">Änderungen übernehmen?</h2><button class="close" aria-label="Schließen" id="close">×</button></div>
+<form method="dialog" class="wood-dialog-panel"><p id="summary"></p><button class="primary" data-confirm value="ok">In der Vorschau übernehmen</button><button class="quiet" data-dialog-cancel value="cancel">Abbrechen</button></form></dialog>
+<script>
+const el=id=>document.getElementById(id)
+for(const id of ['a','b']){
+  const tab=el(id)
+  tab.onclick=()=>{
+    for(const t of [el('a'),el('b')]){
+      t.setAttribute('aria-selected',t===tab)
+      t.tabIndex=t===tab?0:-1
+      el(t.getAttribute('aria-controls')).hidden=t!==tab
+    }
+    el('notice').textContent=''
+  }
+  tab.onkeydown=e=>{
+    if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
+      e.preventDefault()
+      const other=el(e.key==='Home'?'a':e.key==='End'?'b':id==='a'?'b':'a')
+      other.click()
+      other.focus()
+    }
+  }
+}
+el('toggle').onclick=()=>{
+  const on=el('toggle').getAttribute('aria-pressed')!=='true'
+  el('toggle').setAttribute('aria-pressed',on)
+  el('state').textContent=on?'An':'Aus'
+}
+const select=document.querySelector("select")
+select.onchange=()=>el("species").textContent=select.value
+const q=el('quality'),dialog=el('modal')
+q.oninput=()=>{
+  const bad=!q.validity.valid
+  q.setAttribute('aria-invalid',bad)
+  el('save').disabled=bad
+  el('error').textContent=bad?'Bitte eine ganze Zahl von 0 bis 100 eingeben.':''
+  el('notice').textContent=''
+}
+el('save').onclick=()=>{
+  dialog.returnValue=''
+  el('summary').textContent=document.querySelector('select').value+' · Gendurchschnitt '+q.value+' % · Zucht pausieren '+el('state').textContent+' · Albinos behalten '+(document.querySelector('[type=checkbox]').checked?'An':'Aus')
+  dialog.showModal()
+}
+el('close').onclick=()=>dialog.close('cancel')
+dialog.onclose=()=>el('notice').textContent=dialog.returnValue==='ok'?'In der Vorschau übernommen.':''
+let amount=5
+function price(value){
+  amount=value
+  el('minus').disabled=value===3
+  el('plus').disabled=value===20
+  el('price').textContent=(value/10).toFixed(1).replace('.',',')
+}
+el('minus').onclick=()=>price(amount-1)
+el('plus').onclick=()=>price(amount+1)
+el('reset').onclick=()=>price(5)
+</script></html>

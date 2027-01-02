@@ -1,0 +1,40 @@
+import os,sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    for w,h in [(390,844),(320,640),(430,932)]:
+        page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True)
+        page.set_default_timeout(3000)
+        page.goto(Path(sys.argv[1]).resolve().as_uri())
+        page.evaluate("document.fonts.ready")
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if w==390: page.screenshot(path='/tmp/demo10.png')
+        page.tap('#toggle')
+        assert page.inner_text('#state')=='Aus'
+        page.tap('.check')
+        assert not page.is_checked('input[type=checkbox]')
+        page.select_option('select',label='Wombat')
+        page.fill('#quality','101')
+        assert page.is_disabled('#save') and page.inner_text('#error')
+        page.fill('#quality','75')
+        page.tap('#save')
+        assert 'Wombat' in page.inner_text('#summary')
+        if w==390: page.screenshot(path='/tmp/dialog10.png')
+        page.tap('[data-dialog-cancel]')
+        assert not page.is_visible('dialog')
+        page.tap('#save')
+        page.tap('[data-confirm]')
+        page.wait_for_selector('#notice')
+        page.tap('#b')
+        for _ in range(2): page.tap('#minus')
+        assert page.is_disabled('#minus')
+        page.tap('#plus')
+        assert page.inner_text('#price')=='0,4'
+        page.focus('#b')
+        page.keyboard.press('ArrowLeft')
+        assert page.is_visible('#pen')
+        assert page.eval_on_selector('#a','n=>getComputedStyle(n).outlineStyle==="solid"')
+        print(w,'OK')
+        page.close()
+    browser.close()
