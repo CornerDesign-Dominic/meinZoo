@@ -57,57 +57,43 @@ async function terrain(){
   }
   await save(from(dest,960,640),'habitat');
 }
-const tones=['382127','542f23','71412a','91502d','ad6637','c68247','e1a563','f6cf92','ffe7bb'];
-const pale=['674237','865e51','a57b65','bd9881','dab89d','ebd0b1','f8e3c9','fff1d7','fff7e2'];
-const rgb=list=>list.map(x=>Buffer.from(x,'hex'));
-// Register both coats against the same footprint and hoof line.
-const extents=new Map();
-function register(d,i,age,albino,sh){
-  let x0=96,x1=0,y0=72,y1=0;
-  for(let y=0;y<72;y++)for(let x=0;x<96;x++)if(d[(y*96+x)*4+3]){
-    x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);
-  }
-  const w=x1-x0+1,h=y1-y0+1,key=age*40+i;
-  if(!albino)extents.set(key,[w,(i<=20||i>=32&&i<=35)?Math.max(sh/2-1,Math.min(sh/2+1,h)):h]);
-  const [width,height]=extents.get(key),dest=Buffer.alloc(d.length);
+const walk=require('./gait.cjs');
+async function render(src,width,height){
+  const crop=await src.resize(width,height,{fit:'fill'}).raw().toBuffer();
+  const d=Buffer.alloc(96*72*4);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-    const j=4*((y0+Math.round(y*(h-1)/(height-1)))*96+x0+Math.round(x*(w-1)/(width-1)));
-    d.copy(dest,4*((y+69-height)*96+x+Math.floor((96-width)/2)),j,j+4);
+    const j=4*(y*width+x);
+    if(crop[j+3]<120)continue;
+    const k=4*((y+69-height)*96+x+Math.floor((96-width)/2));
+    crop.copy(d,k,j,j+3);d[k+3]=255;
   }
-  return dest;
+  return d;
 }
-async function atlas(age,albino,cell){
+async function atlas(age,albino,cell,poses){
   const suffix=albino?'-albino':'',label=['male','female','cub'][age]+suffix;
   const name=['','ibex-w-','ibex-cub-'][age]+(albino?'albino-':'')+'animation';
   const sw=[124,112,90][age],sh=[120,104,86][age];
   const master=await from(cell.pixels,cell.width,cell.height).resize(sw*3,sh*3,{fit:'fill'}).extend({left:288-sw*1.5,right:288-sw*1.5,top:411-sh*3,bottom:21,background:'#0000'}).png().toBuffer();
   await sharp(master).webp({lossless:true}).toFile(join(base,label+'.webp'));
-  const poses=await sharp(join(base,'../../../species/ibex/images',name+'.webp')).resize(384,720).raw().toBuffer();
-  const colors=rgb(albino?pale:tones),tiles=[];
-  for(let i=0;i<40;i++){
-    const l=i%4*96,t=Math.floor(i/4)*72;
-    const d=Buffer.alloc(96*72*4);
-    if(i===20) (await sharp(master).resize(96,72).raw().toBuffer()).copy(d);
-    else for(let y=0;y<72;y++)poses.copy(d,y*384,4*((y+t)*384+l),4*((y+t)*384+l+96));
-    for(let j=0;j<d.length;j+=4){
-      if(d[j+3]<120){d.fill(0,j,j+4);continue}
-      const [r,g,b]=d.subarray(j,j+3);
-      if(i!==20){
-        const lum=.3*r+.55*g+.15*b;
-        const tone=Math.max(0,Math.min(8,Math.floor((lum-(albino?95:61))/(albino?20:25))));
-        colors[tone].copy(d,j);
-        if(albino&&r-g>47&&r-b>36)Buffer.from('b45553','hex').copy(d,j);
-      }
-      d[j+3]=255;
-    }
-    const input=await from(register(d,i,age,albino,sh),96,72).resize(192,144,{kernel:'nearest'}).png().toBuffer();
-    tiles.push({input,left:l*2,top:t*2});
-    if(i===20){
+  const neutral=await sharp(master).resize(96,72).raw().toBuffer();
+  for(let j=3;j<neutral.length;j+=4){
+    if(neutral[j]<120)neutral.fill(0,j-3,j+1);else neutral[j]=255;
+  }
+  const frames=[0,1,2,3].map(beat=>walk(neutral,age,albino,beat));
+  frames.push(neutral);
+  // Same registered size for normal and albino, with extra reach in flight.
+  const dimensions=[[[61,49],[69,35],[74,51]],[[55,39],[62,26],[69,44]],[[45,31],[51,21],[56,36]]][age];
+  for(const [i,c] of poses.entries())frames.push(await render(from(c.pixels,c.width,c.height),...dimensions[i]));
+  const tiles=[];
+  for(const [i,d] of frames.entries()){
+    const input=await from(d,96,72).resize(192,144,{kernel:'nearest'}).png().toBuffer();
+    tiles.push({input,left:i%4*192,top:Math.floor(i/4)*144});
+    if(i===4){
       await save(sharp(input),label);
       if(!age&&!albino)await save(sharp(input),'pose-0');
     }
   }
-  await save(sharp({create:{width:768,height:1440,channels:4,background:'#0000'}}).composite(tiles),name);
+  await save(sharp({create:{width:768,height:288,channels:4,background:'#0000'}}).composite(tiles),name);
 }
 (async()=>{
   await terrain();
@@ -121,5 +107,6 @@ async function atlas(age,albino,cell){
     if(name==='m-adult')fs.copyFileSync(join(out,name+'.webp'),join(out,'wiki.webp'));
   }
   const forms=await cells('bodies',2);
-  for(const [i,c] of forms.entries())await atlas(i>>1,i%2,c);
+  const poses=await Promise.all(['lie','sleep','leap'].map(name=>cells(name,2)));
+  for(const [i,c] of forms.entries())await atlas(i>>1,i%2,c,poses.map(sheet=>sheet[i]));
 })();

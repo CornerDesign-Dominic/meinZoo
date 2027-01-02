@@ -16,7 +16,9 @@ Freigegebene Referenz GE-05, Basis f2d0bcb. Der Grafikzweig lädt die Artentwür
 
 ## Umsetzung
 
-Die hochauflösenden Vorlagen für Felsen, Wiese, Unterstand, zwölf Porträts und sechs Standfiguren liegen im Artentwurf. Die Standpose des Bocks dient der Bauvorschau, sein Porträt dem Wiki. Die weiteren Bewegungsbilder übernehmen die vorhandenen Posen der jeweiligen Körperform. Für Stil E werden sie auf 96 × 72 Bildpunkte gerastert, in warme Fell- und Hornfarben umgesetzt und bei gleicher Auflage auf 192 × 144 ausgegeben. Die sechs Atlanten haben je 40 unterschiedliche Bilder, einschließlich Reserven. Die Sprungfolge nutzt unverändert Hocke, Flug und Landung. Beim Laufen wechseln die Bilder viermal pro Sekunde, in Ruhe bleibt pro Haltung genau ein Bild stehen.
+Die Korrektur ersetzt sämtliche bisherigen Bewegungsbilder des Steinbocks. Die sechs Standfiguren kommen aus bodies.webp. gait.cjs zeichnet die vier Schritte mit versetzten Vorder- und Hinterbeinen direkt auf der Standfigur. Kopf, Rumpf und Hörner behalten dieselben Pixel. Die neuen Vorlagen lie.webp, sleep.webp und leap.webp liefern jeweils sechs freigestellte Posen. build.cjs liest keine älteren Bewegungsatlanten.
+
+Jeder Atlas enthält acht Bilder in zwei Zeilen. Die erste Zeile enthält einen einzigen Gehzyklus bei vier Bildern je Sekunde. Die zweite enthält Stand, waches Liegen, Schlafen und den Sprung. Die Seitenansicht wird horizontal gespiegelt. Eine Pause zeigt durchgehend dieselbe Haltung. Die Jungtiere pausieren anstelle von Spielkreisen und zusätzlichen Hüpfern. Die Simulation nutzt weiter die bisherigen Wege und Geschwindigkeiten. Diese Darstellungsänderung betrifft ausschließlich die Vorschau. Für die spätere Integration gehören compact.css, motion.js und die Zeit- und Pausensteuerung aus scene.py zusammen.
 
 Im Testspielstand läuft der Bock über die drei vorhandenen Sprungkanten zum Aussichtspunkt. Die Gruppe enthält ein Albino-Jungtier. Die Kamera folgt den Felsstufen und schwenkt zum Unterstand. Erst die Detailansicht zeigt die volle Breite. In der Mitte des Zoos sind bei 390 × 844 CSS-Pixeln 54,1 % der 721,3 × 480,8 Pixel großen Fläche sichtbar. [Maße im Browser](masse.json)
 
@@ -24,8 +26,8 @@ Im Testspielstand läuft der Bock über die drei vorhandenen Sprungkanten zum Au
 
 - Alle drei Sprungkanten in beiden Richtungen geprüft, einschließlich festem Start und Landung ohne Versatz. Im Browser wurden die drei Aufwärtssprünge zusätzlich am tatsächlich angezeigten Flugbild erkannt.
 - Einzel- und Vollbelegung bei 390 × 844 in Zoo, Gehege, Tierliste, Markt und Wiki. Touch-Prüfung bei 320 × 640, 360 × 800, 390 × 844, 430 × 932, 844 × 390 und 1280 × 800. Wo die Szene breiter als der Bildschirm ist, wurden beide Wischrichtungen geprüft.
-- [Kontrast an Wegpunkten](contrast.json) mit durchschnittlich 3–9 % schwacher Kontur, im 90. Perzentil 6–17 %. Der Übergang zum Unterstand ist für braunes Fell die schwächste Stelle, die helle mittlere Felskante teilweise für Albinos. Bei der visuellen Freigabe auf diese Stellen achten.
-- 232 Bestandstests bestanden, drei Firestore-Tests übersprungen. Keine Veröffentlichung.
+- [Kontrast an Wegpunkten](contrast.json) mit durchschnittlich 5–12 % schwacher Kontur, im 90. Perzentil 11–25 %. Der Übergang zum Unterstand ist für braunes Fell die schwächste Stelle, die helle mittlere Felskante teilweise für Albinos. Bei der visuellen Freigabe auf diese Stellen achten.
+- 48 verschiedene Bilder geprüft, keine Duplikate. 233 Tests bestanden, drei Firestore-Tests übersprungen. Keine Veröffentlichung.
 
 ## Lokal starten
 

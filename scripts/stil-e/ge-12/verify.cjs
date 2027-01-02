@@ -2,45 +2,44 @@ const sharp=require('sharp');
 const fs=require('node:fs');
 const {join}=require('node:path');
 const assert=require('node:assert/strict');
-const root=join(__dirname,'../../../species-drafts/ibex');
-const assets=join(root,'ge-12/images');
-async function check(file){
-  const bytes=fs.readFileSync(join(assets,file));
+const {createHash}=require('node:crypto');
+const assets=join(__dirname,'../../../species-drafts/ibex/ge-12/images');
+const seen=new Set();
+function visible(buf){for(let i=0;i<buf.length;i+=4)if(!buf[i+3])buf.fill(0,i,i+3)}
+
+async function check(file,label){
+  const bytes=fs.readFileSync(join(assets,file+'.webp'));
   assert(bytes.includes(Buffer.from('VP8L')));
-  const {data,info}=await sharp(bytes).raw().toBuffer({resolveWithObject:true});
-  assert.deepEqual([info.width,info.height,info.channels],[768,1440,4]);
-  const heights=[],frames=new Set(),bounds=[];
-  for(let n=0;n<40;n++){
-    const frame=Buffer.alloc(192*144*4);
+  const {width,height,channels}=await sharp(bytes).metadata();
+  assert.deepEqual([width,height,channels],[768,288,4]);
+  const stand=await sharp(join(assets,label+'.webp')).raw().toBuffer();
+  visible(stand);
+  const bounds=[];
+  for(let n=0;n<8;n++){
+    const frame=await sharp(bytes).extract({left:n%4*192,top:Math.floor(n/4)*144,width:192,height:144}).raw().toBuffer();
+    visible(frame);
     let l=192,r=0,t=144,b=0;
-    for(let y=0;y<144;y++){
-      const index=((Math.floor(n/4)*144+y)*768+n%4*192)*4;
-      data.copy(frame,y*768,index,index+768);
-      for(let x=0;x<192;x++)if(data[index+x*4+3]){
-        l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
-      }
+    for(let i=0;i<frame.length;i+=4)if(frame[i+3]){
+      const x=i/4%192,y=Math.floor(i/768);
+      l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
     }
     assert(l>0&&r<191&&t>0&&b<143&&b>=135&&r-l>25,file+' '+n+' '+[l,r,t,b]);
-    bounds.push([r-l+1,b-t+1]);heights.push(b-t+1);
-    frames.add(frame.toString('base64'));
+    bounds.push([r-l+1,b-t+1]);
+    const hash=createHash('sha256').update(frame).digest('hex');
+    assert(!seen.has(hash),file+' duplicate '+n);
+    seen.add(hash);
+    if(n===4)assert(frame.equals(stand));
+    if(n<4)assert(frame.subarray(0,104*768).equals(stand.subarray(0,104*768)),file+' changed torso');
   }
-  assert.equal(frames.size,40,file);
-  if(!file.includes('swim')){
-    for(const n of [20,32,33,34,35])assert(Math.abs(heights[n]/heights[20]-1)<=.08);
-    for(let n=0;n<20;n+=4){
-      const h=heights.slice(n,n+4).sort((a,b)=>a-b);
-      assert(Math.abs((h[1]+h[2])/(2*heights[20])-1)<=.08,file+' '+n);
-    }
-  }else for(let i=20;i<40;i+=4)for(let k=i+1;k<i+4;k++)assert(heights[k]<heights[k-1],file+' '+k);
+  for(const size of bounds.slice(0,4))assert.equal(size[1],bounds[4][1]);
   return bounds;
 }
 (async()=>{
-  const files=fs.readdirSync(assets).filter(s=>s.endsWith('animation.webp'));
-  assert.equal(files.length,6);
-  for(const name of files.filter(n=>!n.includes('albino'))){
-    const alt=name.replace(/(swim-)?animation/,'albino-$&');
-    const a=await check(name),b=await check(alt);
-    for(let i=0;i<40;i++)for(let d=0;d<2;d++)assert(Math.abs(a[i][d]/b[i][d]-1)<.05);
-    console.log(name,alt,'OK');
+  for(const [prefix,label] of [['','male'],['ibex-w-','female'],['ibex-cub-','cub']]){
+    const a=await check(prefix+'animation',label),b=await check(prefix+'albino-animation',label+'-albino');
+    for(let i=0;i<8;i++)for(let d=0;d<2;d++)assert(Math.abs(a[i][d]/b[i][d]-1)<.05);
+    console.log(label,'OK');
   }
+  assert.equal(seen.size,48);
+  console.log('48 unique images, matching standing and walking bodies');
 })();

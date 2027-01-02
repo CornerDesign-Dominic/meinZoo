@@ -13,14 +13,14 @@ for(const edge of climbEdges)for(const [start,end] of [edge,[...edge].reverse()]
     if(a.climb===null)continue;
     const frame=previewFrame('ibex',a);
     seen.add(frame);
-    if(frame===20 || frame===24){
-      const [x,y]=nodes[frame===20?end:start];
+    if(frame===4){
+      const [x,y]=nodes[a.climb>.5?end:start];
       assert(Math.abs(a.x-x)<1e-6 && Math.abs(a.y-y)<1e-6 && a.lift===0);
     }
     assert(a.y-a.lift<81.3);
   }
   assert.equal(a.node,end);
-  assert.deepEqual([...seen],[24,28,20]);
+  assert.deepEqual([...seen],[4,7]);
 }
 for(const action of ['stand','sit','lie','sleep','sniff','graze']){
   const frames=new Set();
@@ -28,6 +28,6 @@ for(const action of ['stand','sit','lie','sleep','sniff','graze']){
   assert.equal(frames.size,1);
 }
 for(let walkRow=0;walkRow<5;walkRow++)for(let n=0;n<100;n++){
-  assert.equal(previewFrame('ibex',{pose:0,walkRow,travelSeconds:n/100}),4*walkRow+Math.floor(n/25));
+  assert.equal(previewFrame('ibex',{pose:0,walkRow,travelSeconds:n/100}),Math.floor(n/25));
 }
-console.log('6 jumps, 6 quiet poses, 5 walking directions OK');
+console.log('6 jumps, 6 quiet poses, 5 headings sharing one cycle OK');

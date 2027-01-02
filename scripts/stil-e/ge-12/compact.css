@@ -1,0 +1,4 @@
+.pixel-habitat[data-habitat-kind="ibex"] .pixel-animal {
+  background-size:400% 200%;
+  background-position:calc(var(--animal-column) * 100% / 3) calc(var(--animal-row) * 100%);
+}

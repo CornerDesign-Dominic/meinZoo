@@ -30,6 +30,12 @@ def intercept(route):
             assert src.count('animal.walkDistance +=')==2
             src=src.replace('animal.walkDistance +=','animal.travelSeconds=(animal.travelSeconds??0)+seconds; animal.walkDistance +=')
             src=src.replace('animalAnimationFrame(kind, position)','previewFrame(kind, position)')
+            assert src.count('startPlay(animal);')==1
+            src=src.replace('startPlay(animal);',"""if(kind==='ibex'){
+              animal.pose=1; animal.action='stand';
+              animal.waiting=animal.pauseDuration=1.2;
+              animal.playDelay=20;
+            }else startPlay(animal);""")
             return route.fulfill(content_type='application/javascript',body=
                 src+'\n'+(here/'scenario.js').read_text())
         if url.path.startswith('/species/ibex/images/'):
@@ -38,6 +44,8 @@ def intercept(route):
             path=draft/folder/'images'/name
             if path.exists():
                 return route.fulfill(path=path)
+            if name.endswith('animation.webp'):
+                return route.abort()
     return serve(route)
 
 def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
@@ -60,7 +68,7 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
     hab=page.locator('.pixel-ibex .pixel-habitat')
     hab.wait_for(timeout=5000)
     hab.evaluate("h=>h.closest('.pixel-scroll').scrollLeft+=h.getBoundingClientRect().x+h.offsetWidth/2-innerWidth/2")
-    for css in ['ge-02/palette.css','ge-06/landscape.css','ge-09/frame.css','ge-10/controls.css','ge-11/icons.css']:
+    for css in ['ge-02/palette.css','ge-06/landscape.css','ge-09/frame.css','ge-10/controls.css','ge-11/icons.css','ge-12/compact.css']:
         page.add_style_tag(url=origin+'/scripts/stil-e/'+css)
     page.add_script_tag(path=here.parent/"ge-09/fit.js")
     if mode=='capture': page.clock.run_for(300)
@@ -70,8 +78,9 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
       await document.fonts.ready;
       await Promise.all(sprites.map(el=>getComputedStyle(el).backgroundImage.split('"')[1]).map(async src=>{
         const i=new Image();i.src=src;await i.decode();
-        if(i.naturalWidth!==768||i.naturalHeight!==1440)throw Error(src);
+        if(i.naturalWidth!==768||i.naturalHeight!==288)throw Error(src);
       }));
+      if(sprites.some(s=>getComputedStyle(s).backgroundSize!=='400% 200%'))throw Error('Incorrect ibex grid');
       ge12.prepare()
     }""")
     if mode=='play':
@@ -121,7 +130,7 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
     if record:
         video=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','image2pipe','-framerate','20','-i','-',
             '-an','-vcodec','libx264','-threads','3','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',
-            str(out/'GE-12-Alpensteinbock.mp4')],stdin=subprocess.PIPE)
+            str(out/'GE-12-Steinbock-Ruhe.mp4')],stdin=subprocess.PIPE)
     elapsed=0
     jumps=set()
     def segment(n,end=None):
@@ -138,7 +147,7 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
                   const a=ge12.current()[0];
                   return [a.node,a.climb,document.querySelector('.pixel-ibex .pixel-resident').dataset.animalFrame]
                 }""")
-                if state[1]!=None and state[2]=='28':
+                if state[1]!=None and state[2]=='7':
                     if state[0]=='toe' and 'toe' not in jumps: shot('sprung')
                     jumps.add(state[0])
             if record:
@@ -191,7 +200,7 @@ def touch_check(page,w,h):
       return {end:s.scrollWidth-s.clientWidth,mid:s.scrollLeft}
     }""")
     if w==390:
-        data=page.evaluate((here.parent/'measure.js').read_text().replace('pixel-beaver','pixel-ibex').replace('a.dataset.landAtlas', '''getComputedStyle(a).backgroundImage.split('"')[1]'''))
+        data=page.evaluate((here.parent/'measure.js').read_text().replace('pixel-beaver','pixel-ibex').replace('4:10','4:2').replace('20,27','4,6').replace('a.dataset.landAtlas', '''getComputedStyle(a).backgroundImage.split('"')[1]'''))
         (out/'masse.json').write_text(json.dumps(data,indent=2)+'\n')
     if marks['end']>0:
         session=page.context.new_cdp_session(page)
