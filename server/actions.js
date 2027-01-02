@@ -34,7 +34,7 @@ const commands = {
   'breeding-automation':{...pen,setting:oneOf('breedingPaused','storeMatured','refillBreeders'),enabled:v=>typeof v==='boolean'},
   'configure-release':{...pen,reserve:count,settings:v=>exact(v,settings)},
   stand:{kind:known(game.concessions)}, 'stand-upgrade':stand,
-  'stand-setting':{...stand,setting:oneOf('places','register','price','menu'),product:oneOf('',...Object.values(game.concessions).flatMap(c=>c.products.map(p=>p.id))),value:count},
+  'stand-setting':{...stand,setting:oneOf('places','register','price','menu'),product:oneOf('',...Object.values(game.concessions).flatMap(c=>c.products.map(p=>p.id))),value:v=>Number.isFinite(v)&&count(v*10)},
   'entrance-design':{design:known(entranceDesigns)}, 'stand-design':{...stand,design:id},
   'tutorial-skip':{}, 'tutorial-select':{step:v=>v===null||!!tutorialStep(v)},
   'tutorial-read':{step:v=>!!tutorialStep(v)?.manual},

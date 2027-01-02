@@ -1,9 +1,12 @@
-import { averageService, menuOf, chanceAt, priceOf, waitingParties } from './trading.js';
+import { maxPrice, priceStep, averageService, menuOf, chanceAt, priceOf, waitingParties } from './trading.js';
 import { detailIcon } from './detail-icons.js';
-import { standExtras, concessions, levels, offer, stats } from './game.js';
+import { assortmentBonus, standExtras, concessions, levels, offer, stats } from './game.js';
 import { activeStandDesign, standDesigns, standScene } from './pixel-zoo.js';
 import { chromeIcon, escapeText } from './zoo-view.js';
-import { format, gold, rows, woodPanel } from './view-helpers.js';
+import { money, format, gold, rows, woodPanel } from './view-helpers.js';
+
+const decimal=new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const productPrice=value=>money(decimal.format(value),'coin',true);
 
 export function standPage(zoo, stand) {
   const stage=offer(stand.kind,stand.level);
@@ -34,16 +37,16 @@ function settings(zoo,s,stage){
     const on=active.includes(p), price=priceOf(s,p), last=on&&active.length===1;
     return `<div class="shop-product">
       <div><strong>${p.name}</strong>${button('menu',on?0:1,last?'Im Angebot':on?'Entfernen':stage.slots===1?'Wechseln':'Anbieten',last,p.id)}</div>
-      <div>Einkauf ${gold(p.goods)} <span>${s.units?.[p.id]??0} verkauft</span></div>
-      <div>Preis <span class="shop-price">${button('price',price-1,'−',price<=p.goods,p.id,p.name+' günstiger')}${gold(price)}${button('price',price+1,'+',price>=p.price+3,p.id,p.name+' teurer')}</span></div>
-      <div>Kaufchance <b>${chanceAt(p,price)} %</b></div></div>`;
+      <div>Einkauf ${productPrice(p.goods)} <span>${s.units?.[p.id]??0} verkauft</span></div>
+      <div>Preis <span class="shop-price">${button('price',priceStep(price,-1),'−',price<=p.goods,p.id,p.name+' günstiger')}${productPrice(price)}${button('price',priceStep(price,1),'+',price>=maxPrice(p),p.id,p.name+' teurer')}</span></div>
+      <div>Kaufchance <b>${chanceAt(p,price,on?active.length:1)} %</b></div></div>`;
   }).join('');
   function extra(key,label,start){
     const value=s[key]??start, cost=standExtras[key][value-start];
     return `<div class="shop-extra"><strong>${label} · ${value}/${stage[key]}</strong>
       ${value<stage[key]?button(key,value+1,'Ausbauen '+gold(cost),zoo.cash<cost):''}</div>`;
   }
-  return `<section class="detail-panel card shop-ledger"><h2>Sortiment · ${active.length}/${stage.slots}</h2>${products}</section>
+  return `<section class="detail-panel card shop-ledger"><h2>Sortiment · ${active.length}/${stage.slots}</h2>${active.length>=2?`<p>Sortimentsbonus +${assortmentBonus} Prozentpunkte</p>`:''}${products}</section>
     <section class="detail-panel card shop-ledger"><h2>Ausbau</h2>
       ${extra('places','Plätze inkl. Kasse',1)}${extra('register','Kasse',0)}
       <p>Ø ${format.format(averageService(s)/1000)} s pro Gruppe</p>

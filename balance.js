@@ -23,23 +23,24 @@ export const operating = {
 // Startsortiment. Preis und Nachfrage sind je Produkt separat justierbar.
 export const levels = [
   { reputation:0, factor:1, staff:0, slots:1, places:1, register:2 },
-  { reputation:50, factor:2, staff:25, slots:2, places:2, register:4 },
-  { reputation:150, factor:4, staff:65, slots:2, places:3, register:6 },
+  { reputation:150, factor:3, staff:25, slots:2, places:2, register:4 },
+  { reputation:1000, factor:8, staff:65, slots:2, places:3, register:6 },
 ];
 export const standWidth = (level=1) => 20 + 10 * level;
-export const standExtras={places:[250,500],register:[100,150,200,250,300,350]};
+export const standExtras={places:[2500,5000],register:[250,500,1000,1500,1500,2000]};
+export const assortmentBonus=5;
 export const concessions = {
   drinks: { name:'Limonadenwagen', label:'Getränke', cost:1000, legacy:450,
     names:['Limonadenwagen','Getränkewagen','Getränkebude'],
     products:[
-      {id:'lemon',name:'Zitronenlimo',goods:1,price:2,chance:85},
-      {id:'orange',name:'Orangenlimo',goods:1,price:3,chance:65}
+      {id:'lemon',name:'Zitronenlimo',goods:0.3,price:0.5,chance:90},
+      {id:'orange',name:'Orangenlimo',goods:0.4,price:0.7,chance:65}
     ] },
   food: { name:'Hotdog-Wagen', label:'Essen', cost:1500, legacy:550,
     names:['Hotdog-Wagen','Imbisswagen','Imbissbude'],
     products:[
-      {id:'hotdog',name:'Hotdog',goods:2,price:4,chance:70},
-      {id:'burger',name:'Burger',goods:3,price:5,chance:75}
+      {id:'hotdog',name:'Hotdog',goods:0.6,price:1.0,chance:80},
+      {id:'burger',name:'Burger',goods:0.8,price:1.3,chance:60}
     ] },
 };
 

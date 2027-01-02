@@ -83,7 +83,7 @@ Die Zahl oben zählt die Eintritte seit Monatsbeginn. Antippen zeigt zusätzlich
 
 Unter **Gehege → Verwaltung** stehen die Besucherzahlen und Spenden des laufenden Monats. Gruppen halten gemeinsam an, jedes Mitglied hat eigene Spenden- und Kaufentscheidungen. Die Auswahl der Spendenziele erfolgt vor dem Rundgang unabhängig von der Position. Erst am Gehege wird ein ausgestelltes Tier nach Ansehen gewichtet ausgewählt.
 
-Unter **Büro → Verkaufsstände bauen** gibt es Getränke und Essen. Die drei Stufen erfordern 0, 50 und 150 Ansehen. Stufe 1 erlaubt ein Produkt, ab Stufe 2 können beide angeboten werden. Beim Eintritt wählt jeder Gast pro Stand zufällig ein aktives Produkt. Pro Zoogeld über dem Richtpreis sinkt die Kaufchance um 20 Prozentpunkte und darunter steigt sie entsprechend. Preise und Einkaufskosten stehen in balance.js.
+Unter **Büro → Verkaufsstände bauen** gibt es Getränke und Essen. Die drei Stufen erfordern 0, 150 und 1.000 Ansehen. Stufe 1 erlaubt ein Produkt, ab Stufe 2 können beide angeboten werden. Beim Eintritt wählt jeder Gast pro Stand zufällig ein aktives Produkt. Je 0,1 Zoogeld über dem Richtpreis sinkt die Kaufchance um 10 Prozentpunkte und darunter steigt sie entsprechend. Zwei aktive Produkte bringen je 5 Prozentpunkte zusätzlich. Die Kaufchance bleibt zwischen 0 und 100 %. Preise und Einkaufskosten stehen in balance.js.
 
 Eine Person je Gruppe kauft ein. Pro Stufe sind maximal 1, 2 oder 3 Plätze einschließlich Kasse und 2, 4 oder 6 Kassenverbesserungen möglich. Jede kostet separat und spart 0,1 s bei einer mittleren Ausgangsdauer von 5 s mit ±0,5 s Streuung. Bei voller Reihe geht die Gruppe vorbei. Beim Abschluss werden Umsatz und Wareneinsatz je Produkt verbucht.
 

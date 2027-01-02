@@ -1,4 +1,4 @@
-import { MONTH, concessions, levels, operating } from './balance.js';
+import { MONTH, assortmentBonus, concessions, levels, operating } from './balance.js';
 
 export function offer(kind, level) {
   const info=concessions[kind], stage=levels[level-1];
@@ -7,7 +7,17 @@ export function offer(kind, level) {
 }
 
 export const priceOf=(stand,p)=>stand.prices?.[p.id]??p.price;
-export const chanceAt=(p,price)=>Math.min(100,Math.max(0,p.chance-20*(price-p.price)));
+// Preise in Zehnteln vergleichen und addieren, damit weder wiederholtes
+// Tippen noch ein langer Offline-Lauf die Kaufgrenze verschieben.
+const tenths=value=>Math.round(value*10);
+export const priceStep=(price,steps)=>(tenths(price)+steps)/10;
+export const maxPrice=p=>priceStep(p.price,Math.ceil((p.chance+assortmentBonus)/10));
+export const chanceAt=(p,price,slots=1)=>Math.max(0,Math.min(100,
+  p.chance+(slots>=2?assortmentBonus:0)-10*(tenths(price)-tenths(p.price))));
+const addMoney=(a,b)=>(tenths(a??0)+tenths(b))/10;
+export function legacyItem(kind){
+  return kind==='food'?{id:'hotdog',price:4,goods:2}:{id:'lemon',price:2,goods:1};
+}
 export function menuOf(stand) {
   const {products}=concessions[stand.kind];
   return stand.menu?.length ? products.filter(p=>stand.menu.includes(p.id)) : products.slice(0,1);
@@ -22,7 +32,7 @@ export function planOrders(group,stands,draw) {
     const menu=menuOf(stand), items=[];
     for(let i=0;i<group.size;i++) {
       const p=menu[Math.floor(draw()*menu.length)], price=priceOf(stand,p);
-      if(draw()*100<chanceAt(p,price)) items.push({id:p.id,price});
+      if(draw()*100<chanceAt(p,price,menu.length)) items.push({id:p.id,price});
     }
     group.wants[stand.kind]=items.length;
     if(items.length) group.orders[stand.kind]=items;
@@ -55,8 +65,11 @@ export function newLedger() {
 export const sum = values => Object.values(values).reduce((a,b)=>a+b,0);
 export function mergeLedger(to,from) {
   for(const key of ['tickets','donations','expenses','support','net']) to[key]+=from[key]??0;
-  for(const [k,v] of Object.entries(from.sales)) to.sales[k]=(to.sales[k]??0)+v;
-  for(const k of Object.keys(to.costs)) to.costs[k]+=from.costs?.[k]??(k==='feed'?from.feed:0);
+  for(const [k,v] of Object.entries(from.sales)) to.sales[k]=addMoney(to.sales[k],v);
+  for(const k of Object.keys(to.costs)) {
+    const value=from.costs?.[k]??(k==='feed'?from.feed:0);
+    to.costs[k]=k==='goods'?addMoney(to.costs[k],value):to.costs[k]+value;
+  }
   to.feed=to.costs.feed;
   return to;
 }
@@ -101,8 +114,7 @@ export function processOrder(stand,group,index,time) {
   line.push(finish);
   group.until+=finish-time;
   // V215 kannte nur die Stückzahl. Bereits zugesagte Käufe behalten ihren alten Preis.
-  const p=concessions[kind].products[0];
-  const items=group.orders?.[kind]?.length===count?group.orders[kind]:Array(count).fill({id:p.id,price:p.price});
+  const items=group.orders?.[kind]?.length===count?group.orders[kind]:Array(count).fill(legacyItem(kind));
   (stand.queue??=[]).push({finish,items});
 }
 
@@ -136,12 +148,13 @@ export function trade(zoo,site,end) {
     // Alte, noch offene Einzelbuchungen können später fällig sein als neue Gruppen.
     stand.queue=queue.filter(order=>{
       if((order.finish??order)>end)return true;
-      for(const item of order.items??[info.products[0]]){
+      for(const item of order.items??[legacyItem(stand.kind)]){
         const p=info.products.find(p=>p.id===item.id);
-        ledger.sales[stand.kind]+=item.price;
-        ledger.costs.goods+=p.goods;
-        stand.revenue=(stand.revenue??0)+item.price;
-        stand.goods=(stand.goods??0)+p.goods;
+        const cost=item.goods??p.goods;
+        ledger.sales[stand.kind]=addMoney(ledger.sales[stand.kind],item.price);
+        ledger.costs.goods=addMoney(ledger.costs.goods,cost);
+        stand.revenue=addMoney(stand.revenue,item.price);
+        stand.goods=addMoney(stand.goods,cost);
         stand.sold=(stand.sold??0)+1;
         const units=stand.units??={};
         units[p.id]=(units[p.id]??0)+1;

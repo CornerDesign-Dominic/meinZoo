@@ -78,7 +78,10 @@ test('adult and juvenile operating rates, thresholds and idle pens',()=>{
 });
 
 test('online, offline and repeated reload agree on receipts, queues, expenses and balance',()=>{
-  const z=setup(),copy=structuredClone(z),before=cashBalance(z);
+  const z=setup();
+  for(const s of z.stands)Object.assign(s,{level:2,places:2,menu:concessions[s.kind].products.map(p=>p.id)});
+  z.stands[0].prices={lemon:0.9,orange:0.8};
+  const copy=structuredClone(z),before=cashBalance(z);
   const report=resumeZoo(z,MONTH);
   let live=copy;
   for(let time=0;time<MONTH;time+=7919){

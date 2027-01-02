@@ -15,15 +15,17 @@ test('Stand settings are validated against the server zoo and paid only once',()
     const [action,args]=buttonCommand(z,{action:'stand-setting',setting,id,product,value:String(value)});
     return validate({action,args,zooId:'z',requestId:'r',revision:0});
   }
-  assert.ok(apply(z,command('price',6,'burger')));
-  assert.equal(z.stands[0].prices.burger,6);
+  assert.ok(apply(z,command('price',1.4,'burger')));
+  assert.equal(z.stands[0].prices.burger,1.4);
   assert.ok(!apply(z,command('price',3,'orange')));
   assert.throws(()=>command('price',-1,'burger'));
+  assert.throws(()=>command('price',1.41,'burger'));
+  assert.ok(!apply(z,command('register',0.1)));
   assert.ok(!apply(z,command('places',2)));
   const cash=z.cash, upgrade=command('register',1);
   assert.ok(apply(z,upgrade));
   assert.ok(!apply(z,upgrade));
-  assert.equal(z.cash,cash-100);
+  assert.equal(z.cash,cash-250);
 });
 
 test('Each visitor picks one product, then rolls once at the price on entry',()=>{
@@ -35,22 +37,22 @@ test('Each visitor picks one product, then rolls once at the price on entry',()=
   assert.deepEqual(menuOf(s).map(p=>p.id),['burger']);
   assert.ok(!set('menu','burger',0));
   assert.ok(!set('price','lemon',2));
-  assert.ok(!set('price','burger',2));
+  assert.ok(!set('price','burger',2.1));
   s.level=2;
   assert.ok(set('menu','hotdog',1));
-  assert.ok(set('price','burger',6));
+  assert.ok(set('price','burger',1.4));
   const draws=[0,.69,.8,.55,.99,.54];
   planOrders(g,[s],()=>draws.shift());
   assert.deepEqual(draws,[]);
-  assert.deepEqual(g.orders.food,[{id:'hotdog',price:4},{id:'burger',price:6}]);
+  assert.deepEqual(g.orders.food,[{id:'hotdog',price:1},{id:'burger',price:1.4}]);
   assert.ok(set('menu','burger',0));
-  assert.ok(set('price','burger',3));
+  assert.ok(set('price','burger',0.9));
   processOrder(s,g,0,0);
   const restored=loadGame(JSON.parse(JSON.stringify(z)));
-  assert.equal(trade(restored,null,g.until).sales.food,10);
+  assert.equal(trade(restored,null,g.until).sales.food,2.4);
   assert.deepEqual(restored.stands[0].units,{hotdog:1,burger:1});
-  assert.equal(restored.stands[0].goods,5);
-  assert.equal(chanceAt(menuOf(s)[0],2),100);
+  assert.equal(restored.stands[0].goods,1.4);
+  assert.equal(chanceAt(menuOf(s)[0],0.6),100);
 });
 
 test('Upgrades require funds and respect each level. Existing visits retain service duration',()=>{
@@ -62,7 +64,7 @@ test('Upgrades require funds and respect each level. Existing visits retain serv
   const finish=serviceTime(s,g);
   z.cash=0;
   assert.ok(!set('register',1));
-  z.cash=10000;
+  z.cash=20000;
   for(let i=1;i<=3;i++){
     s.level=i;
     assert.equal(standWidth(i),20+i*10);
@@ -76,7 +78,24 @@ test('Upgrades require funds and respect each level. Existing visits retain serv
   }
   assert.equal(s.queue[0].finish,finish);
   assert.equal(serviceTime(s,g),finish-600);
-  assert.equal(z.cash,7900);
+  assert.equal(z.cash,5750);
+});
+
+test('Decimal prices, bonus and the permanent upgrade schedule',()=>{
+  const z=newGame(0);
+  buildStand(z,'drinks');
+  const s=z.stands[0],p=menuOf(s)[0];
+  assert.equal(chanceAt(p,0.5),90);
+  assert.equal(chanceAt(p,0.4,2),100);
+  assert.equal(chanceAt(p,0.6,2),85);
+  assert.equal(chanceAt(p,1.5,2),0);
+  assert.ok(!configureStand(z,s.id,'price','lemon',0.2));
+  assert.ok(configureStand(z,s.id,'price','lemon',0.6));
+  s.level=2;
+  assert.ok(configureStand(z,s.id,'menu','orange',1));
+  const g={size:4}, draws=[0,.849,0,.85,.7,.699,.7,.70];
+  planOrders(g,[s],()=>draws.shift());
+  assert.deepEqual(g.orders.drinks,[{id:'lemon',price:0.6},{id:'orange',price:0.7}]);
 });
 
 test('V215 refunds retired buildings and upper levels only once',()=>{

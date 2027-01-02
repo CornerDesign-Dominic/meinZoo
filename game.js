@@ -1,5 +1,5 @@
 import { globalId, founderOrChild, ensureIdentities, departing } from './identity.js';
-import { averageService, menuOf, priceOf, chanceAt, offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
+import { maxPrice, legacyItem, averageService, menuOf, priceOf, chanceAt, offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
 import { operating, standExtras, levels } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
 import { attractions, planTour, visitPens, tourGeometry, rerouteVisitors, stepLength, repairLegacyTours } from './tours.js';
@@ -328,7 +328,7 @@ export function stats(zoo) {
   const sales=Object.fromEntries(shops.map(({kind,stand})=>{
     if(!stand)return [kind,{units:0,coverage:0,revenue:0,perStand:[]}];
     const menu=menuOf(stand);
-    const expected=f=>menu.reduce((n,p)=>n+chanceAt(p,priceOf(stand,p))*f(p)/100,0)/menu.length;
+    const expected=f=>menu.reduce((n,p)=>n+chanceAt(p,priceOf(stand,p),menu.length)*f(p)/100,0)/menu.length;
     const chance=expected(()=>1), demand=guests*chance;
     const groups=rules.groupSizes;
     const buyers=groups.reduce((n,size)=>n+1-(1-chance)**size,0);
@@ -716,16 +716,20 @@ export function migrateStands(zoo) {
     }
     const info=concessions[s.kind];
     if(s.level>levels.length){
-      const cap=levels.reduce((n,l)=>n+l.factor*info.cost,0);
+      // V215 hat für die ersten drei Stufen 1 + 2 + 4 Grundpreise berechnet.
+      const cap=7*info.cost;
       refund+=Math.max(0,(s.invested??cap)-cap);
       s.invested=Math.min(cap,s.invested??cap);
       s.level=levels.length;
+    }
+    for(const p of info.products) {
+      if(s.prices?.[p.id]>maxPrice(p))delete s.prices[p.id];
     }
     if(s.lines?.[1]){
       s.lines={0:[...s.lines[0]??[],...s.lines[1]].sort((a,b)=>a-b)};
     }
     if(s.sold && s.revenue==null){
-      const p=info.products[0];
+      const p=legacyItem(s.kind);
       s.revenue=s.sold*p.price;
       s.goods=s.sold*p.goods;
       s.units={[p.id]:s.sold};
@@ -745,7 +749,8 @@ export function migrateStands(zoo) {
 
 export function configureStand(zoo,id,setting,product,value) {
   const s=zoo.stands.find(b=>b.id===id);
-  if(!s || !Number.isSafeInteger(value))return false;
+  if(!s || !Number.isFinite(value))return false;
+  if(setting==='price'?!Number.isSafeInteger(value*10):!Number.isSafeInteger(value))return false;
   const stage=offer(s.kind,s.level);
   if(setting==='places'||setting==='register'){
     const start=setting==='places'?1:0, current=s[setting]??start;
@@ -758,7 +763,7 @@ export function configureStand(zoo,id,setting,product,value) {
   const p=concessions[s.kind].products.find(p=>p.id===product);
   if(!p)return false;
   if(setting==='price'){
-    if(value<p.goods || value>p.price+3 || value===priceOf(s,p))return false;
+    if(value<p.goods || value>maxPrice(p) || value===priceOf(s,p))return false;
     (s.prices??={})[product]=value;
     return true;
   }
