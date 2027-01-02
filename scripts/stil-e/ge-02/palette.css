@@ -1,0 +1,12 @@
+:root {
+  --e-wood-1:#4b2d18; --e-wood-2:#7c391e; --e-wood-3:#914423; --e-wood-4:#c96630; --e-wood-5:#edb474;
+  --e-paper-1:#8e7053; --e-paper-2:#cdb28e; --e-paper-3:#f4be80; --e-paper-4:#fbe3bb; --e-paper-5:#fbe6c1;
+  --e-leaf-1:#2e3425; --e-leaf-2:#315033; --e-leaf-3:#4f5e33; --e-leaf-4:#708937; --e-leaf-5:#b6aa44;
+  --e-water-1:#0a6b6b; --e-water-2:#027b84; --e-water-3:#0d9093; --e-water-4:#5ebcb2;
+  --e-path-1:#eead6b; --e-path-2:#fac47a; --e-path-3:#fecc86; --e-path-4:#ffdf95;
+  --e-skin-1:#5c3421; --e-skin-2:#8c4f2d; --e-skin-3:#a26f4a; --e-skin-4:#df9f68; --e-skin-5:#f5b68a;
+  --e-fur-1:#2d1e14; --e-fur-2:#543120; --e-fur-3:#a75b30; --e-fur-4:#c57036; --e-fur-5:#db9951;
+  --e-sage-1:#315033; --e-sage-2:#6f7a44; --e-sage-3:#8e9461; --e-sage-4:#d6daa6; --e-sage-5:#f4f1ce;
+  --e-ink:var(--e-wood-1); --e-face:var(--e-paper-5); --e-edge:var(--e-paper-1);
+  --e-focus:var(--e-water-1);
+}

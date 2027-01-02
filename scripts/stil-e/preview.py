@@ -10,7 +10,6 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[2]
 here = Path(__file__).resolve().parent
 out = Path(sys.argv[1] if len(sys.argv)>1 else '/tmp/meinzoo-ge01').resolve()
-out.mkdir(parents=True, exist_ok=True)
 origin = 'http://zoo.test'
 auth = """export function getFirebaseAccount(){throw Error("Offline")};
 export async function startAccount(){
@@ -103,26 +102,29 @@ def capture(browser, count):
     page.close()
     return result
 
-with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
-    report={'chromium':browser.version}
-    for count in (1,5):
-        report[str(count)]=capture(browser,count)
-    browser.close()
-    (out/'measurements.json').write_text(json.dumps(report,indent=2)+'\n')
-    for path in out.glob('[15]*.png'):
-        if path.stem in ('1','5','1-wide','5-wide','1-stand','5-stand'):
-            subprocess.run(['convert',path,'-define','webp:lossless=true',path.with_suffix('.webp')],check=True)
-    reference=(root/'docs/stil-e/Biber-Stil-E.png').as_uri()
-    (out/'index.html').write_text(f"""<!doctype html><html lang="de"><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>GE-01 · Bibervergleich</title>
-    <style>body{{margin:0 auto;width:fit-content;background:#fff9e9;color:#3e2818;font:16px system-ui}}
-    section{{display:flex;gap:12px}}img{{display:block}}h2{{font-size:18px}}</style>
-    <h1>GE-01 · Biber</h1>
-    <section><div><h2>Aktueller Zweig · fünf Biber</h2><img src="5.webp" width="390"></div>
-    <div><h2>Stil E · statische Vorlage</h2><img src="{reference}" width="390"></div></section>
-    <section><div><h2>Einzeltier</h2><img src="1.webp"></div>
-    <div><h2>Übergang zum Stand</h2><img src="5-stand.webp"></div></section>
-    <h2>Gesamte Breite</h2><img src="1-wide.webp"><br><img src="5-wide.webp"></html>""")
-    print(out/'index.html')
+if __name__ == "__main__":
+    out.mkdir(parents=True, exist_ok=True)
+    with sync_playwright() as p:
+
+        browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+        report={'chromium':browser.version}
+        for count in (1,5):
+            report[str(count)]=capture(browser,count)
+        browser.close()
+        (out/'measurements.json').write_text(json.dumps(report,indent=2)+'\n')
+        for path in out.glob('[15]*.png'):
+            if path.stem in ('1','5','1-wide','5-wide','1-stand','5-stand'):
+                subprocess.run(['convert',path,'-define','webp:lossless=true',path.with_suffix('.webp')],check=True)
+        reference=(root/'docs/stil-e/Biber-Stil-E.png').as_uri()
+        (out/'index.html').write_text(f"""<!doctype html><html lang="de"><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>GE-01 · Bibervergleich</title>
+        <style>body{{margin:0 auto;width:fit-content;background:#fff9e9;color:#3e2818;font:16px system-ui}}
+        section{{display:flex;gap:12px}}img{{display:block}}h2{{font-size:18px}}</style>
+        <h1>GE-01 · Biber</h1>
+        <section><div><h2>Aktueller Zweig · fünf Biber</h2><img src="5.webp" width="390"></div>
+        <div><h2>Stil E · statische Vorlage</h2><img src="{reference}" width="390"></div></section>
+        <section><div><h2>Einzeltier</h2><img src="1.webp"></div>
+        <div><h2>Übergang zum Stand</h2><img src="5-stand.webp"></div></section>
+        <h2>Gesamte Breite</h2><img src="1-wide.webp"><br><img src="5-wide.webp"></html>""")
+        print(out/'index.html')
