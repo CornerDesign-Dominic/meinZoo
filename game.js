@@ -2,7 +2,7 @@ import { globalId, founderOrChild, ensureIdentities, departing } from './identit
 import { maxPrice, legacyItem, averageService, menuOf, priceOf, chanceAt, offer, newLedger, runningCosts, sum, mergeLedger, trade } from './trading.js';
 import { operating, standExtras, levels } from './balance.js';
 export { offer, newLedger, sum } from './trading.js';
-import { attractions, planTour, visitPens, tourGeometry, rerouteVisitors, stepLength, repairLegacyTours } from './tours.js';
+import { prepareBatch, newBatchGroup, restoreStops, offlineVisits, attractions, planTour, visitPens, tourGeometry, rerouteVisitors, stepLength, repairLegacyTours } from './tours.js';
 import { getZooLayout } from './zoo-layout.js';
 import { DAY, MONTH, nurseryPrices, adultReleasePrices, researchStationCost,
   releaseByStage, concessions, species, enclosurePlans,
@@ -1142,7 +1142,7 @@ export function visitorCounts(zoo) {
 
 // Integrate demand in guest-milliseconds. One paid group is one persisted
 // visual group, independent of screen, frame rate or whether the app is open.
-function admit(zoo, economy, delta) {
+function admit(zoo, economy, delta, offline) {
   const gate = zoo.gate;
   const end = zoo.time + delta;
   const monthEnd = end % MONTH === 0;
@@ -1159,14 +1159,14 @@ function admit(zoo, economy, delta) {
     gate.progress -= size * MONTH;
     const start = end - Math.floor(gate.progress / guests);
     const id = ++gate.sequence;
-    const group={ id, size, start };
+    const group=offline ? newBatchGroup(id,size,start) : {id,size,start};
     planTour(group,economy.site);
     gate.groups.push(group);
     count += size;
   }
-  const ledger=trade(zoo,economy.site,end);
-  const donations=visitPens(zoo,economy.site,end);
-  gate.groups = gate.groups.filter(g => g.until > end);
+  const {ledger,donations}=offline ? offlineVisits(zoo,economy.site,end) :
+    {ledger:trade(zoo,economy.site,end),donations:visitPens(zoo,economy.site,end)};
+  if(!offline) gate.groups = gate.groups.filter(g => g.until > end);
   const extra=Math.max(0,count-Math.max(0,operating.threshold-gate.entered));
   // Zählt Eintritte einmal beim Einlass, auch über Monatswechsel hinweg.
   // Ältere Spielstände kennen nur den laufenden und den letzten Monat.
@@ -1187,12 +1187,13 @@ function admit(zoo, economy, delta) {
 // Reihenfolge pro Schritt: Einnahmen und Kosten für den bisherigen Bestand,
 // dann Alterung, Abgänge, Geburten und neue Zuchtversuche. Die Cloud-Vorschau
 // endet vor den Zufallsentscheidungen, die der Server verbindlich trifft.
-function simulate(zoo, delta, report, preview=false) {
+function simulate(zoo, delta, report, preview=false, offline=null) {
   const hadAnimals = zoo.animals.length > 0;
   const share = delta / MONTH;
   if (share) {
-    const economy = economyBase(zoo);
-    const { paid, count, donations, ledger, extra, monthEnd }=admit(zoo,economy,delta);
+    const economy = offline ? (offline.economy ??= economyBase(zoo)) : economyBase(zoo);
+    if(offline && !economy.site.batch) prepareBatch(economy.site);
+    const { paid, count, donations, ledger, extra, monthEnd }=admit(zoo,economy,delta,offline);
     const fixed=runningCosts(economy.occupied,economy.animalCount,0,economy.feed,economy.staff,0);
     const variable=runningCosts(economy.occupied,0,count,0,0,extra);
     variable.personnel=extra*operating.extra*economy.occupied;
@@ -1223,6 +1224,7 @@ function simulate(zoo, delta, report, preview=false) {
     for(const a of zoo.animals)if(isInHolding(a))a.born+=delta;
     return;
   }
+  const countBefore = zoo.animals.length, nextIdBefore = zoo.nextId;
   const deceased = [];
   const matureTransfers = [];
   zoo.animals = zoo.animals.filter(animal => {
@@ -1237,6 +1239,7 @@ function simulate(zoo, delta, report, preview=false) {
     }
     if (animal.lengthMm == null && zoo.time >= adulthoodTime(animal)) {
       animal.lengthMm = rollLengthMm(animal);
+      if (offline) offline.economy=null;
     }
     const age = (zoo.time - animal.born) / DAY;
     const risk = isInHolding(animal) ? 0 : deathRisk(animal, age - delta / DAY, age);
@@ -1280,6 +1283,9 @@ function simulate(zoo, delta, report, preview=false) {
     if (animal.pregnancy) deliver(zoo, animal, report);
   }
   checkSeniors(zoo,delta,report);
+  // Bei Geburt, Tod, Umzug oder Erreichen der Endgröße neu bewerten.
+  if (offline && (deceased.length || matureTransfers.length || countBefore!==zoo.animals.length || nextIdBefore!==zoo.nextId))
+    offline.economy=null;
   const groups = residentsByPen(zoo);
   for (const pen of zoo.pens) advanceBreeding(zoo, pen, groups.get(pen.id));
 }
@@ -1294,11 +1300,15 @@ export function previewCloud(zoo,elapsed){
 }
 
 export function advance(zoo, elapsed, report) {
+  // Kurze Live-Schritte und Cloud-Vorschau bleiben im normalen Ablauf.
+  // Nur innerhalb dieses Aufrufs sind Layout und Standkonfiguration konstant.
+  const offline = elapsed >= 5*rules.maxStep ? {economy:null} : null;
   while (elapsed > 0) {
     const step = Math.min(elapsed, rules.maxStep, MONTH - zoo.time % MONTH);
-    simulate(zoo, step, report);
+    simulate(zoo, step, report, false, offline);
     elapsed -= step;
   }
+  if(offline) restoreStops(zoo.gate.groups);
   // Auch ohne Zeitfortschritt können Ereignisse genau jetzt fällig sein.
   simulate(zoo, 0, report);
 }

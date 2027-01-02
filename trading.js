@@ -141,6 +141,10 @@ export function trade(zoo,site,end) {
     processOrder(stand,group,i,time);
     schedule(group,i+1);
   }
+  return settleOrders(zoo,end,ledger);
+}
+
+export function settleOrders(zoo,end,ledger=newLedger()) {
   for(const stand of zoo.stands){
     trimLines(stand,end);
     const queue=stand.queue??=[];

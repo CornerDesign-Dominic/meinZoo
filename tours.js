@@ -1,4 +1,4 @@
-import { planOrders } from './trading.js';
+import { planOrders, processOrder, settleOrders } from './trading.js';
 import { concessions, economyRules as rules, standWidth } from './balance.js';
 import { zooLayoutSections } from './zoo-layout.js';
 
@@ -41,21 +41,33 @@ export function planTour(group, site, rate=rules.giftChance) {
   group.route=site.route;
   group.cursor=0;
   if (!site.geometry) group.baseEnd=group.until;
-  group.stops={};
+  const batch=site.batch;
+  group.stops=batch ? new Uint8Array(site.route.length) : {};
   group.gifts=[];
-  for(const p of site.sorted) if(draw()<p.chance) group.stops[p.id]=true;
+  // Reihenfolge der Zufallszüge bleibt gleich. 0 = vorbei, 1 = Halt,
+  // 2 = Halt mit mindestens einer geplanten Spende.
+  const stops=[];
+  for(const p of site.sorted) if(draw()<p.chance) {
+    group.stops[batch ? p.index : p.id]=true;
+    stops.push(p);
+  }
   for(let member=0;member<group.size;member++){
     const choices=[];
-    for(const p of site.sorted) {
-      if(!group.stops[p.id] || draw()>=rate || !p.weight) continue;
-      choices.push({pen:p.id,member,rank:draw()});
+    for(const p of stops) {
+      if(draw()>=rate || !p.weight) continue;
+      choices.push({p,rank:draw()});
     }
     choices.sort((a,b)=>a.rank-b.rank);
-    for(const {pen} of choices.slice(0,2)) group.gifts.push({pen,member,target:draw(),amount:draw()});
+    for(const {p} of choices.slice(0,2)) {
+      if(batch) group.stops[p.index]=2;
+      group.gifts.push({pen:p.id,member,target:draw(),amount:draw()});
+    }
   }
   if(site.geometry) {
     group.pace=walkingPace(group.id);
-    group.until=group.start+remainingDuration(group,site.geometry);
+    group.until=group.start+(batch ?
+      Math.round(site.geometry.length*group.pace)+stops.reduce((ms,p)=>ms+stopDuration(group,p.id),0) :
+      remainingDuration(group,site.geometry));
   }
   planOrders(group,site.shops?.values()??[],draw);
 }
@@ -73,7 +85,8 @@ export const stepLength = item => (item.kind==='merch'||Object.hasOwn(concession
   rules.visitSeconds.stand*standWidth(item.level??1)/70 :
   rules.visitSeconds.enclosure*(habitatScale[item.kind] ?? 1);
 const walkingPace = id => 850 + (id * 73 % 31)*10;
-const pauseAt = (g,id) => g.stops?.[id] ? 5000 + ((g.id*73 + id*47)%9)*1000 : 0;
+const stopDuration = (g,id) => 5000 + ((g.id*73 + id*47)%9)*1000;
+const pauseAt = (g,id) => g.stops?.[id] ? stopDuration(g,id) : 0;
 
 // Gruppen desselben Eintrittsschritts teilen bereits eine Route. Die
 // zugehörige Geometrie muss nicht tausendfach im Spielstand stehen.
@@ -245,31 +258,121 @@ export function visitPens(zoo,site,end) {
   const records=gate.records??={};
   const animals=gate.animals??={};
   let donations=0;
-  for(const g of gate.groups) {
-    if(!g.route) continue; // already admitted before the update
-    while(g.cursor<g.route.length && arrival(g,g.cursor,site.geometry)<=end) {
-      const time=arrival(g,g.cursor,site.geometry), id=g.route[g.cursor++];
-      if (g.pace) g.rest=(g.rest??0)+pauseAt(g,id)+(g.waits?.[g.cursor-1]?.duration??0);
-      const p=site.pens.get(id);
-      if(!p) continue;
-      const r=records[id]??={passed:0,stops:0,donors:0,total:0};
-      r.passed+=g.size;
-      if(!g.stops[id]) continue;
-      r.stops+=g.size;
-      if(!p.weight) continue;
-      for(const gift of g.gifts) {
-        if(gift.pen!==id) continue;
-        let roll=gift.target*p.weight;
-        const a=p.animals.find(a=>(roll-=a.weight)<0);
-        const [low,high]=a.range;
-        const value=low+Math.floor(gift.amount*(high-low+1));
-        animals[a.id]=(animals[a.id]??0)+value;
-        r.donors++;
-        r.total+=value;
-        donations+=value;
-        (g.coins??={})[gift.member]={time,value};
-      }
+  for(const g of gate.groups) if(g.route)
+    donations+=visitGroup(g,site,end,records,animals);
+  return donations;
+}
+
+// Bestehende Besucher behalten auch nach einem Umbau ihre individuelle Route.
+// Im Live-Betrieb hat trade die Standzeiten bereits ermittelt.
+function visitGroup(g,site,end,records,animals,events) {
+  let donations=0;
+  while(g.cursor<g.route.length) {
+    const i=g.cursor,id=g.route[i];
+    const time=arrival(g,i,site.geometry);
+    if(time>end) break;
+    const stand=events && site.shops.get(id);
+    if(stand){
+      events.push({time,g,i,stand});
+      break;
     }
+    g.cursor++;
+    if(g.pace) g.rest=(g.rest??0)+pauseAt(g,id)+(g.waits?.[i]?.duration??0);
+    const p=site.pens.get(id);
+    if(p) donations+=recordVisit(g,p,time,g.stops[id] ? 2 : 0,records,animals);
   }
   return donations;
+}
+
+function recordVisit(g,p,time,halt,records,animals) {
+  const id=p.id;
+  const r=records[id]??={passed:0,stops:0,donors:0,total:0};
+  r.passed+=g.size;
+  if(!halt) return 0;
+  r.stops+=g.size;
+  if(halt!==2 || !p.weight) return 0;
+  let donations=0;
+  for(const gift of g.gifts) {
+    if(gift.pen!==id) continue;
+    let roll=gift.target*p.weight;
+    const a=p.animals.find(a=>(roll-=a.weight)<0);
+    const [low,high]=a.range;
+    const value=low+Math.floor(gift.amount*(high-low+1));
+    animals[a.id]=(animals[a.id]??0)+value;
+    r.donors++;
+    r.total+=value;
+    donations+=value;
+    (g.coins??={})[gift.member]={time,value};
+  }
+  return donations;
+}
+
+// Kompakte Haltepläne nur innerhalb eines Aufholvorgangs. Die Route bleibt
+// dabei fest, auch wenn durch Zucht oder Alterung die Gewichte wechseln.
+export function prepareBatch(site) {
+  site.batch=site.route.map((id,index)=>{
+    const pen=site.pens.get(id);
+    if(pen) pen.index=index;
+    return {id,pen,stand:site.shops.get(id),distance:site.geometry.distances.get(id)};
+  });
+}
+
+// Einheitliche Objektform für die vielen kurzlebigen Gruppen. Nur Gruppen,
+// die noch zu sehen sind, werden zurück ins normale Speicherformat übersetzt.
+export function newBatchGroup(id,size,start) {
+  return {id,size,start,route:null,cursor:0,stops:null,gifts:null,pace:0,until:0,
+    wants:null,orders:null,rest:undefined,coins:undefined,purchased:undefined,waits:undefined};
+}
+
+export function restoreStops(groups) {
+  for(const g of groups) if(g.stops instanceof Uint8Array) {
+    const stops={};
+    for(let i=0;i<g.route.length;i++) if(g.stops[i]) stops[g.route[i]]=true;
+    g.stops=stops;
+    for(const key of ['rest','coins','purchased','waits']) if(g[key]===undefined) delete g[key];
+  }
+}
+
+// Während der Rückkehr ändert sich die Anordnung nicht. Pro Zeitschritt
+// nur einmal bis zur nächsten Kasse laufen und alle Gehegestopps zusammen
+// abrechnen. Erst die echte Wartezeit bestimmt die folgenden Ankünfte.
+export function offlineVisits(zoo,site,end) {
+  const gate=zoo.gate, records=gate.records??={}, animals=gate.animals??={};
+  const events=[];
+  let donations=0;
+  function collect(g) {
+    if(!(g.stops instanceof Uint8Array)){
+      donations+=visitGroup(g,site,end,records,animals,events);
+      return;
+    }
+    const path=site.batch;
+    let rest=g.rest??0;
+    while(g.cursor<path.length) {
+      const i=g.cursor,point=path[i];
+      const time=g.start+rest+Math.round(point.distance*g.pace);
+      if(time>end) break;
+      if(point.stand){
+        events.push({time,g,i,stand:point.stand});
+        break;
+      }
+      g.cursor++;
+      const halt=g.stops[i];
+      if(halt) rest+=stopDuration(g,point.id);
+      if(point.pen) donations+=recordVisit(g,point.pen,time,halt,records,animals);
+    }
+    if(g.cursor) g.rest=rest;
+  }
+  for(const group of gate.groups) if(group.route) collect(group);
+  while(events.length) {
+    events.sort((a,b)=>b.time-a.time||b.g.id-a.g.id);
+    const {time,g,i,stand}=events.pop();
+    processOrder(stand,g,i,time);
+    g.cursor++;
+    if(g.pace) g.rest=(g.rest??0)+(g.waits?.[i]?.duration??0);
+    collect(g);
+  }
+  let alive=0;
+  for(const g of gate.groups) if(g.until>end) gate.groups[alive++]=g;
+  gate.groups.length=alive;
+  return {ledger:settleOrders(zoo,end),donations};
 }
