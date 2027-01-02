@@ -184,3 +184,18 @@ test('same request ID is scoped to the authenticated player',async t=>{
   assert.equal(other.zooId,z.zooId);
   assert.equal(db.load('other').tokens,40);
 });
+
+test('starter rewards use server progress, reject invented amounts and survive retries', async t=>{
+  const {request,handle,state,send}=setup(t,pair);
+  const start=state();
+  for(const args of [{id:'pair',tokens:999},{id:'missing'},{id:'__proto__'}])
+    await assert.rejects(send('task-claim',args),{code:'invalid-argument'});
+  assert.equal((await send('task-claim',{id:'birth'})).accepted,false);
+  const req=request('task-claim',{id:'pair'});
+  assert.equal((await handle(req)).accepted,true);
+  assert.equal((await handle(req)).accepted,true);
+  assert.equal((await send('task-claim',{id:'pair'})).accepted,false);
+  assert.equal(state().cash,start.cash+500);
+  assert.equal(state().tokens,start.tokens+15);
+  assert.equal(state().taskBook.progress.pair,'claimed');
+});

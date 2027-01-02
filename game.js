@@ -1168,6 +1168,9 @@ function admit(zoo, economy, delta) {
   const donations=visitPens(zoo,economy.site,end);
   gate.groups = gate.groups.filter(g => g.until > end);
   const extra=Math.max(0,count-Math.max(0,operating.threshold-gate.entered));
+  // Zählt Eintritte einmal beim Einlass, auch über Monatswechsel hinweg.
+  // Ältere Spielstände kennen nur den laufenden und den letzten Monat.
+  gate.totalEntered = (gate.totalEntered ?? gate.entered + (gate.lastMonth?.entered ?? 0)) + count;
   gate.entered += count;
   const paid = count * ticketPrice;
   gate.tickets += paid;

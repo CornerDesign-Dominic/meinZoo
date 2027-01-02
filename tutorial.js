@@ -1,4 +1,4 @@
-import { breedingPartners, canAssign, closeFamily, lifeStage, residents, isInHolding, species,
+import { credit, stats, breedingPartners, canAssign, closeFamily, lifeStage, residents, isInHolding, species,
   remainingPurchases, enclosurePlans, hasEnclosure, readyToConceive } from './game.js';
 
 // Der kurze Hinweis begleitet die Aktion. Die ausführliche Erklärung bleibt in der Hilfe.
@@ -64,11 +64,71 @@ export function breedingOverview(zoo,pen) {
 const stepIds = new Set(tutorialSteps.map(step => step.id));
 export const tutorialStep = id => tutorialSteps.find(step => step.id === id);
 
-// No actual task targets or rewards until the economy/ balancing is agreed.
-// Future groups can use stable IDs and independent progress/reward records.
-export const taskGroups = [
-  { id: 'one-time', title: 'Aufgaben', tasks: [] },
+// IDs bleiben über Updates stabil. Die Reihenfolge ist keine Freischaltbedingung.
+const task = (id, title, metric, target, cash, tokens) => ({id, title, metric, target, cash, tokens});
+const starterTasks = [
+  task('pair', 'Erstes Zuchtpaar', 'pair', 1, 500, 15),
+  task('stand', 'Ersten Stand eröffnen', 'stand', 1, 500, 5),
+  task('expand', 'Ein Gehege ausbauen', 'expand', 1, 500, 5),
+  task('guests300', '300 Besucher empfangen', 'visits', 300, 750, 25),
+  task('species2', '2 Tierarten halten', 'species', 2, 1000, 5),
+  task('birth', 'Erstes Jungtier', 'born', 1, 500, 10),
+  task('release', 'Erstes Tier auswildern', 'released', 1, 500, 10),
+  task('guests5000', '5.000 Besucher empfangen', 'visits', 5000, 1000, 5),
+  task('appeal', '100 Ansehen erreichen', 'appeal', 100, 1000, 10),
+  task('birth5', '5 Jungtiere bekommen', 'born', 5, 1500, 15),
+  task('release5', '5 Tiere auswildern', 'released', 5, 1500, 10),
+  task('species3', '3 Tierarten halten', 'species', 3, 1750, 10),
 ];
+export const taskGroups = [{id:'one-time', title:'Dein Zoostart', tasks:starterTasks}];
+export const starterTask = id => starterTasks.find(t => t.id === id);
+
+// Nur erreichte Ziele und Abholungen ins Aufgabenbuch schreiben. Die Zähler
+// liegen bereits an der Kasse und im Zuchtbuch (inklusive Auto-Auswilderung).
+function syncMilestones(zoo, state) {
+  const progress = zoo.taskBook.progress;
+  if (starterTasks.every(t => progress[t.id])) return;
+  const gate = zoo.gate;
+  const values = {
+    pair: Number(state.completed.includes('settle')),
+    stand: Number(state.completed.includes('stand')),
+    expand: Number(zoo.pens.some(p => p.capacity > enclosurePlans[p.kind]?.min)),
+    visits: gate.totalEntered ?? gate.entered + (gate.lastMonth?.entered ?? 0),
+    species: new Set(zoo.animals.filter(a => a.pen != null).map(a => a.kind)).size,
+    appeal: progress.appeal ? 100 : Math.floor(stats(zoo).reputation),
+    born: 0, released: 0,
+  };
+  for (const records of Object.values(zoo.breedingBook)) {
+    for (const group of [records.normal, records.albino]) {
+      values.born += group?.born ?? 0;
+      values.released += group?.released ?? 0;
+    }
+  }
+  for (const t of starterTasks) {
+    if (values[t.metric] >= t.target) progress[t.id] ??= 'ready';
+  }
+  return values;
+}
+
+export function starterProgress(zoo) {
+  const state = syncTutorialProgress(zoo, false);
+  const values = syncMilestones(zoo, state);
+  return starterTasks.map(t => {
+    const status = zoo.taskBook.progress[t.id];
+    return {...t, status, value:status ? t.target : values[t.metric]};
+  });
+}
+
+export function claimTask(zoo, id) {
+  const t = starterTask(id);
+  if (!t) return false;
+  syncTutorialProgress(zoo);
+  if (zoo.taskBook.progress[id] !== 'ready') return false;
+  credit(zoo, t.cash);
+  zoo.tokens += t.tokens;
+  zoo.taskBook.progress[id] = 'claimed';
+  return true;
+}
 
 export function ensureTaskBook(zoo, newPlayer = false) {
   const book = zoo.taskBook ??= { version: 1, tutorial: {}, progress: {} };
@@ -80,7 +140,7 @@ export function ensureTaskBook(zoo, newPlayer = false) {
   return state;
 }
 
-export function syncTutorialProgress(zoo) {
+export function syncTutorialProgress(zoo, checkTasks = true) {
   const state = ensureTaskBook(zoo);
   const completed = new Set(state.completed);
   if (zoo.animals.length) completed.add('buy');
@@ -90,6 +150,7 @@ export function syncTutorialProgress(zoo) {
   state.completed = tutorialSteps.map(step => step.id).filter(id => completed.has(id));
   if (state.completed.includes(state.selected)) state.selected = null;
   if (state.completed.length === tutorialSteps.length) state.status = 'completed';
+  if (checkTasks) syncMilestones(zoo, state);
   return state;
 }
 

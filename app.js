@@ -23,7 +23,7 @@ import { animalBadge, chromeIcon, escapeText, lifePhaseIcons, sexIcon, sexes } f
 import { bindZooLayout, getZooLayout, renderZooLayout, zooLayoutSections } from './zoo-layout.js';
 import { bindZooDirectory, renderZooMap, renderZooManagement } from './zoo-directory.js';
 
-import { pairInPen, partnerChoice, pairOffer, breedingOverview, tutorialSteps, tutorialStep, taskGroups, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
+import { pairInPen, partnerChoice, pairOffer, breedingOverview, tutorialSteps, tutorialStep, taskGroups, starterProgress, claimTask, ensureTaskBook, syncTutorialProgress, currentTutorialStep,
   activateTutorial, skipTutorial, acknowledgeTutorialStep } from './tutorial.js';
 import { applyZooLayout, DAY, MONTH, economyRules, species, buildHabitat, moveCheck, assignGroup,
   loadGame, stats, visitorCounts, demolish, buy, assign, canAssign, moveToHolding, isInHolding, nurseryCapacity, nurseryPrices, expandNursery, releaseCost, nurserySlots, releaseDefaults, configureRelease, reserveOf, pendingReleases, retryRelease, cancelRelease, canRaise, moveToNursery, release, returnAnimal, releaseReward,
@@ -1468,6 +1468,19 @@ function renderTutorialGuide() {
   setTutorialGuide(modalGuide, step && modal.open && relevantDialog ? tutorialGuideMarkup(step) : '');
 }
 
+const taskCounter = t => format.format(t.value) + ' / ' + format.format(t.target);
+
+// Beim Zählen bleiben Scrollposition und Fokus im offenen Buch erhalten.
+function refreshTasks() {
+  if (view?.key !== 'task-book') return;
+  for (const t of starterProgress(zoo)) {
+    const field = modal.querySelector('[data-task-value="' + t.id + '"]');
+    if (!field) continue;
+    if (t.status) return updateView();
+    if (field.textContent !== taskCounter(t)) field.textContent = taskCounter(t);
+  }
+}
+
 function taskBookView() {
   const state = syncTutorialProgress(zoo);
   const current = currentTutorialStep(zoo);
@@ -1487,10 +1500,19 @@ function taskBookView() {
           '</span>' + chromeIcon('map-chevron') + '</button></li>';
       }).join('') + '</ul><div class="task-book-footer"><button type="button" class="quiet" data-tutorial-skip>Überspringen</button></div>',
     { detail: '<small>' + state.completed.length + ' / ' + tutorialSteps.length + '</small>' });
-  // The groups are data-driven; additional recurring groups and their
-  // reward rules can be added during balancing, without changing the guide.
-  const tasks = taskGroups.filter(group=>group.tasks.length).map(group => woodPanel(group.title,
-    '<ul class="task-book-steps">' + group.tasks.map(task => '<li>' + escapeText(task.title) + '</li>').join('') + '</ul>')).join('');
+  const list = starterProgress(zoo);
+  const collected = list.filter(t => t.status === 'claimed').length;
+  const tasks = woodPanel(taskGroups[0].title,
+    '<ul class="task-book-steps">' + list.map(t => {
+      const claimed = t.status === 'claimed';
+      const action = claimed ? '<span>✓ Abgeholt</span>' : t.status === 'ready'
+        ? '<button type="button" class="primary" data-claim-task="' + t.id +
+          '" aria-label="Abholen – ' + escapeText(t.title) + '">Abholen</button>'
+        : '<span data-task-value="' + t.id + '">' + taskCounter(t) + '</span>';
+      return '<li class="starter-row"' + (claimed ? ' data-claimed' : '') + '><div>' +
+        escapeText(t.title) + '<div class="starter-reward">' + money(t.cash,'coin',true) +
+        money(t.tokens,'token',true) + '</div></div>' + action + '</li>';
+    }).join('') + '</ul>', { detail:'<small>' + collected + ' / ' + list.length + '</small>' });
   return '<div class="task-book">' + tutorial + tasks +
     '<button type="button" class="quiet" data-open="faq">Hilfe öffnen</button></div>';
 }
@@ -1952,6 +1974,17 @@ document.addEventListener('click', async event => {
   const button = event.target.closest('button');
   if (!button || button.type === 'submit' && button.form) return;
   const data = button.dataset;
+  if (data.claimTask && view?.key === 'task-book') {
+    syncTime();
+    if (cloud) {
+      if (!await submitCloud('task-claim',{id:data.claimTask})) return;
+    } else if (!claimTask(zoo, data.claimTask)) return updateView();
+    const saved = save();
+    updateHeader();
+    updateView();
+    if (saved !== false) toast('Belohnung abgeholt!');
+    return;
+  }
   if (data.tutorialSkip !== undefined || data.tutorialResume !== undefined ||
       data.tutorialSelect || data.tutorialRead || data.tutorialNavigate || data.tutorialAcknowledge) {
     syncTime();
@@ -2284,6 +2317,7 @@ function refresh(returning = false) {
   const after = snapshot();
   syncVisitors(zoo);
   updateHeader();
+  refreshTasks();
   if (shopping) updateMarket(before !== after);
   const inDiary = office === 'tagebuch';
   if (inDiary) updateDiary();
