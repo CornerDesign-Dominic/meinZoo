@@ -1,54 +1,26 @@
 .e-nav.e-nav {background:var(--e-paper-5);border-image:none;border-top:2px solid var(--e-wood-2);box-shadow:inset 0 2px var(--e-paper-3)}
-.e-art{width:24px;height:20px;flex:none;display:block}
+.e-art{flex:none;display:block;pointer-events:none}
 .e-piece.e-piece {
   display:flex;align-items:center;justify-content:center;gap:4px;
-  position:relative;box-sizing:border-box;margin:0;padding:2px 6px;
-  min-height:44px;min-width:44px;font:700 15px/1.1 Georgia,serif;
-  color:var(--e-ink);background:var(--e-face);border:1px solid var(--e-edge);
-  border-radius:5px;box-shadow:inset 1px 2px var(--e-paper-5),inset -1px -2px var(--e-paper-2);
-  filter:none;opacity:1;cursor:pointer
+  position:relative;box-sizing:border-box;margin:0;padding:0;
+  color:var(--e-ink);background:transparent;border:0;box-shadow:none;
+  font:700 15px/1.1 Georgia,serif;filter:none;cursor:pointer
 }
-.e-button .e-art,.e-symbol>.e-art{width:32px;height:27px}
-.e-piece.e-sign {
-  --e-face:var(--e-paper-3);--e-edge:var(--e-wood-2);
-  min-width:140px;min-height:30px;padding:3px 8px;gap:9px;
-  border:2px solid var(--e-edge);border-radius:0;cursor:default;
-  box-shadow:inset 2px 2px var(--e-paper-4),inset -2px -2px var(--e-wood-4);
-  clip-path:polygon(0 5px,3px 5px,3px 2px,6px 2px,6px -12px,calc(100% - 6px) -12px,calc(100% - 6px) 2px,calc(100% - 3px) 2px,calc(100% - 3px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 3px) calc(100% - 5px),calc(100% - 3px) calc(100% - 2px),calc(100% - 6px) calc(100% - 2px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 2px),3px calc(100% - 2px),3px calc(100% - 5px),0 calc(100% - 5px))
-}
-.e-sign i:before,.e-sign i:after{content:"";position:absolute;top:-14px;height:14px;width:4px;border:1px solid var(--e-ink);background:var(--e-wood-4);box-shadow:inset 1px 0 var(--e-path-4),inset 0 -3px var(--e-wood-2)}
-.e-sign i{position:absolute;inset:0;pointer-events:none}
-.e-sign i:before{left:16px}.e-sign i:after{right:16px}
-.e-sign[data-state=normal] svg:last-child{transform:scaleX(-1)}
-.e-piece.e-symbol{border:none;background:transparent;box-shadow:none;padding:0}
-.e-piece[data-state=selected]{
-  --e-face:var(--e-sage-4);--e-edge:var(--e-sage-2);--e-ink:var(--e-sage-1);
-  background:var(--e-face);box-shadow:inset 1px 2px var(--e-sage-5),inset -1px -2px var(--e-sage-3)}
-.e-piece[data-state=locked]{
-  --e-face:var(--e-paper-2);--e-edge:var(--e-paper-1);
-  background:var(--e-face);box-shadow:inset 1px 2px var(--e-paper-4),inset -1px -2px var(--e-edge);cursor:not-allowed}
-.e-badge .e-art{width:18px;height:15px}
-.e-symbol .e-badge{position:absolute;bottom:1px;right:0;background:var(--e-face);border-radius:3px}
-button.e-piece:focus-visible{outline:3px solid var(--e-focus);outline-offset:1px}
-button.e-piece:active:enabled{box-shadow:inset 2px 3px var(--e-edge)}
-.pixel-panel .pixel-plaque.e-sign{position:absolute;top:10px;font-size:18px}
+.e-piece.e-sign{width:144px;min-width:0;height:32px;min-height:0;font-size:18px}
+.e-sign .e-art{position:absolute;bottom:0;left:0;width:144px;height:44px}
+.e-sign span{position:relative;background:var(--e-paper-3)}
+.pixel-panel .pixel-plaque.e-sign{position:absolute;top:12px}
+.e-piece.e-symbol{width:56px;height:56px}
+.e-symbol .e-art{width:44px;height:44px}
 .pixel-zoo .pixel-task-button.e-symbol{position:absolute}
-nav .e-button.e-piece{min-height:49px}
-@media(max-width:360px){.e-button.e-piece{gap:2px;padding:2px;font-size:14px}.e-button>.e-art{width:26px;height:22px}}
-/* Bridge the two steps of the cut corners with a continuous pixel outline. */
-.e-sign:before,.e-sign:after {
-  content:"";position:absolute;left:1px;right:1px;height:5px;pointer-events:none;
-  background:
-    linear-gradient(var(--e-edge) 0 0) top left/4px 2px,
-    linear-gradient(var(--e-edge) 0 0) top right/4px 2px,
-    linear-gradient(var(--e-edge) 0 0) top left/2px 4px,
-    linear-gradient(var(--e-edge) 0 0) top right/2px 4px,
-    linear-gradient(var(--e-edge) 0 0) left bottom/2px 2px,
-    linear-gradient(var(--e-edge) 0 0) right bottom/2px 2px;
-  background-repeat:no-repeat
+.e-piece.e-button{
+  background:var(--e-paper-5);min-height:49px;min-width:0;border:1px solid transparent;border-radius:6px
 }
-.e-sign:before{top:0}.e-sign:after{bottom:0;transform:scaleY(-1)}
-.e-sign i{background:linear-gradient(var(--e-edge) 0 0) left 3px/2px 2px,
- linear-gradient(var(--e-edge) 0 0) right 3px/2px 2px,
- linear-gradient(var(--e-edge) 0 0) left bottom 3px/2px 2px,
- linear-gradient(var(--e-edge) 0 0) right bottom 3px/2px 2px;background-repeat:no-repeat}
+.e-button .e-art,.e-button img{width:32px;height:28px;object-fit:contain}
+.e-button[aria-current=page]{
+  background:var(--e-sage-4);border-color:var(--e-sage-2);color:var(--e-sage-1);
+  box-shadow:inset 1px 2px var(--e-sage-5),inset -1px -2px var(--e-sage-3)
+}
+button.e-piece:focus-visible{outline:3px solid var(--e-focus);outline-offset:1px}
+button.e-piece:active .e-art{translate:0 1px}
+@media(max-width:360px){.e-button.e-piece{gap:2px;font-size:14px}.e-button>.e-art{width:26px;height:22px}}

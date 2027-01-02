@@ -13,41 +13,45 @@ h1,h2{font: bold 22px Georgia,serif;margin:3px 0}
 h2{font-size:19px;margin:17px 0 9px}
 main{padding:0 12px 16px}
 small{font-weight:bold;letter-spacing:1.6px}
-.row{display:grid;grid-template-columns: minmax(140px,1fr) 50px minmax(91px,1fr);align-items:center;gap:4px;justify-items:center;padding:4px 0}
-.row button:last-child{width:100%;max-width:120px}
-h3{font-size:12px;margin:0 0 3px;border-top:1px solid var(--e-paper-2);padding:7px 0}
+#examples{display:flex;justify-content:space-around;align-items:flex-start;gap:6px;padding:0 6px 12px}
+#examples>div{display:grid;justify-items:center;grid-template-rows:66px auto;align-items:center;font-size:13px}
+#examples .e-sign{margin-top:12px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);padding:5px 3px;gap:3px}
+dialog{background:var(--e-paper-5);border:2px solid var(--e-wood-2);color:var(--e-ink);padding:20px;min-width:220px}
+dialog button{min-height:44px;background:var(--e-sage-4);border:1px solid var(--e-sage-1);padding:8px 18px}
 output{display:block;color:var(--e-sage-1);font-size:13px;margin:9px 0 0;min-height:20px}
 .swatch{display:flex;align-items:center;font-size:13px;font-weight:600;margin:5px 0}
 .swatch span{width:66px}.swatch i{height:22px;flex:1}
 #tone{font:13px monospace}
 </style>
 <header><small>MEINZOO · GE-02</small><h1>Farben und Bedienelemente</h1></header>
-<main><h2>Stil E in Spielgröße</h2><section id="examples"></section>
-<output id="message">Tippe auf das Aufgabenbuch oder die Zoo-Taste.</output>
+<main><h2>Stil E in Spielgröße</h2><section id="examples">
+<div><button id="pen">Biber</button>Gehegeschild</div>
+<div><button id="book" aria-label="Aufgabenbuch"></button>Aufgabenbuch</div>
+</section>
+<nav class="e-nav" aria-label="Menüvorschau">
+<button id="zoo" aria-current="page">Zoo</button>
+<button class="e-piece e-button"><img alt="" src="../../../assets/ui-wiki.webp">Wiki</button>
+<button class="e-piece e-button"><img alt="" src="../../../assets/ui-office.webp">Büro</button>
+</nav>
+<dialog aria-labelledby="heading"><h2 id="heading"></h2><form method="dialog"><button>Schließen</button></form></dialog>
 <h2>Materialfarben</h2><div id="palette"></div>
 <output id="tone"></output></main>
 <script src="parts.js"></script>
 <script>
-for(const [state,title] of Object.entries({normal:'Normal',selected:'Ausgewählt',locked:'Gesperrt'})){
-  const section=document.createElement('section');
-  section.innerHTML='<h3>'+title+'</h3><div class="row"><div>Biber</div><button aria-label="Aufgabenbuch"></button><button>Zoo</button></div>';
-  examples.append(section);
-  const [sign,book,zoo]=section.querySelector('.row').children;
-  function set(value){
-    decorate(book,'symbol',value);
-    decorate(zoo,'button',value);
-    for(const node of [book,zoo]){
-      node.disabled=value==='locked';
-      node.setAttribute('aria-pressed',String(value==='selected'));
-    }
-    decorate(sign,'sign',value);
-    section.querySelector('h3').textContent={normal:'Normal',selected:'Ausgewählt',locked:'Gesperrt'}[value];
-  }
-  set(state);
-  for(const node of [book,zoo])node.onclick=()=>{
-    const active=node.getAttribute('aria-pressed')!=='true';
-    set(active?'selected':'normal');
-    message.textContent=(node===book?'Aufgabenbuch':'Zoo')+(active?' ausgewählt.':' abgewählt.');
+decorate(document.querySelector('#pen'),'sign');
+decorate(document.querySelector('#book'),'symbol');
+decorate(document.querySelector('#zoo'),'button');
+for(const button of document.querySelectorAll('nav button')){
+  button.onclick=()=>{
+    document.querySelector('nav [aria-current]').removeAttribute('aria-current');
+    button.setAttribute('aria-current','page');
+  };
+}
+for(const button of document.querySelectorAll('#examples button')){
+  button.onclick=()=>{
+    document.querySelector('#heading').textContent=button.id==='book'?'Aufgabenbuch':'Bibergehege';
+    document.querySelector('dialog').showModal();
   };
 }
 for(const [key,name] of Object.entries({wood:'Holz',paper:'Papier',leaf:'Laub',water:'Wasser',path:'Weg',skin:'Haut',fur:'Fell',sage:'Auswahl'})){

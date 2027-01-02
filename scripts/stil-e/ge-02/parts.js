@@ -9,48 +9,51 @@ const drawings = {
     ['leaf-5','M1 16h2v1H1zM21 16h2v1h-2zM4 5h2v1H4zM7 3h2v1H7zM17 4h1v1h-1zM19 6h2v1h-2z'],
     ['wood-1','M11 5h2v2h-2zM4 12h2v1H4zM18 12h2v1h-2z']
   ],
+  // Leather binding, inset cover, brass corners, paw print and ribbon.
   book: [
-    ['wood-1','M3 16h1v-4h1V8h1V4h1V1h13v1h2v4h-1v4h-1v4h-1v5H5v-1H3z'],
-    ['wood-3','M5 14h1v-4h1V6h1V2h12v4h-1v4h-1v4z'],
-    ['wood-4','M6 13h1V9h1V5h1V2h2v3h-1v4H9v4zM12 3h7v1h-7z'],
-    ['path-2','M12 9h1V7h3v1h1v2h-1v1h-4zM11 6h1v2h-1zM13 5h1v1h-1zM16 5h1v2h-1zM18 7h1v1h-1z'],
-    ['paper-4','M5 15h13v2H5z'],['paper-2','M6 16h11v1H6z'],
-    ['leaf-2','M8 15h3v5l-2-1-2 1z']
+    ['wood-1','M9 3H28V4H29V8H28V12H27V16H26V20H25V24H24V28H22V29H5V28H3V27H2V23H3V19H4V15H5V11H6V7H7V4H9Z'],
+    ['wood-2','M4 23H23V27H5V26H4Z'],
+    ['paper-4','M5 23H22V26H5V25H4V24H5Z'],
+    ['paper-2','M6 25H21V26H6Z'],
+    ['wood-3','M9 4H27V8H26V12H25V16H24V20H23V22H5V19H6V15H7V11H8V7H9Z'],
+    ['wood-4','M9 5H11V8H10V12H9V16H8V20H7V21H6V18H7V14H8V10H9Z M12 4H26V5H12Z'],
+    ['wood-1','M11 5H12V9H11V13H10V17H9V21H8V17H9V13H10V9H11Z M14 13H16V12H19V13H20V14H21V17H19V18H13V17H12V15H13V14H14Z'],
+    ['path-2','M14 15H15V14H16V13H18V14H19V15H20V17H18V16H15V17H13V16H14Z M13 10H15V13H13Z M16 8H18V11H16Z M19 8H21V11H19Z M21 11H23V13H21Z'],
+    ['path-3','M9 4H13V5H10V7H8V5H9Z M23 4H27V7H25V6H23Z M20 20H22V18H24V21H20Z M5 19H7V21H5Z'],
+    ['paper-5','M9 4H11V5H9Z M24 4H26V5H24Z M21 20H23V21H21Z'],
+    ['wood-1','M9 23H14V30H12V29H11V30H8V26H9Z'],
+    ['wood-4','M10 23H13V28H10V29H9V26H10Z']
   ],
-  twig: [
-    ['leaf-1','M3 3h6v2h2v4h2V6h2V2h4v6h-2v2h-2v2h2v2h3v2h2v2h-4v-2h-3v-2h-4v2H4v-4h2v-2h4V9H6V7H3z'],
-    ['leaf-4','M4 4h4v2h2v2H7V7H5zM6 13h2v-2h4v2h-2v2H6zM15 7h1V3h2v4h-1v2h-2z'],
-    ['leaf-5','M5 4h3v1H5zM7 12h3v1H7zM16 3h2v2h-2z']
-  ],
-  check: [['leaf-2','M2 10h4v2h2v2h2v-3h2V9h2V7h2V5h2V3h4v5h-2v2h-2v2h-2v2h-2v2h-2v2H7v-2H5v-2H2z']],
-  lock: [['wood-1','M5 8h1V4h2V2h8v2h2v4h2v11H4V8zM9 8h6V5H9z'],['path-2','M6 10h12v7H6z'],['wood-1','M10 11h4v3h-1v2h-2v-2h-1z']]
+  board: [
+    ['wood-1','M18 0H25V12H119V0H126V12H137V14H141V17H144V39H141V42H137V44H7V42H3V39H0V17H3V14H7V12H18Z'],
+    ['wood-4','M20 0H23V14H20Z M121 0H124V14H121Z M7 14H137V16H140V18H142V37H139V40H136V42H8V40H5V37H2V18H5V16H7Z'],
+    ['wood-2','M3 36H6V39H138V36H141V38H139V40H136V42H8V40H5V38H3Z'],
+    ['paper-3','M9 15H135V17H139V36H136V39H8V36H5V18H9Z'],
+    ['paper-4','M9 15H135V16H9Z M5 18H7V35H5Z M20 0H21V10H20Z M121 0H122V10H121Z'],
+    ['wood-5','M11 19H35V20H11Z M26 21H43V22H26Z M8 31H24V32H8Z M28 35H52V36H28Z M97 19H127V20H97Z M117 21H135V22H117Z M108 34H134V35H108Z M131 30H139V31H131Z'],
+    ['wood-1','M17 10H26V15H24V17H19V15H17Z M118 10H127V15H125V17H120V15H118Z M12 26H16V30H12Z M128 26H132V30H128Z'],
+    ['path-2','M19 11H24V14H19Z M120 11H125V14H120Z M13 26H15V28H13Z M129 26H131V28H129Z'],
+    ['paper-4','M19 11H22V12H19Z M120 11H123V12H120Z']
+  ]
 };
 function icon(key){
-  return '<svg class="e-art" aria-hidden="true" viewBox="0 0 24 20" shape-rendering="crispEdges">'+
+  const grid={gate:'24 20',book:'32 32',board:'144 44'}[key];
+  return '<svg class="e-art" aria-hidden="true" viewBox="0 0 '+grid+'" shape-rendering="crispEdges">'+
     drawings[key].map(([color,d])=>'<path fill="var(--e-'+color+')" fill-rule="evenodd" d="'+d+'"/>').join('')+'</svg>';
 }
-function decorate(node,kind,state){
+function decorate(node,kind){
   const label=node.textContent.trim();
   node.classList.add('e-piece','e-'+kind);
-  node.dataset.state=state;
-  const marker=state==='locked'?'lock':state==='selected'?'check':null;
-  const badge=marker?'<span class="e-badge">'+icon(marker)+'</span>':'';
-  if(kind==='sign'){
-    node.innerHTML='<i aria-hidden="true"></i>'+icon('twig')+'<span></span>'+icon(marker||'twig');
-    node.querySelector('span').textContent=label;
-  } else if(kind==='symbol'){
-    node.innerHTML=icon('book')+badge;
-  } else {
-    node.innerHTML=icon('gate')+'<span></span>'+badge;
-    node.querySelector('span').textContent=label;
+  if(kind==='symbol'){
+    node.innerHTML=icon('book');
+    return;
   }
+  node.innerHTML=icon(kind==='sign'?'board':'gate')+'<span></span>';
+  node.querySelector('span').textContent=label;
 }
 function applyScene(){
-  const sign=document.querySelector('.pixel-beaver .pixel-plaque');
-  const book=document.querySelector('.pixel-task-button');
-  const zoo=document.querySelector('nav [data-page="zoo"]');
-  decorate(sign,'sign','normal');
-  decorate(book,'symbol','normal');
-  decorate(zoo,'button','selected');
+  decorate(document.querySelector('.pixel-beaver .pixel-plaque'),'sign');
+  decorate(document.querySelector('.pixel-task-button'),'symbol');
+  decorate(document.querySelector('nav [data-page="zoo"]'),'button');
   document.querySelector('nav').classList.add('e-nav');
 }
