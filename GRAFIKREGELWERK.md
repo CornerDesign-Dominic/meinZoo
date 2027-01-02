@@ -1,22 +1,52 @@
-# meinZoo · Grafikregelwerk für neue und überarbeitete Tierarten
-**Version 2.3 · 31.12.2026 · verbindlicher Produktionsstandard**
+# meinZoo · Grafikregelwerk für das gesamte Spiel
 
-Dieses Regelwerk ist die gemeinsame Arbeitsgrundlage für alle Tiergrafiken, Gehege und Animationen – auch bei paralleler Entwicklung durch mehrere Agenten. Es konkretisiert die bisherige [Notion-Gestaltungsrichtlinie](https://www.notion.so/4460f5e95a34817f909ccb05a8fd74d6). Die freigegebenen Alpensteinbock- und Dachsgrafiken sind die Referenz für Detailqualität, Ausrichtung, Fellfarben, Kontrast, Kanten und Figurengröße. Die bestehenden Dateien [TIERGRAFIKEN.md](TIERGRAFIKEN.md) und [TIERANIMATIONEN.md](TIERANIMATIONEN.md) enthalten ergänzende historische und technische Erläuterungen; bei Widersprüchen hat dieses Regelwerk Vorrang. Spielwerte stammen aus der aktuellen [V5-Balancing-Spezifikation](https://www.notion.so/4460f5e95a3481a6a66aea1e3594d5e7), nicht aus grafischen Größenangaben.
+**Version 3.0 · 02.01.2027 · Stil E ist freigegeben**
+
+Die [Biberansicht auf dem Handy](docs/stil-e/Biber-Stil-E.png) ist die verbindliche Bildvorlage. Die [Bärenszene](docs/stil-e/Zoo-Stil-E.png) ergänzt Holz, Stoffe, Licht und Landschaft. Für Größen, Kameraposition und Spielablauf gelten das responsive Layout, die gemessenen Figuren und die technischen Vorgaben aus Abschnitt 6. Die Bären in der Stilskizze sind dafür zu groß.
+
+[Umstellungsplan und Übergabe in Notion](https://app.notion.com/p/4490f5e95a34815babdcef8aeb9d5766) · [Bisherige Gestaltungsrichtlinie](https://www.notion.so/4460f5e95a34817f909ccb05a8fd74d6) · [Spielwerte](https://www.notion.so/4460f5e95a3481a6a66aea1e3594d5e7)
+
+**Einstieg für einen neuen Chat.** Beide Bilder im Repository öffnen und ansehen. Den nächsten freien Auftrag im Umstellungsplan auswählen. Ohne Notion-Zugriff mit dem unten beschriebenen Vergleich GE-01 beginnen, sofern noch keine entsprechende Arbeit vorliegt. Vorher aktuellen Branch, parallele Änderungen und vorhandene Vorschauen prüfen. Die Umstellung startet auf Basis der PWA 216. Der Stil ist entschieden, die technische Umsetzung wird je Paket geprüft.
+
+<img src="docs/stil-e/Biber-Stil-E.png" width="390" alt="Zielbild mit fünf Bibern, zwei Erwachsenen und drei Jungtieren, Gästen und Oberfläche im Hochformat">
+
+Die PNG-Datei zeigt 390 × 844 CSS-Pixel in dreifacher Auflösung. Die Vorlage ist ein statischer Entwurf. Keine Teile des Bildschirms als fertige Spieloberfläche oder Hintergrund ausschneiden. Zahlen, Texte, Personen, Tiere, Schatten, Glas und Schaltflächen bleiben im Spiel einzeln steuerbar. Die Referenzen bleiben im Dokumentationsordner und außerhalb des PWA-Caches.
 
 ## 1. Einheitliche Bildsprache
 
-- Natürliche, freundlich wirkende Tierdarstellung mit glaubwürdiger Anatomie, materialgerechter Fell-, Feder-, Haut- und Hornstruktur. Detailreiche **malerische Pixeloptik** wie beim Dachs/Alpensteinbock; keine groben Pixelblöcke, künstliche Weichzeichnung, fotorealistischen Fotos, dicken Cartoonkonturen oder stark glänzenden 3D-Effekte.
-- Farben in matten, natürlich abgestuften Tönen. Licht weich und konsistent von oben/vorne, keine wechselnden Lichtreflexe beim Animationswechsel. Konturen klar, Feinzeichnung auch nach Verkleinerung erhalten.
-- Tierart, Geschlecht und Lebensphase müssen in der kleinen Spielansicht erkennbar sein. Charakteristische Merkmale (z. B. Geweih, Ohren, Schnauze, Krallen, Schwanz, Schulterbuckel) korrekt darstellen. Keine abgeschnittenen Artmerkmale.
-- Kontrast zum freigegebenen Gehege ausdrücklich prüfen: Tiere sollen sich vor Boden, Wiese, Felsen und Schatten abheben. Nicht künstlich übergroß skalieren, nur um sie leichter zu sehen.
-- Alle neuen Grafiken als transparentes Originalmaterial erzeugen und mit den bestehenden freigegebenen Grafiken vergleichen. Eine gestalterische Freigabe erfolgt vor den aufwändigen Animationsarbeiten.
+Stil E ersetzt die bisherige malerische Optik in allen Bereichen. Die früheren Dachs- und Steinbockbilder dokumentieren Größen und Anatomie. Für die Gestaltung gelten ab jetzt die beiden Referenzen oben. Technische Formate, freigegebene Gehegegrößen, Bewegungsregeln, Varianten und Spielwerte bleiben erhalten. Bei Widersprüchen mit älteren Grafikhilfen hat dieses Regelwerk Vorrang.
+
+### 1.1 Formen, Farbe und Licht
+
+- **Pixel bei Spielgröße beurteilen.** Deutlich gestufte Silhouetten und zusammenhängende Farbflächen. Auf derselben Tiefenebene sollen Pfosten, Wagen, Fell und Kleidung im selben Raster gezeichnet wirken. Vergleich bei 100 % auf 390 × 844 CSS-Pixeln. Ein hochauflösender Atlas ist das Transportformat. Ein Filter über alten Illustrationen erzeugt diese Bildsprache nicht.
+- **Ruhige Farbflächen.** Pro Material mit drei bis fünf gut trennbaren Helligkeitsstufen beginnen. Feinere Akzente gezielt an Augen, Fellkanten, Händen und Materialübergängen setzen. Dunkles, warmes Braun für Figuren und Holz, tiefes Tannengrün für Pflanzen. Keine dicken schwarzen Umrandungen, weichen Sprühkanten, glatten 3D-Glanzlichter oder flächigen Rauschmuster.
+- **Gemeinsame Palette.** Honigbraunes Holz, helles Pergament, Salbei und Moos, gedämpftes Ziegelrot, warmes Sandgelb, Türkiswasser und blaugraue Fernen. Gesättigte Akzente sparsam für Tiere, Währungen und wichtige Aktionen. Kasse und Stand nebeneinander prüfen. Eine Markise darf dem Tier nicht die Aufmerksamkeit nehmen. In GE-02 die verwendeten Farbreihen mit ihren Rollen und konkreten Werten dokumentieren und wiederverwenden.
+- **Licht von links oben.** Kurze Bodenschatten, helle obere Kanten und vereinzelte Sonnenflecken. Sonnenstrahlen als ruhige Akzente in der Landschaft. Keine eingebrannten Lichtkegel pro wiederholtem Gehege. Entfernte Hügel heller und kontrastärmer staffeln. Der begehbare Vordergrund bleibt ruhig.
+- **Tiere.** Artgerechte Silhouette und natürliche Proportionen. Fell in wenigen kantigen Büscheln an Schulter, Wange, Rücken und Schwanz zeichnen. Der Biber braucht eine lesbare flache Kelle, kleine Ohren und eine helle Schnauze. Details an Tiergröße anpassen. Erkennbarkeit durch Farbtrennung und Kontur sichern. Tiere dafür weder vergrößern noch Nachwuchs ausblenden.
+- **Menschen.** Erwachsene mit natürlichen, leicht vereinfachten Proportionen wie in der Biberansicht, Kinder kleiner mit eigener Silhouette. Unterschiedliche Hauttöne, Frisuren, Kleidung und Taschen. Gesichter und Hände in wenigen klaren Pixelgruppen. Im Gehen, von hinten am Glas, beim Zeigen, Anstehen und Bedienen dieselbe Figur erkennbar halten.
+
+### 1.2 Zoo, Gebäude und Navigation
+
+- Gerade Seitenansicht mit leicht sichtbarer Bodenfläche. Gehege, Kasse und Wagen stehen auf **einer horizontalen Reihe nebeneinander**. Die Glasscheibe endet am Gehegepfosten. Kein Stand überdeckt Tierfläche oder Gehweg. Himmel, Horizont und Weg laufen beim Wischen durch. Bepflanzung sparsam am Rand, Theke und Bedienpunkte frei.
+- Gleiche Holz-, Stein- und Stofffarben an Eingang, Kasse, Getränken und Essen. Unterschiedliche Ausbaustufen an Form, Dach und Ausstattung erkennen. Keine Werbeschilder. Beide Spiegelungen beachten. Die drei aktiven Stufen, Standbreiten und Warteschlangen samt zwei freien Gehspuren bleiben erhalten.
+- Oben dunkles Holz mit hellen dynamischen Werten und erkennbaren Symbolen. Hängende helle Gehegeschilder mit dunkler Schrift. Unten warme helle Navigation mit Salbei für die Auswahl. Aufgabenbuch und Karte rechts frei zugänglich. Sichtbare Schrift bleibt echtes, gut lesbares UI mit deutschen Umlauten, Dezimalkomma und ausreichendem Platz für lange Namen.
+- Dieselben Holzrahmen, Papierflächen, Symbole, Abstände und Auswahlzustände für Büro, Listen, Tiere, Wiki, Aufgaben, Dialoge und PWA-Systemseiten einsetzen. Bedienelemente in normalem, aktivem, fokussiertem, gesperrtem und gedrücktem Zustand vergleichen. Status braucht zusätzlich ein Symbol oder eine klare Bezeichnung. Bestehende Bedienflächen, zugängliche Namen und Tastaturbedienung erhalten.
+- Farben und Texturen zentral pflegen. Neue Tierarten verwenden die vorhandene Artstruktur. Keine artbezogenen Ausnahmen in der allgemeinen Oberfläche und keine großen Referenzbilder als Laufzeitressourcen.
+
+### 1.3 GE-01 · Erster reproduzierbarer Vergleich
+
+1. Einen eigenen Grafikzweig vom aktuellen main aus anlegen. Basis-Commit und bearbeitete Pfade im [Arbeitsplan](https://app.notion.com/p/4490f5e95a34815babdcef8aeb9d5766) eintragen. Im Repository nach einer bestehenden lokalen Vorschau suchen. Bei Bedarf einen getrennten Test unter `scripts/` anlegen. Den Spielstand lokal erzeugen und keine echten Konten verwenden.
+2. Vorhandenes Rendering verwenden. Einstieg über `scripts/visitor-load.mjs`, `pixel-zoo.js`, `visitors.js`, `habitat-motion.js`, `animal-animation.js`, `species/beaver/` und `style.css`. Im Beispielzoo das Bibergehege mit einem benachbarten Wagen zeigen. Für den Vergleich die aktualisierte Biber-PNG separat und proportional daneben anzeigen. Die Testvorschau darf keine Produktionsroute ersetzen.
+3. Bei 390 × 844 CSS-Pixeln die Mitte des Geheges und den Übergang zum Stand aufnehmen. Richtwerte aus der lokalen Messung von V216 sind ca. 687 × 458 CSS-Pixel für das Gehegebild, ca. 91 px sichtbare Höhe eines Erwachsenen und ca. 58 px Länge eines seitlich laufenden erwachsenen Bibers einschließlich Kelle. Rund 57 % der Gehegebreite sind gleichzeitig sichtbar. Nicht auf eine Bildschirmbreite stauchen. Geräteabhängige Abweichungen protokollieren.
+4. Eine Einzelbelegung und die volle Gruppe aus 1 Männchen, 1 Weibchen und 3 Jungtieren bei 5 Plätzen zeigen. Der Startwert bleibt 3. Zusätzlich die Gesamtansicht per horizontalem Scrollen prüfen. Tiere dürfen außerhalb des aktuellen Ausschnitts liegen. Uferzugänge, Schwimmstrecken, freie Wiese, Glas und Platzreservierungen prüfen. Später dieselbe Testszene für den Vergleich nach der Umstellung verwenden.
+5. Startbefehl, Ausgangsbilder, Größen, Ladezeit und Bildrate mit Geräteprofil festhalten. Die nächsten Pakete übernehmen diese Szene. GE-01 umfasst Vorschau und Bestandsaufnahme. Neue Serienatlanten folgen erst nach Prüfung der neutralen Figuren.
 
 ## 2. Dateiformate und Zielgrößen
 
 | Element | Anzahl pro Art | Produktionsformat | Aktuelle Spielgröße |
 | --- | ---: | --- | --- |
 | Kopf-/Brustporträt | 12 | hochauflösende Vorlage | WebP RGBA, 192 × 192 px |
-| Ganzkörper-Master (neutral stehend) | 6 | mindestens 576 × 432 px (4:3), möglichst detailreich und transparent | auf gemeinsamen Zellrahmen abgeleitet |
+| Ganzkörper-Master (neutral stehend) | 6 | mindestens 576 × 432 px (4:3), klare Pixelgruppen und echter Alphakanal | auf gemeinsamen Zellrahmen abgeleitet |
 | Einzelne Standpose | 6 | aus Master abgeleitet | WebP RGBA, 192 × 144 px |
 | Gehege | 1 | hochauflösend, 3:2 | WebP RGBA, 960 × 640 px |
 | Bewegungsatlas | 6 | 40 sauber ausgerichtete Frames pro Körper-/Fellform | WebP RGBA, 768 × 1440 px (4 × 10 Felder, je 192 × 144 px) |
@@ -171,7 +201,9 @@ Die Faktoren stehen direkt in den Art-CSS-Dateien (`--habitat-scale`). Spiel und
 - Funktionstest: Porträts in Markt/Tiertafel/Wiki, Kauf/Einzug/Ausbau, Alters- und Fellvarianten, Speichern/Laden, Bildversion/Offline-Cache. Grafikwechsel verändert kein Savegame und keine Balancing-Daten.
 - Testprotokoll mit tatsächlichem Testumfang und ausstehenden Prüfungen pro Art; Entwurfsbilder allein sind kein Beleg einer erfolgreichen PWA-Integration.
 
-## 10. Gemeinsamer Freigabeworkflow
+## 10. Freigabe und parallele Arbeit
+
+Für die Umstellung bestehender Grafiken gilt die Reihenfolge im Notion-Plan GE-01 bis GE-30. Die Grundsatzentscheidung für Stil E bleibt bestehen. Für ganz neue Tierarten gilt der folgende Ablauf.
 
 1. V5-Planwerte und Grafikregelwerk lesen; vorhandene Referenzen entsprechend prüfen.
 2. Drei Porträtkonzepte, eine Auswahl; 12 finale Porträts mit Albino- und Lebensphasenprüfung.
