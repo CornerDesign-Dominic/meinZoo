@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biber · Bewegungen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:530px;background:#fff5e0;color:#4b2d18;font:15px system-ui}
+main{padding:16px}
+h1{font:bold 25px Georgia;margin:0;padding:16px;color:#ffebbe;background:#7c391e;border-bottom:4px solid #4b2d18}
+p{line-height:1.45}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-weight:600;min-width:0}select,button{display:block;width:100%;margin-top:5px;min-height:44px;background:#fbe6c1;border:1px solid #8e7053;border-radius:6px;color:inherit;font:inherit;padding:5px}
+button{background:#d6daa6;color:#315033;font-weight:bold}
+canvas{display:block;width:100%;image-rendering:pixelated;background:#d6daa6;border-radius:8px;margin:12px 0}
+output{display:block;text-align:center;padding:5px}
+</style>
+<h1>Biber · Bewegungen</h1>
+<main>
+<section>
+<label>Tier<select id="form"><option value="">Männchen</option><option value="beaver-w-">Weibchen</option><option value="beaver-cub-">Jungtier</option></select></label>
+<label>Fell<select id="coat"><option value="">Braun</option><option value="albino-">Albino</option></select></label>
+<label>Aktion<select id="action"><option>Laufen</option><option>Stehen</option><option>Sitzen</option><option>Nagen</option><option>Putzen</option><option>Liegen</option><option>Schlafen</option><option>Eintauchen</option><option>Schwimmen</option><option>Treiben</option><option>Aussteigen</option></select></label>
+<label>Blickrichtung<select id="dir"><option>Seitlich</option><option>Schräg vorn</option><option>Hinten</option><option>Schräg hinten</option><option>Vorn</option></select></label>
+</section>
+<canvas id="view" width="384" height="288" aria-label="Vergrößerte Einzelpose"></canvas>
+<output id="info"></output>
+<section><button id="pause">Pause</button><button id="step">Einzelbild weiter</button></section>
+<p>Vergrößerte Ansicht der Originalbilder. Die Vorschau zeigt die Schritte am Platz. Im Zoo bestimmt die zurückgelegte Strecke den Wechsel der Bilder. Für Ruheposen ist die Blickrichtung vorgegeben.</p>
+</main>
+<script>
+const assets=/* ATLAS */{};
+const [form,coat,act,dir]=document.querySelectorAll('select');
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const pause=document.querySelector('#pause');
+const cache={};
+let phase=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer;
+function draw(){
+  clearTimeout(timer);
+  const a=act.selectedIndex,d=dir.selectedIndex,stand=[20,32,33,34,35][d];
+  const walk=[0,1,2,3].map(i=>4*d+i),water=[20,24,32,28,36][d];
+  const seq=[walk,[stand],[20,22,23,23,23,23,23,23,22,20],[20,21,21,21,21,21,21,21,21,21,20],
+    [22,31],[20,24,25,25,25,25,25,25,24,20],[20,24,26,27,27,27,27,27,27,26,24,20],
+    [water,water+1,water+2,...walk],[...walk],[water+3],[...walk,water+2,water+1,water]][a];
+  dir.disabled=a>=2&&a<=6;
+  const wet=a>=7,frame=seq[phase%seq.length];
+  const file=form.value+coat.value+(wet?'swim-':'')+'animation.webp';
+  const img=cache[file]??=new Image();
+  if(!img.src){img.onload=draw;img.src=assets[file]||'../../../species-drafts/beaver/ge-04/images/'+file}
+  if(!img.naturalWidth)return;
+  ctx.clearRect(0,0,384,288);ctx.imageSmoothingEnabled=false;
+  canvas.style.background=wet?'#46a7a5':'#d6daa6';
+  ctx.drawImage(img,frame%4*192,Math.floor(frame/4)*144,192,144,0,0,384,288);
+  document.querySelector('#info').textContent=(wet?'Wasser':'Land')+' · Bild '+(frame+1)+' von 40';
+  pause.textContent=playing?'Pause':'Abspielen';
+  if(playing&&seq.length>1)timer=setTimeout(()=>{phase++;draw()},a===4?420:a===7||a===10?320:180);
+}
+for(const el of [form,coat,act,dir])el.onchange=()=>{phase=0;draw()};
+pause.onclick=()=>{playing=!playing;draw()};
+document.querySelector('#step').onclick=()=>{playing=false;phase++;draw()};
+draw();
+</script>
+</html>
