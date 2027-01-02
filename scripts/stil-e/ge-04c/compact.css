@@ -1,0 +1,8 @@
+.pixel-habitat[data-habitat-kind="beaver"] .pixel-animal {
+  background-size:400% 200%;
+  background-position:calc(var(--animal-column) * 100% / 3) calc(var(--animal-row) * 100%);
+}
+.pixel-habitat[data-habitat-kind="beaver"] .pixel-resident[data-swim] .pixel-animal {
+  background-size:300% 200%;
+  background-position:calc(var(--animal-column) * 50%) calc(var(--animal-row) * 100%);
+}

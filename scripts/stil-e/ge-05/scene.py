@@ -26,22 +26,35 @@ def intercept(route):
     if url.netloc=='zoo.test':
         if url.path=='/habitat-motion.js':
             src=(root/'habitat-motion.js').read_text()
-            src="import {previewFrame} from '/scripts/stil-e/ge-04b/motion.js';\n"+src
+            src="import {previewFrame} from '/scripts/stil-e/ge-04c/motion.js';\n"+src
             assert src.count('animal.walkDistance +=')==2
             src=src.replace('animal.walkDistance +=','animal.travelSeconds=(animal.travelSeconds??0)+seconds; animal.walkDistance +=')
             src=src.replace('animalAnimationFrame(kind, position)','previewFrame(kind, position)')
+            # Wet tiles use three columns. A shore crossing can keep the same tile index.
+            src=src.replace('if (tile !== last.tile) {',"""const columns=kind==='beaver'&&swimming?3:animalAtlasColumns;
+  if (tile!==last.tile || columns!==last.columns) {
+    last.columns=columns;""").replace('tile % animalAtlasColumns','tile % columns').replace('tile / animalAtlasColumns','tile / columns')
+            assert 'last.columns=columns' in src and src.count('startPlay(animal);')==1
+            src=src.replace('startPlay(animal);',"""if(kind==='beaver'){
+              animal.pose=1; animal.action='stand';
+              animal.waiting=animal.pauseDuration=1.2;
+              animal.playDelay=20;
+            }else startPlay(animal);""")
             return route.fulfill(content_type='application/javascript',body=
                 src+'\n'+(here.parent/'ge-04/scenario.js').read_text())
         if url.path.startswith('/species/beaver/images/'):
             name=Path(url.path).name
-            folder='ge-04b' if name.endswith('animation.webp') else 'ge-03'
+            folder='ge-04c' if name.endswith('animation.webp') else 'ge-03'
             path=draft/folder/'images'/name
             if path.exists():
                 return route.fulfill(path=path)
+            if name.endswith("animation.webp"): return route.abort()
     return serve(route)
 
 def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
     fixture=json.loads(subprocess.check_output(['node',here.parent/'fixture.mjs',str(count)]))
+    beavers='--beavers' in sys.argv
+    if beavers and count==5: fixture['animals'][3]['albino']=True
     page=browser.new_page(viewport=dict(width=w,height=h),device_scale_factor=int(os.getenv("DPR","1")),
                           is_mobile=True,has_touch=True,service_workers='block')
     errors=[]
@@ -59,7 +72,7 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
     hab=page.locator('.pixel-beaver .pixel-habitat')
     hab.wait_for(timeout=5000)
     hab.evaluate("h=>h.closest('.pixel-scroll').scrollLeft+=h.getBoundingClientRect().x+h.offsetWidth/2-innerWidth/2")
-    for css in ['ge-02/palette.css','ge-06/landscape.css','ge-09/frame.css','ge-10/controls.css','ge-11/icons.css']:
+    for css in ['ge-02/palette.css','ge-06/landscape.css','ge-09/frame.css','ge-10/controls.css','ge-11/icons.css','ge-04c/compact.css']:
         page.add_style_tag(url=origin+'/scripts/stil-e/'+css)
     page.add_script_tag(path=here.parent/"ge-09/fit.js")
     if mode=='capture': page.clock.run_for(300)
@@ -69,7 +82,7 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
       await document.fonts.ready;
       await Promise.all(sprites.flatMap(el=>[el.dataset.landAtlas,el.dataset.swimAtlas]).map(async src=>{
         const i=new Image();i.src=src;await i.decode();
-        if(i.naturalWidth!==768||i.naturalHeight!==1440)throw Error(src);
+        if(i.naturalWidth!==(src.includes('swim-animation')?576:768)||i.naturalHeight!==288)throw Error(src);
       }));
       ge04.prepare()
     }""")
@@ -122,8 +135,9 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
     if record:
         video=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','image2pipe','-framerate','20','-i','-',
             '-an','-vcodec','libx264','-threads','3','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',
-            str(out/'GE-05-Referenzszene.mp4')],stdin=subprocess.PIPE)
+            str(out/('Biber-Ruhe.mp4' if beavers else 'GE-05-Referenzszene.mp4'))],stdin=subprocess.PIPE)
     elapsed=0
+    depths=set()
     def segment(n,end=None):
         nonlocal elapsed
         start=page.evaluate("document.querySelector('.pixel-scroll')?.scrollLeft")
@@ -133,22 +147,53 @@ def run(browser,count=5,record=False,w=390,h=844,mode="capture"):
                 scroll(start+(end-start)*u*u*(3-2*u))
             page.clock.run_for(50)
             elapsed+=50
+            if beavers and elapsed<=18000:
+                data=page.evaluate("""()=>ge04.current().map((a,i)=>{
+                  const el=document.querySelectorAll('.pixel-beaver .pixel-resident')[i];
+                  const sprite=getComputedStyle(el.querySelector('.pixel-animal'));
+                  const d=a.swim?.depth??0;
+                  const wet=d>.001, frame=+el.dataset.animalFrame;
+                  if(wet!==!!el.dataset.swim||wet!==sprite.backgroundImage.includes('swim-animation')||
+                     sprite.backgroundSize!==(wet?'300% 200%':'400% 200%')||
+                     +el.style.getPropertyValue('--animal-column')!==frame%(wet?3:4)||
+                     +el.style.getPropertyValue('--animal-row')!==Math.floor(frame/(wet?3:4))||
+                     a.play||frame>=(wet?6:8))throw Error('Incorrect beaver state');
+                  return wet?(d<1.5?1:d<2.5?2:3):0;
+                })""")
+                depths.update(data)
             if record:
                 page.evaluate('t=>cashier.forEach(a=>a.currentTime=t)',elapsed)
                 video.stdin.write(page.screenshot(type='jpeg',quality=96))
-    segment(115)
-    shot('wasser')
-    segment(44,stand)
-    segment(48)
-    shot('wagen')
-    segment(84,0)
-    segment(50)
-    shot('kasse')
-    segment(46,middle)
-    segment(44)
+    if beavers:
+        segment(110)
+        shot('schwimmen')
+        segment(108,middle+52)
+        segment(100,middle)
+        segment(44)
+        assert depths=={0,1,2,3},depths
+        shot('ufer')
+    else:
+        segment(115)
+        shot('wasser')
+        segment(44,stand)
+        segment(48)
+        shot('wagen')
+        segment(84,0)
+        segment(50)
+        shot('kasse')
+        segment(46,middle)
+        segment(44)
     tap('.pixel-beaver .pixel-plaque')
     segment(54)
     shot('detail')
+    if beavers:
+        if record:
+            video.stdin.close()
+            assert video.wait()==0
+        assert not errors,errors
+        print('Depths',sorted(depths))
+        page.close()
+        return
     tap('[data-pen-section=tiere]')
     segment(34)
     for i in range(24):
@@ -173,7 +218,7 @@ def touch_check(page,w,h):
       return {end:s.scrollWidth-s.clientWidth,mid:s.scrollLeft}
     }""")
     if w==390:
-        data=page.evaluate((here.parent/'measure.js').read_text())
+        data=page.evaluate((here.parent/'measure.js').read_text().replace('4:10','4:2').replace('20,27','4,7'))
         (out/'masse.json').write_text(json.dumps(data,indent=2)+'\n')
     if marks['end']>0:
         session=page.context.new_cdp_session(page)
